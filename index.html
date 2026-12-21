@@ -226,12 +226,12 @@
   @keyframes kb { 30% { translate: calc(var(--kx) * var(--kp, 18%)) calc(var(--ky) * var(--kp, 18%)); } }
   @keyframes flash { 0% { filter: brightness(0) invert(1); } 100% { filter: none; } }
   /* risco do golpe: lâmina (bd), garra (cl), impacto (bl), magia (mg), tiro (pf) */
-  .sl { position: absolute; inset: 8%; z-index: 6; pointer-events: none; animation: slash .22s ease-out both; }
-  .sl.bd { background: linear-gradient(135deg, transparent 44%, #fff 48% 52%, transparent 56%); filter: drop-shadow(0 0 3px #fff); }
-  .sl.cl { background: linear-gradient(135deg, transparent 30%, #ff6b5a 32% 35%, transparent 37% 47%, #ff6b5a 49% 52%, transparent 54% 64%, #ff6b5a 66% 69%, transparent 71%); }
+  .hitm { position: absolute; inset: 8%; z-index: 6; pointer-events: none; animation: slash .22s ease-out both; }
+  .hitm.bd { background: linear-gradient(135deg, transparent 44%, #fff 48% 52%, transparent 56%); filter: drop-shadow(0 0 3px #fff); }
+  .hitm.cl { background: linear-gradient(135deg, transparent 30%, #ff6b5a 32% 35%, transparent 37% 47%, #ff6b5a 49% 52%, transparent 54% 64%, #ff6b5a 66% 69%, transparent 71%); }
   @keyframes slash { 0% { clip-path: inset(0 100% 100% 0); opacity: 1; } 50% { clip-path: inset(0); opacity: 1; } 100% { clip-path: inset(0); opacity: 0; } }
-  .sl.bl, .sl.mg, .sl.pf { inset: 18%; border: 3px solid #ffe9a8; border-radius: 50%; animation-name: burst; }
-  .sl.mg { border-color: #c58bff; box-shadow: 0 0 8px #c58bff; } .sl.pf { inset: 30%; border-width: 2px; }
+  .hitm.bl, .hitm.mg, .hitm.pf { inset: 18%; border: 3px solid #ffe9a8; border-radius: 50%; animation-name: burst; }
+  .hitm.mg { border-color: #c58bff; box-shadow: 0 0 8px #c58bff; } .hitm.pf { inset: 30%; border-width: 2px; }
   @keyframes burst { 0% { scale: .3; opacity: 0; } 1% { opacity: 1; } 100% { scale: 1.3; opacity: 0; } }
   /* projétil: sai do centro de quem atira e vai até o alvo (--dx/--dy em quadrados) */
   .pj { position: absolute; left: 50%; top: 50%; z-index: 9; pointer-events: none; rotate: var(--ang); animation: fly var(--t) linear both; }
@@ -1838,7 +1838,7 @@ function pop(x, y, text, cls = '') { const now = performance.now(); pops = pops.
 let fxs = []; // efeitos por quadrado: { k, t0, ms, c = classe do quadrado, kx/ky = recuo, h = st => html }
 function fx(x, y, o) { const now = performance.now(); fxs = fxs.filter(f => now - f.t0 < f.ms); fxs.push({ k: key(x, y), t0: now + fxLag, ms: 320, ...o }); }
 function hitFx(t, from, crit = false, sl = '') { // quem apanhou pisca branco e recua para longe de quem bateu; sl = risco do golpe
-  fx(t.x, t.y, { c: crit ? 'hit hc' : 'hit', kx: Math.sign(t.x - from.x), ky: Math.sign(t.y - from.y), h: sl && (st => `<i class="sl ${sl}" style="${st}"></i>`) }); }
+  fx(t.x, t.y, { c: crit ? 'hit hc' : 'hit', kx: Math.sign(t.x - from.x), ky: Math.sign(t.y - from.y), h: sl && (st => `<i class="hitm ${sl}" style="${st}"></i>`) }); }
 function proj(a, b, kind) { // projétil de a até b; devolve quanto demora (use com lagged para o golpe chegar junto)
   const dx = b.x - a.x, dy = b.y - a.y, ms = Math.max(90, Math.round(45 * Math.hypot(dx, dy)));
   fx(a.x, a.y, { ms, h: st => `<i class="pj ${kind}" style="--dx:${dx};--dy:${dy};--ang:${Math.round(Math.atan2(dy, dx) * 180 / Math.PI)}deg;--t:${ms}ms;${st}"></i>` });
@@ -2042,7 +2042,7 @@ function slideOf(o) {
 }
 function slideIn(list, cell) { // Web Animations com composite add: soma às animações CSS do sprite (golpe, investida, vida baixa) em vez de trocar
   mapEl.querySelectorAll('[data-sl]').forEach(c => { const sl = list[c.dataset.sl];
-    c.querySelectorAll(':scope > :not(.flame, .burn, .tr, .pop, .sl, .pj, .ptgt, .pdot, .ptag, .lm, .gain, .noise, .clank)').forEach(el =>
+    c.querySelectorAll(':scope > :not(.flame, .burn, .tr, .pop, .hitm, .pj, .ptgt, .pdot, .ptag, .lm, .gain, .noise, .clank)').forEach(el =>
       el.animate([{ translate: `${sl.dx * cell}px ${sl.dy * cell}px` }, { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: 'ease-out', composite: 'add' })); });
 }
 const bubble = (who, x) => talk.has(who) ? `<span class="say${x < 3 + CAM_PAD ? ' sl' : x > viewCols - 4 - CAM_PAD ? ' sr' : ''}" role="status" style="bottom:calc(100% + ${8 + 30 * stacked++}px);${since(talk.get(who).t0)}">${talk.get(who).text}</span>` : '';
