@@ -1832,11 +1832,16 @@ function take(l) { // pegar um item do chão: equipa se o slot está vago, senã
 
 // ---- suco: número de dano subindo, tremor, investida de quem ataca, manchas no chão e sons 8-bit ----
 let pops = [], lunges = [];
+let fxEnd = 0; // quando acabam os efeitos em curso (projétil, golpe, número, tremor): a vez só passa depois
+const fxUntil = t => { fxEnd = Math.max(fxEnd, t); };
+function afterFx(fn) { // combate: espera a animação acabar antes de trocar de vez / centralizar no próximo
+  const ms = Math.min(1500, fxEnd - performance.now()); if (ms <= 0) return fn();
+  busy = true; render(); setTimeout(() => { busy = false; fn(); }, ms); }
 let fxLag = 0; // ms até o golpe chegar (projétil voando): número, flash, tremor e som esperam
 const lagged = (ms, fn) => { fxLag = ms; try { return fn(); } finally { fxLag = 0; } };
-function pop(x, y, text, cls = '') { const now = performance.now(); pops = pops.filter(p => now - p.t0 < 900); pops.push({ k: key(x, y), text, cls, t0: now + fxLag, ox: Math.round(Math.random() * 36 - 18) }); } // ox: cada número sai um pouco para o lado
+function pop(x, y, text, cls = '') { const now = performance.now(); pops = pops.filter(p => now - p.t0 < 900); pops.push({ k: key(x, y), text, cls, t0: now + fxLag, ox: Math.round(Math.random() * 36 - 18) }); fxUntil(now + fxLag + 500); } // 500: número já deu para ler // ox: cada número sai um pouco para o lado
 let fxs = []; // efeitos por quadrado: { k, t0, ms, c = classe do quadrado, kx/ky = recuo, h = st => html }
-function fx(x, y, o) { const now = performance.now(); fxs = fxs.filter(f => now - f.t0 < f.ms); fxs.push({ k: key(x, y), t0: now + fxLag, ms: 320, ...o }); }
+function fx(x, y, o) { const now = performance.now(); fxs = fxs.filter(f => now - f.t0 < f.ms); fxs.push({ k: key(x, y), t0: now + fxLag, ms: 320, ...o }); fxUntil(fxs.at(-1).t0 + fxs.at(-1).ms); }
 function hitFx(t, from, crit = false, sl = '') { // quem apanhou pisca branco e recua para longe de quem bateu; sl = risco do golpe
   fx(t.x, t.y, { c: crit ? 'hit hc' : 'hit', kx: Math.sign(t.x - from.x), ky: Math.sign(t.y - from.y), h: sl && (st => `<i class="hitm ${sl}" style="${st}"></i>`) }); }
 function proj(a, b, kind) { // projétil de a até b; devolve quanto demora (use com lagged para o golpe chegar junto)
@@ -1846,9 +1851,9 @@ function proj(a, b, kind) { // projétil de a até b; devolve quanto demora (use
 const drains = new WeakMap(); // barra de vida do inimigo: o pedaço perdido esvazia devagar
 function bleed(e, before) { const d = drains.get(e), now = performance.now(); drains.set(e, { w: d && now - d.t0 < 700 ? d.w : 100 * Math.max(0, before) / e.max, t0: now + fxLag }); }
 const ghost = e => { const d = drains.get(e); return d && performance.now() - d.t0 < 700 ? `<i class="gh" style="--w0:${d.w}%;${since(d.t0)}"></i>` : ''; };
-function hitstop(n) { setTimeout(() => { mapEl.classList.add('stop'); setTimeout(() => { mapEl.classList.remove('stop'); shake(n); }, 90); }, fxLag); } // crítico: congela, depois treme
+function hitstop(n) { fxUntil(performance.now() + fxLag + 90 + 250); setTimeout(() => { mapEl.classList.add('stop'); setTimeout(() => { mapEl.classList.remove('stop'); shake(n); }, 90); }, fxLag); } // crítico: congela, depois treme
 function lunge(from, to) { const now = performance.now(); lunges = lunges.filter(l => now - l.t0 < 250); lunges.push({ k: key(from.x, from.y), dx: to.x - from.x, dy: to.y - from.y, t0: now }); }
-function shake(n = 2) { const go = () => { mapEl.style.setProperty('--a', n); mapEl.classList.remove('shake'); void mapEl.offsetWidth; mapEl.classList.add('shake'); }; fxLag ? setTimeout(go, fxLag) : go(); }
+function shake(n = 2) { fxUntil(performance.now() + fxLag + 100 + 50 * n); const go = () => { mapEl.style.setProperty('--a', n); mapEl.classList.remove('shake'); void mapEl.offsetWidth; mapEl.classList.add('shake'); }; fxLag ? setTimeout(go, fxLag) : go(); }
 function stain(x, y, t) { (S.stains ??= {})[key(x, y)] = TYPES[t]?.undead ? 'd' : t === 'slime' ? 'g' : 'b'; } // sangue, gosma verde ou pó de osso
 let actx = null;
 // [onda, freq. inicial, freq. final, duração (s), volume]: um bipe com envelope, sem arquivo de som
@@ -2347,7 +2352,7 @@ function endTurn(idle = false, tick = false) { // idle = explorando sem andar (l
     dots(); if (S.player.hp <= 0) die(S.dotBy); // morreu no fim da própria vez: sai da equipe, a rodada segue
     if (S.over) return render();
     const j = S.party.findIndex((_, i) => !mem(i).done);
-    if (j >= 0) { become(j); S.cam = { x: S.player.x, y: S.player.y }; return render(); } }
+    if (j >= 0) { become(j); return afterFx(() => { S.cam = { x: S.player.x, y: S.player.y }; render(); }); } } // câmera fica no golpe até a animação acabar
   S.turn++;
   if (!S.combat) { const L0 = S.party[S.cur]; eachMember(dots); // explorando: o turno é de todos
     for (let j; !S.over && (j = S.party.findIndex((_, i) => mem(i).player.hp <= 0)) >= 0;) { become(j); die(S.dotBy); }
@@ -2360,7 +2365,7 @@ function endTurn(idle = false, tick = false) { // idle = explorando sem andar (l
   burnFloor();
   if (!S.over) roomEvents();
   if (S.over) return render();
-  if (S.combat) return enemyPhase().then(newRound);
+  if (S.combat) return afterFx(() => enemyPhase().then(newRound));
   const L = S.party[S.cur]; enemiesTurn(); back(L);
   if (!S.combat && !S.over && alertNear()) startCombat(tick); // te viram no tempo real: emboscada, eles agem primeiro · sua ação chamou: você começa
   warnHp();
@@ -2376,7 +2381,7 @@ async function enemyPhase() { // combate: um inimigo por vez, com a câmera nele
     const show = inFight(e);
     if (show) { S.acting = e; S.cam = { x: e.x, y: e.y }; back(L); render(); await wait(280); }
     enemyTurn(e); back(L);
-    if (show) { render(); await wait(220); }
+    if (show) { render(); await wait(Math.max(220, Math.min(1500, fxEnd - performance.now()))); } // flecha voando, golpe: espera antes de ir ao próximo
   }
   S.acting = null; busy = false;
 }
