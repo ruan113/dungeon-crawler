@@ -3370,13 +3370,16 @@ function walkTo(k) { // botão direito explorando: anda até o quadrado (sem cam
     const d = n => Math.hypot(n % W - t.x, Math.floor(n / W) - t.y); if (!r.includes(k)) k = r.reduce((b, n) => d(n) < d(b) ? n : b, here); }
   if (k !== here) startAuto('walk', k, foe ? { foe } : { loot: S.loot.some(l => l.it && key(l.x, l.y) === k) });
 } // o.foe: anda até colar e ataca · o.loot: chegando, abre o saque
-function autoStep() {
+function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar até esse quadrado
   if (!auto) return;
   const p = S.player, stop = msg => { auto = null; if (msg) say(msg); };
   const spotted = () => { if (S.combat) return false; // em combate a equipe já sabe da briga: ver inimigo não interrompe o passo
     const e = seenFoes.find(o => !auto.foes.has(o)); if (!e) return false; // só quem ainda não tinha visto nesta caminhada
     pop(e.x, e.y, '!', 'cr'); stop(['rat', 'slime', 'slimelet', 'mother', 'mimic'].includes(e.t) ? 'Opa, tem algo ali.' : 'Opa, tem alguém ali.'); render(); return true; };
+  const arrive = n => { if (auto.mode !== 'walk' || n !== auto.to) return false; const l = auto.loot, f2 = auto.foe; stop(); // chegou: abre o saque / maga ataca
+    if (f2) setTimeout(() => S.enemies.includes(f2) && !S.over && mageAttack(f2, false), 110); else if (l && actionE() === 'loot') doE(); return true; };
   if (S.over || panel || shopEl.open || clsEl.open || talEl.open || mercEl.open) return stop();
+  if (arrived != null) { if (arrive(arrived) || spotted()) return; seenFoes.forEach(e => auto.foes.add(e)); auto.hp = p.hp; }
   if (spotted()) return;
   if (p.hp < auto.hp) return stop();
   if (auto.mode === 'explore' && groundHere().length) return stop('Achei alguma coisa.');
@@ -3389,9 +3392,10 @@ function autoStep() {
   if (!path) return stop(auto.mode === 'explore' ? 'Já vi tudo que dá para alcançar daqui.' : '');
   if (S.combat && path.length > (S.mv ?? 0)) return stop('Não alcanço neste turno.');
   const n = path[0];
+  if (!S.combat) { auto.n = n; return; } // explorando: o frame desliza até lá (sem pular) e chama autoStep(n)
   act(n % W - p.x, Math.floor(n / W) - p.y);
   if (!auto) return;
-  if (auto.mode === 'walk' && n === auto.to) { const l = auto.loot, f2 = auto.foe; stop(); if (f2) setTimeout(() => S.enemies.includes(f2) && !S.over && mageAttack(f2, false), 110); else if (l && actionE() === 'loot') doE(); return; } // maga chegou na posição: ataca
+  if (arrive(n)) return;
   if (spotted()) return;
   seenFoes.forEach(e => auto.foes.add(e)); auto.hp = p.hp;
   autoT = setTimeout(autoStep, 110);
@@ -3653,6 +3657,15 @@ function frame(t) {
   if (S.combat) return;
   let dx = 0, dy = 0; for (const k of held) { const m = KEYS[k]; if (m) { dx += m[0]; dy += m[1]; } }
   const len = Math.hypot(dx, dy);
+  if (!len && auto?.n != null && !S.combat) { // andar sozinho explorando (botão direito, explorar): desliza de centro em centro, na velocidade do teclado
+    const n = auto.n, tx = n % W, ty = Math.floor(n / W), step = SPEED * dt, rx = tx - p.fx, ry = ty - p.fy, r = Math.hypot(rx, ry);
+    const nd = [Math.sign(rx), Math.sign(ry)]; let changed = r > 0 && (nd[0] !== p.dir[0] || nd[1] !== p.dir[1]); if (r) p.dir = nd;
+    if (r <= step) { p.fx = tx; p.fy = ty; } else { p.fx += rx / r * step; p.fy += ry / r * step; }
+    moved = true;
+    if (Math.round(p.fx) !== p.x || Math.round(p.fy) !== p.y) { const prev = { x: p.x, y: p.y }; p.x = Math.round(p.fx); p.y = Math.round(p.fy); enterTile(); follow(prev); changed = true; }
+    changed ? render() : glide();
+    if (auto?.n === n && p.fx === tx && p.fy === ty) { auto.n = null; autoStep(n); }
+  }
   if (len) {
     const dir = Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
     if (S.webbed) { held.clear(); return act(...dir); } // teia: o próximo movimento só solta (gasta o turno)
