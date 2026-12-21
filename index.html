@@ -542,7 +542,7 @@
   <div><h2>Regras</h2>
     <ol class="steps">
       <li>Controles: botão direito no mapa, explorando, anda até lá (num inimigo: vai até ele e ataca). I abre inventário e equipamento. E é a ação do lugar: em cima de corpo ou item abre o saque (mochila + chão); na escada desce. + e − (ou a rodinha do mouse) mudam o zoom. Esc fecha a janela. A masmorra alterna caverna (níveis 1–2, 5–6…) e tumba de salas e corredores (3–4, 7–8…).</li>
-      <li>Luz: você enxerga até onde sua luz alcança. Lanterna 8 (óleo 400 turnos), Lampião 10 (600), Tocha 7 (queima em 150 e vira cinza). Sem luz, só 3. Cada um da equipe enxerga em círculo em volta de si, e a borda da visão escurece aos poucos. A luz vai na mão secundária (no lugar do escudo) ou, com a Mochila de viagem, lanterna e lampião vão no Gancho. Frasco de óleo reabastece (clique duplo). Quando a tocha vira cinza ou a lanterna seca, troca sozinha por outra tocha ou gasta um frasco de óleo da mochila. L cobre a luz: no escuro os inimigos só te veem a 3 quadrados, com luz a 6. Tochas de parede iluminam em volta: o que está iluminado você vê de longe. E de frente para uma tocha de parede: pega a tocha (o lugar fica escuro).</li>
+      <li>Luz: você enxerga até onde sua luz alcança. Lanterna 8 (óleo 400 turnos), Lampião 10 (600), Tocha 7 (queima em 150 e vira cinza). A equipe gasta uma luz só: a do primeiro da fila com luz acesa; as dos outros ficam acesas sem gastar. Quando ela acaba, a reposição (tocha ou óleo) sai da mochila de quem tiver. Sem luz, só 3. Cada um da equipe enxerga em círculo em volta de si, e a borda da visão escurece aos poucos. A luz vai na mão secundária (no lugar do escudo) ou, com a Mochila de viagem, lanterna e lampião vão no Gancho. Frasco de óleo reabastece (clique duplo). Quando a tocha vira cinza ou a lanterna seca, troca sozinha por outra tocha ou gasta um frasco de óleo da mochila. L cobre a luz: no escuro os inimigos só te veem a 3 quadrados, com luz a 6. Tochas de parede iluminam em volta: o que está iluminado você vê de longe. E de frente para uma tocha de parede: pega a tocha (o lugar fica escuro).</li>
       <li>Experiência: matar dá XP (metade da vida do inimigo). Todo inimigo tem nível (o do andar; elite +2, chefe +3), no canto do quadrado: vermelho = acima do seu (até o dobro de XP), branco = perto do seu (XP normal), cinza = 2 ou mais abaixo (metade, e quase nada se for bem abaixo). Cada nível de personagem abre 3 talentos sorteados; escolha 1. Talentos ativos (Investida, Golpe giratório) ocupam os slots 1–4 da barra e têm recarga em turnos. Eventos: a partir do nível 2, às vezes o andar vem com um modificador (escuro, ratos, tesouro, silêncio, ossos), anunciado na barra.</li>
       <li>Classes (escolha ao começar), todas com tocha na mão e outra na mochila: Vigia, a guerreira (20 HP, espada curta; talentos Investida e Golpe giratório), Ladina (16 HP, adaga, couro, já com Lâmina na sombra; Ataque envenenado e Bomba de fumaça) e Mística, a maga (15 HP, varinha, Raio arcano no slot 1 que ignora armadura; Bola de fogo e Lança de gelo que congela).</li>
       <li>Varinha: arma de uma mão da maga. De perto bate fraco (1–2), mas pelo Atacar (F) solta um raio mágico em qualquer inimigo no círculo do alcance, sem gastar munição e ignorando armadura. Grimório: vai na mão secundária, no lugar da luz ou do escudo. Não bate: dá dano extra em todas as magias (e o raro recarrega mais rápido). Varinha e grimório somam esse poder.</li>
@@ -1242,17 +1242,21 @@ function computeLit() { // tochas de parede acesas iluminam até 3 quadrados em 
     for (let y = Math.max(0, ty - R); y <= Math.min(H - 1, ty + R); y++) for (let x = Math.max(0, tx - R); x <= Math.min(W - 1, tx + R); x++)
       if (!S.grid[key(x, y)] && Math.hypot(x - tx, y - ty) <= R + 0.3 && los(tx, ty, x, y)) S.lit[key(x, y)] = 1; }
 }
-function burn() { // a luz acesa gasta 1 por turno. Tocha no fim vira cinza; lanterna sem óleo fica apagada até reabastecer
+function burn() { // a luz acesa gasta 1 por turno (só a de um da equipe: ver endTurn). Tocha no fim vira cinza; lanterna sem óleo fica apagada até reabastecer
   const o = activeLight(); if (!o || (tal('thrift') && S.turn % 2)) return;
   const it = ITEMS[o.id]; o.fuel--;
   if (o.fuel === 40) say(it.hook ? 'O óleo está acabando...' : 'A tocha está no fim.', 'me', false);
   if (o.fuel > 0) return;
   // acabou: troca sozinha pelo que tiver na mochila (tocha nova no mesmo lugar; óleo na lanterna/lampião), sem gastar turno
-  if (!it.hook) { const sl = S.eq.off === o ? 'off' : 'hook', nt = S.bag.find(x => x.id === o.id && x.fuel > 0); S.eq[sl] = null;
-    if (nt) { removeFromBag(nt); S.eq[sl] = inst(nt); log(`A tocha de ${S.name} virou cinza; acendeu outra da mochila.`, 'good'); say('A tocha acabou. Acendendo outra!', S.party[S.cur], false); }
+  if (!it.hook) { const sl = S.eq.off === o ? 'off' : 'hook', spare = x => x.id === o.id && x.fuel > 0; S.eq[sl] = null;
+    let nt = S.bag.find(spare), giver = null; // sem tocha na própria mochila: pega da mochila de qualquer um da equipe
+    if (!nt) { const i = S.party.findIndex((_, j) => j !== S.cur && bagOf(j).some(spare)); if (i >= 0) { giver = S.party[i]; nt = bagOf(i).find(spare); asMember(i, () => removeFromBag(nt)); } }
+    else removeFromBag(nt);
+    if (nt) { S.eq[sl] = inst(nt); log(`A tocha de ${S.name} virou cinza; acendeu outra ${giver ? `da mochila de ${giver.name}` : 'da mochila'}.`, 'good'); say('A tocha acabou. Acendendo outra!', S.party[S.cur], false); }
     else log('A tocha apagou e virou cinza.', 'hit'); }
-  else { const oil = S.bag.find(x => ITEMS[x.id].refill);
-    if (oil) { o.fuel = Math.min(it.fuel, ITEMS[oil.id].refill); removeFromBag(oil); log(`${it.name} de ${S.name} ficou sem óleo; reabasteceu com um frasco da mochila (${o.fuel}/${it.fuel}).`, 'good'); say(`Acabou o óleo. Reabastecendo ${it.kind === 'lantern' ? 'a lanterna' : 'o lampião'}!`, S.party[S.cur], false); }
+  else { const isOil = x => ITEMS[x.id].refill; let oil = S.bag.find(isOil); // sem óleo na própria mochila: pega de qualquer um da equipe
+    if (oil) removeFromBag(oil); else { const i = S.party.findIndex((_, j) => j !== S.cur && bagOf(j).some(isOil)); if (i >= 0) { oil = bagOf(i).find(isOil); asMember(i, () => removeFromBag(oil)); } }
+    if (oil) { o.fuel = Math.min(it.fuel, ITEMS[oil.id].refill); log(`${it.name} de ${S.name} ficou sem óleo; reabasteceu com um frasco da mochila (${o.fuel}/${it.fuel}).`, 'good'); say(`Acabou o óleo. Reabastecendo ${it.kind === 'lantern' ? 'a lanterna' : 'o lampião'}!`, S.party[S.cur], false); }
     else log(`${it.name} ficou sem óleo. Clique duplo num frasco de óleo para reabastecer.`, 'hit'); }
 }
 function refill(b) {
@@ -2367,7 +2371,7 @@ function endTurn(idle = false, tick = false) { // idle = explorando sem andar (l
   const onStairs = key(p.x, p.y) === S.stairs && !bossAlive(); // pisar na escada não desce: o jogador escolhe quando (E ou botão)
   if (onStairs && !S.wasStairs) log('Você está na escada. Aperte E para descer.');
   S.wasStairs = onStairs;
-  if (!idle) eachMember(burn);
+  if (!idle) { let lit = false; eachMember(() => { if (!activeLight() || lit) return; lit = true; burn(); }); } // a equipe gasta uma luz só: a do primeiro com luz acesa
   burnFloor();
   if (!S.over) roomEvents();
   if (S.over) return render();
