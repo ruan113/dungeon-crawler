@@ -207,14 +207,44 @@
            animation: bob 1.2s ease-in-out infinite alternate; }
   .ehint kbd { font: inherit; display: inline-block; margin-right: 4px; padding: 1px 4px; border-radius: 3px; background: var(--torch); color: #000; }
   @keyframes bob { to { translate: -50% -6px; } }
-  .pop { position: absolute; left: 50%; top: 4%; z-index: 7; translate: -50% 0; font: 700 15px/1 'Pixelify Sans', monospace; color: #fff;
-         text-shadow: 0 0 2px #000, 0 2px 0 #000; pointer-events: none; white-space: nowrap; animation: popup .9s ease-out forwards; }
-  .pop.hl { color: #7dff9a; } .pop.cr { color: #ffd54f; font-size: 20px; } .pop.me { color: #ff6b5a; } .pop.mg { color: #c58bff; } .pop.ic { color: #9fe6ff; } .pop.ps { color: #8be36b; } .pop.ev { color: #cfd8dc; font-size: 12px; } .pop.pa { color: #9fb8ff; font-size: 12px; }
+  .pop { position: absolute; left: calc(50% + var(--ox, 0%)); top: 4%; z-index: 7; translate: -50% 0; font: 700 15px/1 'Pixelify Sans', monospace; color: #fff;
+         text-shadow: 0 0 2px #000, 0 2px 0 #000; pointer-events: none; white-space: nowrap; animation: popup .9s ease-out both; }
+  .pop.hl { color: #7dff9a; } .pop.cr { color: #ffd54f; font-size: 24px; animation-name: popcr; } .pop.me { color: #ff6b5a; } .pop.mg { color: #c58bff; } .pop.ic { color: #9fe6ff; } .pop.ps { color: #8be36b; } .pop.ev { color: #cfd8dc; font-size: 12px; } .pop.pa { color: #9fb8ff; font-size: 12px; }
   .c img.fz { filter: drop-shadow(0 0 3px #7fd3ff) saturate(.3) brightness(1.4); } .c img.pz { filter: drop-shadow(0 0 3px #6fe36b); }
   .c.st-f { --st: radial-gradient(circle at 50% 50%, #1a1410 0 30%, #2a1c12 45%, transparent 60%); }
   @keyframes popup { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { transform: translateY(-20%) scale(1.2); opacity: 1; } 100% { transform: translateY(-150%); opacity: 0; } }
-  #map.shake { animation: shake .25s; }
-  @keyframes shake { 20% { translate: -5px 2px; } 40% { translate: 5px -2px; } 60% { translate: -3px -1px; } 80% { translate: 2px 1px; } }
+  @keyframes popcr { 0% { transform: scale(.4); opacity: 0; } 10% { transform: scale(1.6) rotate(-8deg); opacity: 1; } 18% { transform: scale(1.4) rotate(7deg); } 26% { transform: scale(1.3) rotate(-4deg); }
+                     35% { transform: translateY(-15%) scale(1.2); opacity: 1; } 100% { transform: translateY(-160%) scale(1); opacity: 0; } }
+  /* tremor: --a = força (1 leve, 2 crítico, 3 chefe/explosão) */
+  #map.shake { animation: shake calc(.15s + .05s * var(--a, 2)); }
+  @keyframes shake { 20% { translate: calc(-2.5px * var(--a, 2)) calc(1px * var(--a, 2)); } 40% { translate: calc(2.5px * var(--a, 2)) calc(-1px * var(--a, 2)); }
+                     60% { translate: calc(-1.5px * var(--a, 2)) calc(-.5px * var(--a, 2)); } 80% { translate: calc(1px * var(--a, 2)) calc(.5px * var(--a, 2)); } }
+  #map.stop * { animation-play-state: paused !important; } /* pausa do crítico: tudo congela por um instante */
+  /* quem apanhou: pisca branco e recua para longe de quem bateu (--kx/--ky); --d = atraso até o golpe chegar */
+  .c.hit > img:first-child, .c.hit .hero > img { animation: kb .22s ease-out, flash .12s steps(1); animation-delay: var(--d, 0s); }
+  .c.hit.hc > img:first-child, .c.hit.hc .hero > img { animation-duration: .32s, .2s; --kp: 40%; }
+  @keyframes kb { 30% { translate: calc(var(--kx) * var(--kp, 18%)) calc(var(--ky) * var(--kp, 18%)); } }
+  @keyframes flash { 0% { filter: brightness(0) invert(1); } 100% { filter: none; } }
+  /* risco do golpe: lâmina (bd), garra (cl), impacto (bl), magia (mg), tiro (pf) */
+  .sl { position: absolute; inset: 8%; z-index: 6; pointer-events: none; animation: slash .22s ease-out both; }
+  .sl.bd { background: linear-gradient(135deg, transparent 44%, #fff 48% 52%, transparent 56%); filter: drop-shadow(0 0 3px #fff); }
+  .sl.cl { background: linear-gradient(135deg, transparent 30%, #ff6b5a 32% 35%, transparent 37% 47%, #ff6b5a 49% 52%, transparent 54% 64%, #ff6b5a 66% 69%, transparent 71%); }
+  @keyframes slash { 0% { clip-path: inset(0 100% 100% 0); opacity: 1; } 50% { clip-path: inset(0); opacity: 1; } 100% { clip-path: inset(0); opacity: 0; } }
+  .sl.bl, .sl.mg, .sl.pf { inset: 18%; border: 3px solid #ffe9a8; border-radius: 50%; animation-name: burst; }
+  .sl.mg { border-color: #c58bff; box-shadow: 0 0 8px #c58bff; } .sl.pf { inset: 30%; border-width: 2px; }
+  @keyframes burst { 0% { scale: .3; opacity: 0; } 1% { opacity: 1; } 100% { scale: 1.3; opacity: 0; } }
+  /* projétil: sai do centro de quem atira e vai até o alvo (--dx/--dy em quadrados) */
+  .pj { position: absolute; left: 50%; top: 50%; z-index: 9; pointer-events: none; rotate: var(--ang); animation: fly var(--t) linear both; }
+  @keyframes fly { from { translate: -50% -50%; } 90% { opacity: 1; } to { translate: calc(var(--dx) * var(--cell) - 50%) calc(var(--dy) * var(--cell) - 50%); opacity: 0; } }
+  .pj.ar { width: 60%; height: 2px; background: linear-gradient(90deg, #eceff1 0 18%, #8d6e63 18% 84%, #cfd8dc 84%); }
+  .pj.kn { width: 40%; height: 3px; background: linear-gradient(90deg, #5d4037 35%, #e0e0e0 35%); }
+  .pj.mg { width: 30%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff, #c58bff 45%, transparent 70%); box-shadow: 0 0 8px #c58bff; }
+  .pj.ic { width: 55%; height: 4px; border-radius: 2px; background: linear-gradient(90deg, transparent, #9fe6ff 60%, #fff); box-shadow: 0 0 6px #7fd3ff; }
+  .pj.fi { width: 45%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff3b0, #ffb347 40%, #e5533d 65%, transparent 72%); box-shadow: 0 0 10px #ffb347; }
+  /* vida baixa (até 30%): o personagem pulsa vermelho no mapa e na fila */
+  .c img.lowhp { animation: lowhp 1s ease-in-out infinite; }
+  @keyframes lowhp { 50% { filter: drop-shadow(0 0 3px #ff2a1a) drop-shadow(0 0 1px #ff2a1a) brightness(1.2); } }
+  .c .hb.lo i { background: #ff6b5a; }
   .c.lg > img:first-child, .c.lg .hero > img { animation: lunge .22s ease-out; }
   @keyframes lunge { 40% { translate: calc(var(--lx) * 35%) calc(var(--ly) * 35%); } }
   /* manchas que ficam no chão: sangue, gosma de lodo, pó de osso */
@@ -249,6 +279,7 @@
   #queue button { display: grid; grid-template-columns: auto 40px; align-items: center; gap: 6px; padding: 2px 2px 2px 8px; background: #000a; border: 1px solid #4a3a2c; border-radius: 6px; color: #e8dcc0; font: 600 12px/1.2 Inter, sans-serif; cursor: pointer; text-align: right; }
   #queue button img { width: 40px; height: 40px; image-rendering: pixelated; background: #1a120c; border-radius: 4px; }
   #queue button i { display: block; height: 3px; margin-top: 3px; background: #2a0f0f; } #queue button i b { display: block; height: 100%; background: #e5533d; }
+  #queue button.low { animation: lowq 1s ease-in-out infinite; } @keyframes lowq { 50% { border-color: #ff2a1a; box-shadow: 0 0 10px #ff2a1a88; } }
   #queue .now { border-color: var(--torch); box-shadow: 0 0 8px #ffb34766; } #queue .now img { width: 52px; height: 52px; } #queue button.now { grid-template-columns: auto 52px; }
   .c u.lv { position: absolute; right: 2px; top: 2px; z-index: 2; padding: 1px 3px; font: 600 10px/1 'Pixelify Sans', monospace; color: #e8dcc8; text-decoration: none; background: #000b; border-radius: 3px; pointer-events: none; }
   .c u.lv.hi, #queue .nv.hi { color: #ff6b5a; } .c u.lv.lo, #queue .nv.lo { color: #7d7466; }
@@ -370,7 +401,9 @@
   .c img.corpse { transform: rotate(90deg) scale(.8); filter: grayscale(.6) sepia(.3) brightness(.55); }
   .c i.lm { position: absolute; right: 3px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: #ffd54f; box-shadow: 0 0 5px #ffd54f; }
   .c b { position: absolute; left: 2px; right: 2px; bottom: 1px; height: 3px; background: #000; }
-  .c b i { display: block; height: 100%; background: var(--blood); }
+  .c b i { position: relative; display: block; height: 100%; background: var(--blood); }
+  .c b i.gh { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #ffe9a8; animation: drain .7s ease-in backwards; } /* vida perdida: esvazia devagar */
+  @keyframes drain { 0%, 35% { width: var(--w0); } 100% { width: 0; } }
   img.dead { filter: grayscale(1); transform: rotate(90deg); }
   .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   button { min-height: 44px; padding: 0 16px; font: 600 15px Inter, system-ui, sans-serif; background: var(--panel); color: var(--ink);
@@ -1157,7 +1190,7 @@ function partyItem(id) { // chave e afins valem de qualquer mochila da equipe: [
 const useUp = ([i, b]) => asMember(i, () => removeFromBag(b));
 const memberAt = (x, y) => S.party ? S.party.findIndex((_, i) => { const q = mem(i).player; return q.x === x && q.y === y; }) : -1;
 function hurtMember(i, d, how) { // dano num colega (fogo amigo ou ataque de propósito)
-  const q = mem(i).player; if (S.god) return; q.hp -= d; pop(q.x, q.y, `-${d}`, 'me'); stain(q.x, q.y, 'me'); log(`${how} pega ${mem(i).name} (-${d}).`, 'hit'); }
+  const q = mem(i).player; if (S.god) return; q.hp -= d; pop(q.x, q.y, `-${d}`, 'me'); stain(q.x, q.y, 'me'); hitFx(q, q); log(`${how} pega ${mem(i).name} (-${d}).`, 'hit'); }
 function settle(me, why) { // quem chegou a 0 cai; volta para me. false = me caiu ou acabou o jogo
   for (let j; !S.over && (j = S.party.findIndex((_, i) => mem(i).player.hp <= 0)) >= 0;) { become(j); die(why); }
   if (S.over || !S.party.includes(me)) return false; back(me); return true; }
@@ -1418,7 +1451,7 @@ function roomEvents() { // armadilha ao entrar, sarcófago que abre quando você
 function trap(type) {
   const p = S.player, hurt = (d, why) => { if (!S.god) p.hp -= d; pop(p.x, p.y, `-${d}`, 'me'); sfx('hurt'); if (p.hp <= 0) die(why); };
   if (type === 'darts') { if (Math.random() * 100 < dodgeChance()) { pop(p.x, p.y, 'esquiva', 'ev'); log('Dardos saem das paredes! Você se joga no chão a tempo.', 'good'); } else { log('Dardos saem das paredes!', 'hit'); hurt(rand(2, 4), 'uma armadilha de dardos'); } }
-  if (type === 'rocks') { log('O teto desaba em cima de você!', 'hit'); shake(); for (const [dx, dy] of [[0, 0], ...DIRS]) if (!S.grid[key(p.x + dx, p.y + dy)]) S.stains[key(p.x + dx, p.y + dy)] = 'd'; hurt(rand(3, 5), 'pedras caindo'); }
+  if (type === 'rocks') { log('O teto desaba em cima de você!', 'hit'); shake(3); for (const [dx, dy] of [[0, 0], ...DIRS]) if (!S.grid[key(p.x + dx, p.y + dy)]) S.stains[key(p.x + dx, p.y + dy)] = 'd'; hurt(rand(3, 5), 'pedras caindo'); }
   if (type === 'gas') { S.gasT = S.turn + 20; log('Um gás amarelo arde nos olhos: visão −2 por 20 turnos.', 'hit'); say('Não enxergo direito!', 'me', false); }
 }
 // portas: gargalos de 1 quadrado (parede dos dois lados) que isolam um pedaço do mapa.
@@ -1699,7 +1732,7 @@ const terr = (x, y) => S.terrain?.[key(x, y)];
 // barril explosivo: 3×3, dano 5–8, encadeia em outros barris, deixa fogo curto
 function explode(x, y) {
   const p = S.player; delete S.barrels[key(x, y)];
-  log('O barril explode!', 'good'); sfx('crit'); shake(); clank = { r: loud(6), turn: S.turn + 1, t0: performance.now() };
+  log('O barril explode!', 'good'); sfx('crit'); shake(3); clank = { r: loud(6), turn: S.turn + 1, t0: performance.now() };
   for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) { const k = key(i, j); if (S.grid[k]) continue;
     S.stains[k] = 'f';
     if (terr(i, j) !== 'water') (S.fires ??= {})[k] = 2; // água não pega fogo, mas a explosão machuca igual
@@ -1799,9 +1832,23 @@ function take(l) { // pegar um item do chão: equipa se o slot está vago, senã
 
 // ---- suco: número de dano subindo, tremor, investida de quem ataca, manchas no chão e sons 8-bit ----
 let pops = [], lunges = [];
-function pop(x, y, text, cls = '') { const now = performance.now(); pops = pops.filter(p => now - p.t0 < 900); pops.push({ k: key(x, y), text, cls, t0: now }); }
+let fxLag = 0; // ms até o golpe chegar (projétil voando): número, flash, tremor e som esperam
+const lagged = (ms, fn) => { fxLag = ms; try { return fn(); } finally { fxLag = 0; } };
+function pop(x, y, text, cls = '') { const now = performance.now(); pops = pops.filter(p => now - p.t0 < 900); pops.push({ k: key(x, y), text, cls, t0: now + fxLag, ox: Math.round(Math.random() * 36 - 18) }); } // ox: cada número sai um pouco para o lado
+let fxs = []; // efeitos por quadrado: { k, t0, ms, c = classe do quadrado, kx/ky = recuo, h = st => html }
+function fx(x, y, o) { const now = performance.now(); fxs = fxs.filter(f => now - f.t0 < f.ms); fxs.push({ k: key(x, y), t0: now + fxLag, ms: 320, ...o }); }
+function hitFx(t, from, crit = false, sl = '') { // quem apanhou pisca branco e recua para longe de quem bateu; sl = risco do golpe
+  fx(t.x, t.y, { c: crit ? 'hit hc' : 'hit', kx: Math.sign(t.x - from.x), ky: Math.sign(t.y - from.y), h: sl && (st => `<i class="sl ${sl}" style="${st}"></i>`) }); }
+function proj(a, b, kind) { // projétil de a até b; devolve quanto demora (use com lagged para o golpe chegar junto)
+  const dx = b.x - a.x, dy = b.y - a.y, ms = Math.max(90, Math.round(45 * Math.hypot(dx, dy)));
+  fx(a.x, a.y, { ms, h: st => `<i class="pj ${kind}" style="--dx:${dx};--dy:${dy};--ang:${Math.round(Math.atan2(dy, dx) * 180 / Math.PI)}deg;--t:${ms}ms;${st}"></i>` });
+  return ms; }
+const drains = new WeakMap(); // barra de vida do inimigo: o pedaço perdido esvazia devagar
+function bleed(e, before) { const d = drains.get(e), now = performance.now(); drains.set(e, { w: d && now - d.t0 < 700 ? d.w : 100 * Math.max(0, before) / e.max, t0: now + fxLag }); }
+const ghost = e => { const d = drains.get(e); return d && performance.now() - d.t0 < 700 ? `<i class="gh" style="--w0:${d.w}%;${since(d.t0)}"></i>` : ''; };
+function hitstop(n) { setTimeout(() => { mapEl.classList.add('stop'); setTimeout(() => { mapEl.classList.remove('stop'); shake(n); }, 90); }, fxLag); } // crítico: congela, depois treme
 function lunge(from, to) { const now = performance.now(); lunges = lunges.filter(l => now - l.t0 < 250); lunges.push({ k: key(from.x, from.y), dx: to.x - from.x, dy: to.y - from.y, t0: now }); }
-function shake() { mapEl.classList.remove('shake'); void mapEl.offsetWidth; mapEl.classList.add('shake'); }
+function shake(n = 2) { const go = () => { mapEl.style.setProperty('--a', n); mapEl.classList.remove('shake'); void mapEl.offsetWidth; mapEl.classList.add('shake'); }; fxLag ? setTimeout(go, fxLag) : go(); }
 function stain(x, y, t) { (S.stains ??= {})[key(x, y)] = TYPES[t]?.undead ? 'd' : t === 'slime' ? 'g' : 'b'; } // sangue, gosma verde ou pó de osso
 let actx = null;
 // [onda, freq. inicial, freq. final, duração (s), volume]: um bipe com envelope, sem arquivo de som
@@ -1810,6 +1857,7 @@ const SFX = { hit: ['square', 220, 90, .09, .1], crit: ['square', 520, 110, .16,
   pick: ['triangle', 520, 880, .08, .08], unlock: ['square', 660, 1320, .25, .07], drink: ['sine', 300, 700, .25, .1] };
 function sfx(n) {
   if (S.mute || !SFX[n]) return;
+  if (fxLag) return void setTimeout(() => sfx(n), fxLag); // som do golpe quando o tiro chega
   try { actx ??= new AudioContext(); } catch { return; }
   const [type, f0, f1, dur, vol] = SFX[n], t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -1823,8 +1871,9 @@ function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: 
   // ladino completo: arma furtiva + roupa silenciosa (barulho 0) = +1 no multiplicador
   const sneak = surprise && w?.sneak && w.sneak + (noise() ? 0 : 1), mult = Math.min(e.boss ? 2 : 99, (sneak || (crit ? CRIT_MULT : 1)) + (surprise ? tal('shadow') : 0)); // chefe: surpresa no máximo ×2
   const dmg = Math.max(w ? 1 : 0, Math.round(rand(...(thrown ? w.atk.map(v => v + bonus('atkb')) : playerAtk())) * mult * boost) - (T.def || 0)); // armadura do inimigo · soco não passa da armadura
-  e.hp -= dmg; split(e, dmg);
-  pop(e.x, e.y, dmg, crit ? 'cr' : ''); stain(e.x, e.y, e.t); sfx(crit ? 'crit' : 'hit'); if (crit) shake();
+  bleed(e, e.hp); e.hp -= dmg; split(e, dmg);
+  pop(e.x, e.y, crit ? `${dmg}!` : dmg, crit ? 'cr' : ''); stain(e.x, e.y, e.t); sfx(crit ? 'crit' : 'hit');
+  hitFx(e, S.player, crit, thrown || w?.range ? 'pf' : w ? 'bd' : 'bl'); if (crit) hitstop(e.boss ? 3 : 2);
   if (Math.abs(e.x - S.player.x) + Math.abs(e.y - S.player.y) === 1) lunge(S.player, e);
   if (!thrown) wear('main'); // cada golpe gasta a arma
   if (!dmg) { log(`Seu soco não passa da armadura de ${T.name}.`, 'hit'); say('Ai, minha mão!', 'me', false); } else
@@ -1836,7 +1885,7 @@ function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: 
 }
 function kill(e) { const T = TYPES[e.t]; S.kills = (S.kills || 0) + 1; S.enemies = S.enemies.filter(o => o !== e); log(`${T.name} (nível ${foeLvl(e)}) morreu!`, 'good'); drop(e); sfx('die'); gainXp(Math.ceil(T.hp / 2), foeLvl(e)); }
 // magia: dano direto, ignora a DEF do inimigo
-function magic(e, dmg, c = 'mg') { e.hp -= dmg; split(e, dmg); pop(e.x, e.y, dmg, c); Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); if (e.hp <= 0) kill(e); }
+function magic(e, dmg, c = 'mg') { bleed(e, e.hp); e.hp -= dmg; split(e, dmg); pop(e.x, e.y, dmg, c); hitFx(e, S.player, false, c === 'cr' ? 'bl' : 'mg'); Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); if (e.hp <= 0) kill(e); }
 const line = n => { const p = S.player, [dx, dy] = p.dir, out = [];
   for (let i = 1, x = p.x, y = p.y; i <= n; i++) { x += dx; y += dy; if (S.grid[key(x, y)] || isMerchant(x, y)) break; out.push({ x, y, e: enemyAt(x, y), b: barrelAt(x, y) }); if (barrelAt(x, y)) break; }
   return out; };
@@ -1928,8 +1977,9 @@ function shootAt(e) { // tiro direto no alvo (arco, besta, varinha)
   const [w, ammo] = ranged();
   sfx('shoot');
   if (ammo && --ammo.n <= 0) { removeFromBag(ammo); log('Era sua última flecha.', 'hit'); }
+  lagged(proj(S.player, e, w.bolt ? 'mg' : ITEMS[ammo.id]?.ammo === 'fire' ? 'fi' : 'ar'), () => {
   if (w.bolt) { log(`Raio da varinha em ${TYPES[e.t].name}!`, 'good'); wear('main'); magic(e, rand(...w.bolt) + mpow()); }
-  else { if (Math.random() < STUCK) (e.stuck ??= {})[ammo.id] = (e.stuck[ammo.id] || 0) + 1; strike(e, w); arrowFx(e, ammo.id); wear('main'); }
+  else { if (Math.random() < STUCK) (e.stuck ??= {})[ammo.id] = (e.stuck[ammo.id] || 0) + 1; strike(e, w); arrowFx(e, ammo.id); wear('main'); } });
   afterAttack();
 }
 const STUCK = 0.1; // chance de a munição que acertou ficar no corpo (errou: perde)
@@ -1947,11 +1997,12 @@ function shoot(dx, dy) {
     if (S.grid[key(x, y)] || isMerchant(x, y)) break;
     if (barrelAt(x, y)) { log('O tiro crava no barril.'); return afterAttack(); } // barril só explode com habilidade de dano
     const e = enemyAt(x, y);
-    if (e && w.bolt) { log(`Raio da varinha em ${TYPES[e.t].name}!`, 'good'); wear('main'); magic(e, rand(...w.bolt) + mpow()); return afterAttack(); }
+    if (e && w.bolt) { log(`Raio da varinha em ${TYPES[e.t].name}!`, 'good'); wear('main'); lagged(proj(S.player, e, 'mg'), () => magic(e, rand(...w.bolt) + mpow())); return afterAttack(); }
     if (e) { // flecha ou faca que acerta às vezes fica cravada: volta no corpo quando ele morre
       if (Math.random() < STUCK) (e.stuck ??= {})[ammo.id] = (e.stuck[ammo.id] || 0) + 1;
-      strike(e, w, knife); arrowFx(e, ammo?.id); return afterAttack(); }
+      lagged(proj(S.player, e, knife ? 'kn' : 'ar'), () => { strike(e, w, knife); arrowFx(e, ammo?.id); }); return afterAttack(); }
   }
+  proj(S.player, { x, y }, w.bolt ? 'mg' : knife ? 'kn' : 'ar'); // errou: o tiro voa até onde parou
   log(w.bolt ? 'O raio se apaga no ar.' : knife ? 'A faca não acerta nada.' : 'A flecha não acerta nada.');
   if (!knife) wear('main');
   afterAttack();
@@ -1974,7 +2025,7 @@ function say(text, who = 'me', draw = true) {
 }
 const TALK_CHANCE = 0.5; // inimigo nem sempre fala
 const maybeSay = (lines, e) => { if (Math.random() >= TALK_CHANCE) return ''; const l = pick(lines); say(l, e, false); return l; };
-const since = t0 => `animation-delay:-${Math.round(performance.now() - t0)}ms`; // animação segue de onde parou
+const since = t0 => `animation-delay:${Math.round(t0 - performance.now())}ms`; // animação segue de onde parou (t0 no futuro: espera o golpe chegar)
 let clank = null; // último passo barulhento: { r = alcance, turn, t0 }
 let coin = null; // último ouro pego: { amt, t0 } → "+N" subindo ao lado da Ilda
 function gainGold(n) { S.gold += n; sfx('coin'); coin = { amt: n, t0: performance.now() }; log(`+${n} de ouro.`, 'good'); }
@@ -2159,7 +2210,7 @@ function throwKnife(e) { // gasta a ação do turno e 1 faca; às vezes a faca f
   const [w, k] = kw; p.dir = faceTo(p, e); armed = null; sfx('shoot');
   if (--k.n <= 0) { removeFromBag(k); log('Era sua última faca de arremesso.', 'hit'); }
   if (Math.random() < STUCK) (e.stuck ??= {}).knives = (e.stuck.knives || 0) + 1;
-  strike(e, w, true); afterAttack(); return true;
+  lagged(proj(p, e, 'kn'), () => strike(e, w, true)); afterAttack(); return true;
 }
 function armAtk() { // Atacar: acende os inimigos ao alcance; clique num deles. De novo cancela
   if (S.over || busy) return;
@@ -2222,21 +2273,23 @@ function useSkill(i, tgt) { // habilidade ativa do slot i (0–3); magia: tgt = 
     if (!around.length && !kegs.length) return say('Ninguém colado em mim.');
     log('Golpe giratório!', 'good'); around.forEach(e => strike(e)); kegs.forEach(boomAt); shake();
   } else if (id === 'bolt') {
-    const t = spellTarget(tgt); if (!t) return say('Ninguém ao alcance.'); p.dir = faceTo(p, t);
-    if (boomAt(t)) log('Raio arcano no barril!', 'good'); else if (t.e) { log(`Raio arcano em ${TYPES[t.e.t].name}!`, 'good'); magic(t.e, rand(3, 6) + mpow()); }
-    else { hurtMember(t.a, rand(3, 6) + mpow(), 'O raio arcano'); settle(S.party[S.cur], 'um raio arcano'); } sfx('shoot');
+    const t = spellTarget(tgt); if (!t) return say('Ninguém ao alcance.'); p.dir = faceTo(p, t); sfx('shoot');
+    lagged(proj(p, t, 'mg'), () => { if (boomAt(t)) log('Raio arcano no barril!', 'good'); else if (t.e) { log(`Raio arcano em ${TYPES[t.e.t].name}!`, 'good'); magic(t.e, rand(3, 6) + mpow()); }
+    else { hurtMember(t.a, rand(3, 6) + mpow(), 'O raio arcano'); settle(S.party[S.cur], 'um raio arcano'); } });
   } else if (id === 'fire') {
     const hit = tgt && inSpell(tgt) ? tgt : spellTarget(); if (!hit) return say('Escolha onde lançar.'); p.dir = faceTo(p, hit);
-    log('Bola de fogo!', 'good'); sfx('crit'); shake(); clank = { r: loud(5), turn: S.turn + 1, t0: performance.now() };
+    log('Bola de fogo!', 'good'); clank = { r: loud(5), turn: S.turn + 1, t0: performance.now() };
     const me = S.party[S.cur], blast = fireBlast(hit), allies = [];
+    const ok = lagged(proj(p, hit, 'fi'), () => { sfx('crit'); shake(3);
     for (const k of blast) { const { x, y } = at(k); (S.stains ??= {})[k] = 'f'; const e = enemyAt(x, y); if (e) magic(e, rand(3, 5) + mpow(), 'cr'); if (S.combat && barrelAt(x, y)) explode(x, y);
       S.party.forEach((_, i) => { const q = mem(i).player; if (q.x === x && q.y === y && !S.god) allies.push(i); }); }
     for (const i of allies) hurtMember(i, rand(3, 5) + mpow(), 'O fogo'); // fogo amigo: pega a equipe também
-    if (!settle(me, 'a bola de fogo')) return render(); // a própria maga caiu: a vez segue com quem sobrou
+    return settle(me, 'a bola de fogo'); });
+    if (!ok) return render(); // a própria maga caiu: a vez segue com quem sobrou
   } else if (id === 'ice') {
     const t = spellTarget(tgt); if (!t) return say('Ninguém ao alcance.'); p.dir = faceTo(p, t);
-    log('Lança de gelo!', 'good'); sfx('shoot'); if (boomAt(t)) {} else if (t.e) { t.e.frozen = 2; magic(t.e, rand(2, 4) + mpow(), 'ic'); }
-    else { hurtMember(t.a, rand(2, 4) + mpow(), 'A lança de gelo'); settle(S.party[S.cur], 'uma lança de gelo'); }
+    log('Lança de gelo!', 'good'); sfx('shoot'); lagged(proj(p, t, 'ic'), () => { if (boomAt(t)) {} else if (t.e) { t.e.frozen = 2; magic(t.e, rand(2, 4) + mpow(), 'ic'); }
+    else { hurtMember(t.a, rand(2, 4) + mpow(), 'A lança de gelo'); settle(S.party[S.cur], 'uma lança de gelo'); } });
   }
   (S.cd ??= {})[id] = Math.max(1, TALENTS[id].act - bonus('cdr')) + 1; endTurn(); // +1: o próprio turno já desconta
 }
@@ -2459,7 +2512,7 @@ function throwItem(b, hit) { // sem alvo: arma a mira; com alvo: arremessa lá (
   const blast = tossArea(hit), allies = [];
   const area = fn => blast.forEach(k => { const { x, y } = at(k); fn(x, y); S.party.forEach((_, i) => { const q = mem(i).player; if (q.x === x && q.y === y && i !== S.cur) allies.push(i); }); });
   if (b.id === 'bomb') {
-    log('BUM! A bomba explode.', 'good'); sfx('crit'); shake(); clank = { r: loud(7), turn: S.turn + 1, t0: performance.now() };
+    log('BUM! A bomba explode.', 'good'); sfx('crit'); shake(3); clank = { r: loud(7), turn: S.turn + 1, t0: performance.now() };
     area((x, y) => { S.stains[key(x, y)] = 'f'; if (barrelAt(x, y)) explode(x, y); const e = enemyAt(x, y); if (e) magic(e, rand(4, 7), 'cr');
       if (x === p.x && y === p.y && !S.god) { const d = rand(2, 4); p.hp -= d; pop(x, y, `-${d}`, 'me'); log(`A explosão te pega (-${d}).`, 'hit'); } });
     allies.forEach(i => hurtMember(i, rand(2, 4), 'A explosão')); // pega colega também
@@ -2548,7 +2601,8 @@ function enemyTurn(e) {
     let dmg = Math.max(1, rand(...atk) + bonusAtk + (e.elite ? 2 : 0) - defense());
     if (S.guard) dmg = Math.max(1, Math.ceil(dmg / 2)); // defendendo: metade
     if (!S.god) p.hp -= dmg;
-    pop(p.x, p.y, `-${dmg}`, 'me'); stain(p.x, p.y, 'me'); sfx('hurt'); if (dmg >= 4) shake();
+    pop(p.x, p.y, `-${dmg}`, 'me'); stain(p.x, p.y, 'me'); sfx('hurt'); hitFx(p, e, false, shot ? 'pf' : 'cl');
+    if (dmg >= p.max / 4) shake(3); else if (dmg >= 4) shake(2); // tremor do tamanho do estrago
     if (Math.abs(e.x - p.x) + Math.abs(e.y - p.y) === 1) lunge(e, p);
     wear('off');
     const armor = ['head', 'torso', 'legs', 'feet'].filter(s => S.eq[s]?.dur > 0); // peça quebrada não gasta mais
@@ -2566,7 +2620,7 @@ function enemyTurn(e) {
     if (away()) return; }
   if (T.healer) { if (heal(e)) return; if (d <= 3 && away()) return; if (d > 1 && d <= 5) return; }
   let ogre;
-  if (T.range && see && d !== 1 && clearShot(e, p, T.range)) { hit(T.ratk, 'atira uma flecha em você', true); if (S.over) return; }
+  if (T.range && see && d !== 1 && clearShot(e, p, T.range)) { lagged(proj(e, p, 'ar'), () => hit(T.ratk, 'atira uma flecha em você', true)); if (S.over) return; }
   else if (T.range && see && d !== 1 && (ogre = inTheWay(e, p, T.range))?.t === 'ogre' && Math.random() < 0.5) { // atira mesmo assim e acerta o ogro
     const dmg = rand(...T.ratk); ogre.hp -= dmg; pop(ogre.x, ogre.y, dmg, 'cr'); e.dir = faceTo(e, p);
     Object.assign(ogre, { mad: e.id ??= ++S.uid, madT: 12, dir: faceTo(ogre, e) }); say('QUEM JOGOU?!', ogre, false);
@@ -2646,7 +2700,7 @@ function madTurn(e, T) { // ogro furioso persegue e esmaga quem o acertou; esque
   const t = S.enemies.find(o => o.id === e.mad);
   if (!t || --e.madT <= 0) { e.mad = null; return false; }
   if (Math.abs(t.x - e.x) + Math.abs(t.y - e.y) === 1) {
-    const dmg = rand(...T.atk); t.hp -= dmg; e.dir = faceTo(e, t); pop(t.x, t.y, dmg, 'cr'); lunge(e, t);
+    const dmg = rand(...T.atk); bleed(t, t.hp); t.hp -= dmg; e.dir = faceTo(e, t); pop(t.x, t.y, dmg, 'cr'); lunge(e, t); hitFx(t, e, false, 'bl');
     log(`O Ogro esmaga ${TYPES[t.t].name} (-${dmg})!`, 'good');
     if (t.hp <= 0) { S.enemies = S.enemies.filter(o => o !== t); drop(t); sfx('die'); log(`${TYPES[t.t].name} virou pasta.`, 'good'); e.mad = null; }
     return true;
@@ -2824,16 +2878,17 @@ function render() {
     const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ' lt' : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '');
     const dd = Math.hypot(dx, dy), fade = vis && !S.lit[k] && !S.dev && dd > NEAR ? (dd > view - 1.2 ? ' fd2' : dd > view - 2.6 ? ' fd1' : '') : ''; // borda da visão escurece
     const lg = lunges.find(l => l.k === k && performance.now() - l.t0 < 250);
+    const fl = fxs.filter(f => f.k === k && performance.now() - f.t0 < f.ms), fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
     let inner = known && S.torches?.some(t => t.on && t.k === k) ? '<i class="flame"></i>' : '';
     if (!dx && !dy) { const [src, flip] = S.over ? [HERO.img, 'dead'] : facing(HERO, p.dir);
-      inner = `<span class="hero"><img src="${src}" alt="Ilda" class="${flip}"><span class="fc me ${DN[p.dir]}"></span></span>`
+      inner = `<span class="hero"><img src="${src}" alt="Ilda" class="${flip}${!S.over && p.hp <= p.max * 0.3 ? ' lowhp' : ''}"><span class="fc me ${DN[p.dir]}"></span></span>`
             + (act && !S.over && !panel ? `<span class="ehint"><kbd>E</kbd> ${actName}</span>` : '') // dica acima da Ilda: o que o E faz aqui
             + bubble(talk.has(S.party[S.cur]) ? S.party[S.cur] : 'me', x - x0) + (coin && performance.now() - coin.t0 < 1400 ? `<span class="gain" style="${since(coin.t0)}">+${coin.amt}${`<img src="${COIN}" alt="">`}</span>` : '') + (S.dev && clank?.turn === S.turn ? `<span class="noise" style="--r:${clank.r};${since(clank.t0)}"></span><span class="clank" style="${since(clank.t0)}">${clank.r >= 4 ? 'CLANK!' : 'clink'}</span>` : ''); }
     else if (allyAt(x, y) >= 0) { const ai = allyAt(x, y), m = mem(ai), [src, flip] = facing({ imgs: looks[ai] }, m.player.dir);
-      inner = `<img src="${src}" alt="${m.name}" title="${m.name}, ${CLASSES[m.cls || 'vigia'].name} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}"><span class="fc ${DN[m.player.dir]}"></span>${bubble(S.party[ai], x - x0)}<b class="hb"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>`; }
+      inner = `<img src="${src}" alt="${m.name}" title="${m.name}, ${CLASSES[m.cls || 'vigia'].name} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}${m.player.hp <= m.player.max * 0.3 ? ' lowhp' : ''}"><span class="fc ${DN[m.player.dir]}"></span>${bubble(S.party[ai], x - x0)}<b class="hb${m.player.hp <= m.player.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>`; }
     else if (e) { const T = TYPES[e.t], [src, flip] = facing(T, e.dir);
       inner = `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · nível ${foeLvl(e)} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.poison ? ' pz' : ''}">`
-            + `<span class="fc ${DN[e.dir]}"></span><u class="lv ${lvTier(e)}">${foeLvl(e)}</u>${e.sleep ? '<em class="zz">z</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn ? '<em class="hq">?</em>' : ''}<b><i style="width:${100 * e.hp / e.max}%"></i></b>${bubble(e, x - x0)}`; }
+            + `<span class="fc ${DN[e.dir]}"></span><u class="lv ${lvTier(e)}">${foeLvl(e)}</u>${e.sleep ? '<em class="zz">z</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn ? '<em class="hq">?</em>' : ''}<b>${ghost(e)}<i style="width:${100 * Math.max(0, e.hp) / e.max}%"></i></b>${bubble(e, x - x0)}`; }
     else if (known && isMerchant(x, y)) inner = S.merchant.smith ? `<img src="${DWARF.img}" alt="Ferreiro anão" title="Brom, o ferreiro anão: esbarre para negociar e consertar">` : `<img src="${MERCHANT.img}" alt="Mercador" title="Mercador: esbarre para negociar">`;
     else if (k === S.stairs && known && !bossAlive()) inner = `<img src="${STAIRS}" alt="Escada">`;
     else if (door && known) inner = `<img src="${door === 'open' ? DOOR_OPEN : door === 'locked' ? DOOR_LOCK : DOOR}" alt="${door === 'open' ? 'Porta aberta' : door === 'locked' ? 'Porta trancada' : 'Porta'}">`;
@@ -2847,13 +2902,15 @@ function render() {
     const data = (adj ? ` data-d="${dx},${dy}"` : '') + (e && f && !adj ? ' data-s="1"' : '') + (shot && f?.[2] === shot.range ? ` data-n="${shot.range}"` : '');
     if (tr === 'grass' || tr === 'web') inner += `<i class="tr ${tr}${tr === 'grass' ? ' g' + (x * 7 + y * 13) % 3 : ''}"></i>`;
     if (known && S.fires?.[k]) inner += '<i class="burn"></i>';
-    inner += pops.filter(q => q.k === k && performance.now() - q.t0 < 900).map(q => `<span class="pop ${q.cls}" style="${since(q.t0)}">${q.text}</span>`).join('');
+    inner += pops.filter(q => q.k === k && performance.now() - q.t0 < 900).map(q => `<span class="pop ${q.cls}" style="--ox:${q.ox}%;${since(q.t0)}">${q.text}</span>`).join('');
+    inner += fl.map(f => f.h ? f.h(since(f.t0)) : '').join('');
     if (e && vis) foes.push(e);
     const lab = k === hk && (dx || dy) && !auto && !S.over && S.combat ? (hf ? (mage ? mageLabel() : 'Atacar') : known && S.loot.some(l => l.it && l.x === x && l.y === y) ? 'Saquear' : '') : ''; // o que o clique faz ali
     if (lab) inner += `<i class="ptgt${hf ? ' atk' : ''}${pathSet.size || hAdj || hitNow ? '' : ' no'}"></i><span class="ehint ptag">${lab}</span>`;
     else if (pathSet.has(k)) inner += k === hoverK ? '<i class="ptgt"></i>' : '<i class="pdot"></i>';
     else if (k === hoverK && S.combat && !pathSet.size && !hAdj) inner += '<i class="ptgt no"></i>';
-    html += `<div class="${cls}${fade}${lg ? ' lg' : ''}"${data}${known && (!S.grid[k] || S.dev) && !adj ? ` data-k="${k}"` : ''}${lg ? ` style="--lx:${lg.dx};--ly:${lg.dy};${since(lg.t0)}"` : ''}>${inner}</div>`;
+    const sty = (lg ? `--lx:${lg.dx};--ly:${lg.dy};${since(lg.t0)};` : '') + (fc ? `--kx:${fc.kx};--ky:${fc.ky};--d:${Math.round(fc.t0 - performance.now())}ms` : '');
+    html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}>${inner}</div>`;
   }
   mapEl.innerHTML = html; render.cell = cell; glide(); renderQueue();
   seenFoes = foes; drawMini();
@@ -3404,7 +3461,7 @@ function statuses(i) {
 function renderQueue() { // combate: quem age agora, os próximos e a rodada seguinte · explorando: a equipe (clique troca o líder)
   const looks = render.looks || [], face = i => (i === S.cur ? HERO.imgs : looks[i])?.f; // retrato do rosto, nas cores do sprite
   const hp = (a, b) => `<i><b style="width:${100 * Math.max(0, a) / b}%"></b></i>`;
-  const one = (i, cls = '') => { const m = mem(i), sts = statuses(i); return `<button type="button" class="${cls}" data-qm="${i}"${!S.combat && S.party.length > 1 ? ' draggable="true"' : ''} title="${m.name}, ${CLASSES[m.cls || 'vigia'].name}"><span>${m.name} <span class="nv">Nv ${m.lvl || 1}</span>${hp(m.player.hp, m.player.max)}<span class="hpn">${Math.max(0, m.player.hp)}/${m.player.max} HP</span>${sts.length ? `<span class="sts">${sts.map(([ic, c, t]) => `<em class="${c}" title="${t}">${ic}</em>`).join('')}</span>` : ''}</span><img src="${face(i)}" alt=""></button>`; };
+  const one = (i, cls = '') => { const m = mem(i), sts = statuses(i); return `<button type="button" class="${cls}${m.player.hp <= m.player.max * 0.3 ? ' low' : ''}" data-qm="${i}"${!S.combat && S.party.length > 1 ? ' draggable="true"' : ''} title="${m.name}, ${CLASSES[m.cls || 'vigia'].name}"><span>${m.name} <span class="nv">Nv ${m.lvl || 1}</span>${hp(m.player.hp, m.player.max)}<span class="hpn">${Math.max(0, m.player.hp)}/${m.player.max} HP</span>${sts.length ? `<span class="sts">${sts.map(([ic, c, t]) => `<em class="${c}" title="${t}">${ic}</em>`).join('')}</span>` : ''}</span><img src="${face(i)}" alt=""></button>`; };
   const foe = (e, cls = '') => `<button type="button" class="foe ${cls}" data-qe="${S.enemies.indexOf(e)}" title="${TYPES[e.t].name}"><span>${e.elite || TYPES[e.t].name} <span class="nv ${lvTier(e)}">Nv ${foeLvl(e)}</span>${hp(e.hp, e.max)}</span><img src="${TYPES[e.t].img}" alt=""></button>`;
   let h = '';
   if (panel === 'inv') h = S.party.length > 1 ? '<span class="lbl">Inventário de</span>' + S.party.map((_, i) => one(i, i === S.cur ? 'now' : S.combat ? 'later' : '')).join('') : ''; // inventário: escolhe de quem
