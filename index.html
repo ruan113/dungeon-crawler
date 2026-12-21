@@ -1186,8 +1186,8 @@ const CLASSES = {
              kit: () => ({ main: make('sword'), off: make('torch') }), bag: () => [make('potion'), { ...make('knives'), n: 3 }, make('torch')] },
   ladina:  { name: 'Ladina', ic: '🗡', hp: 16, dodge: 15, mv: 4, desc: 'Furtiva. Adaga, gibão de couro, 5 facas e uma tocha. Já começa com Lâmina na sombra. A adaga envenena (efeito da arma). Leva uma bomba de fumaça: arraste para a barra (1–4) para arremessar.',
              kit: () => ({ main: { ...make('dagger'), ax: ['venom'] }, torso: make('vest'), off: make('torch') }), bag: () => [make('potion'), make('knives'), make('torch'), make('smokeb')], talents: { shadow: 1 } },
-  mistica: { name: 'Mística', ic: '✨', hp: 15, dodge: 10, mv: 4, desc: 'Maga. Pouca vida, varinha (raio sem munição) e tocha. Começa com Raio arcano (slot 1, ignora armadura) e Bola de fogo (slot 2, área: pega aliado também). Grimório na outra mão aumenta as magias. Talentos: Lança de gelo.',
-             kit: () => ({ main: make('wand'), off: make('torch') }), bag: () => [make('potion'), make('potion'), make('torch')], talents: { bolt: 1, fire: 1 } },
+  mistica: { name: 'Mística', ic: '✨', hp: 15, dodge: 10, mv: 4, desc: 'Maga. Pouca vida, varinha (raio sem munição) e tocha. Começa com Raio arcano (slot 1, ignora armadura). Grimório na outra mão aumenta as magias. Talentos: Bola de fogo (área: pega aliado também) e Lança de gelo.',
+             kit: () => ({ main: make('wand'), off: make('torch') }), bag: () => [make('potion'), make('potion'), make('torch')], talents: { bolt: 1 } },
 };
 const tal = id => S.talents?.[id] || 0;
 const heroCls = () => S.cls || 'vigia';
