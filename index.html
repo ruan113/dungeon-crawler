@@ -166,6 +166,21 @@
   .talc kbd { position: absolute; left: 6px; top: 6px; }
   .talc .ti { font-size: 30px; } .talc strong { font: 600 16px/1.2 'Pixelify Sans', monospace; color: var(--torch); } .talc em { color: var(--dim); font-size: 12px; }
   .teams { display: grid; gap: 10px; margin-top: 12px; }
+  .team .tdesc { margin: 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
+  /* mercenário: retrato, fala com opções e ficha ao lado */
+  #merc { width: min(780px, 96vw); }
+  .mrc { display: grid; grid-template-columns: 120px 1fr 230px; gap: 14px; align-items: start; }
+  #mrcimg { width: 120px; height: 120px; image-rendering: pixelated; border-radius: 8px; border: 2px solid #7a5a2a; background: radial-gradient(circle, #3d2817, #15100c 70%); }
+  .mrctalk h2 { margin: 0 0 6px; } .mrctalk h2 small { font: 500 13px Inter, sans-serif; color: var(--dim); }
+  #mrcsay { margin: 0 0 14px; font-size: 15px; line-height: 1.55; font-style: italic; }
+  .mrcopts { display: grid; gap: 6px; } .mrcopts button { display: flex; gap: 8px; align-items: center; text-align: left; } .mrcopts button:disabled { opacity: .5; }
+  .mrcopts kbd { font: 700 11px/1 Inter, sans-serif; padding: 2px 5px; border-radius: 3px; background: var(--torch); color: #000; }
+  .mrcsheet { padding: 10px; font-size: 13px; background: #0b080688; border: 1px solid #5a4632; border-radius: 8px; }
+  .mrcsheet h4 { margin: 8px 0 4px; font: 600 11px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--torch); } .mrcsheet h4:first-child { margin-top: 0; }
+  .mrcsheet dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; } .mrcsheet dt { color: var(--dim); } .mrcsheet dd { margin: 0; text-align: right; font-weight: 600; }
+  .mrcsheet ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; } .mrcsheet li em { color: var(--dim); font-style: normal; }
+  @media (max-width: 680px) { .mrc { grid-template-columns: 80px 1fr; } #mrcimg { width: 80px; height: 80px; } .mrcsheet { grid-column: 1 / -1; } }
+  .c img.sit { translate: 0 10%; scale: 1 .86; } /* sentado na fogueira */
   .team { position: relative; display: grid; gap: 8px; padding: 12px 12px 12px 34px; text-align: left; background: radial-gradient(circle at 20% 20%, #3a2c1e, #15100c);
           border: 2px solid #7a5a2a; border-radius: 8px; color: var(--ink); font-size: 13px; }
   .team:hover, .team:focus-visible, .team.on { border-color: var(--torch); box-shadow: 0 0 16px #ffb34755; }
@@ -587,11 +602,16 @@
 <div id="tip" role="tooltip" hidden></div>
 
 <dialog id="classes" aria-labelledby="clst">
-  <h2 id="clst">Quem desce desta vez?</h2><p class="keys">Escolha a equipe: clique ou aperte o número. Dê nome a cada um. Enter desce.</p>
+  <h2 id="clst">Quem desce desta vez?</h2><p class="keys">Escolha a classe (clique ou 1–3) e dê um nome. Companheiros você contrata pelo caminho, nas fogueiras. Enter desce.</p>
   <div id="clsopts" class="teams"></div>
   <div id="clspick" class="crew"></div><button id="clsgo" type="button" class="mb" disabled>Descer (Enter)</button>
   <label class="daily"><input type="checkbox" id="daily"> Masmorra do dia: mesmo mapa para todo mundo hoje</label>
   <p id="clsrec" class="keys"></p>
+</dialog>
+<dialog id="merc" aria-labelledby="mrct">
+  <div class="mrc"><img id="mrcimg" alt="">
+    <div class="mrctalk"><h2 id="mrct"></h2><p id="mrcsay"></p><div id="mrcopts" class="mrcopts"></div></div>
+    <aside id="mrcsheet" class="mrcsheet" aria-label="Ficha do mercenário"></aside></div>
 </dialog>
 <dialog id="pass" aria-labelledby="passt" style="width: min(380px, 94vw)">
   <h2 id="passt">Passar a vez?</h2><p id="passmsg"></p>
@@ -637,7 +657,7 @@ const DARK_SIGHT = 3, PCONE = 0.1, NEAR = 2.3, LIT_RANGE = 14, TORCH_R = 3, ESIG
 const SAFE_START = 12; // raio sem inimigo em volta da entrada de cada nível
 const ESIGHT = 6, CHASE = 14, CONE = 0.5; // visão do inimigo, distância máx. de perseguição, cos(60°) = cone de 120°
 const $ = id => document.getElementById(id);
-const viewEl = $('view'), feedEl = $('feed'), mapEl = $('map'), logEl = $('log'), shopEl = $('shop'), bagEl = $('bag'), talEl = $('talents'), clsEl = $('classes');
+const viewEl = $('view'), feedEl = $('feed'), mapEl = $('map'), logEl = $('log'), shopEl = $('shop'), bagEl = $('bag'), talEl = $('talents'), clsEl = $('classes'), mercEl = $('merc');
 
 // ---- pixel art: cada letra é uma cor ----
 const PAL = { h: '#2f5d62', s: '#f1c27d', e: '#111', c: '#3b7a78', w: '#cfd8dc', l: '#8a8a8a', L: '#ffcc33', b: '#3a2a1a',
@@ -1176,9 +1196,7 @@ const turnDone = () => !(S.mv > 0) && !(S.atkN > 0); // andou tudo e já atacou/
 // ---- equipe: 1 a 4. Quem age agora mora nos campos de S (o jogo todo lê S.player, S.eq...); os outros ficam guardados em S.party ----
 const MEMBER = ['name', 'player', 'eq', 'bag', 'pack', 'cls', 'talents', 'skills', 'cd', 'lvl', 'xp', 'pick', 'offer', 'webbed', 'dark', 'warn', 'quickN', 'venom', 'ammo', 'mv', 'done', 'atkN', 'guard', 'poisonT', 'burnT', 'dotBy', 'face'];
 const NAMES = ['Ilda', 'Bento', 'Cora', 'Davi'];
-const TEAMS = [ // equipes prontas da tela inicial (a primeira classe lidera)
-  { name: 'Companhia da Tocha', members: ['vigia', 'vigia', 'ladina', 'mistica'] },
-];
+const TEAMS = () => Object.keys(CLASSES).map(id => ({ name: CLASSES[id].name, members: [id] })); // tela inicial: desce sozinho; o resto da equipe se contrata nas fogueiras
 const mem = i => i === S.cur ? S : S.party[i]; // membro i (o ativo é o próprio S)
 function load(i) { const m = S.party[i]; MEMBER.forEach(f => S[f] = m[f]); S.bag ??= []; if (S.skills) S.skills = S.skills.map(id => id && (TALENTS[id] || isIt(id)) ? id : undefined); S.cur = i; }
 const isIt = id => typeof id === 'string' && id.startsWith('it:'); // atalho de item na barra: 'it:<id>' (usa da própria mochila)
@@ -1209,7 +1227,7 @@ function follow(prev) { // explorando: a equipe vem atrás, cada um no rastro de
     if (t.x !== q.x || t.y !== q.y) q.dir = [Math.sign(t.x - q.x), Math.abs(t.x - q.x) ? 0 : Math.sign(t.y - q.y)]; q.x = t.x; q.y = t.y; });
 }
 function spread() { // começo do combate: quem está empilhado vai para o quadrado livre mais perto
-  const taken = new Set(), open = c => !S.grid[c] && !S.barrels?.[c] && S.camp !== c && !enemyAt(c % W, Math.floor(c / W)) && !isMerchant(c % W, Math.floor(c / W));
+  const taken = new Set(), open = c => !S.grid[c] && !S.barrels?.[c] && S.camp !== c && !enemyAt(c % W, Math.floor(c / W)) && !npcAt(c % W, Math.floor(c / W));
   S.party.forEach((_, i) => { const q = mem(i).player; let k = key(q.x, q.y);
     if (taken.has(k)) { const seen = new Set([k]), qu = [k];
       while (qu.length) { const c = qu.shift(); if (open(c) && !taken.has(c)) { k = c; break; }
@@ -1405,22 +1423,34 @@ function chestLoot(kind, D) { // madeira 1–3 coisas, mais lixo que tesouro · 
           { id: 'gold', amt: rand(5, 12) + 3 * D * (kind === 'iron' ? 2 : 1) }];
 }
 function addChest(k, kind, D, extra = {}) { S.chests.push({ ...at(k), kind, ...extra }); chestLoot(kind, D).forEach(it => S.loot.push({ ...at(k), it })); }
-function fillRooms(plains, { D, pool, scale, biome, merchant, px, py }) {
+const MERC_NAMES = ['Rufo', 'Lia', 'Tomé', 'Brisa', 'Galo', 'Nina', 'Otto', 'Iara', 'Caio', 'Maura', 'Zeca', 'Edna'];
+function makeMerc(D, pos, fire) { // mercenário sentado na fogueira: classe e nível sorteados, com os talentos de quem já chegou nesse nível
+  const cls = pick(Object.keys(CLASSES)), c = CLASSES[cls], lvl = Math.max(1, D + rand(-1, 1)), talents = { ...(c.talents || {}) }, skills = Object.keys(talents).filter(k => TALENTS[k].act);
+  for (let i = 1; i < lvl; i++) { const id = Object.keys(TALENTS).filter(id => { const t = TALENTS[id]; return !t.start && (!t.cls || t.cls === cls) && (t.stack || !talents[id]) && (!t.act || skills.length < 4); }).shuffled()[0];
+    if (!id) break; talents[id] = (talents[id] || 0) + 1; if (TALENTS[id].act && !skills.includes(id)) skills.push(id); }
+  const taken = [S.name, ...S.party.map(m => m.name)];
+  return { ...pos, dir: faceTo(pos, at(fire)), cls, lvl, talents, skills, name: pick(MERC_NAMES.filter(n => !taken.includes(n))), face: { s: rand(0, SKINS.length - 1), h: rand(0, HAIRS.length - 1) },
+    price: 15 * lvl + rand(0, 10), eq: { neck: null, head: null, main: null, torso: null, off: null, legs: null, ring1: null, feet: null, ring2: null, ...c.kit() } };
+}
+function fillRooms(plains, { D, pool, scale, biome, merchant, merc, px, py }) {
   const inRoom = new Set(plains.flatMap(r => r.room));
   S.enemies = S.enemies.filter(e => !inRoom.has(key(e.x, e.y))); S.loot = S.loot.filter(l => !inRoom.has(key(l.x, l.y)) || S.chests.some(c => c.x === l.x && c.y === l.y));
   const foe = (t, k, o = {}) => { const hp = Math.round(TYPES[t].hp * scale * (o.elite ? 2 : 1)); S.enemies.push({ t, hp, max: hp, ...at(k), dir: pick(DIRS), alert: false, lost: 0, sleep: true, ...o }); };
   const foes = pool.filter(t => t !== 'rat' && t !== 'shaman');
   const mid = room => { const cx = room.reduce((a, k) => a + k % W, 0) / room.length, cy = room.reduce((a, k) => a + Math.floor(k / W), 0) / room.length;
     return room.reduce((b, k) => Math.hypot(k % W - cx, Math.floor(k / W) - cy) < Math.hypot(b % W - cx, Math.floor(b / W) - cy) ? k : b); };
-  let camp = !!merchant;
+  let camp = !!merchant || merc; // acampamento: fogueira com mercador e/ou mercenário
   for (const { room } of plains) {
     const c = mid(room), cells = room.filter(k => k !== c && !S.chests.some(ch => key(ch.x, ch.y) === k)).shuffled(), next = () => cells.pop() ?? c;
     let type = camp ? 'camp' : wpick({ empty: 22, treasure: 20, group: 18, elite: 12, shrine: 8, trap: 6, armory: 9, ...(biome === 'tomb' ? { crypt: 14 } : {}) });
-    if (type === 'camp') { // acampamento: fogueira e mercador sem tampar a passagem; sala estreita demais fica para a próxima
+    if (type === 'camp') { // acampamento: fogueira, mercador e/ou mercenário sem tampar a passagem; sala estreita demais fica para a próxima
       const d2 = k => Math.hypot(k % W - c % W, Math.floor(k / W) - Math.floor(c / W)), ok = (k, f) => room.includes(k) && k !== S.stairs && !cuts(k, q => solidAt(q) || q === f);
       // mercador no centro da sala (até 1,5 do meio), fogueira colada nele; sem centro livre a sala não serve
       const m = [...room].sort((a, b) => d2(a) - d2(b)).find(k => d2(k) <= 1.5 && ok(k) && [1, -1, W, -W].some(d => ok(k + d, k))), f = m == null ? null : [1, -1, W, -W].map(d => m + d).find(k => ok(k, m));
-      if (f != null) { camp = false; S.camp = f; room.forEach(k => S.safe[k] = 1); Object.assign(merchant, at(m)); continue; }
+      if (f != null) { camp = false; S.camp = f; room.forEach(k => S.safe[k] = 1); if (merchant) Object.assign(merchant, at(m));
+        if (merc) { const df = k => Math.hypot(k % W - f % W, Math.floor(k / W) - Math.floor(f / W)), spot = merchant ? room.filter(k => k !== m && k !== f && ok(k, f) && ok(k, m)).sort((a, b) => df(a) - df(b))[0] : m; // com mercador: ao lado do fogo
+          if (spot != null) S.merc = makeMerc(D, at(spot), f); }
+        continue; }
       type = 'empty'; }
     if (type === 'camp') {}
     else if (type === 'empty') { for (let i = rand(1, 2); i--;) S.loot.push({ ...at(next()), gold: rand(3, 8) + 2 * D }); if (Math.random() < 0.35) S.loot.push({ ...at(next()), it: make(pick(gearIds(D))) }); }
@@ -1438,8 +1468,8 @@ function fillRooms(plains, { D, pool, scale, biome, merchant, px, py }) {
   }
   if (camp) { // caverna sem sala sobrando: cava um acampamento na rocha, atrás de porta
     const c = carveVault(S.grid, flood(S.grid, px, py));
-    if (c) { S.doors[c.door] = 'closed'; S.grid[c.door] = true; plains.length = 0; plains.push({ door: c.door, room: c.room }); return fillRooms(plains, { D, pool, scale, biome, merchant, px, py }); }
-    const m = key(merchant.x, merchant.y), f = [1, -1, W, -W].map(d => m + d).find(k => !S.grid[k] && !S.doors[k] && k !== S.stairs && !cuts(k)); // fogueira bloqueia: só onde não corta passagem // sem rocha para cavar: fogueira ao ar livre
+    if (c) { S.doors[c.door] = 'closed'; S.grid[c.door] = true; plains.length = 0; plains.push({ door: c.door, room: c.room }); return fillRooms(plains, { D, pool, scale, biome, merchant, merc, px, py }); }
+    const m = merchant && key(merchant.x, merchant.y), f = merchant && [1, -1, W, -W].map(d => m + d).find(k => !S.grid[k] && !S.doors[k] && k !== S.stairs && !cuts(k)); // fogueira bloqueia: só onde não corta passagem // sem rocha para cavar: fogueira ao ar livre (só com mercador; mercenário sozinho fica para o próximo nível)
     if (f != null) { S.camp = f; S.grid.forEach((w, k) => { if (!w && Math.hypot(k % W - f % W, Math.floor(k / W) - Math.floor(f / W)) <= 2.5) S.safe[k] = 1; });
       S.enemies = S.enemies.filter(e => !S.safe[key(e.x, e.y)]); S.loot = S.loot.filter(l => l.x !== f % W || l.y !== Math.floor(f / W)); }
   }
@@ -1645,7 +1675,7 @@ function genLevel() {
     keyLoot.push({ x: c % W, y: Math.floor(c / W), it: make('key') }, { x: c % W, y: Math.floor(c / W), it: { id: 'gold', amt: rand(3, 8) + 2 * D } }); }
   eachMember(() => { S.bag = S.bag.filter(o => o.id !== 'key'); }); // chave do nível de cima não serve aqui
   Object.assign(S, {
-    grid, biome, event, doors, chests, secret, safe: {}, camp: null, shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, seen: Array(W * H).fill(0), stairs, corpses: [], merchant,
+    grid, biome, event, doors, chests, secret, safe: {}, camp: null, shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, seen: Array(W * H).fill(0), stairs, corpses: [], merchant, merc: null,
     loot: reach.splice(0, rand(3, 6)).map(k => ({ x: k % W, y: Math.floor(k / W), gold: (rand(2, 6) + 2 * D) * (event === 'gold' ? 2 : 1) })), // ouro solto: pega ao pisar
     enemies: reach.splice(0, Math.round((2 + D) * 3.5 * (bossT ? 0.5 : 1))).map(k => { // mapa grande: ~3,5× mais inimigos que o antigo
       const t = pick(pool), hp = Math.round(TYPES[t].hp * scale);
@@ -1653,7 +1683,8 @@ function genLevel() {
     }),
   });
   S.loot.push(...keyLoot);
-  fillRooms(plains, { D, pool, scale, biome, merchant, px, py });
+  const merc = S.party.length < 4 && Math.random() < (D === 1 ? 0.85 : 0.45); // mercenário na fogueira: quase certo no nível 1 (o primeiro companheiro)
+  fillRooms(plains, { D, pool, scale, biome, merchant, merc, px, py });
   const extra = (t, n) => reach.splice(0, n).forEach(k => { const hp = Math.round(TYPES[t].hp * scale); S.enemies.push({ t, hp, max: hp, x: k % W, y: Math.floor(k / W), dir: pick(DIRS), alert: false, lost: 0 }); });
   // patrulhas: alguns vivos (não lodo) andam entre dois pontos longe um do outro, sempre pelo mesmo caminho
   S.enemies.filter(e => !TYPES[e.t].slow && !TYPES[e.t].healer && !e.sleep).shuffled().slice(0, rand(2, 4)).forEach(e => {
@@ -1737,8 +1768,10 @@ const DN = { '0,-1': 'u', '0,1': 'd', '-1,0': 'l', '1,0': 'r' };
 
 const enemyAt = (x, y) => S.enemies.find(e => e.x === x && e.y === y);
 const isMerchant = (x, y) => S.merchant && S.merchant.x === x && S.merchant.y === y;
+const isMerc = (x, y) => S.merc && S.merc.x === x && S.merc.y === y;
+const npcAt = (x, y) => isMerchant(x, y) || isMerc(x, y); // mercador ou mercenário: ninguém passa por cima
 const barrelAt = (x, y) => S.barrels?.[key(x, y)];
-const blocked = (x, y) => S.grid[key(x, y)] || barrelAt(x, y) || S.safe?.[key(x, y)] || S.camp === key(x, y) || enemyAt(x, y) || isMerchant(x, y) || memberAt(x, y) >= 0;
+const blocked = (x, y) => S.grid[key(x, y)] || barrelAt(x, y) || S.safe?.[key(x, y)] || S.camp === key(x, y) || enemyAt(x, y) || npcAt(x, y) || memberAt(x, y) >= 0;
 const terr = (x, y) => S.terrain?.[key(x, y)];
 // barril explosivo: 3×3, dano 5–8, encadeia em outros barris, deixa fogo curto
 function explode(x, y) {
@@ -1903,7 +1936,7 @@ function kill(e) { const T = TYPES[e.t]; S.kills = (S.kills || 0) + 1; S.enemies
 // magia: dano direto, ignora a DEF do inimigo
 function magic(e, dmg, c = 'mg') { bleed(e, e.hp); e.hp -= dmg; split(e, dmg); pop(e.x, e.y, dmg, c); hitFx(e, S.player, false, c === 'cr' ? 'bl' : 'mg'); Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); if (e.hp <= 0) kill(e); }
 const line = n => { const p = S.player, [dx, dy] = p.dir, out = [];
-  for (let i = 1, x = p.x, y = p.y; i <= n; i++) { x += dx; y += dy; if (S.grid[key(x, y)] || isMerchant(x, y)) break; out.push({ x, y, e: enemyAt(x, y), b: barrelAt(x, y) }); if (barrelAt(x, y)) break; }
+  for (let i = 1, x = p.x, y = p.y; i <= n; i++) { x += dx; y += dy; if (S.grid[key(x, y)] || npcAt(x, y)) break; out.push({ x, y, e: enemyAt(x, y), b: barrelAt(x, y) }); if (barrelAt(x, y)) break; }
   return out; };
 
 // ---- ações do jogador: cada uma gasta o turno e chama endTurn ----
@@ -1915,6 +1948,7 @@ function act(dx, dy) {
     p.dir = [dx, dy]; // toda ação com direção vira a Ilda para lá
     if (e) return attackFoe(e); // atacou (gasta o ataque do turno, não o turno)
     else if (isMerchant(nx, ny)) { render(); return openShop(); } // conversar não gasta turno
+    else if (isMerc(nx, ny)) { render(); return openMerc(); }
     else if (S.doors?.[key(nx, ny)] === 'closed' || S.doors?.[key(nx, ny)] === 'locked') { if (!openDoor(key(nx, ny))) return render(); }
     else if (barrelAt(nx, ny)) { if (turned) render(); return; } // esbarrar não explode nem gasta nada (clique no barril mostra o que é)
     else if (S.camp === key(nx, ny)) { say('Melhor não pisar na fogueira.'); return render(); }
@@ -2010,7 +2044,7 @@ function shoot(dx, dy) {
   let x = S.player.x, y = S.player.y;
   for (let i = 0; i < w.range; i++) {
     x += dx; y += dy;
-    if (S.grid[key(x, y)] || isMerchant(x, y)) break;
+    if (S.grid[key(x, y)] || npcAt(x, y)) break;
     if (barrelAt(x, y)) { log('O tiro crava no barril.'); return afterAttack(); } // barril só explode com habilidade de dano
     const e = enemyAt(x, y);
     if (e && w.bolt) { log(`Raio da varinha em ${TYPES[e.t].name}!`, 'good'); wear('main'); lagged(proj(S.player, e, 'mg'), () => magic(e, rand(...w.bolt) + mpow())); return afterAttack(); }
@@ -2180,14 +2214,13 @@ $('dyclose').addEventListener('click', () => diaryEl.close());
 $('diarybtn').addEventListener('click', openDiary);
 function openClasses() {
   $('clsrec').innerHTML = META.best ? `Recorde: nível ${META.best.depth} · ${META.best.gold} de ouro · ${META.best.kills} inimigos${META.heir ? ' · tem herança esperando no nível 1' : ''}` : '';
-  $('clsopts').innerHTML = TEAMS.map((t, i) => `<button type="button" class="team" data-t="${i}"><kbd>${i + 1}</kbd><strong>${t.name}</strong><ul>${t.members.map((id, j) => { const c = CLASSES[id];
-    return `<li title="${c.desc}"><span class="ti">${c.ic}</span><span>${c.name}</span><em>${c.hp} HP</em></li>`; }).join('')}</ul></button>`).join('');
+  $('clsopts').innerHTML = TEAMS().map((t, i) => `<button type="button" class="team" data-t="${i}"><kbd>${i + 1}</kbd><strong>${CLASSES[t.members[0]].ic} ${t.name} · ${CLASSES[t.members[0]].hp} HP</strong><p class="tdesc">${CLASSES[t.members[0]].desc}</p></button>`).join('');
   chooseTeam(0); clsEl.showModal();
 }
 let picked = [], pickFaces = []; // classes da equipe escolhida, na ordem (a primeira lidera) · pele e cabelo de cada um
 function chooseTeam(i) {
-  if (!TEAMS[i]) return;
-  picked = [...TEAMS[i].members];
+  const T = TEAMS()[i]; if (!T) return;
+  picked = [...T.members];
   const sk = [...SKINS.keys()].shuffled(), hr = [...HAIRS.keys()].shuffled(); // retrato: pele e cabelo diferentes para cada um
   pickFaces = picked.map((_, j) => ({ s: sk[j % sk.length], h: hr[j % hr.length] }));
   document.querySelectorAll('#clsopts .team').forEach(b => b.classList.toggle('on', +b.dataset.t === i));
@@ -2198,14 +2231,50 @@ function chooseTeam(i) {
   heroKey = null; // o sprite do jogo se remonta no próximo render
   $('clsgo').disabled = false;
 }
+function newMember({ name, cls, face, x, y, dir = [0, 1], talents, skills, lvl = 1, eq }) { // membro novo da equipe (início ou mercenário contratado)
+  const c = CLASSES[cls]; talents ??= { ...(c.talents || {}) };
+  return { name, cls, face, bag: [], pack: null, player: { hp: c.hp, max: c.hp, x, y, dir: [...dir] }, talents, skills: skills ?? Object.keys(talents).filter(k => TALENTS[k].act), cd: {}, lvl, xp: 0, pick: 0, mv: c.mv,
+    eq: eq ?? { neck: null, head: null, main: null, torso: null, off: null, legs: null, ring1: null, feet: null, ring2: null, ...c.kit() } };
+}
+// ---- mercenário: conversa na fogueira, contrata com ouro ----
+function mercSheet(m) { // ficha: o que ele traz (vida, ataque, crítico, esquiva, talentos, equipamento)
+  const c = CLASSES[m.cls], st = f => Object.values(m.eq).reduce((n, o) => n + (o && itemOf(o)[f] || 0), 0) + Object.entries(m.talents).reduce((n, [id, k]) => n + (TALENTS[id]?.stat?.[f] || 0) * k, 0);
+  const w = m.eq.main && itemOf(m.eq.main), atk = w?.bolt ? `raio ${w.bolt[0]}–${w.bolt[1]}` : (w?.atk || [1, 1]).map(v => v + st('atkb')).join('–');
+  const tals = Object.entries(m.talents).map(([id, n]) => TALENTS[id] && `<li title="${TALENTS[id].desc}">${TALENTS[id].ic} ${TALENTS[id].name}${n > 1 ? ` ×${n}` : ''}${TALENTS[id].act ? ' <em>· ativa</em>' : ''}</li>`).filter(Boolean).join('') || '<li><em>nenhum</em></li>';
+  const gear = Object.values(m.eq).filter(Boolean).map(o => `<li>${itemOf(o).name}</li>`).join('');
+  return `<h4>${c.ic} ${c.name} · nível ${m.lvl}</h4><dl><dt>Vida</dt><dd>${c.hp + st('hp')} HP</dd><dt>Ataque</dt><dd>${atk}</dd><dt>Defesa</dt><dd>${st('def')}</dd>
+    <dt>Crítico</dt><dd>${CRIT_BASE + st('crit')}%</dd><dt>Esquiva</dt><dd>${Math.max(0, Math.min(50, c.dodge + st('dodge')))}%</dd><dt>Passos</dt><dd>${c.mv}</dd></dl>
+    <h4>Talentos e habilidades</h4><ul>${tals}</ul><h4>Equipamento</h4><ul>${gear}</ul>`;
+}
+const MERC_SAY = { // fala de apresentação por classe
+  vigia: (m, p) => `Me chamo ${m.name}. Vigia, nível ${m.lvl}. Seguro a linha da frente enquanto vocês respiram. Por ${p} de ouro, desço com vocês.`,
+  ladina: (m, p) => `${m.name}. Ladina, nível ${m.lvl}. Entro antes, saio depois, e ninguém me ouve. ${p} de ouro e eu viro a sua sombra.`,
+  mistica: (m, p) => `Sou ${m.name}, Mística de nível ${m.lvl}. O fogo me obedece... na maior parte do tempo. ${p} de ouro pelo meu grimório e pela minha companhia.` };
+function openMerc() {
+  const m = S.merc; if (!m) return; const c = CLASSES[m.cls], d = m.lvl - (S.lvl || 1);
+  dressHero(m.eq, m.cls, m.face); $('mrcimg').src = HERO.imgs.f; heroKey = null; // retrato nas cores do sprite dele
+  $('mrct').innerHTML = `${m.name} <small>${c.ic} ${c.name} · nível ${m.lvl}</small>`;
+  $('mrcsay').textContent = `"${MERC_SAY[m.cls](m, m.price)} ${d > 0 ? 'Já vi mais desta masmorra do que vocês.' : d < 0 ? 'Ainda estou aprendendo, por isso cobro pouco.' : 'Estamos no mesmo pé, pelo que vejo.'}"`;
+  const full = S.party.length >= 4, short = m.price - S.gold;
+  $('mrcopts').innerHTML = `<button type="button" data-mo="hire"${full || short > 0 ? ' disabled' : ''}><kbd>1</kbd>${full ? 'A equipe já está cheia (4).' : short > 0 ? `Contratar (${m.price} de ouro · faltam ${short})` : `Contratar por ${m.price} de ouro (você tem ${S.gold})`}</button>`
+    + `<button type="button" data-mo="no"><kbd>2</kbd>Agora não.</button>`;
+  $('mrcsheet').innerHTML = mercSheet(m);
+  mercEl.showModal();
+}
+function hireMerc() {
+  const m = S.merc; if (!m || S.party.length >= 4 || S.gold < m.price) return;
+  S.gold -= m.price; S.merc = null; S.party.push(newMember(m)); const i = S.party.length - 1, who = S.party[i];
+  asMember(i, () => { CLASSES[S.cls].bag().forEach(o => addToBag(o) || S.loot.push({ x: S.player.x, y: S.player.y, it: o })); recalc(); S.player.hp = S.player.max; });
+  heroKey = null; mercEl.close(); sfx('coin');
+  log(`${m.name} (${CLASSES[m.cls].name}, nível ${m.lvl}) entra para a equipe por ${m.price} de ouro.`, 'good'); say('Fechado. Vamos nessa.', who, false); render();
+}
+$('mrcopts').addEventListener('click', ev => { const b = ev.target.closest('[data-mo]'); if (!b) return; if (b.dataset.mo === 'hire') hireMerc(); else { mercEl.close(); if (S.merc) say('Fico aqui perto do fogo. Se mudar de ideia...', S.merc); } });
 function startParty() {
   if (!picked.length) return;
   S.daily = $('daily').checked ? today() : null;
   const p = S.player;
   const nm = i => ($('clspick').querySelector(`[data-n="${i}"]`)?.value || '').replace(/[<>&"'`]/g, '').trim() || NAMES[i]; // nome vai para innerHTML: sem < > & aspas
-  S.party = picked.map((id, i) => { const c = CLASSES[id], t = { ...(c.talents || {}) };
-    return { name: nm(i), cls: id, face: pickFaces[i], bag: [], pack: null, player: { hp: c.hp, max: c.hp, x: p.x, y: p.y, dir: [...p.dir] }, talents: t, skills: Object.keys(t).filter(k => TALENTS[k].act), cd: {}, lvl: 1, xp: 0, pick: 0, mv: c.mv,
-      eq: { neck: null, head: null, main: null, torso: null, off: null, legs: null, ring1: null, feet: null, ring2: null, ...c.kit() } }; });
+  S.party = picked.map((id, i) => newMember({ name: nm(i), cls: id, face: pickFaces[i], x: p.x, y: p.y, dir: p.dir }));
   load(0); eachMember(() => { CLASSES[S.cls].bag().forEach(o => addToBag(o) || S.loot.push({ x: p.x, y: p.y, it: o })); // cada um com a sua mochila; o que não cabe fica no chão
     recalc(); S.player.hp = S.player.max; }); heroKey = null;
   if (S.daily || META.heir) newLevel(); // mapa do dia / baú da herança
@@ -2753,7 +2822,7 @@ function clearShot(e, p, range) {
   if (e.x !== p.x && e.y !== p.y) return false;
   const n = Math.abs(p.x - e.x) + Math.abs(p.y - e.y), dx = Math.sign(p.x - e.x), dy = Math.sign(p.y - e.y);
   if (n > range) return false;
-  for (let i = 1; i < n; i++) { const x = e.x + dx * i, y = e.y + dy * i; if (S.grid[key(x, y)] || enemyAt(x, y) || isMerchant(x, y)) return false; }
+  for (let i = 1; i < n; i++) { const x = e.x + dx * i, y = e.y + dy * i; if (S.grid[key(x, y)] || enemyAt(x, y) || npcAt(x, y)) return false; }
   return true;
 }
 function wander(e) { // patrulha: às vezes vira, às vezes anda para onde olha
@@ -2901,6 +2970,7 @@ function render() {
   mapEl.classList.toggle('grid', !!S.combat);
   const looks = S.party.map((m, i) => i === S.cur ? null : (dressHero(m.eq, m.cls || 'vigia', faceOf(i)), HERO.imgs)); dressHero(S.eq); // sprite de cada colega
   render.looks = looks;
+  const mercImgs = S.merc && (dressHero(S.merc.eq, S.merc.cls, S.merc.face), HERO.imgs); dressHero(S.eq); // sprite do mercenário (e volta para o do líder)
   let html = '', foes = [], slid = []; // slid: deslizes deste render (data-sl aponta aqui)
   stacked = 0;
   for (let y = y0; y < y0 + rows; y++) for (let x = x0; x < x0 + cols; x++) {
@@ -2927,6 +2997,8 @@ function render() {
     else if (e) { const T = TYPES[e.t], [src, flip] = facing(T, e.dir); sv = slideOf(e);
       inner = `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · nível ${foeLvl(e)} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.poison ? ' pz' : ''}">`
             + `<span class="fc ${DN[e.dir]}"></span><u class="lv ${lvTier(e)}">${foeLvl(e)}</u>${e.sleep ? '<em class="zz">z</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn ? '<em class="hq">?</em>' : ''}<b>${ghost(e)}<i style="width:${100 * Math.max(0, e.hp) / e.max}%"></i></b>${bubble(e, x - x0)}`; }
+    else if (known && isMerc(x, y)) { const [src, flip] = facing({ imgs: mercImgs }, S.merc.dir), c = CLASSES[S.merc.cls];
+      inner = `<img src="${src}" alt="${S.merc.name}, mercenário" title="${S.merc.name}, ${c.name} de nível ${S.merc.lvl} · mercenário: esbarre para conversar" class="${flip} sit">${bubble(S.merc, x - x0)}`; }
     else if (known && isMerchant(x, y)) inner = S.merchant.smith ? `<img src="${DWARF.img}" alt="Ferreiro anão" title="Brom, o ferreiro anão: esbarre para negociar e consertar">` : `<img src="${MERCHANT.img}" alt="Mercador" title="Mercador: esbarre para negociar">`;
     else if (k === S.stairs && known && !bossAlive()) inner = `<img src="${STAIRS}" alt="Escada">`;
     else if (door && known) inner = `<img src="${door === 'open' ? DOOR_OPEN : door === 'locked' ? DOOR_LOCK : DOOR}" alt="${door === 'open' ? 'Porta aberta' : door === 'locked' ? 'Porta trancada' : 'Porta'}">`;
@@ -3272,7 +3344,7 @@ function pathTo(test) { // BFS só por chão já visto e livre; devolve os quadr
   }
   return null;
 }
-const walkable = n => !(S.combat && allyAt(n % W, Math.floor(n / W)) >= 0) && !(n < 0 || n >= W * H || (S.grid[n] && !(S.dev && S.doors?.[n] === 'closed')) || (!S.seen[n] && !S.dev) || S.barrels?.[n] || S.fires?.[n] || S.camp === n || enemyAt(n % W, Math.floor(n / W)) || isMerchant(n % W, Math.floor(n / W)));
+const walkable = n => !(S.combat && allyAt(n % W, Math.floor(n / W)) >= 0) && !(n < 0 || n >= W * H || (S.grid[n] && !(S.dev && S.doors?.[n] === 'closed')) || (!S.seen[n] && !S.dev) || S.barrels?.[n] || S.fires?.[n] || S.camp === n || enemyAt(n % W, Math.floor(n / W)) || npcAt(n % W, Math.floor(n / W)));
 function reach(n) { // combate: quadrados alcançáveis com n passos (sem contar onde está)
   const p = S.player, out = new Set(); let front = [key(p.x, p.y)]; const done = new Set(front);
   for (let i = 0; i < n; i++) front = front.flatMap(k => [1, -1, W, -W].map(d => k + d).filter(m => !done.has(m) && walkable(m) && done.add(m) && out.add(m)));
@@ -3292,7 +3364,7 @@ function autoStep() {
   const spotted = () => { if (S.combat) return false; // em combate a equipe já sabe da briga: ver inimigo não interrompe o passo
     const e = seenFoes.find(o => !auto.foes.has(o)); if (!e) return false; // só quem ainda não tinha visto nesta caminhada
     pop(e.x, e.y, '!', 'cr'); stop(['rat', 'slime', 'slimelet', 'mother', 'mimic'].includes(e.t) ? 'Opa, tem algo ali.' : 'Opa, tem alguém ali.'); render(); return true; };
-  if (S.over || panel || shopEl.open || clsEl.open || talEl.open) return stop();
+  if (S.over || panel || shopEl.open || clsEl.open || talEl.open || mercEl.open) return stop();
   if (spotted()) return;
   if (p.hp < auto.hp) return stop();
   if (auto.mode === 'explore' && groundHere().length) return stop('Achei alguma coisa.');
@@ -3439,6 +3511,7 @@ addEventListener('keydown', ev => {
   if (clsEl.open) { if (/^[1-9]$/.test(k) && ev.target.tagName !== 'INPUT') chooseTeam(+k - 1); if (k === 'enter') { ev.preventDefault(); startParty(); } return; }
   if (talEl.open) { if (S.offer?.[+k - 1]) chooseTalent(S.offer[+k - 1]); return; }
   if (altEl.open) { if (k === '1') pray('heal'); if (k === '2') pray('bless'); return; }
+  if (mercEl.open) { if (k === '1') hireMerc(); if (k === '2') $('mrcopts').querySelector('[data-mo="no"]').click(); return; }
   if (shopEl.open && k === 'e') { ev.preventDefault(); return shopEl.close(); } // E fecha a loja, como fecha o saque
   if (shopEl.open || /^(INPUT|SELECT)$/.test(ev.target.tagName) || (ev.target.closest?.('button') && (k === ' ' || k === 'enter'))) return;
   if (k === 'r') { if (drag?.moved) return rotateDrag(); const b = bagItem(sel); if (b && !S.over) rotateInPlace(b); return; }
@@ -3475,7 +3548,7 @@ $('fight').addEventListener('click', () => toggleCombat());
 // a posição fina fica em p.fx/p.fy; p.x/p.y = quadrado onde ela está (tudo do jogo continua por quadrado)
 const TICK = 300, SPEED = 1 / TICK, R = 0.32; // ms por turno · quadrados por ms (1 quadrado por turno) · raio da Ilda
 const held = new Set(); let lastT = 0, acc = 0, moved = false, bumpT = 0;
-const solid = (x, y) => { const k = key(x, y); return !!(S.grid[k] || S.barrels?.[k] || S.camp === k || isMerchant(x, y) || enemyAt(x, y)); };
+const solid = (x, y) => { const k = key(x, y); return !!(S.grid[k] || S.barrels?.[k] || S.camp === k || npcAt(x, y) || enemyAt(x, y)); };
 const clear = (fx, fy) => { for (let y = Math.round(fy - R); y <= Math.round(fy + R); y++) for (let x = Math.round(fx - R); x <= Math.round(fx + R); x++) if (solid(x, y)) return false; return true; };
 function startCombat(ambush) { // ambush = pegaram a equipe desprevenida: os inimigos agem antes
   unswap(); const p = S.player; S.combat = 'auto'; S.lead = S.name; p.fx = p.x; p.fy = p.y; held.clear(); auto = null; // lead: quem estava ativo, volta a liderar no fim
@@ -3561,7 +3634,7 @@ function glide() { // explorando: a câmera e a Ilda seguem a posição fina, se
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(100, t - lastT); lastT = t;
-  if (!S || S.over || busy || panel || shopEl.open || clsEl.open || talEl.open || altEl.open || deathEl.open) return; // janela aberta: o tempo para
+  if (!S || S.over || busy || panel || shopEl.open || clsEl.open || talEl.open || altEl.open || deathEl.open || mercEl.open) return; // janela aberta: o tempo para
   const p = S.player;
   if (p.fx == null || Math.round(p.fx) !== p.x || Math.round(p.fy) !== p.y) { p.fx = p.x; p.fy = p.y; } // andou por turno, desceu, teleportou: alinha
   if (S.combat === 'auto' && !alertNear()) { endCombat('good'); render(); }
