@@ -2030,8 +2030,22 @@ let clank = null; // último passo barulhento: { r = alcance, turn, t0 }
 let coin = null; // último ouro pego: { amt, t0 } → "+N" subindo ao lado da Ilda
 function gainGold(n) { S.gold += n; sfx('coin'); coin = { amt: n, t0: performance.now() }; log(`+${n} de ouro.`, 'good'); }
 let stacked = 0; // vários balões no mesmo turno: cada um sobe um degrau para não cobrir o outro
-let viewCols = 21; // colunas visíveis agora (balão perto da borda da câmera abre para dentro)
-const bubble = (who, x) => talk.has(who) ? `<span class="say${x < 3 ? ' sl' : x > viewCols - 4 ? ' sr' : ''}" role="status" style="bottom:calc(100% + ${8 + 30 * stacked++}px);${since(talk.get(who).t0)}">${talk.get(who).text}</span>` : '';
+let viewCols = 21; // colunas desenhadas agora (balão perto da borda da câmera abre para dentro)
+const CAM_PAD = 2; // quadrados extras desenhados fora da tela em cada borda: a câmera desliza sem mostrar faixa preta
+// combate: quem muda de quadrado desliza do anterior até o novo (o render só sabe a posição nova: compara com a do render anterior)
+const lastAt = new WeakMap(), slides = new WeakMap();
+function slideOf(o) {
+  const was = lastAt.get(o), now = performance.now(); lastAt.set(o, { x: o.x, y: o.y });
+  if (was && (was.x !== o.x || was.y !== o.y)) { const d = Math.hypot(o.x - was.x, o.y - was.y); // investida/salto curto desliza; teleporte e troca de andar, não
+    if (S.combat && d <= 4) slides.set(o, { dx: was.x - o.x, dy: was.y - o.y, t0: now, ms: Math.round(110 * Math.min(2.5, d)) }); else slides.delete(o); }
+  const sl = slides.get(o); return sl && now - sl.t0 < sl.ms ? sl : null;
+}
+function slideIn(list, cell) { // Web Animations com composite add: soma às animações CSS do sprite (golpe, investida, vida baixa) em vez de trocar
+  mapEl.querySelectorAll('[data-sl]').forEach(c => { const sl = list[c.dataset.sl];
+    c.querySelectorAll(':scope > :not(.flame, .burn, .tr, .pop, .sl, .pj, .ptgt, .pdot, .ptag, .lm, .gain, .noise, .clank)').forEach(el =>
+      el.animate([{ translate: `${sl.dx * cell}px ${sl.dy * cell}px` }, { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: 'ease-out', composite: 'add' })); });
+}
+const bubble = (who, x) => talk.has(who) ? `<span class="say${x < 3 + CAM_PAD ? ' sl' : x > viewCols - 4 - CAM_PAD ? ' sr' : ''}" role="status" style="bottom:calc(100% + ${8 + 30 * stacked++}px);${since(talk.get(who).t0)}">${talk.get(who).text}</span>` : '';
 function quaff() { // Q: bebe da própria mochila, nunca da de outro (no saque com a mochila de um colega em cima, destroca antes)
   const v = lootSwap?.b; unswap(); drink(); if (v != null && panel === 'loot' && !S.combat && !S.over) viewBag(v);
 }
@@ -2848,7 +2862,7 @@ function render() {
   // câmera: quantos quadrados cabem na tela (ímpar, para a Ilda ficar no meio); zoom 0 do dev = mapa inteiro encaixado
   const vw = viewEl.clientWidth || innerWidth, vh = viewEl.clientHeight || innerHeight - 100, z = ZOOMS[zoomIdx()], whole = !z;
   const cell = whole ? Math.floor(Math.min(vw / W, vh / H)) : z, odd = n => n | 1;
-  const cols = whole ? W : odd(Math.ceil(vw / cell)), rows = whole ? H : odd(Math.ceil(vh / cell)); // sem grade entre os quadrados
+  const cols = whole ? W : odd(Math.ceil(vw / cell)) + 2 * CAM_PAD, rows = whole ? H : odd(Math.ceil(vh / cell)) + 2 * CAM_PAD; // sem grade entre os quadrados · com a margem fora da tela
   const cam = S.combat && S.cam || p, x0 = whole ? 0 : cam.x - (cols >> 1), y0 = whole ? 0 : cam.y - (rows >> 1); // combate: câmera livre (arrastar, fila)
   mapEl.style.setProperty('--cell', `${cell}px`);
   mapEl.classList.toggle('tomb', S.biome === 'tomb');
@@ -2863,7 +2877,7 @@ function render() {
   mapEl.classList.toggle('grid', !!S.combat);
   const looks = S.party.map((m, i) => i === S.cur ? null : (dressHero(m.eq, m.cls || 'vigia', faceOf(i)), HERO.imgs)); dressHero(S.eq); // sprite de cada colega
   render.looks = looks;
-  let html = '', foes = [];
+  let html = '', foes = [], slid = []; // slid: deslizes deste render (data-sl aponta aqui)
   stacked = 0;
   for (let y = y0; y < y0 + rows; y++) for (let x = x0; x < x0 + cols; x++) {
     if (x < 0 || y < 0 || x >= W || y >= H) { html += '<div class="c f"></div>'; continue; }
@@ -2879,14 +2893,14 @@ function render() {
     const dd = Math.hypot(dx, dy), fade = vis && !S.lit[k] && !S.dev && dd > NEAR ? (dd > view - 1.2 ? ' fd2' : dd > view - 2.6 ? ' fd1' : '') : ''; // borda da visão escurece
     const lg = lunges.find(l => l.k === k && performance.now() - l.t0 < 250);
     const fl = fxs.filter(f => f.k === k && performance.now() - f.t0 < f.ms), fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
-    let inner = known && S.torches?.some(t => t.on && t.k === k) ? '<i class="flame"></i>' : '';
-    if (!dx && !dy) { const [src, flip] = S.over ? [HERO.img, 'dead'] : facing(HERO, p.dir);
+    let inner = known && S.torches?.some(t => t.on && t.k === k) ? '<i class="flame"></i>' : '', sv = null; // sv: deslize de quem está aqui
+    if (!dx && !dy) { const [src, flip] = S.over ? [HERO.img, 'dead'] : facing(HERO, p.dir); sv = slideOf(p);
       inner = `<span class="hero"><img src="${src}" alt="Ilda" class="${flip}${!S.over && p.hp <= p.max * 0.3 ? ' lowhp' : ''}"><span class="fc me ${DN[p.dir]}"></span></span>`
             + (act && !S.over && !panel ? `<span class="ehint"><kbd>E</kbd> ${actName}</span>` : '') // dica acima da Ilda: o que o E faz aqui
             + bubble(talk.has(S.party[S.cur]) ? S.party[S.cur] : 'me', x - x0) + (coin && performance.now() - coin.t0 < 1400 ? `<span class="gain" style="${since(coin.t0)}">+${coin.amt}${`<img src="${COIN}" alt="">`}</span>` : '') + (S.dev && clank?.turn === S.turn ? `<span class="noise" style="--r:${clank.r};${since(clank.t0)}"></span><span class="clank" style="${since(clank.t0)}">${clank.r >= 4 ? 'CLANK!' : 'clink'}</span>` : ''); }
-    else if (allyAt(x, y) >= 0) { const ai = allyAt(x, y), m = mem(ai), [src, flip] = facing({ imgs: looks[ai] }, m.player.dir);
+    else if (allyAt(x, y) >= 0) { const ai = allyAt(x, y), m = mem(ai), [src, flip] = facing({ imgs: looks[ai] }, m.player.dir); sv = slideOf(m.player);
       inner = `<img src="${src}" alt="${m.name}" title="${m.name}, ${CLASSES[m.cls || 'vigia'].name} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}${m.player.hp <= m.player.max * 0.3 ? ' lowhp' : ''}"><span class="fc ${DN[m.player.dir]}"></span>${bubble(S.party[ai], x - x0)}<b class="hb${m.player.hp <= m.player.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>`; }
-    else if (e) { const T = TYPES[e.t], [src, flip] = facing(T, e.dir);
+    else if (e) { const T = TYPES[e.t], [src, flip] = facing(T, e.dir); sv = slideOf(e);
       inner = `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · nível ${foeLvl(e)} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.poison ? ' pz' : ''}">`
             + `<span class="fc ${DN[e.dir]}"></span><u class="lv ${lvTier(e)}">${foeLvl(e)}</u>${e.sleep ? '<em class="zz">z</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn ? '<em class="hq">?</em>' : ''}<b>${ghost(e)}<i style="width:${100 * Math.max(0, e.hp) / e.max}%"></i></b>${bubble(e, x - x0)}`; }
     else if (known && isMerchant(x, y)) inner = S.merchant.smith ? `<img src="${DWARF.img}" alt="Ferreiro anão" title="Brom, o ferreiro anão: esbarre para negociar e consertar">` : `<img src="${MERCHANT.img}" alt="Mercador" title="Mercador: esbarre para negociar">`;
@@ -2910,9 +2924,12 @@ function render() {
     else if (pathSet.has(k)) inner += k === hoverK ? '<i class="ptgt"></i>' : '<i class="pdot"></i>';
     else if (k === hoverK && S.combat && !pathSet.size && !hAdj) inner += '<i class="ptgt no"></i>';
     const sty = (lg ? `--lx:${lg.dx};--ly:${lg.dy};${since(lg.t0)};` : '') + (fc ? `--kx:${fc.kx};--ky:${fc.ky};--d:${Math.round(fc.t0 - performance.now())}ms` : '');
-    html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}>${inner}</div>`;
+    html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${slid.push(sv) - 1}"` : ''}>${inner}</div>`;
   }
-  mapEl.innerHTML = html; render.cell = cell; glide(); renderQueue();
+  mapEl.innerHTML = html; render.cell = cell; glide(); renderQueue(); slideIn(slid, cell);
+  const cm = render.cam; render.cam = { x0, y0, cell }; // combate: a câmera desliza até o novo centro (pulo curto; longe demais: corta direto)
+  if (S.combat && cm?.cell === cell && (cm.x0 !== x0 || cm.y0 !== y0) && Math.hypot(x0 - cm.x0, y0 - cm.y0) <= CAM_PAD + 1)
+    mapEl.animate([{ translate: `${(x0 - cm.x0) * cell}px ${(y0 - cm.y0) * cell}px` }, { translate: '0px 0px' }], { duration: 200, easing: 'ease-out', composite: 'add' });
   seenFoes = foes; drawMini();
 
   const hp = Math.max(p.hp, 0), [a, b] = playerAtk();
@@ -3248,7 +3265,8 @@ function walkTo(k) { // botão direito explorando: anda até o quadrado (sem cam
 function autoStep() {
   if (!auto) return;
   const p = S.player, stop = msg => { auto = null; if (msg) say(msg); };
-  const spotted = () => { const e = seenFoes.find(o => !auto.foes.has(o)); if (!e) return false; // só quem ainda não tinha visto nesta caminhada
+  const spotted = () => { if (S.combat) return false; // em combate a equipe já sabe da briga: ver inimigo não interrompe o passo
+    const e = seenFoes.find(o => !auto.foes.has(o)); if (!e) return false; // só quem ainda não tinha visto nesta caminhada
     pop(e.x, e.y, '!', 'cr'); stop(['rat', 'slime', 'slimelet', 'mother', 'mimic'].includes(e.t) ? 'Opa, tem algo ali.' : 'Opa, tem alguém ali.'); render(); return true; };
   if (S.over || panel || shopEl.open || clsEl.open || talEl.open) return stop();
   if (spotted()) return;
