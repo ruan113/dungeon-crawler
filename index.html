@@ -196,7 +196,7 @@
   .c img.elite { filter: drop-shadow(0 0 3px #ff8a3d) saturate(1.3); }
   .c img.tilt { rotate: -6deg; animation: chomp 4s steps(1) infinite; } @keyframes chomp { 0%, 92% { translate: 0; } 94% { translate: 0 -2px; } 96% { translate: 1px 0; } }
   .c img.campf { animation: flick .4s steps(2, jump-none) infinite alternate; filter: drop-shadow(0 0 6px #ffb347); }
-  .c.crk.wf { --ck: linear-gradient(115deg, transparent 46%, #0009 47% 50%, transparent 51%), linear-gradient(65deg, transparent 60%, #0008 61% 63%, transparent 64%); } /* parede falsa: rachadura sutil */
+  .c.crk { --ck: linear-gradient(115deg, transparent 44%, #000c 45% 50%, transparent 51%), linear-gradient(65deg, transparent 58%, #000b 59% 63%, transparent 64%), linear-gradient(160deg, transparent 30%, #000a 31% 34%, transparent 35%); } /* parede falsa: rachadura (em qualquer lado da sala, não só na face de cima) */
   .ehint { position: absolute; left: 50%; bottom: 100%; z-index: 8; translate: -50% -2px; white-space: nowrap; pointer-events: none;
            font: 600 13px/1 'Pixelify Sans', monospace; color: var(--ink); background: #000c; border: 1px solid #7a5a2a; border-radius: 4px; padding: 3px 6px 3px 3px;
            animation: bob 1.2s ease-in-out infinite alternate; }
@@ -502,7 +502,7 @@
   <div><h2>Regras</h2>
     <ol class="steps">
       <li>Controles: I abre inventário e equipamento. E é a ação do lugar: em cima de corpo ou item abre o saque (mochila + chão); na escada desce. + e − (ou a rodinha do mouse) mudam o zoom. Esc fecha a janela. A masmorra alterna caverna (níveis 1–2, 5–6…) e tumba de salas e corredores (3–4, 7–8…).</li>
-      <li>Luz: você enxerga até onde sua luz alcança. Lanterna 8 (óleo 400 turnos), Lampião 10 (600), Tocha 7 (queima em 150 e vira cinza). Sem luz, só 3. Cada um da equipe enxerga em círculo em volta de si, e a borda da visão escurece aos poucos. A luz vai na mão secundária (no lugar do escudo) ou, com a Mochila de viagem, lanterna e lampião vão no Gancho. Frasco de óleo reabastece (clique duplo). L cobre a luz: no escuro os inimigos só te veem a 3 quadrados, com luz a 6. Tochas de parede iluminam em volta: o que está iluminado você vê de longe. E de frente para uma tocha de parede: pega a tocha (o lugar fica escuro).</li>
+      <li>Luz: você enxerga até onde sua luz alcança. Lanterna 8 (óleo 400 turnos), Lampião 10 (600), Tocha 7 (queima em 150 e vira cinza). Sem luz, só 3. Cada um da equipe enxerga em círculo em volta de si, e a borda da visão escurece aos poucos. A luz vai na mão secundária (no lugar do escudo) ou, com a Mochila de viagem, lanterna e lampião vão no Gancho. Frasco de óleo reabastece (clique duplo). Quando a tocha vira cinza ou a lanterna seca, troca sozinha por outra tocha ou gasta um frasco de óleo da mochila. L cobre a luz: no escuro os inimigos só te veem a 3 quadrados, com luz a 6. Tochas de parede iluminam em volta: o que está iluminado você vê de longe. E de frente para uma tocha de parede: pega a tocha (o lugar fica escuro).</li>
       <li>Experiência: matar dá XP (metade da vida do inimigo). Cada nível de personagem abre 3 talentos sorteados; escolha 1. Talentos ativos (Investida, Golpe giratório) ocupam os slots 1–4 da barra e têm recarga em turnos. Eventos: a partir do nível 2, às vezes o andar vem com um modificador (escuro, ratos, tesouro, silêncio, ossos), anunciado na barra.</li>
       <li>Classes (escolha ao começar), todas com tocha na mão e outra na mochila: Vigia, a guerreira (20 HP, espada curta; talentos Investida e Golpe giratório), Ladina (16 HP, adaga, couro, já com Lâmina na sombra; Ataque envenenado e Bomba de fumaça) e Mística, a maga (15 HP, varinha, Raio arcano no slot 1 que ignora armadura; Bola de fogo e Lança de gelo que congela).</li>
       <li>Varinha: arma de uma mão da maga. De perto bate fraco (1–2), mas pelo Atacar (F) solta um raio mágico em qualquer inimigo no círculo do alcance, sem gastar munição e ignorando armadura. Grimório: vai na mão secundária, no lugar da luz ou do escudo. Não bate: dá dano extra em todas as magias (e o raro recarrega mais rápido). Varinha e grimório somam esse poder.</li>
@@ -1203,8 +1203,13 @@ function burn() { // a luz acesa gasta 1 por turno. Tocha no fim vira cinza; lan
   const it = ITEMS[o.id]; o.fuel--;
   if (o.fuel === 40) say(it.hook ? 'O óleo está acabando...' : 'A tocha está no fim.', 'me', false);
   if (o.fuel > 0) return;
-  if (!it.hook) { const sl = S.eq.off === o ? 'off' : 'hook'; S.eq[sl] = null; log('A tocha apagou e virou cinza.', 'hit'); }
-  else log(`${it.name} ficou sem óleo. Clique duplo num frasco de óleo para reabastecer.`, 'hit');
+  // acabou: troca sozinha pelo que tiver na mochila (tocha nova no mesmo lugar; óleo na lanterna/lampião), sem gastar turno
+  if (!it.hook) { const sl = S.eq.off === o ? 'off' : 'hook', nt = S.bag.find(x => x.id === o.id && x.fuel > 0); S.eq[sl] = null;
+    if (nt) { removeFromBag(nt); S.eq[sl] = inst(nt); log(`A tocha de ${S.name} virou cinza; acendeu outra da mochila.`, 'good'); say('A tocha acabou. Acendendo outra!', S.party[S.cur], false); }
+    else log('A tocha apagou e virou cinza.', 'hit'); }
+  else { const oil = S.bag.find(x => ITEMS[x.id].refill);
+    if (oil) { o.fuel = Math.min(it.fuel, ITEMS[oil.id].refill); removeFromBag(oil); log(`${it.name} de ${S.name} ficou sem óleo; reabasteceu com um frasco da mochila (${o.fuel}/${it.fuel}).`, 'good'); say(`Acabou o óleo. Reabastecendo ${it.kind === 'lantern' ? 'a lanterna' : 'o lampião'}!`, S.party[S.cur], false); }
+    else log(`${it.name} ficou sem óleo. Clique duplo num frasco de óleo para reabastecer.`, 'hit'); }
 }
 function refill(b) {
   const o = ['off', 'hook'].map(s => S.eq[s]).filter(o => o && ITEMS[o.id].hook).sort((a, c) => a.fuel / ITEMS[a.id].fuel - c.fuel / ITEMS[c.id].fuel)[0];
@@ -2454,7 +2459,9 @@ function throwItem(b, hit) { // sem alvo: arma a mira; com alvo: arremessa lá (
   if (S.combat) return afterAttack(); // em combate é a ação do turno
   endTurn();
 }
-const revealMap = () => S.grid.forEach((w, k) => { if (!w || [1, -1, W, -W].some(d => S.grid[k + d] === false)) S.seen[k] = 1; });
+// mapa: revela o chão e as paredes em volta. Sala secreta com a parede falsa de pé fica de fora (senão aparece uma sala sem entrada)
+const revealMap = () => { const hid = new Set(S.secret && S.grid[S.secret.k] ? S.secret.room : []);
+  S.grid.forEach((w, k) => { if (w ? [1, -1, W, -W].some(d => S.grid[k + d] === false && !hid.has(k + d)) : !hid.has(k)) S.seen[k] = 1; }); };
 function readScroll(b) {
   removeFromBag(b);
   if (b.id === 'mapscr') { revealMap(); log('O pergaminho mostra o mapa do nível.', 'good'); }
@@ -2804,9 +2811,9 @@ function render() {
     if (!dx && !dy) { const [src, flip] = S.over ? [HERO.img, 'dead'] : facing(HERO, p.dir);
       inner = `<span class="hero"><img src="${src}" alt="Ilda" class="${flip}"><span class="fc me ${DN[p.dir]}"></span></span>`
             + (act && !S.over && !panel ? `<span class="ehint"><kbd>E</kbd> ${actName}</span>` : '') // dica acima da Ilda: o que o E faz aqui
-            + bubble('me', x - x0) + (coin && performance.now() - coin.t0 < 1400 ? `<span class="gain" style="${since(coin.t0)}">+${coin.amt}${`<img src="${COIN}" alt="">`}</span>` : '') + (S.dev && clank?.turn === S.turn ? `<span class="noise" style="--r:${clank.r};${since(clank.t0)}"></span><span class="clank" style="${since(clank.t0)}">${clank.r >= 4 ? 'CLANK!' : 'clink'}</span>` : ''); }
+            + bubble(talk.has(S.party[S.cur]) ? S.party[S.cur] : 'me', x - x0) + (coin && performance.now() - coin.t0 < 1400 ? `<span class="gain" style="${since(coin.t0)}">+${coin.amt}${`<img src="${COIN}" alt="">`}</span>` : '') + (S.dev && clank?.turn === S.turn ? `<span class="noise" style="--r:${clank.r};${since(clank.t0)}"></span><span class="clank" style="${since(clank.t0)}">${clank.r >= 4 ? 'CLANK!' : 'clink'}</span>` : ''); }
     else if (allyAt(x, y) >= 0) { const ai = allyAt(x, y), m = mem(ai), [src, flip] = facing({ imgs: looks[ai] }, m.player.dir);
-      inner = `<img src="${src}" alt="${m.name}" title="${m.name}, ${CLASSES[m.cls || 'vigia'].name} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}"><span class="fc ${DN[m.player.dir]}"></span><b class="hb"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>`; }
+      inner = `<img src="${src}" alt="${m.name}" title="${m.name}, ${CLASSES[m.cls || 'vigia'].name} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}"><span class="fc ${DN[m.player.dir]}"></span>${bubble(S.party[ai], x - x0)}<b class="hb"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>`; }
     else if (e) { const T = TYPES[e.t], [src, flip] = facing(T, e.dir);
       inner = `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.poison ? ' pz' : ''}">`
             + `<span class="fc ${DN[e.dir]}"></span>${e.sleep ? '<em class="zz">z</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn ? '<em class="hq">?</em>' : ''}<b><i style="width:${100 * e.hp / e.max}%"></i></b>${bubble(e, x - x0)}`; }
