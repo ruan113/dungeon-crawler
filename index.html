@@ -109,6 +109,9 @@
   .tq .tf { display: grid; gap: 2px; padding: 6px 12px 8px; border-top: 1px solid var(--line); text-align: right; color: var(--torch); }
   #tip ul { margin: 4px 0; padding-left: 18px; color: var(--ink); }
   #tip .tk { font-size: 13px; color: var(--dim); }
+  .tq.tal { --q: #a8793a; --qbg: #3d2817; --qn: #ffd58a; } .tq.tal .tb { color: var(--ink); }
+  #tip .tst { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 8px 0 2px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 13px; }
+  #tip .tst dt { color: var(--dim); } #tip .tst dd { margin: 0; text-align: right; font-weight: 600; } #tip .ready { color: #9ccc65; } #tip .wait { color: #e5533d; }
   img.fine { filter: drop-shadow(0 0 2px #ffd54f); } /* raro brilha dourado, muito raro roxo */
   img.epic { filter: drop-shadow(0 0 3px #c58bff); }
   img.unique { filter: drop-shadow(0 0 3px #ff8a3d) drop-shadow(0 0 1px #fff3b0); }
@@ -566,11 +569,11 @@
       <li>Controles: botão direito no mapa, explorando, anda até lá (num inimigo: vai até ele e ataca). I abre inventário e equipamento. E é a ação do lugar: em cima de corpo ou item abre o saque (mochila + chão); na escada desce. + e − (ou a rodinha do mouse) mudam o zoom. Esc fecha a janela. A masmorra alterna caverna (níveis 1–2, 5–6…) e tumba de salas e corredores (3–4, 7–8…).</li>
       <li>Luz: você enxerga até onde sua luz alcança. Lanterna 8 (óleo 400 turnos), Lampião 10 (600), Tocha 7 (queima em 150 e vira cinza). A equipe gasta uma luz só: a do primeiro da fila com luz acesa; as dos outros ficam acesas sem gastar. Quando ela acaba, a reposição (tocha ou óleo) sai da mochila de quem tiver. Sem luz, só 3. Cada um da equipe enxerga em círculo em volta de si, e a borda da visão escurece aos poucos. A luz vai na mão secundária (no lugar do escudo) ou, com a Mochila de viagem, lanterna e lampião vão no Gancho. Frasco de óleo reabastece (clique duplo). Quando a tocha vira cinza ou a lanterna seca, troca sozinha por outra tocha ou gasta um frasco de óleo da mochila. L cobre a luz: no escuro os inimigos só te veem a 3 quadrados, com luz a 6. Tochas de parede iluminam em volta: o que está iluminado você vê de longe. E de frente para uma tocha de parede: pega a tocha (o lugar fica escuro).</li>
       <li>Experiência: matar dá XP (metade da vida do inimigo). Todo inimigo tem nível (o do andar; elite +2, chefe +3), no canto do quadrado: vermelho = acima do seu (até o dobro de XP), branco = perto do seu (XP normal), cinza = 2 ou mais abaixo (metade, e quase nada se for bem abaixo). Cada nível de personagem abre 3 talentos sorteados; escolha 1. Talentos ativos (Investida, Golpe giratório) ocupam os slots 1–4 da barra e têm recarga em turnos. Eventos: a partir do nível 2, às vezes o andar vem com um modificador (escuro, ratos, tesouro, silêncio, ossos), anunciado na barra.</li>
-      <li>Classes (escolha ao começar), todas com tocha na mão e outra na mochila: Vigia, a guerreira (20 HP, espada curta; talentos Investida e Golpe giratório), Ladina (16 HP, adaga, couro, já com Lâmina na sombra; Ataque envenenado e Bomba de fumaça) e Mística, a maga (15 HP, varinha, Raio arcano no slot 1 que ignora armadura; Bola de fogo e Lança de gelo que congela).</li>
+      <li>Classes (escolha ao começar), todas com tocha na mão e outra na mochila: Guerreiro (20 HP, espada curta; talentos Investida e Golpe giratório), Ladino (16 HP, adaga, couro, já com Lâmina na sombra; Ataque envenenado e Bomba de fumaça) e Mago (15 HP, varinha, Raio arcano no slot 1 que ignora armadura; Bola de fogo e Lança de gelo que congela).</li>
       <li>Varinha: arma de uma mão da maga. De perto bate fraco (1–2), mas pelo Atacar (F) solta um raio mágico em qualquer inimigo no círculo do alcance, sem gastar munição e ignorando armadura. Grimório: vai na mão secundária, no lugar da luz ou do escudo. Não bate: dá dano extra em todas as magias (e o raro recarrega mais rápido). Varinha e grimório somam esse poder.</li>
       <li>Maga clicando num inimigo: usa a primeira magia de ataque pronta nos atalhos (1–4) que alcance; com todas recarregando, o raio da varinha; fora de alcance, anda só até o primeiro quadrado de onde acerta (o caminho aparece no mouse) e ataca; sem varinha, bate com a mão.</li>
       <li>Sem arma na mão principal, a Ilda luta com os punhos: 1 de dano por golpe, e contra armadura (esqueleto blindado, Guardião) o soco não passa.</li>
-      <li>Esquiva e aparar: esquiva evita qualquer ataque (inclusive flecha); base 8% (Vigia), 15% (Ladina), 10% (Mística). Malha tira 3% por peça (5% a cota), placas 5% (10% a couraça); couro não pesa; adaga dá +5%. Aparar evita golpe corpo a corpo e gasta a arma ou o escudo: espada curta 8%, longa 12%, espadão 15%, broquel 15%, escudo de ferro 10%. Quem anda de placas quase não esquiva e depende de aparar.</li>
+      <li>Esquiva e aparar: esquiva evita qualquer ataque (inclusive flecha); base 8% (Guerreiro), 15% (Ladino), 10% (Mago). Malha tira 3% por peça (5% a cota), placas 5% (10% a couraça); couro não pesa; adaga dá +5%. Aparar evita golpe corpo a corpo e gasta a arma ou o escudo: espada curta 8%, longa 12%, espadão 15%, broquel 15%, escudo de ferro 10%. Quem anda de placas quase não esquiva e depende de aparar.</li>
       <li>Consumíveis táticos (clique duplo): bomba explode 3×3 onde cai (dano 4–7, muito barulho, pega você se estiver perto); frasco incendiário põe fogo 3×3 por 4 turnos (2 por turno); bomba de fumaça faz quem está a até 4 do impacto te perder de vista; arremesso vai até 4 quadrados para onde a Ilda olha e para no primeiro inimigo. Pergaminho de mapa revela o nível; de retorno leva à escada. Vendedor e drops.</li>
       <li>Entre descidas: ao morrer você vê a causa e os recordes (nível, ouro, inimigos) e escolhe 1 item de herança, que espera num baú perto da entrada da próxima descida (um degrau de qualidade a menos). Páginas do diário aparecem às vezes no chão: pise para pegar; ficam salvas para sempre (📖 na barra). Masmorra do dia: marque na escolha de classe e o mapa é o mesmo para todo mundo naquele dia.</li>
       <li>Conforto: clique num quadrado já visto e a Ilda anda até lá pelo caminho mais curto. X explora sozinha até o canto não visto mais próximo. Os dois param se aparecer inimigo, se você apanhar ou (X) se achar item; qualquer tecla interrompe. Minimapa no canto (N esconde).</li>
@@ -709,7 +712,7 @@ function sprite(rows, tint = {}, q = 'normal', st = 0, tex) {
 const rep = (row, n) => Array(n).fill(row);
 
 const HERO = {
-  name: 'Ilda, a Vigia', hp: 20,
+  name: 'Ilda, a Guerreira', hp: 20,
   lore: 'Carrega a última lanterna da cidade: ilumina 6 quadrados à frente, nunca atrás nem através de paredes, e gasta óleo. Sem luz, enxerga só 2. O que já viu fica na memória.',
   // camadas trocadas pelo equipamento (dressHero): h capuz/elmo · c torso · G pernas · b pés · w arma (nas costas) · S/l escudo ou cabo da luz · L/f fogo
   // fixas: C/K capa e sombra, Y borda dourada, n cabelo, d/y cinto e fivela. 16×16: mais detalhe que os inimigos (10×10)
@@ -1180,19 +1183,19 @@ const TALENTS = {
   thrift:  { name: 'Econômica', ic: '🕯', desc: 'Sua luz gasta óleo e fogo na metade da velocidade.' },
   herbal:  { name: 'Herbalista', ic: '🌿', desc: 'Poções curam 50% a mais.' },
   // ativas de classe (cls): só aparecem no sorteio da classe certa · start = vem com a classe, não sorteia
-  dash:    { name: 'Investida', ic: '💨', desc: 'Ativa: escolha um alvo a até 3 quadrados em volta (sem parede no meio): corre até colar e golpeia com +50% de dano. Num quadrado vazio, só corre.', act: 12, cls: 'vigia' },
-  whirl:   { name: 'Golpe giratório', ic: '🌀', desc: 'Ativa: golpeia todos os inimigos colados em você (os 8 em volta, diagonal também).', act: 10, cls: 'vigia' },
-  bolt:    { name: 'Raio arcano', ic: '⚡', desc: 'Ativa: escolha um inimigo a até 5 quadrados em volta (sem parede no meio): 3–6 de dano. Ignora armadura.', act: 3, cls: 'mistica', start: true },
-  fire:    { name: 'Bola de fogo', ic: '🔥', desc: 'Ativa: escolha um quadrado a até 5 em volta (sem parede no meio): explode numa esfera de raio 2, 3–5 de dano em todos ali, aliados também. Barulho alto.', act: 12, cls: 'mistica' },
-  ice:     { name: 'Lança de gelo', ic: '❄', desc: 'Ativa: escolha um inimigo a até 5 quadrados em volta: 2–4 de dano e congela por 2 turnos.', act: 10, cls: 'mistica' },
+  dash:    { name: 'Investida', ic: '💨', desc: 'Ativa: escolha um alvo a até 3 quadrados em volta (sem parede no meio): corre até colar e golpeia com +50% de dano. Num quadrado vazio, só corre.', act: 12, cls: 'vigia', dmg: 'golpe da arma +50%', range: 3 },
+  whirl:   { name: 'Golpe giratório', ic: '🌀', desc: 'Ativa: golpeia todos os inimigos colados em você (os 8 em volta, diagonal também).', act: 10, cls: 'vigia', dmg: 'golpe da arma em cada um', area: '8 quadrados em volta' },
+  bolt:    { name: 'Raio arcano', ic: '⚡', desc: 'Ativa: escolha um inimigo a até 5 quadrados em volta (sem parede no meio): 3–6 de dano. Ignora armadura.', act: 3, cls: 'mistica', start: true, dmg: [3, 6], range: 5 },
+  fire:    { name: 'Bola de fogo', ic: '🔥', desc: 'Ativa: escolha um quadrado a até 5 em volta (sem parede no meio): explode numa esfera de raio 2, 3–5 de dano em todos ali, aliados também. Barulho alto.', act: 12, cls: 'mistica', dmg: [3, 5], range: 5, area: 'esfera de raio 2 (pega aliados)' },
+  ice:     { name: 'Lança de gelo', ic: '❄', desc: 'Ativa: escolha um inimigo a até 5 quadrados em volta: 2–4 de dano e congela por 2 turnos.', act: 10, cls: 'mistica', dmg: [2, 4], range: 5, area: 'congela 2 turnos' },
 };
 // classes: escolhidas no começo da partida. hp = vida base · kit = equipamento inicial · bag = mochila · talents = talentos de saída
 const CLASSES = {
-  vigia:   { name: 'Vigia', ic: '🏮', hp: 20, dodge: 8, mv: 4, desc: 'Guerreira. Espada curta, tocha, 3 facas. Talentos de guerra: Investida e Golpe giratório.',
+  vigia:   { name: 'Guerreiro', ic: '🏮', hp: 20, dodge: 8, mv: 4, desc: 'Linha de frente. Espada curta, tocha, 3 facas. Talentos de guerra: Investida e Golpe giratório.',
              kit: () => ({ main: make('sword'), off: make('torch') }), bag: () => [make('potion'), { ...make('knives'), n: 3 }, make('torch')] },
-  ladina:  { name: 'Ladina', ic: '🗡', hp: 16, dodge: 15, mv: 4, desc: 'Furtiva. Adaga, gibão de couro, 5 facas e uma tocha. Já começa com Lâmina na sombra. A adaga envenena (efeito da arma). Leva uma bomba de fumaça: arraste para a barra (1–4) para arremessar.',
+  ladina:  { name: 'Ladino', ic: '🗡', hp: 16, dodge: 15, mv: 4, desc: 'Furtivo. Adaga, gibão de couro, 5 facas e uma tocha. Já começa com Lâmina na sombra. A adaga envenena (efeito da arma). Leva uma bomba de fumaça: arraste para a barra (1–4) para arremessar.',
              kit: () => ({ main: { ...make('dagger'), ax: ['venom'] }, torso: make('vest'), off: make('torch') }), bag: () => [make('potion'), make('knives'), make('torch'), make('smokeb')], talents: { shadow: 1 } },
-  mistica: { name: 'Mística', ic: '✨', hp: 15, dodge: 10, mv: 4, desc: 'Maga. Pouca vida, varinha (raio sem munição) e tocha. Começa com Raio arcano (slot 1, ignora armadura). Grimório na outra mão aumenta as magias. Talentos: Bola de fogo (área: pega aliado também) e Lança de gelo.',
+  mistica: { name: 'Mago', ic: '✨', hp: 15, dodge: 10, mv: 4, desc: 'Magia. Pouca vida, varinha (raio sem munição) e tocha. Começa com Raio arcano (slot 1, ignora armadura). Grimório na outra mão aumenta as magias. Talentos: Bola de fogo (área: pega aliado também) e Lança de gelo.',
              kit: () => ({ main: make('wand'), off: make('torch') }), bag: () => [make('potion'), make('potion'), make('torch')], talents: { bolt: 1 } },
 };
 const tal = id => S.talents?.[id] || 0;
@@ -1202,7 +1205,7 @@ const atkPerTurn = () => 1; // combate: ataques por turno · ponytail: fixo em 1
 const freshTurn = () => { S.mv = moveRange(); S.atkN = atkPerTurn(); }; // passos e ação (atacar ou defender) de volta
 const turnDone = () => !(S.mv > 0) && !(S.atkN > 0); // andou tudo e já atacou/defendeu: passa a vez sozinho
 // ---- equipe: 1 a 4. Quem age agora mora nos campos de S (o jogo todo lê S.player, S.eq...); os outros ficam guardados em S.party ----
-const MEMBER = ['name', 'player', 'eq', 'bag', 'pack', 'cls', 'talents', 'skills', 'cd', 'lvl', 'xp', 'pick', 'offer', 'webbed', 'dark', 'warn', 'quickN', 'venom', 'ammo', 'mv', 'done', 'atkN', 'guard', 'poisonT', 'burnT', 'dotBy', 'face'];
+const MEMBER = ['name', 'g', 'player', 'eq', 'bag', 'pack', 'cls', 'talents', 'skills', 'cd', 'lvl', 'xp', 'pick', 'offer', 'webbed', 'dark', 'warn', 'quickN', 'venom', 'ammo', 'mv', 'done', 'atkN', 'guard', 'poisonT', 'burnT', 'dotBy', 'face'];
 const NAMES = ['Ilda', 'Bento', 'Cora', 'Davi'];
 const TEAMS = () => Object.keys(CLASSES).map(id => ({ name: CLASSES[id].name, members: [id] })); // tela inicial: desce sozinho; o resto da equipe se contrata nas fogueiras
 const mem = i => i === S.cur ? S : S.party[i]; // membro i (o ativo é o próprio S)
@@ -1433,6 +1436,12 @@ function chestLoot(kind, D) { // madeira 1–3 coisas, mais lixo que tesouro · 
 }
 function addChest(k, kind, D, extra = {}) { S.chests.push({ ...at(k), kind, ...extra }); chestLoot(kind, D).forEach(it => S.loot.push({ ...at(k), it })); }
 const MERC_NAMES = ['Rufo', 'Lia', 'Tomé', 'Brisa', 'Galo', 'Nina', 'Otto', 'Iara', 'Caio', 'Maura', 'Zeca', 'Edna'];
+const MALE = new Set(['Rufo', 'Tomé', 'Galo', 'Otto', 'Caio', 'Zeca']); // mercenários homens: classe e talentos no masculino
+const MASC = { lucky: 'Sortudo', carrion: 'Carniceiro', thrift: 'Econômico' }; // talentos no masculino
+const FEM = { vigia: 'Guerreira', ladina: 'Ladina', mistica: 'Maga' }; // classes no feminino
+const genderOf = m => m.g ?? (m.g = MALE.has(m.name) ? 'm' : 'f'); // 'm' só em mercenário homem; a equipe inicial segue no feminino
+const clsName = (cls, g) => g === 'm' ? CLASSES[cls].name : FEM[cls];
+const talName = (id, g) => g === 'm' && MASC[id] || TALENTS[id].name;
 function makeMerc(D, pos, fire) { // mercenário sentado na fogueira: classe e nível sorteados, com os talentos de quem já chegou nesse nível
   const cls = pick(Object.keys(CLASSES)), c = CLASSES[cls], lvl = Math.max(1, D + rand(-1, 1)), talents = { ...(c.talents || {}) }, skills = Object.keys(talents).filter(k => TALENTS[k].act);
   for (let i = 1; i < lvl; i++) { const id = Object.keys(TALENTS).filter(id => { const t = TALENTS[id]; return !t.start && (!t.cls || t.cls === cls) && (t.stack || !talents[id]) && (!t.act || skills.length < 4); }).shuffled()[0];
@@ -2204,7 +2213,7 @@ function openDeath(run, rec) {
   deathEl._items = items;
   $('dfallenbox').hidden = !S.fallen?.length; // quem caiu nesta descida, do último para o primeiro
   $('dfallen').innerHTML = (S.fallen || []).map((m, i) => { dressHero(CLASSES[m.cls].kit(), m.cls, m.face);
-    return `<button type="button" data-fallen="${i}"><img src="${HERO.imgs.f}" alt=""><b>${m.name}</b>${CLASSES[m.cls].ic} ${CLASSES[m.cls].name}</button>`; }).reverse().join(''); heroKey = null;
+    return `<button type="button" data-fallen="${i}"><img src="${HERO.imgs.f}" alt=""><b>${m.name}</b>${CLASSES[m.cls].ic} ${clsName(m.cls, m.g)}</button>`; }).reverse().join(''); heroKey = null;
   deathEl.showModal();
 }
 const LOWER = { epic: 'fine', fine: 'normal', normal: 'crude', crude: 'crude' };
@@ -2249,32 +2258,32 @@ function chooseTeam(i) {
   heroKey = null; // o sprite do jogo se remonta no próximo render
   $('clsgo').disabled = false;
 }
-function newMember({ name, cls, face, x, y, dir = [0, 1], talents, skills, lvl = 1, eq }) { // membro novo da equipe (início ou mercenário contratado)
+function newMember({ name, g, cls, face, x, y, dir = [0, 1], talents, skills, lvl = 1, eq }) { // membro novo da equipe (início ou mercenário contratado)
   const c = CLASSES[cls]; talents ??= { ...(c.talents || {}) };
-  return { name, cls, face, bag: [], pack: null, player: { hp: c.hp, max: c.hp, x, y, dir: [...dir] }, talents, skills: skills ?? Object.keys(talents).filter(k => TALENTS[k].act), cd: {}, lvl, xp: 0, pick: 0, mv: c.mv,
+  return { name, g, cls, face, bag: [], pack: null, player: { hp: c.hp, max: c.hp, x, y, dir: [...dir] }, talents, skills: skills ?? Object.keys(talents).filter(k => TALENTS[k].act), cd: {}, lvl, xp: 0, pick: 0, mv: c.mv,
     eq: eq ?? { neck: null, head: null, main: null, torso: null, off: null, legs: null, ring1: null, feet: null, ring2: null, ...c.kit() } };
 }
 // ---- mercenário: conversa na fogueira, contrata com ouro ----
 function mercSheet(m, src) { // ficha: o que ele traz (vida, ataque, crítico, esquiva, talentos, equipamento)
   const c = CLASSES[m.cls], st = f => Object.values(m.eq).reduce((n, o) => n + (o && itemOf(o)[f] || 0), 0) + Object.entries(m.talents).reduce((n, [id, k]) => n + (TALENTS[id]?.stat?.[f] || 0) * k, 0);
   const w = m.eq.main && itemOf(m.eq.main), atk = w?.bolt ? `raio ${w.bolt[0]}–${w.bolt[1]}` : (w?.atk || [1, 1]).map(v => v + st('atkb')).join('–');
-  const tals = Object.entries(m.talents).map(([id, n]) => TALENTS[id] && `<li title="${TALENTS[id].desc}">${TALENTS[id].ic} ${TALENTS[id].name}${n > 1 ? ` ×${n}` : ''}${TALENTS[id].act ? ' <em>· ativa</em>' : ''}</li>`).filter(Boolean).join('') || '<li><em>nenhum</em></li>';
+  const tals = Object.entries(m.talents).map(([id, n]) => TALENTS[id] && `<li data-tal="${id}" data-n="${n}" data-g="${m.g}">${TALENTS[id].ic} ${talName(id, m.g)}${n > 1 ? ` ×${n}` : ''}${TALENTS[id].act ? ' <em>· ativa</em>' : ''}</li>`).filter(Boolean).join('') || '<li><em>nenhum</em></li>';
   const doll = Object.entries(SLOT_NAMES).filter(([sl]) => sl !== 'hook').map(([sl, label]) => { const o = m.eq[sl], area = `style="grid-area:${sl}"`;
     if (o) { const it = itemOf(o); return `<div class="slot${qc(it)}" ${area} data-meq="${sl}">${img(it)}</div>`; }
     if (sl === 'off' && w?.two) return `<div class="slot ghosted" ${area} title="Ocupada pela arma de duas mãos">${img(w)}</div>`;
     return `<div class="slot" ${area}><span>${label}</span></div>`; }).join('') + `<div class="slot portrait" style="grid-area:hero"><img src="${src}" alt=""></div>`;
-  return `<div><h4>${c.ic} ${c.name} · nível ${m.lvl}</h4><dl><dt>Vida</dt><dd>${c.hp + st('hp')} HP</dd><dt>Ataque</dt><dd>${atk}</dd><dt>Defesa</dt><dd>${st('def')}</dd>
+  return `<div><h4>${c.ic} ${clsName(m.cls, m.g)} · nível ${m.lvl}</h4><dl><dt>Vida</dt><dd>${c.hp + st('hp')} HP</dd><dt>Ataque</dt><dd>${atk}</dd><dt>Defesa</dt><dd>${st('def')}</dd>
     <dt>Crítico</dt><dd>${CRIT_BASE + st('crit')}%</dd><dt>Esquiva</dt><dd>${Math.max(0, Math.min(50, c.dodge + st('dodge')))}%</dd><dt>Passos</dt><dd>${c.mv}</dd></dl>
     <h4>Talentos e habilidades</h4><ul>${tals}</ul></div><div class="mdoll">${doll}</div>`;
 }
 const MERC_SAY = { // fala de apresentação por classe
-  vigia: (m, p) => `Me chamo ${m.name}. Vigia, nível ${m.lvl}. Seguro a linha da frente enquanto vocês respiram. Por ${p} de ouro, desço com vocês.`,
-  ladina: (m, p) => `${m.name}. Ladina, nível ${m.lvl}. Entro antes, saio depois, e ninguém me ouve. ${p} de ouro e eu viro a sua sombra.`,
-  mistica: (m, p) => `Sou ${m.name}, Mística de nível ${m.lvl}. O fogo me obedece... na maior parte do tempo. ${p} de ouro pelo meu grimório e pela minha companhia.` };
+  vigia: (m, p) => `Me chamo ${m.name}. ${clsName('vigia', m.g)}, nível ${m.lvl}. Seguro a linha da frente enquanto vocês respiram. Por ${p} de ouro, desço com vocês.`,
+  ladina: (m, p) => `${m.name}. ${clsName('ladina', m.g)}, nível ${m.lvl}. Entro antes, saio depois, e ninguém me ouve. ${p} de ouro e eu viro a sua sombra.`,
+  mistica: (m, p) => `Sou ${m.name}, ${clsName('mistica', m.g)} de nível ${m.lvl}. O fogo me obedece... na maior parte do tempo. ${p} de ouro pelo meu grimório e pela minha companhia.` };
 function openMerc() {
-  const m = S.merc; if (!m) return; const c = CLASSES[m.cls], d = m.lvl - (S.lvl || 1);
+  const m = S.merc; if (!m) return; genderOf(m); const c = CLASSES[m.cls], d = m.lvl - (S.lvl || 1);
   dressHero(m.eq, m.cls, m.face); $('mrcimg').src = HERO.imgs.f; heroKey = null; // retrato nas cores do sprite dele
-  $('mrct').innerHTML = `${m.name} <small>${c.ic} ${c.name} · nível ${m.lvl}</small>`;
+  $('mrct').innerHTML = `${m.name} <small>${c.ic} ${clsName(m.cls, m.g)} · nível ${m.lvl}</small>`;
   $('mrcsay').textContent = `"${MERC_SAY[m.cls](m, m.price)} ${d > 0 ? 'Já vi mais desta masmorra do que vocês.' : d < 0 ? 'Ainda estou aprendendo, por isso cobro pouco.' : 'Estamos no mesmo pé, pelo que vejo.'}"`;
   const full = S.party.length >= 4, short = m.price - S.gold;
   $('mrcopts').innerHTML = `<button type="button" data-mo="hire"${full || short > 0 ? ' disabled' : ''}><kbd>1</kbd>${full ? 'A equipe já está cheia (4).' : short > 0 ? `Contratar (${m.price} de ouro · faltam ${short})` : `Contratar por ${m.price} de ouro (você tem ${S.gold})`}</button>`
@@ -2287,7 +2296,7 @@ function hireMerc() {
   S.gold -= m.price; S.merc = null; S.party.push(newMember(m)); const i = S.party.length - 1, who = S.party[i];
   asMember(i, () => { CLASSES[S.cls].bag().forEach(o => addToBag(o) || S.loot.push({ x: S.player.x, y: S.player.y, it: o })); recalc(); S.player.hp = S.player.max; });
   heroKey = null; mercEl.close(); sfx('coin');
-  log(`${m.name} (${CLASSES[m.cls].name}, nível ${m.lvl}) entra para a equipe por ${m.price} de ouro.`, 'good'); say('Fechado. Vamos nessa.', who, false); render();
+  log(`${m.name} (${clsName(m.cls, m.g)}, nível ${m.lvl}) entra para a equipe por ${m.price} de ouro.`, 'good'); say('Fechado. Vamos nessa.', who, false); render();
 }
 $('mrcopts').addEventListener('click', ev => { const b = ev.target.closest('[data-mo]'); if (!b) return; if (b.dataset.mo === 'hire') hireMerc(); else { mercEl.close(); if (S.merc) say('Fico aqui perto do fogo. Se mudar de ideia...', S.merc); } });
 function startParty(names) { // names: recomeço com quem caiu (sem a tela de nomes)
@@ -2395,22 +2404,22 @@ function useSkill(i, tgt) { // habilidade ativa do slot i (0–3); magia: tgt = 
     log('Golpe giratório!', 'good'); around.forEach(e => strike(e)); kegs.forEach(boomAt); shake();
   } else if (id === 'bolt') {
     const t = spellTarget(tgt); if (!t) return say('Ninguém ao alcance.'); p.dir = faceTo(p, t); sfx('shoot');
-    lagged(proj(p, t, 'mg'), () => { if (boomAt(t)) log('Raio arcano no barril!', 'good'); else if (t.e) { log(`Raio arcano em ${TYPES[t.e.t].name}!`, 'good'); magic(t.e, rand(3, 6) + mpow()); }
-    else { hurtMember(t.a, rand(3, 6) + mpow(), 'O raio arcano'); settle(S.party[S.cur], 'um raio arcano'); } });
+    lagged(proj(p, t, 'mg'), () => { if (boomAt(t)) log('Raio arcano no barril!', 'good'); else if (t.e) { log(`Raio arcano em ${TYPES[t.e.t].name}!`, 'good'); magic(t.e, rand(...TALENTS.bolt.dmg) + mpow()); }
+    else { hurtMember(t.a, rand(...TALENTS.bolt.dmg) + mpow(), 'O raio arcano'); settle(S.party[S.cur], 'um raio arcano'); } });
   } else if (id === 'fire') {
     const hit = tgt && inSpell(tgt) ? tgt : spellTarget(); if (!hit) return say('Escolha onde lançar.'); p.dir = faceTo(p, hit);
     log('Bola de fogo!', 'good'); clank = { r: loud(5), turn: S.turn + 1, t0: performance.now() };
     const me = S.party[S.cur], blast = fireBlast(hit), allies = [];
     const ok = lagged(proj(p, hit, 'fi'), () => { sfx('crit'); shake(3);
-    for (const k of blast) { const { x, y } = at(k); (S.stains ??= {})[k] = 'f'; const e = enemyAt(x, y); if (e) magic(e, rand(3, 5) + mpow(), 'cr'); if (S.combat && barrelAt(x, y)) explode(x, y);
+    for (const k of blast) { const { x, y } = at(k); (S.stains ??= {})[k] = 'f'; const e = enemyAt(x, y); if (e) magic(e, rand(...TALENTS.fire.dmg) + mpow(), 'cr'); if (S.combat && barrelAt(x, y)) explode(x, y);
       S.party.forEach((_, i) => { const q = mem(i).player; if (q.x === x && q.y === y && !S.god) allies.push(i); }); }
-    for (const i of allies) hurtMember(i, rand(3, 5) + mpow(), 'O fogo'); // fogo amigo: pega a equipe também
+    for (const i of allies) hurtMember(i, rand(...TALENTS.fire.dmg) + mpow(), 'O fogo'); // fogo amigo: pega a equipe também
     return settle(me, 'a bola de fogo'); });
     if (!ok) return render(); // a própria maga caiu: a vez segue com quem sobrou
   } else if (id === 'ice') {
     const t = spellTarget(tgt); if (!t) return say('Ninguém ao alcance.'); p.dir = faceTo(p, t);
-    log('Lança de gelo!', 'good'); sfx('shoot'); lagged(proj(p, t, 'ic'), () => { if (boomAt(t)) {} else if (t.e) { t.e.frozen = 2; magic(t.e, rand(2, 4) + mpow(), 'ic'); }
-    else { hurtMember(t.a, rand(2, 4) + mpow(), 'A lança de gelo'); settle(S.party[S.cur], 'uma lança de gelo'); } });
+    log('Lança de gelo!', 'good'); sfx('shoot'); lagged(proj(p, t, 'ic'), () => { if (boomAt(t)) {} else if (t.e) { t.e.frozen = 2; magic(t.e, rand(...TALENTS.ice.dmg) + mpow(), 'ic'); }
+    else { hurtMember(t.a, rand(...TALENTS.ice.dmg) + mpow(), 'A lança de gelo'); settle(S.party[S.cur], 'uma lança de gelo'); } });
   }
   (S.cd ??= {})[id] = Math.max(1, TALENTS[id].act - bonus('cdr')) + 1; endTurn(); // +1: o próprio turno já desconta
 }
@@ -3016,7 +3025,7 @@ function render() {
             + (act && !S.over && !panel ? `<span class="ehint"><kbd>E</kbd> ${actName}</span>` : '') // dica acima da Ilda: o que o E faz aqui
             + bubble(talk.has(S.party[S.cur]) ? S.party[S.cur] : 'me', x - x0) + (coin && performance.now() - coin.t0 < 1400 ? `<span class="gain" style="${since(coin.t0)}">+${coin.amt}${`<img src="${COIN}" alt="">`}</span>` : '') + (S.dev && clank?.turn === S.turn ? `<span class="noise" style="--r:${clank.r};${since(clank.t0)}"></span><span class="clank" style="${since(clank.t0)}">${clank.r >= 4 ? 'CLANK!' : 'clink'}</span>` : ''); }
     else if (allyAt(x, y) >= 0) { const ai = allyAt(x, y), m = mem(ai), [src, flip] = facing({ imgs: looks[ai] }, m.player.dir); sv = slideOf(m.player);
-      inner = `<img src="${src}" alt="${m.name}" title="${m.name}, ${CLASSES[m.cls || 'vigia'].name} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}${m.player.hp <= m.player.max * 0.3 ? ' lowhp' : ''}"><span class="fc ${DN[m.player.dir]}"></span>${bubble(S.party[ai], x - x0)}<b class="hb${m.player.hp <= m.player.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>`; }
+      inner = `<img src="${src}" alt="${m.name}" title="${m.name}, ${clsName(m.cls || 'vigia', m.g)} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}${m.player.hp <= m.player.max * 0.3 ? ' lowhp' : ''}"><span class="fc ${DN[m.player.dir]}"></span>${bubble(S.party[ai], x - x0)}<b class="hb${m.player.hp <= m.player.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>`; }
     else if (e) { const T = TYPES[e.t], [src, flip] = facing(T, e.dir); sv = slideOf(e);
       inner = `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · nível ${foeLvl(e)} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.poison ? ' pz' : ''}">`
             + `<span class="fc ${DN[e.dir]}"></span><u class="lv ${lvTier(e)}">${foeLvl(e)}</u>${e.sleep ? '<em class="zz">z</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn ? '<em class="hq">?</em>' : ''}<b>${ghost(e)}<i style="width:${100 * Math.max(0, e.hp) / e.max}%"></i></b>${bubble(e, x - x0)}`; }
@@ -3062,8 +3071,8 @@ function render() {
       el.title = `${ITEMS[iid].name} (${i + 1}): ${USE_DESC[iid] || ''}. Aperte para mirar e clique no quadrado. Clique direito tira da barra.`; continue; }
     el.classList.toggle('has', !!id); el.classList.toggle('off', cd > 0); el.classList.toggle('armed', armed === i);
     el.querySelector('.ic').textContent = t ? t.ic : ''; el.querySelector('b').textContent = cd || '';
-    el.title = t ? `${t.name} (${i + 1}): ${t.desc} Recarga ${t.act} turnos. Aperte para mirar, de novo para usar.${cd ? ` Faltam ${cd}.` : ''}` : `Habilidade ${i + 1}: vazio. Talentos ativos entram aqui.`; }
-  HERO.name = `${S.name || 'Ilda'}, ${CLASSES[heroCls()].name}`;
+    el.title = t ? '' : `Habilidade ${i + 1}: vazio. Talentos ativos entram aqui.`; } // talento: a dica flutuante mostra
+  HERO.name = `${S.name || 'Ilda'}, ${clsName(heroCls(), S.g)}`;
   if (!S.cls && S.turn === 0 && S.depth === 1 && !S.over && !clsEl.open) openClasses();
   else if (S.pick > 0 && !S.over && !talEl.open && !clsEl.open) openTalents();
   $('depth').textContent = `Nível ${S.depth}${S.daily ? ' · do dia' : ''}${S.event ? ` · ${EVENTS[S.event][1]}` : ''}`; $('depth').title = S.event ? EVENTS[S.event][0] : '';
@@ -3101,7 +3110,7 @@ function render() {
   }
 
   $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><div class="chips"><span>HP <b>${hp}/${p.max}</b></span>
-    <span>Ataque <b>${a}–${b}</b></span><span>Defesa <b>${defense()}</b></span><span title="Esquiva: evita qualquer ataque">Esquiva <b>${dodgeChance()}%</b></span><span title="Aparar: evita golpe corpo a corpo (gasta a arma ou o escudo)">Aparar <b>${parryChance()}%</b></span><span>Crítico <b>${critChance()}%</b></span>${mpow() ? `<span title="Dano extra em todas as magias (varinha + grimório)">Poder mágico <b>+${mpow()}</b></span>` : ''}</div><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div>${Object.keys(S.talents || {}).length ? `<div class="tals">${Object.entries(S.talents).filter(([id]) => TALENTS[id]).map(([id, n]) => `<span title="${TALENTS[id].desc}">${TALENTS[id].ic} ${TALENTS[id].name}${n > 1 ? ` ×${n}` : ''}</span>`).join('')}</div>` : ''}</div>`;
+    <span>Ataque <b>${a}–${b}</b></span><span>Defesa <b>${defense()}</b></span><span title="Esquiva: evita qualquer ataque">Esquiva <b>${dodgeChance()}%</b></span><span title="Aparar: evita golpe corpo a corpo (gasta a arma ou o escudo)">Aparar <b>${parryChance()}%</b></span><span>Crítico <b>${critChance()}%</b></span>${mpow() ? `<span title="Dano extra em todas as magias (varinha + grimório)">Poder mágico <b>+${mpow()}</b></span>` : ''}</div><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div>${Object.keys(S.talents || {}).length ? `<div class="tals">${Object.entries(S.talents).filter(([id]) => TALENTS[id]).map(([id, n]) => `<span data-tal="${id}" data-n="${n}" data-own="1">${TALENTS[id].ic} ${talName(id, S.g)}${n > 1 ? ` ×${n}` : ''}</span>`).join('')}</div>` : ''}</div>`;
   // atributos secundários: lista simples fora da ficha
   $('stats').innerHTML = [['HP', `${hp}/${p.max}`], ['Ataque', `${a}–${b}`], ['Defesa', defense()], ['Chance de crítico', `${critChance()}%`], ['Esquiva', `${dodgeChance()}%`], ['Aparar', `${parryChance()}%`], ...(mpow() ? [['Poder mágico', `+${mpow()}`]] : []),
     ['Dano crítico', `×${CRIT_MULT}`], ['Alcance', ranged()?.[0].range || 1], ['Visão', `${view} quadrados`], ['Barulho ao andar', noise() ? `${noise()} quadrados` : 'silencioso'], ['Ataque surpresa', `×${weapon()?.sneak ? weapon().sneak + (noise() ? 0 : 1) : CRIT_MULT}`], ['Ouro', S.gold]]
@@ -3338,19 +3347,35 @@ const CMP = [['dano médio', i => i.atk ? (i.atk[0] + i.atk[1]) / 2 : 0], ['DEF'
 const num = v => Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',');
 const cmpLines = (a, b) => CMP.map(([label, f, low]) => { const d = f(a) - f(b);
   return d ? `<li class="${(low ? d < 0 : d > 0) ? 'up' : 'down'}">${d > 0 ? '+' : '−'}${num(Math.abs(d))} ${label}</li>` : ''; }).join('');
+function talHTML(id, n, own, g) { // dica de habilidade/talento: o que faz, dano, alcance, recarga e (na sua barra) quanto falta
+  const t = TALENTS[id], cd = own && S.cd?.[id] || 0, mp = own && t.cls === 'mistica' ? mpow() : 0;
+  const rows = [t.dmg && ['Dano', Array.isArray(t.dmg) ? `${t.dmg[0] + mp}–${t.dmg[1] + mp}${mp ? ` (com +${mp} de poder mágico)` : ''}` : t.dmg],
+    t.range && ['Alcance', `${t.range} quadrados`], t.area && ['Efeito', t.area], t.act && ['Recarga', `${t.act} turnos`],
+    own && t.act && ['Agora', cd ? `<span class="wait">${cd > 1 ? `faltam ${cd} turnos` : 'falta 1 turno'}</span>` : '<span class="ready">pronta</span>']].filter(Boolean);
+  return `<div class="tq tal"><div class="th"><strong>${t.ic} ${talName(id, g)}${n > 1 ? ` ×${n}` : ''}</strong><div class="tk">${t.act ? 'Habilidade ativa' : 'Talento passivo'}${t.cls ? ` · ${clsName(t.cls, g)}` : ''}</div></div>
+    <div class="tb">${t.desc}${rows.length ? `<dl class="tst">${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}</div>${own === 'bar' && t.act ? '<div class="tf">Aperte para mirar, de novo para usar</div>' : ''}</div>`;
+}
 addEventListener('pointermove', ev => {
+  const sk = ev.pointerType === 'mouse' && !drag?.moved && ev.target.closest?.('[data-tal],[data-sk]'), tid = sk && (sk.dataset.tal || S.skills?.[+sk.dataset.sk]);
+  if (TALENTS[tid]) { const own = sk.dataset.sk ? 'bar' : !!sk.dataset.own, k = `t:${tid}:${own}:${own && S.cd?.[tid] || 0}:${sk.dataset.n}`;
+    const host = sk.closest('dialog') || document.body; if (tipEl.parentNode !== host) host.append(tipEl);
+    if (tipEl.dataset.for !== k) { tipEl.innerHTML = talHTML(tid, +sk.dataset.n || 1, own, sk.dataset.g || S.g); tipEl.dataset.for = k; }
+    return placeTip(ev); }
   const t = ev.pointerType === 'mouse' && !drag?.moved && ev.target.closest?.('.bi,[data-eq],[data-cat],[data-loot],[data-peek],[data-meq]');
   const o = t && (t.dataset.meq ? S.merc?.eq[t.dataset.meq] : t.dataset.peek ? S.eq[t.dataset.peek] : t.dataset.loot ? S.loot[+t.dataset.loot]?.it : t.dataset.cat ? devItem(t.dataset.cat) : t.dataset.uid ? bagItem(+t.dataset.uid) : S.eq[t.dataset.eq]);
   if (!o) { tipEl.hidden = true; return; }
   const host = t.closest('dialog') || document.body; if (tipEl.parentNode !== host) host.append(tipEl); // janela modal fica por cima de tudo: a dica vai junto
   const k = `${t.dataset.meq ? 'm' + t.dataset.meq : t.dataset.peek ? 'p' + t.dataset.peek : t.dataset.loot ? 'g' + t.dataset.loot : t.dataset.cat || t.dataset.uid || t.dataset.eq}:${o.id}:${o.q}:${o.dur}`;
   if (tipEl.dataset.for !== k) { tipEl.innerHTML = tipHTML(o, t.dataset.meq ? 'worn' : t.dataset.peek ? 'peek' : t.dataset.loot ? 'ground' : t.dataset.cat ? 'cat' : t.dataset.uid ? 'bag' : 'eq'); tipEl.dataset.for = k; }
+  placeTip(ev);
+});
+function placeTip(ev) { // a dica segue o mouse e vira para o outro lado perto da borda da tela
   tipEl.hidden = false;
   const r = tipEl.getBoundingClientRect(); // vira para o outro lado perto da borda da tela
   const x = ev.clientX + 16 + r.width > innerWidth - 8 ? ev.clientX - r.width - 16 : ev.clientX + 16;
   const y = ev.clientY + 16 + r.height > innerHeight - 8 ? ev.clientY - r.height - 16 : ev.clientY + 16;
   tipEl.style.transform = `translate(${Math.max(8, x)}px, ${Math.max(8, y)}px)`;
-});
+}
 for (const type of ['pointerdown', 'scroll', 'blur']) addEventListener(type, () => { tipEl.hidden = true; tipEl.dataset.for = ''; }, true);
 
 // ---- andar sozinho: clique num quadrado conhecido (walk) ou X (explore). Para se aparecer inimigo, se apanhar ou se achar item ----
