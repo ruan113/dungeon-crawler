@@ -2090,14 +2090,16 @@ const lastAt = new WeakMap(), slides = new WeakMap(), trails = new WeakMap(); //
 function slideOf(o) {
   const was = lastAt.get(o), now = performance.now(); lastAt.set(o, { x: o.x, y: o.y });
   if (was && (was.x !== o.x || was.y !== o.y)) { const d = Math.hypot(o.x - was.x, o.y - was.y), tr = trails.get(o); trails.delete(o); // investida/salto curto desliza; teleporte e troca de andar, não
-    const pts = (tr?.[0].x === was.x && tr[0].y === was.y ? tr : d <= 4 ? [was] : []).map(q => [q.x - o.x, q.y - o.y]), ms = Math.round(110 * (pts.length > 1 ? pts.length : Math.min(2.5, d)));
-    if (S.combat && pts.length) { slides.set(o, { pts, t0: now, ms }); fxUntil(now + ms); } else slides.delete(o); }
+    const pts = (tr?.[0].x === was.x && tr[0].y === was.y ? tr : d <= 4 ? [was] : []).map(q => [q.x - o.x, q.y - o.y]);
+    // explorando: quem segue o líder e os inimigos vagando deslizam no ritmo do líder (1 quadrado por TICK); o líder já desliza pelo glide()
+    const ms = S.combat ? Math.round(110 * (pts.length > 1 ? pts.length : Math.min(2.5, d))) : TICK;
+    if (pts.length && (S.combat || o !== S.player)) { slides.set(o, { pts, t0: now, ms, lin: !S.combat }); if (S.combat) fxUntil(now + ms); } else slides.delete(o); }
   const sl = slides.get(o); return sl && now - sl.t0 < sl.ms ? sl : null;
 }
 function slideIn(list, cell) { // Web Animations com composite add: soma às animações CSS do sprite (golpe, investida, vida baixa) em vez de trocar
   mapEl.querySelectorAll('[data-sl]').forEach(c => { const sl = list[c.dataset.sl];
     c.querySelectorAll(':scope > :not(.flame, .burn, .tr, .pop, .hitm, .pj, .ptgt, .pdot, .ptag, .lm, .gain, .noise, .clank)').forEach(el =>
-      el.animate([...sl.pts.map(([dx, dy]) => ({ translate: `${dx * cell}px ${dy * cell}px` })), { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' })); });
+      el.animate([...sl.pts.map(([dx, dy]) => ({ translate: `${dx * cell}px ${dy * cell}px` })), { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' })); });
 }
 const bubble = (who, x) => talk.has(who) ? `<span class="say${x < 3 + CAM_PAD ? ' sl' : x > viewCols - 4 - CAM_PAD ? ' sr' : ''}" role="status" style="bottom:calc(100% + ${8 + 30 * stacked++}px);${since(talk.get(who).t0)}">${talk.get(who).text}</span>` : '';
 function quaff() { // Q: bebe da própria mochila, nunca da de outro (no saque com a mochila de um colega em cima, destroca antes)
