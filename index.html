@@ -541,7 +541,7 @@
   <div><h2>Personagens</h2><div class="cards" id="foes"></div></div>
   <div><h2>Regras</h2>
     <ol class="steps">
-      <li>Controles: I abre inventário e equipamento. E é a ação do lugar: em cima de corpo ou item abre o saque (mochila + chão); na escada desce. + e − (ou a rodinha do mouse) mudam o zoom. Esc fecha a janela. A masmorra alterna caverna (níveis 1–2, 5–6…) e tumba de salas e corredores (3–4, 7–8…).</li>
+      <li>Controles: botão direito no mapa, explorando, anda até lá (num inimigo: vai até ele e ataca). I abre inventário e equipamento. E é a ação do lugar: em cima de corpo ou item abre o saque (mochila + chão); na escada desce. + e − (ou a rodinha do mouse) mudam o zoom. Esc fecha a janela. A masmorra alterna caverna (níveis 1–2, 5–6…) e tumba de salas e corredores (3–4, 7–8…).</li>
       <li>Luz: você enxerga até onde sua luz alcança. Lanterna 8 (óleo 400 turnos), Lampião 10 (600), Tocha 7 (queima em 150 e vira cinza). Sem luz, só 3. Cada um da equipe enxerga em círculo em volta de si, e a borda da visão escurece aos poucos. A luz vai na mão secundária (no lugar do escudo) ou, com a Mochila de viagem, lanterna e lampião vão no Gancho. Frasco de óleo reabastece (clique duplo). Quando a tocha vira cinza ou a lanterna seca, troca sozinha por outra tocha ou gasta um frasco de óleo da mochila. L cobre a luz: no escuro os inimigos só te veem a 3 quadrados, com luz a 6. Tochas de parede iluminam em volta: o que está iluminado você vê de longe. E de frente para uma tocha de parede: pega a tocha (o lugar fica escuro).</li>
       <li>Experiência: matar dá XP (metade da vida do inimigo). Todo inimigo tem nível (o do andar; elite +2, chefe +3), no canto do quadrado: vermelho = acima do seu (até o dobro de XP), branco = perto do seu (XP normal), cinza = 2 ou mais abaixo (metade, e quase nada se for bem abaixo). Cada nível de personagem abre 3 talentos sorteados; escolha 1. Talentos ativos (Investida, Golpe giratório) ocupam os slots 1–4 da barra e têm recarga em turnos. Eventos: a partir do nível 2, às vezes o andar vem com um modificador (escuro, ratos, tesouro, silêncio, ossos), anunciado na barra.</li>
       <li>Classes (escolha ao começar), todas com tocha na mão e outra na mochila: Vigia, a guerreira (20 HP, espada curta; talentos Investida e Golpe giratório), Ladina (16 HP, adaga, couro, já com Lâmina na sombra; Ataque envenenado e Bomba de fumaça) e Mística, a maga (15 HP, varinha, Raio arcano no slot 1 que ignora armadura; Bola de fogo e Lança de gelo que congela).</li>
@@ -3161,7 +3161,9 @@ addEventListener('contextmenu', ev => {
   const skEl = ev.target.closest?.('[data-sk]'), skId = skEl && S.skills?.[+skEl.dataset.sk];
   if (isIt(skId)) { ev.preventDefault(); S.skills[+skEl.dataset.sk] = undefined; if (armed === skId) armed = null; return render(); } // tira o item da barra
   const cell = ev.target.closest?.('#map [data-k],#map [data-d]'); // clique direito no mapa: a Ilda olha para lá
-  if (cell) { ev.preventDefault(); const k = cellK(cell); if (k != null && k !== key(S.player.x, S.player.y)) turn(...faceTo(S.player, at(k))); return; }
+  if (cell) { ev.preventDefault(); const k = cellK(cell); if (k == null || k === key(S.player.x, S.player.y)) return;
+    if (!S.combat && !busy && !S.over) return walkTo(k); // explorando: anda até lá
+    turn(...faceTo(S.player, at(k))); return; } // combate: só olha para lá
   const el = ev.target.closest?.('.bi[data-uid]');
   if (!el || S.over) return;
   ev.preventDefault();
@@ -3235,7 +3237,14 @@ function reach(n) { // combate: quadrados alcançáveis com n passos (sem contar
   for (let i = 0; i < n; i++) front = front.flatMap(k => [1, -1, W, -W].map(d => k + d).filter(m => !done.has(m) && walkable(m) && done.add(m) && out.add(m)));
   return out;
 }
-function startAuto(mode, to, o = {}) { if (S.over) return; auto = { mode, to, foes: new Set(seenFoes), hp: S.player.hp, ...o }; autoStep(); } // o.foe: anda até colar e ataca · o.loot: chegando, abre o saque
+let autoT = 0; // próximo passo do andar sozinho (novo destino cancela o anterior, senão andam dois de uma vez)
+function startAuto(mode, to, o = {}) { if (S.over) return; clearTimeout(autoT); auto = { mode, to, foes: new Set(seenFoes), hp: S.player.hp, ...o }; autoStep(); }
+function walkTo(k) { // botão direito explorando: anda até o quadrado (sem caminho: até o ponto alcançável mais perto); inimigo visível: vai até colar e ataca
+  const t = at(k), foe = seenFoes.find(e => e.x === t.x && e.y === t.y), here = key(S.player.x, S.player.y);
+  if (!foe) { const r = []; pathTo(q => { r.push(q); return false; });
+    const d = n => Math.hypot(n % W - t.x, Math.floor(n / W) - t.y); if (!r.includes(k)) k = r.reduce((b, n) => d(n) < d(b) ? n : b, here); }
+  if (k !== here) startAuto('walk', k, foe ? { foe } : { loot: S.loot.some(l => l.it && key(l.x, l.y) === k) });
+} // o.foe: anda até colar e ataca · o.loot: chegando, abre o saque
 function autoStep() {
   if (!auto) return;
   const p = S.player, stop = msg => { auto = null; if (msg) say(msg); };
@@ -3259,7 +3268,7 @@ function autoStep() {
   if (auto.mode === 'walk' && n === auto.to) { const l = auto.loot, f2 = auto.foe; stop(); if (f2) setTimeout(() => S.enemies.includes(f2) && !S.over && mageAttack(f2, false), 110); else if (l && actionE() === 'loot') doE(); return; } // maga chegou na posição: ataca
   if (spotted()) return;
   seenFoes.forEach(e => auto.foes.add(e)); auto.hp = p.hp;
-  setTimeout(autoStep, 110);
+  autoT = setTimeout(autoStep, 110);
 }
 const MINI = { wall: '#3a2d23', floor: '#7a6a56', water: '#2c6a8a', door: '#c27a3a', stairs: '#9ccc65', merchant: '#b388ff', chest: '#ffb347', me: '#ffe066' };
 function drawMini() { // minimapa: só o que já foi visto, 1 pixel por quadrado (CSS amplia)
