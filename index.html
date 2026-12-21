@@ -722,9 +722,9 @@ function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) 
   HERO.img = HERO.imgs.d; DRESS[key] = HERO.imgs;
 }
 const TYPES = {
-  goblin: { name: 'Goblin', hp: 6, atk: [1, 3], coward: true, gear: ['dagger', 'bow', 'hood', 'pants', 'boots', 'buckler'],
+  goblin: { name: 'Goblin', hp: 6, mv: 3, atk: [1, 3], coward: true, gear: ['dagger', 'bow', 'hood', 'pants', 'boots', 'buckler'],
     hear: ['Quê foi isso?', 'Hm? Barulho!', 'Quem tá aí? Aparecê!'],
-    shout: ['Humano! Humano aqui!', 'Hihihi! Mim ver tu!', 'Tu brilhoso! Mim pegá brilhoso!', 'Tu num escondê de goblin!', 'Pega ela! Pega! Pega!', 'Tu achá que goblin num via?!'], lore: 'Frágil, mas vem em bando e cerca rápido.',
+    shout: ['Humano! Humano aqui!', 'Hihihi! Mim ver tu!', 'Tu brilhoso! Mim pegá brilhoso!', 'Tu num escondê de goblin!', 'Pega ela! Pega! Pega!', 'Tu achá que goblin num via?!'], lore: 'Frágil, mas vem em bando e cerca rápido (3 quadrados por turno).',
     px: ['..........', 'g..gggg..g', 'gg.gggg.gg', '.gggggggg.', '..grggrg..', '..gggggg..', '..gwwwwg..', '..bbbbbb..', '..bb..bb..', '..gg..gg..'],
     pxU: ['..........', 'g..gggg..g', 'gg.gggg.gg', '.gggggggg.', '..gggggg..', '..gggggg..', '..bbbbbb..', '..bbbbbb..', '..bb..bb..', '..gg..gg..'],
     pxR: ['..........', 'g..gggg...', 'gggggggg..', '.ggggrggg.', '..gggggwg.', '...gggg...', '..bbbbbb..', '..bbbbbgg.', '...bb.bb..', '...gg.gg..'] },
@@ -732,26 +732,27 @@ const TYPES = {
     px: ['..........', '..........', '....uu....', '...uuuu...', '..ukuuuuu.', '.uueuueuu.', 'uuuuuuuuuu', 'uuuuuuuuuu', '.uuuuuuuu.', '..........'],
     pxU: ['..........', '..........', '....uu....', '...uuuu...', '..ukuuuuu.', '.uuuuuuuu.', 'uuuuuuuuuu', 'uuuuuuuuuu', '.uuuuuuuu.', '..........'],
     pxR: ['..........', '..........', '.....uu...', '...uuuuu..', '..ukuuuuu.', '.uuuuuueu.', 'uuuuuuuuuu', 'uuuuuuuuuu', '.uuuuuuuu.', '..........'] },
-  orc: { name: 'Orc', hp: 11, atk: [2, 4], gear: ['sword', 'great', 'shield', 'coif', 'helm', 'mail', 'chausses', 'greaves', 'mboots'],
+  orc: { name: 'Orc', hp: 11, mv: 2, atk: [2, 4], gear: ['sword', 'great', 'shield', 'coif', 'helm', 'mail', 'chausses', 'greaves', 'mboots'],
     hear: ['Hã? Quem tá aí?', 'Orc ouvi lata batendo!', 'Barulho de ferro... hmm.'],
     shout: ['GRAAH! Mim esmagá tu!', 'Humana fraca! Morrê agora!', 'Tu achá que orc num vê? Orc vê!', 'Carne fresca! Hoje orc comê bem!', 'Orc quebrá teus osso!', 'Vem cá, coisinha! Orc batê!'], lore: 'Surge a partir do nível 2. Aguenta muito castigo.',
     px: ['..mmmmmm..', '.mmmmmmmm.', '.oooooooo.', '.orooooro.', '.oooooooo.', '.otooooto.', 'aaaaaaaaaa', 'o.aaaaaa.o', '..aa..aa..', '.bbb..bbb.'],
     pxU: ['..mmmmmm..', '.mmmmmmmm.', '.mmmmmmmm.', '.oooooooo.', '.oooooooo.', '..oooooo..', 'aaaaaaaaaa', 'o.aaaaaa.o', '..aa..aa..', '.bbb..bbb.'],
     pxR: ['..mmmmmm..', '.mmmmmmmm.', '.mmoooooo.', '.mooooroo.', '.oooooooo.', '..oooooot.', '.aaaaaaaa.', '.aaaaaaao.', '..aa.aa...', '.bbb.bbb..'] },
   // rato: pequeno e fraco (size small = desenhado menor) · arqueiro: range/ratk = atira em linha reta · ogro: grande, lento, bate muito
-  rat: { name: 'Rato gigante', hp: 3, atk: [1, 2], poison: 0.3, size: 'small', hear: ['*fareja*', 'Squik?'], shout: ['SQUIIIK!', '*chia e mostra os dentes*', 'Squik squik!'], // mordida: 30% de envenenar
-    lore: 'Pequeno e fraco: cai com um ou dois golpes. Mais comum nos primeiros níveis.',
+  // mv = passos por turno no combate (anda e ainda ataca, como a equipe) · slow = só age nos turnos pares
+  rat: { name: 'Rato gigante', hp: 3, mv: 4, atk: [1, 2], poison: 0.3, size: 'small', hear: ['*fareja*', 'Squik?'], shout: ['SQUIIIK!', '*chia e mostra os dentes*', 'Squik squik!'], // mordida: 30% de envenenar
+    lore: 'Pequeno e fraco: cai com um ou dois golpes. Mais comum nos primeiros níveis. Rápido: corre 4 quadrados e morde no mesmo turno.',
     px: ['..........', '..........', '..........', '...l..l...', '..llllll..', '..lellel..', '..llrrll..', '...llll...', '..l....l..', '..........'],
     pxU: ['..........', '..........', '..........', '...l..l...', '..llllll..', '..llllll..', '..llllll..', '...llll...', '....ss....', '.....s....'],
     pxR: ['..........', '..........', '..........', '......l...', '...lllll..', 's.llllllel', '.slllllllr', '..llllll..', '..l...l...', '..........'] },
-  archer: { name: 'Goblin arqueiro', hp: 5, atk: [1, 2], range: 4, ratk: [1, 3], coward: true, gear: ['bow', 'hood', 'pants'],
+  archer: { name: 'Goblin arqueiro', hp: 5, mv: 2, atk: [1, 2], range: 4, ratk: [1, 3], coward: true, gear: ['bow', 'hood', 'pants'],
     hear: ['Quê? Quem tá aí?', 'Mim ouvi passo...'], shout: ['Mim acertá tu de longe! Hihi!', 'Flecha pra humana!', 'Fica paradinha, alvo!', 'Mim mirá no olho!'],
-    lore: 'Surge a partir do nível 2. Quando te vê em linha reta, atira de até 4 quadrados. De perto, bate fraco.',
+    lore: 'Surge a partir do nível 2. Quando te vê em linha reta, atira de até 4 quadrados. Se você chega perto, recua um passo e atira; encurralado, bate fraco.',
     px: ['..........', 'g.nnnnnn.g', 'gnnggggnng', '.nggggggn.', '..grggrg..', '..gggggg..', '..nwwwwnl.', '..nnnnnnl.', '..nn..nnl.', '..gg..gg..'],
     pxU: ['..........', 'g.nnnnnn.g', 'gnnnnnnnng', '.nnnnnnnn.', '..nnnnnn..', '..nbbbbn..', '..nbbbbn..', '..nnnnnn..', '..nn..nn..', '..gg..gg..'],
     pxR: ['..........', '..nnnnnn..', '.nnnggggg.', '.nngggrgg.', '..nggggg..', '...gggg.l.', '..nnnnnnlb', '..nnnnnnl.', '...nn.nn..', '...gg.gg..'] },
   // xamã: fica longe, cura os outros a cada 3 turnos e foge de você. Mate primeiro
-  shaman: { name: 'Xamã goblin', hp: 5, atk: [1, 2], healer: true, coward: true, gear: ['hood', 'dagger', 'wand'],
+  shaman: { name: 'Xamã goblin', hp: 5, mv: 2, atk: [1, 2], healer: true, coward: true, gear: ['hood', 'dagger', 'wand'],
     hear: ['Espíritos dizê... barulho!', 'Hm? Quem perturba xamã?'], shout: ['Espíritos, protegê goblins!', 'Xamã curá, vocês batê!', 'Humana má! Espíritos vê tu!'],
     lore: 'Surge a partir do nível 2. Fica atrás, cura quem está ferido (+3 HP a cada 3 turnos) e foge de você. Prioridade de alvo.',
     px: ['....k.....', 'g.PPPP...g', 'gPPggggP.g', '.PggggggPn', '..grggrg.n', '..gggggg.n', '.PPPPPPPPn', '.PPPPPPPPn', '..PP..PP.n', '..gg..gg..'],
@@ -769,17 +770,17 @@ const TYPES = {
     pxU: ['.OOOOOOOO.', 'OOOOOOOOOO', 'OOOOOOOOOO', 'OOOOOOOOOO', 'OOOOOOOOOO', '.OOOOOOOO.', 'aaaaaaaaaa', 'OppppppppO', '.ppp..ppp.', '.OOO..OOO.'],
     pxR: ['.OOOOOOOO.', 'OOOOOOOOOO', 'OOOOOOOeOO', 'OOOOOOOOOO', 'OOOOOOOwtO', '.OOOOOOOO.', 'aaaaaaaaab', 'pppppppppb', '.ppp.ppp.b', '.OOO.OOO..'] },
   // esqueletos (undead): não falam, só fazem barulho de osso, nunca perdem você de vista e viram pilha de ossos · def = desconta do seu dano
-  skel: { name: 'Esqueleto guerreiro', hp: 7, atk: [2, 4], undead: true, gear: ['sword'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
+  skel: { name: 'Esqueleto guerreiro', hp: 7, mv: 2, atk: [2, 4], undead: true, gear: ['sword'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
     lore: 'Morto-vivo, surge a partir do nível 3. Não fala, não cansa e nunca perde você de vista.',
     px: ['...tttt...', '..tttttt..', '..tettet..', '..tttttt..', '...tttt..w', '....tt...w', '.ttttttttw', 't.t.tt.t.L', '...t..t...', '..tt..tt..'],
     pxU: ['...tttt...', '..tttttt..', '..tttttt..', '..tttttt..', '...tttt...', '....tt....', '.tttttttt.', 't.t.tt.t.t', '...t..t...', '..tt..tt..'],
     pxR: ['...tttt...', '..tttttt..', '..tttttet.', '..tttttt..', '....tttt..', '....tt....', '...tttttw.', '...t.tt.w.', '....t.t...', '...tt.tt..'] },
-  skelarch: { name: 'Esqueleto arqueiro', hp: 6, atk: [1, 2], range: 5, ratk: [2, 3], undead: true, gear: ['bow'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
+  skelarch: { name: 'Esqueleto arqueiro', hp: 6, mv: 2, atk: [1, 2], range: 5, ratk: [2, 3], undead: true, gear: ['bow'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
     lore: 'Surge a partir do nível 4. Atira em linha reta de até 5 quadrados e não para de perseguir.',
     px: ['...tttt...', '..tttttt..', '..tettet..', 'b.tttttt..', 'bl.tttt...', 'bl..tt....', 'bltttttt..', 'b.t.tt.t..', '...t..t...', '..tt..tt..'],
     pxU: ['...tttt...', '..tttttt..', '..tttttt..', '..tttttt..', '...tttt...', '....ttn...', '.tttttntt.', 't.t.tn.t.t', '...t..t...', '..tt..tt..'],
     pxR: ['...tttt...', '..tttttt..', '..tttttet.', '..tttttt.b', '....tttt.b', '....tt..lb', '...tttttlb', '...t.tt..b', '....t.t...', '...tt.tt..'] },
-  skelarm: { name: 'Esqueleto blindado', hp: 9, atk: [2, 4], def: 2, undead: true, gear: ['sword', 'shield', 'helm', 'mail'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
+  skelarm: { name: 'Esqueleto blindado', hp: 9, mv: 1, atk: [2, 4], def: 2, undead: true, gear: ['sword', 'shield', 'helm', 'mail'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
     lore: 'Surge a partir do nível 5. Escudo e armadura: cada golpe seu perde 2 de dano (mínimo 1).',
     px: ['..mmmmmm..', '.mmmmmmmm.', '..tettet..', '..tttttt..', '...tttt..w', 'mm..tt...w', 'mmmmmmmmmw', 'mmt.mm.t.L', '...t..t...', '..tt..tt..'],
     pxU: ['..mmmmmm..', '.mmmmmmmm.', '..tttttt..', '..tttttt..', '...tttt...', '....tt....', '.mmmmmmmm.', 't.mmmmm.t.', '...t..t...', '..tt..tt..'],
@@ -2048,17 +2049,18 @@ let stacked = 0; // vários balões no mesmo turno: cada um sobe um degrau para 
 let viewCols = 21; // colunas desenhadas agora (balão perto da borda da câmera abre para dentro)
 const CAM_PAD = 2; // quadrados extras desenhados fora da tela em cada borda: a câmera desliza sem mostrar faixa preta
 // combate: quem muda de quadrado desliza do anterior até o novo (o render só sabe a posição nova: compara com a do render anterior)
-const lastAt = new WeakMap(), slides = new WeakMap();
+const lastAt = new WeakMap(), slides = new WeakMap(), trails = new WeakMap(); // trails: quadrados por onde o inimigo passou neste turno
 function slideOf(o) {
   const was = lastAt.get(o), now = performance.now(); lastAt.set(o, { x: o.x, y: o.y });
-  if (was && (was.x !== o.x || was.y !== o.y)) { const d = Math.hypot(o.x - was.x, o.y - was.y); // investida/salto curto desliza; teleporte e troca de andar, não
-    if (S.combat && d <= 4) slides.set(o, { dx: was.x - o.x, dy: was.y - o.y, t0: now, ms: Math.round(110 * Math.min(2.5, d)) }); else slides.delete(o); }
+  if (was && (was.x !== o.x || was.y !== o.y)) { const d = Math.hypot(o.x - was.x, o.y - was.y), tr = trails.get(o); trails.delete(o); // investida/salto curto desliza; teleporte e troca de andar, não
+    const pts = (tr?.[0].x === was.x && tr[0].y === was.y ? tr : d <= 4 ? [was] : []).map(q => [q.x - o.x, q.y - o.y]), ms = Math.round(110 * (pts.length > 1 ? pts.length : Math.min(2.5, d)));
+    if (S.combat && pts.length) { slides.set(o, { pts, t0: now, ms }); fxUntil(now + ms); } else slides.delete(o); }
   const sl = slides.get(o); return sl && now - sl.t0 < sl.ms ? sl : null;
 }
 function slideIn(list, cell) { // Web Animations com composite add: soma às animações CSS do sprite (golpe, investida, vida baixa) em vez de trocar
   mapEl.querySelectorAll('[data-sl]').forEach(c => { const sl = list[c.dataset.sl];
     c.querySelectorAll(':scope > :not(.flame, .burn, .tr, .pop, .hitm, .pj, .ptgt, .pdot, .ptag, .lm, .gain, .noise, .clank)').forEach(el =>
-      el.animate([{ translate: `${sl.dx * cell}px ${sl.dy * cell}px` }, { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: 'ease-out', composite: 'add' })); });
+      el.animate([...sl.pts.map(([dx, dy]) => ({ translate: `${dx * cell}px ${dy * cell}px` })), { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' })); });
 }
 const bubble = (who, x) => talk.has(who) ? `<span class="say${x < 3 + CAM_PAD ? ' sl' : x > viewCols - 4 - CAM_PAD ? ' sr' : ''}" role="status" style="bottom:calc(100% + ${8 + 30 * stacked++}px);${since(talk.get(who).t0)}">${talk.get(who).text}</span>` : '';
 function quaff() { // Q: bebe da própria mochila, nunca da de outro (no saque com a mochila de um colega em cima, destroca antes)
@@ -2616,7 +2618,7 @@ function enemyTurn(e) {
   if (e.mad && madTurn(e, T)) return; // ogro furioso: só quer quem o acertou (mesmo sem ter te visto)
   if (!e.alert) { e.patrol ? patrol(e) : wander(e); return; }
   if (S.safe?.[key(p.x, p.y)]) { e.dir = faceTo(e, p); if (++e.lost > 10) { e.alert = false; log(`${T.name} cansou de esperar na porta.`); } return; } // acampamento: ninguém ataca lá dentro
-  const d = dist.get(key(e.x, e.y));
+  let d = dist.get(key(e.x, e.y));
   const away = () => { // foge: o passo que mais aumenta a distância até você
     const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).filter(([x, y]) => !blocked(x, y) && (dist.get(key(x, y)) ?? 0) > d)
       .sort((a, b) => dist.get(key(b[0], b[1])) - dist.get(key(a[0], a[1])))[0];
@@ -2649,6 +2651,8 @@ function enemyTurn(e) {
     if (away()) return; }
   if (T.healer) { if (heal(e)) return; if (d <= 3 && away()) return; if (d > 1 && d <= 5) return; }
   let ogre;
+  if (T.range && d <= 2) away(); // arqueiro: perto demais, recua um passo (e ainda atira abaixo); encurralado, briga
+  const here = () => dist.get(key(e.x, e.y)); d = here();
   if (T.range && see && d !== 1 && clearShot(e, p, T.range)) { lagged(proj(e, p, 'ar'), () => hit(T.ratk, 'atira uma flecha em você', true)); if (S.over) return; }
   else if (T.range && see && d !== 1 && (ogre = inTheWay(e, p, T.range))?.t === 'ogre' && Math.random() < 0.5) { // atira mesmo assim e acerta o ogro
     const dmg = rand(...T.ratk); ogre.hp -= dmg; pop(ogre.x, ogre.y, dmg, 'cr'); e.dir = faceTo(e, p);
@@ -2656,10 +2660,15 @@ function enemyTurn(e) {
     log(`A flecha de ${T.name} acerta o Ogro pelas costas! O Ogro fica furioso com ele.`, 'good');
     if (ogre.hp <= 0) { S.enemies = S.enemies.filter(o => o !== ogre); drop(ogre); log('O Ogro cai, cheio de flechas.', 'good'); } }
   else if (d === 1) { hit(T.atk, 'acerta você'); if (S.over) return; }
-  else if (d !== undefined && d <= CHASE) {
-    const step = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy])
-      .find(([x, y]) => !blocked(x, y) && dist.get(key(x, y)) < d);
-    if (step) { e.dir = [step[0] - e.x, step[1] - e.y]; [e.x, e.y] = step; }
+  else if (d !== undefined && d <= CHASE) { // persegue: até mv passos; colou, ataca no mesmo turno · arqueiro para assim que tem linha de tiro
+    const trail = [{ x: e.x, y: e.y }];
+    for (let i = 0; i < (S.combat ? T.mv || 1 : 1); i++) { const c = here();
+      if (c === 1 || (T.range && (c <= 3 || (i && clearShot(e, p, T.range))))) break; // arqueiro não encosta: para a 3 ou quando tem linha de tiro
+      const step = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y) && dist.get(key(x, y)) < c);
+      if (!step) break; e.dir = [step[0] - e.x, step[1] - e.y]; [e.x, e.y] = step; trail.push({ x: e.x, y: e.y }); }
+    if (trail.length > 2) trails.set(e, trail.slice(0, -1)); // deslize passa por cada quadrado (não corta parede)
+    if (trail.length > 1 && here() === 1) { hit(T.atk, 'avança e acerta você'); if (S.over) return; }
+    else if (trail.length > 1 && T.range && clearShot(e, p, T.range)) { lagged(proj(e, p, 'ar'), () => hit(T.ratk, 'atira uma flecha em você', true)); if (S.over) return; }
   }
 }
 
