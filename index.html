@@ -245,6 +245,11 @@
   #queue button img { width: 40px; height: 40px; image-rendering: pixelated; background: #1a120c; border-radius: 4px; }
   #queue button i { display: block; height: 3px; margin-top: 3px; background: #2a0f0f; } #queue button i b { display: block; height: 100%; background: #e5533d; }
   #queue .now { border-color: var(--torch); box-shadow: 0 0 8px #ffb34766; } #queue .now img { width: 52px; height: 52px; } #queue button.now { grid-template-columns: auto 52px; }
+  #queue button { position: relative; } #queue .nv { color: #a89880; font-weight: 500; } #queue .hpn { display: block; font: 500 10px/1.2 Inter, sans-serif; color: #c9b8a0; }
+  #queue .sts { display: flex; justify-content: flex-end; gap: 2px; margin-top: 2px; } /* debuffs (vermelho), alertas (laranja), bônus (verde): passe o mouse para ver o que é */
+  #queue .sts em { font: normal 11px/16px sans-serif; width: 16px; height: 16px; text-align: center; border-radius: 3px; background: #3a1512; border: 1px solid #e5533d; cursor: help; }
+  #queue .sts em.warn { background: #3a2a10; border-color: #ffb347; } #queue .sts em.good { background: #16300f; border-color: #6fd36b; }
+  .slot.broke { outline: 2px solid #e5533d; outline-offset: -2px; } /* equipado mas quebrado: sem efeito */
   #queue .foe { border-color: #7b2d26; } #queue .later { opacity: .5; } #queue .lbl { font: 600 10px/1 Inter, sans-serif; color: #a89880; letter-spacing: .05em; text-transform: uppercase; }
   .c img.acting { filter: drop-shadow(0 0 4px #ffcc33) drop-shadow(0 0 2px #ff8a3d); } .c img.ally.done { filter: saturate(.4) brightness(.75); }
   .c .hb { position: absolute; left: 10%; right: 10%; bottom: 2px; height: 3px; background: #2a0f0f; } .c .hb i { display: block; height: 100%; background: #6fd36b; }
@@ -426,6 +431,7 @@
         <div id="xpbar"><i></i></div>
         <div class="slots">
           <button id="quaff" class="sl" type="button" title="Beber poção (Q)"><span id="quaffimg"></span><b id="quaffn"></b><kbd>Q</kbd></button>
+          <button id="give" class="sl" type="button" title="Dar poção (H): clique num colega colado em você (no mapa ou na lista da equipe). Gasta a ação do turno: depois não dá para atacar nem defender"><span class="ic" id="giveimg"></span><b class="gv">🤲</b><kbd>H</kbd></button>
           <button id="fight" class="sl" type="button" title="Modo combate (C): grade, passos e ação por turno"><span class="ic">⚔</span><kbd>C</kbd></button>
           <button id="wait" class="sl" type="button" title="Espaço: explorando, entra em combate · em combate sem ameaça, sai · com inimigo atrás de você, encerra o turno"><span class="ic">⌛</span><kbd>Espaço</kbd></button>
           <button id="tick" class="sl" type="button" title="Avançar turno (.): em combate sem ameaça, deixa os inimigos se mexerem" hidden><span class="ic">⏭</span><kbd>.</kbd></button>
@@ -522,7 +528,7 @@
       <li>Você começa só com os bolsos da calça: 3×3. Bolsas aumentam o espaço e ficam presas ao personagem para sempre (não se tira, larga nem vende): Bolsa de couro 4×4 e Mochila de viagem 8×4, o máximo. Compre no mercador ou ache com inimigos.</li>
       <li>Cada item ocupa vários quadrados: anel e poção pequena 1×1, poção média e adaga 1×2, poção grande 2×2, espada 1×3, armadura 2×3, espadão 2×4. Para caber mais, organize: arraste e gire (clique direito ou R).</li>
       <li>Crítico causa dano ×2. Chance base de 5%, mais o bônus dos itens (adaga, arcos, espada longa, Anel do falcão). Veja tudo em Atributos, abaixo do mapa.</li>
-      <li>Arma, escudo e armaduras têm durabilidade: a arma gasta 1 a cada golpe; ao levar dano, o escudo e uma peça de armadura gastam 1. Em 0, o item quebra e some. Leve reservas na mochila. Item comprado vem novo; item achado vem gasto. Anéis, amuletos e bolsas não gastam. O desenho do item racha e escurece conforme ele gasta.</li>
+      <li>Arma, escudo e armaduras têm durabilidade: a arma gasta 1 a cada golpe; ao levar dano, o escudo e uma peça de armadura gastam 1. Em 0, o item quebra: continua equipado, mas perde todos os efeitos (contorno vermelho no slot e 🔨 na lista da equipe) até um ferreiro anão consertar ou você trocar. Leve reservas na mochila. Item comprado vem novo; item achado vem gasto. Anéis, amuletos e bolsas não gastam. O desenho do item racha e escurece conforme ele gasta.</li>
       <li>Qualidade: goblins e orcs largam o equipamento que eles mesmos usavam, tosco (enferrujado e lascado): menos dano ou defesa e metade da durabilidade. O mercador vende quase sempre item comum, às vezes um tosco barato para reserva, um raro (brilho dourado) mais forte e mais caro ou, bem de vez em quando, um muito raro (brilho roxo), o mais forte de todos. Qualidades: Tosco, Comum, Raro, Muito raro.</li>
       <li>Anéis e amuletos dão bônus de ATQ, DEF, HP máximo ou visão. Dá para usar dois anéis. Monstro não faz joia: elas vêm do mercador, comuns (aro de prata), raras (aro de ouro, bônus maior) ou muito raras (brilho roxo, bônus maior ainda).</li>
       <li>Salas atrás de porta fechada guardam algo: ouro, um baú com guarda, um grupo dormindo (z), um elite com nome (brilho, mais vida e dano, larga coisa boa), um altar (cura total ou bênção, uma vez), um arsenal, uma armadilha com isca ou, na tumba, sarcófagos que abrem quando você chega perto. Inimigo dormindo acorda com barulho; atacar antes dá golpe surpresa.</li>
@@ -533,7 +539,7 @@
       <li>Arma de duas mãos ocupa as duas mãos: sem escudo. Arma de uma mão deixa a outra livre para um escudo.</li>
       <li>Inimigo morto deixa o corpo no lugar. O ouro dele entra sozinho quando você pisa no corpo. O resto (poções, equipamento) fica dentro: saqueie em Chão, na ficha (o ponto dourado no corpo indica que tem coisa). Ouro solto pelo chão você pega ao pisar. Clicar no item guarda na bolsa que está em cima (maço de facas ou flechas completa o que já tem e o resto vai para um quadrado livre); se a bolsa é a sua e o lugar do item no corpo está vago, ele já entra equipado. Arrastando, só vai para onde você soltar. Para largar, arraste da mochila até o Chão ou o mapa.</li>
       <li>Poções curam uma parte da vida máxima: pequena 20% (1×1), média 50% (1×2, a partir do nível 2), grande 100% (2×2, a partir do nível 3). Q bebe a poção certa sozinho: com até 30% de vida, a grande; até 50%, a média; acima de 50%, a pequena. Sem a preferida, usa outra.</li>
-      <li>A partir do nível 2 pode aparecer um mercador. Esbarre nele para comprar e vender.</li>
+      <li>A partir do nível 2 pode aparecer um mercador. Esbarre nele para comprar e vender. Às vezes é Brom, o ferreiro anão, com a bigorna: além de vender, ele conserta equipamento gasto ou quebrado (de toda a equipe, equipado ou na mochila).</li>
     </ol>
   </div>
 </section>
@@ -572,6 +578,7 @@
 <dialog id="shop" aria-labelledby="shopt">
   <div class="shophead"><img id="mimg" alt=""><div><h2 id="shopt">Odo, o mascate</h2><p id="gold"></p></div><button id="close" type="button">Fechar</button></div>
   <p id="shopmsg" class="keys">Compro o que você tiver na mochila pela metade do preço.</p>
+  <h3 id="fixh">Consertar</h3><div class="list" id="fix"></div>
   <h3>Comprar</h3><div class="list" id="buy"></div>
   <h3>Vender</h3><div class="list" id="sell"></div>
 </dialog>
@@ -597,7 +604,7 @@ const PAL = { h: '#2f5d62', s: '#f1c27d', e: '#111', c: '#3b7a78', w: '#cfd8dc',
               g: '#6fae3f', r: '#e53935', m: '#8d939a', o: '#7a8f5a', t: '#f5f0e1', a: '#7b2d26', u: '#4aa3df', k: '#bfe6ff',
               d: '#3a2f28', T: '#c9b28a', y: '#b8860b', p: '#6b4f2e', P: '#6a3d9a', n: '#8b5a2b', O: '#7d6b5c' }; // O = pele do ogro
 const hash = (x, y, s) => { const v = Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
-const WEAR = [0, 0.06, 0.12, 0.22]; // fração de pixels rachados em cada estágio de desgaste
+const WEAR = [0, 0.06, 0.12, 0.22, 0.34]; // 4 = quebrado // fração de pixels rachados em cada estágio de desgaste
 // q = qualidade (crude: tosco, feito por monstro · fine: raro · epic: muito raro) · st = estágio de desgaste 0 a 3
 function sprite(rows, tint = {}, q = 'normal', st = 0, tex) {
   const w = rows[0].length, h = rows.length, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -690,7 +697,7 @@ const TYPES = {
     pxU: ['..mmmmmm..', '.mmmmmmmm.', '.mmmmmmmm.', '.oooooooo.', '.oooooooo.', '..oooooo..', 'aaaaaaaaaa', 'o.aaaaaa.o', '..aa..aa..', '.bbb..bbb.'],
     pxR: ['..mmmmmm..', '.mmmmmmmm.', '.mmoooooo.', '.mooooroo.', '.oooooooo.', '..oooooot.', '.aaaaaaaa.', '.aaaaaaao.', '..aa.aa...', '.bbb.bbb..'] },
   // rato: pequeno e fraco (size small = desenhado menor) · arqueiro: range/ratk = atira em linha reta · ogro: grande, lento, bate muito
-  rat: { name: 'Rato gigante', hp: 3, atk: [1, 2], size: 'small', hear: ['*fareja*', 'Squik?'], shout: ['SQUIIIK!', '*chia e mostra os dentes*', 'Squik squik!'],
+  rat: { name: 'Rato gigante', hp: 3, atk: [1, 2], poison: 0.3, // mordida: 30% de envenenar size: 'small', hear: ['*fareja*', 'Squik?'], shout: ['SQUIIIK!', '*chia e mostra os dentes*', 'Squik squik!'],
     lore: 'Pequeno e fraco: cai com um ou dois golpes. Mais comum nos primeiros níveis.',
     px: ['..........', '..........', '..........', '...l..l...', '..llllll..', '..lellel..', '..llrrll..', '...llll...', '..l....l..', '..........'],
     pxU: ['..........', '..........', '..........', '...l..l...', '..llllll..', '..llllll..', '..llllll..', '...llll...', '....ss....', '.....s....'],
@@ -837,6 +844,28 @@ const ITEMS = {
 };
 const SLOT_NAMES = { neck: 'Amuleto', head: 'Cabeça', main: 'Mão principal', torso: 'Torso', off: 'Mão secundária',
                      legs: 'Pernas', ring1: 'Anel', feet: 'Pés', ring2: 'Anel', hook: 'Gancho' }; // gancho: só com a Mochila de viagem
+// ---- retratos 12×12: rosto na lista da equipe e na janela do mercador ----
+// letras: 1/2 cabelo (e barba) · 3/4 pele e sombra · 5 olho · 6/7 roupa da classe (cor da capa) · 8 boca · 9 dourado
+// dois rostos por classe: A (Ilda, Cora) e B (Bento, Davi). Pele e cabelo são sorteados ao montar a equipe, sem repetir
+const FACES = {
+  vigia: [['...111111...', '..11111111..', '.1199999911.', '.1133333311.', '.1135335311.', '.1133333311.', '.1133443311.', '.1133883311.', '.11.4334.11.', '.1166446611.', '666667766666', '666677776666'],
+           ['............', '...111111...', '..11111111..', '..13333331..', '..13533531..', '..33333333..', '...334433...', '...118811...', '....1111....', '..66644666..', '666667766666', '666677776666']],
+  ladina: [['....6666....', '...666666...', '..66666666..', '.6661111666.', '.6635335366.', '.6633333366.', '.6677777766.', '.6667777666.', '.6666776666.', '666666666666', '666667766666', '666677776666'],
+            ['....6666....', '...666666...', '..66666666..', '.6661111666.', '.6635335366.', '.6633333366.', '.6633443366.', '.6663883666.', '.6666446666.', '666666666666', '666667766666', '666677776666']],
+  mistica: [['......66....', '.....666....', '....6666....', '...669996...', '.6666666666.', '..13333331..', '..13533531..', '..13333331..', '..11388311..', '..11.44.11..', '666667766666', '666677776666'],
+             ['......66....', '.....666....', '....6666....', '...669996...', '.6666666666.', '..13333331..', '..13533531..', '..12333321..', '..11288211..', '...122221...', '666667766666', '666677776666']],
+};
+const SKINS = [['#f1c27d', '#c99a5e'], ['#e0ac69', '#b07d45'], ['#8d5524', '#5e3612'], ['#ffdbac', '#d9a77a']];
+const HAIRS = [['#3b2414', '#24150b'], ['#c0752f', '#8a4f1c'], ['#e8d9a0', '#b8a66a'], ['#1c1c1c', '#050505'], ['#d9d9d9', '#9e9e9e']];
+const FACE_PAL = { 5: '#111', 8: '#8a3b2e', 9: '#e8b84a' }, PORTRAIT = {};
+const portrait = (cls, f) => PORTRAIT[`${cls}|${f.v}|${f.s}|${f.h}`] ??= sprite(FACES[cls][f.v],
+  { ...FACE_PAL, 1: HAIRS[f.h][0], 2: HAIRS[f.h][1], 3: SKINS[f.s][0], 4: SKINS[f.s][1], 6: CLOAK[cls][0], 7: CLOAK[cls][1] });
+const faceOf = i => mem(i).face ?? { v: i % 2, s: i % SKINS.length, h: (i * 2) % HAIRS.length }; // jogo salvo antes dos retratos
+// mercadores: Odo de capuz roxo; Brom de elmo e barba ruiva
+const ODO_FACE = sprite(['....PPPP....', '..PPPPPPPP..', '.PPPPPPPPPP.', '.PP333333PP.', '.PP353353PP.', '.PP333333PP.', '.PP334433PP.', '.PP388883PP.', '.PPP3333PPP.', 'PPPPP44PPPPP', 'PPPPPLLPPPPP', 'PPPPPPPPPPPP'], { ...FACE_PAL, 3: '#e0ac69', 4: '#b07d45' });
+const BROM_FACE = sprite(['...mmmmmm...', '..mmmmmmmm..', '.llllllllll.', '..33333333..', '..33533533..', '..33344333..', '..11111111..', '.1111881111.', '.1121111211.', '..11211211..', 'pp.112211.pp', 'ppp.1111.ppp'], { ...FACE_PAL, 1: '#c0752f', 2: '#8a4f1c', 3: '#f1c27d', 4: '#c99a5e' });
+// Brom, o ferreiro anão: elmo, barba ruiva, avental e a bigorna do lado
+const DWARF = { px: ['.mmmm.....', 'mmmmmm....', 'sesess....', 'nnnnnn....', 'nnnnnn....', 'pnnnnpllll', 'ppnnpp.ll.', 'pppppp.ll.', '.pp.pp.ll.', '.pp.ppllll'] };
 const MERCHANT = { px: ['...PPPP...', '..PPPPPP..', '..PseseP..', '..PssssP..', '.PPPPPPPP.', '.PPPPPPPLL', '.PPPPPPLLL', '.PPPPPPPLL', '.PPPPPPP..', '..PP..PP..'] };
 
 // chefes: um a cada 5 níveis, na arena em volta da escada. tatk = golpe anunciado · p2 = fala e aviso da fase 2 (50% da vida)
@@ -864,7 +893,7 @@ Object.assign(TYPES, {
     pxR: ['.....PP...', '...PPPPPP.', '..PPPkkPPP', '.PPPPPPePP', '.PPPPPPPPP', '.PPPPPrrrP', '.PPPPPPPPP', '.PPPPPPPPP', '..PPPPPPPP', '.PP.PP.PP.'] },
 });
 TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Mãe-Lodo: sai dela a cada golpe forte. Fraco, mas cerca.' };
-for (const t of [HERO, MERCHANT, ...Object.values(TYPES)]) t.img = sprite(t.px);
+for (const t of [HERO, MERCHANT, DWARF, ...Object.values(TYPES)]) t.img = sprite(t.px);
 for (const t of Object.values(TYPES)) t.imgs = { d: t.img, u: sprite(t.pxU), r: sprite(t.pxR) };
 dressHero({}, 'vigia');
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
@@ -989,11 +1018,10 @@ function tileCls(k) {
 }
 const BONES = sprite(['..........', '..........', '..........', '..........', '..........', '.ttt......', 'tette.t..t', '.ttt.tttt.', 't.ttttt..t', '..........']); // o que sobra de um esqueleto
 const COIN = sprite(['..yyyy..', '.yLLLLy.', 'yLtLLLLy', 'yLtLyLLy', 'yLLLyLLy', 'yLLLLLLy', '.yLLLLy.', '..yyyy..']); // moeda redonda do "+N"
-$('mimg').src = MERCHANT.img;
 
 const USE_DESC = { farrows: 'flecha: o alvo atingido pega fogo (fogo no chão, 3 turnos)', parrows: 'flecha: o alvo atingido fica envenenado (2 por turno, 3 turnos)', bomb: 'arremessa (clique duplo): explode em volta do ponto (raio 1,5), dano 4–7 em todos, colegas também; muito barulho', smokeb: 'arremessa: quem estiver a até 4 do impacto perde você de vista',
   firepot: 'arremessa: fogo em volta do ponto (raio 1,5) por 4 turnos, 2 de dano por turno em quem estiver nele', 'Pergaminho de mapa': 'ler: revela o mapa do nível', 'Pergaminho de retorno': 'ler: leva você direto para a escada' };
-const desc = it => [it.mat && `${it.mat}`, it.atk && `dano ${it.atk[0]}–${it.atk[1]}`, it.bolt && `raio mágico ${it.bolt[0]}–${it.bolt[1]} (pelo Atacar, sem munição, ignora armadura)`, it.mpow && `+${it.mpow} de dano nas magias`, it.cdr && `magias recarregam ${it.cdr} turno mais rápido`, it.two && 'duas mãos', it.range && `alcance ${it.range}`, it.stack && !it.atk && 'munição de arco e besta', it.stack && it.atk && 'arremessa com Shift (Arremesso)',
+const desc = it => [it.broken && 'QUEBRADO: sem efeito até um ferreiro consertar', it.mat && `${it.mat}`, it.atk && `dano ${it.atk[0]}–${it.atk[1]}`, it.bolt && `raio mágico ${it.bolt[0]}–${it.bolt[1]} (pelo Atacar, sem munição, ignora armadura)`, it.mpow && `+${it.mpow} de dano nas magias`, it.cdr && `magias recarregam ${it.cdr} turno mais rápido`, it.two && 'duas mãos', it.range && `alcance ${it.range}`, it.stack && !it.atk && 'munição de arco e besta', it.stack && it.atk && 'arremessa com Shift (Arremesso)',
                     it.def && `DEF +${it.def}`, it.atkb && `ATQ +${it.atkb}`, it.hp && `HP máx +${it.hp}`,
                     it.sight && `visão +${it.sight}`, it.crit && `crítico +${it.crit}%`, it.grid && `mochila ${it.grid.join('×')}`, it.heal && `cura ${it.heal}% da vida`, it.light && `luz: enxerga ${it.light} quadrados`, it.hook && 'cabe no gancho da Mochila de viagem', it.refill && `reabastece lanterna/lampião (+${it.refill} turnos)`, (it.ammo ? USE_DESC[it.ammo === 'fire' ? 'farrows' : 'parrows'] : USE_DESC[it.kind === 'bomb' && it.tint ? 'smokeb' : it.kind]) || (it.kind === 'scroll' && USE_DESC[it.name]),
                     it.sneak && `furtiva: ataque surpresa ×${it.sneak}`, it.dodge && `esquiva ${it.dodge > 0 ? '+' : ''}${it.dodge}%`, it.parry && `aparar +${it.parry}%`, it.venom && `${it.venom}% de envenenar no golpe`, it.leech && `cura ${it.leech} HP por golpe`, it.cold && 'luz fria: não denuncia você aos inimigos', it.save && 'salva da morte 1 vez e quebra',
@@ -1030,12 +1058,15 @@ function itemOf(o) {
   for (const a of o.ax || []) for (const [f, v] of Object.entries(AFFIX[a].stat)) it[f] = (it[f] || 0) + v;
   if (o.ax?.length) { it.name += ' ' + o.ax.map(a => AFFIX[a].name).join(' e '); it.price = Math.round(it.price * (1 + 0.3 * o.ax.length)); }
   if (o.n) it.name += ` (${o.n})`;
-  // estágio de desgaste: 0 acima de 75%, 1 acima de 50%, 2 acima de 25%, 3 quase quebrando
-  const f = it.dur && o.dur != null ? o.dur / it.dur : 1, st = f > 0.75 ? 0 : f > 0.5 ? 1 : f > 0.25 ? 2 : 3;
+  // quebrado (durabilidade 0): continua no corpo, mas sem nenhum efeito; o que pesa (barulho, esquiva perdida) fica
+  if (it.dur && o.dur != null && o.dur <= 0) { it.broken = true; it.name += ' (quebrado)'; BROKE.forEach(f => delete it[f]); if (it.dodge > 0) delete it.dodge; }
+  // estágio de desgaste: 0 acima de 75%, 1 acima de 50%, 2 acima de 25%, 3 quase quebrando, 4 quebrado
+  const f = it.dur && o.dur != null ? o.dur / it.dur : 1, st = f <= 0 ? 4 : f > 0.75 ? 0 : f > 0.5 ? 1 : f > 0.25 ? 2 : 3;
   const k = `${o.id}|${q}|${st}`;
   it.img = IMG[k] ??= sprite(KIND[base.kind], { ...base.tint, ...(isJewel(base) && q === 'normal' ? { L: '#a7a9ac' } : {}) }, q, st, base.tex);
   return it;
 }
+const BROKE = ['atk', 'bolt', 'mpow', 'cdr', 'range', 'def', 'atkb', 'hp', 'sight', 'crit', 'parry', 'venom', 'leech', 'sneak', 'save'];
 const IMG = {}; // cache de sprites por item, qualidade e desgaste
 const make = (id, q = 'normal', by) => { const o = { id, q, ...(by ? { by } : {}) }, b = ITEMS[id];
   if ((q === 'fine' || q === 'epic') && b.slot && !b.light && !b.unique) o.ax = rollAffixes(id, q === 'epic' ? 2 : 1);
@@ -1104,7 +1135,7 @@ const atkPerTurn = () => 1; // combate: ataques por turno · ponytail: fixo em 1
 const freshTurn = () => { S.mv = moveRange(); S.atkN = atkPerTurn(); }; // passos e ação (atacar ou defender) de volta
 const turnDone = () => !(S.mv > 0) && !(S.atkN > 0); // andou tudo e já atacou/defendeu: passa a vez sozinho
 // ---- equipe: 1 a 4. Quem age agora mora nos campos de S (o jogo todo lê S.player, S.eq...); os outros ficam guardados em S.party ----
-const MEMBER = ['name', 'player', 'eq', 'bag', 'pack', 'cls', 'talents', 'skills', 'cd', 'lvl', 'xp', 'pick', 'offer', 'webbed', 'dark', 'warn', 'quickN', 'venom', 'ammo', 'mv', 'done', 'atkN', 'guard'];
+const MEMBER = ['name', 'player', 'eq', 'bag', 'pack', 'cls', 'talents', 'skills', 'cd', 'lvl', 'xp', 'pick', 'offer', 'webbed', 'dark', 'warn', 'quickN', 'venom', 'ammo', 'mv', 'done', 'atkN', 'guard', 'poisonT', 'burnT', 'dotBy', 'face'];
 const NAMES = ['Ilda', 'Bento', 'Cora', 'Davi'];
 const TEAMS = [ // equipes prontas da tela inicial (a primeira classe lidera)
   { name: 'Companhia da Tocha', members: ['vigia', 'vigia', 'ladina', 'mistica'] },
@@ -1532,7 +1563,7 @@ function genLevel() {
     const fineP = D >= 5 ? 0.14 : D >= 3 ? 0.08 : 0, epicP = D >= 5 ? 0.04 : 0;
     const quality = id => { const r = Math.random(), it = ITEMS[id];
       return make(id, r < epicP ? 'epic' : r < epicP + fineP ? 'fine' : it.dur && r < 0.35 ? 'crude' : 'normal'); };
-    merchant = { x: k % W, y: Math.floor(k / W),
+    merchant = { x: k % W, y: Math.floor(k / W), smith: Math.random() < 0.5, // metade das vezes é o ferreiro anão: vende e conserta
       // mascate carrega pouco: o essencial sempre, mais 2–4 extras sorteados (equipamento, consumível, poção maior, bolsa)
       stock: [['potion', 3], ['torch', 3], ['oil', 3], ['arrows', 2], ['knives', 2], ...(S.depth >= 2 ? [['farrows', 1], ['parrows', 1]] : [])].map(([id, n]) => ({ ...make(id), left: rand(1, n) })) }; // left = quantos ele trouxe
     const extras = [...Array.from({ length: 4 }, () => () => quality(pick(goods))), () => make('midpot'), () => make('mapscr'),
@@ -1914,8 +1945,8 @@ function shoot(dx, dy) {
 
 // Q / botão: a menor poção que cura o que falta; se nenhuma basta, a maior
 // vida até 30%: grande · até 50%: média · acima de 50%: pequena. Sem a preferida, tenta a próxima da lista
-function bestPotion() {
-  const pct = 100 * S.player.hp / S.player.max;
+function bestPotion(p = S.player) { // p = quem vai beber (dar poção: escolhe pela vida do colega)
+  const pct = 100 * p.hp / p.max;
   const order = pct <= 30 ? ['bigpot', 'midpot', 'potion'] : pct <= 50 ? ['midpot', 'potion', 'bigpot'] : ['potion', 'midpot', 'bigpot'];
   for (const id of order) { const b = S.bag.find(o => o.id === id); if (b) return b; }
 }
@@ -1953,6 +1984,25 @@ function drink(b) {
   endTurn();
 }
 
+// dar poção: arma o botão; o clique num colega colado (mapa ou lista) entrega. Gasta a ação do turno, como um ataque
+function armGive() {
+  if (S.over || busy) return;
+  if (S.party.length < 2) return say('Não tem ninguém para quem dar.');
+  if (!S.bag.some(o => ITEMS[o.id].heal)) return say('Eu não tenho mais poções!');
+  if (S.combat && !(S.atkN > 0)) return say(S.guard ? 'Estou me defendendo neste turno.' : 'Já usei minha ação neste turno.');
+  armed = armed === 'give' ? null : 'give'; render();
+}
+function giveTo(i) {
+  const m = mem(i), q = m?.player; armed = null;
+  if (!q || i === S.cur) return render(), false;
+  if (cheb(S.player, q) > 1) { say(`Preciso estar colada em ${m.name}.`); return false; }
+  if (q.hp >= q.max) { say(`${m.name} está com a vida cheia.`); return false; }
+  const b = bestPotion(q), it = ITEMS[b.id], before = q.hp;
+  q.hp = Math.min(q.max, q.hp + Math.ceil(q.max * it.heal / 100 * (tal('herbal') ? 1.5 : 1)));
+  removeFromBag(b); sfx('drink'); S.player.dir = faceTo(S.player, q); pop(q.x, q.y, `+${q.hp - before}`, 'ev');
+  log(`${S.name} dá ${it.name} para ${m.name} (+${q.hp - before} HP).`, 'good');
+  afterAttack(); return true;
+}
 function gainXp(n) { eachMember(() => { // a equipe toda ganha; cada um escolhe o talento na sua vez
   S.lvl ||= 1; S.xp = (S.xp || 0) + n;
   while (S.xp >= XP_NEED(S.lvl)) { S.xp -= XP_NEED(S.lvl); S.lvl++; S.pick = (S.pick || 0) + 1; log(`${S.name || 'Ilda'}: nível ${S.lvl}! Escolha um talento.`, 'good'); }
@@ -2050,8 +2100,9 @@ function startParty() {
   if (!picked.length) return;
   S.daily = $('daily').checked ? today() : null;
   const p = S.player;
+  const sk = [...SKINS.keys()].shuffled(), hr = [...HAIRS.keys()].shuffled(); // retrato: pele e cabelo diferentes para cada um
   S.party = picked.map((id, i) => { const c = CLASSES[id], t = { ...(c.talents || {}) };
-    return { name: NAMES[i], cls: id, bag: [], pack: null, player: { hp: c.hp, max: c.hp, x: p.x, y: p.y, dir: [...p.dir] }, talents: t, skills: Object.keys(t).filter(k => TALENTS[k].act), cd: {}, lvl: 1, xp: 0, pick: 0, mv: c.mv,
+    return { name: NAMES[i], cls: id, face: { v: i % 2, s: sk[i % sk.length], h: hr[i % hr.length] }, bag: [], pack: null, player: { hp: c.hp, max: c.hp, x: p.x, y: p.y, dir: [...p.dir] }, talents: t, skills: Object.keys(t).filter(k => TALENTS[k].act), cd: {}, lvl: 1, xp: 0, pick: 0, mv: c.mv,
       eq: { neck: null, head: null, main: null, torso: null, off: null, legs: null, ring1: null, feet: null, ring2: null, ...c.kit() } }; });
   load(0); eachMember(() => { CLASSES[S.cls].bag().forEach(o => addToBag(o) || S.loot.push({ x: p.x, y: p.y, it: o })); // cada um com a sua mochila; o que não cabe fica no chão
     recalc(); S.player.hp = S.player.max; }); heroKey = null;
@@ -2179,6 +2230,7 @@ function skillArea(id) { // quadrado → 'p' (caminho) ou 'h' (onde acerta)
   if (isIt(id)) { const n = TOSS; for (let y = p.y - n; y <= p.y + n; y++) for (let x = p.x - n; x <= p.x + n; x++) if ((x !== p.x || y !== p.y) && Math.hypot(x - p.x, y - p.y) <= n + 0.01 && los(p.x, p.y, x, y)) mark(x, y, enemyAt(x, y) ? 'h' : allyAt(x, y) >= 0 ? 'x' : 'p');
     if (hoverK != null && out.has(hoverK)) tossArea(at(hoverK)).forEach(k => out.set(k, 'x')); // onde o efeito pega
     return out; }
+  if (id === 'give') { for (const [ax, ay] of [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]]) mark(p.x + ax, p.y + ay, allyAt(p.x + ax, p.y + ay) >= 0 ? 'h' : 'p'); return out; } // dar poção: colegas colados
   if (id === 'throw') { const r = knifeW()?.[0]; if (!r) return out; const n = Math.ceil(r.range); // arremesso: círculo da faca
     for (let y = p.y - n; y <= p.y + n; y++) for (let x = p.x - n; x <= p.x + n; x++) if (shotFrom(key(p.x, p.y), { x, y }, r.range)) mark(x, y, enemyAt(x, y) ? 'h' : allyAt(x, y) >= 0 ? 'x' : 'p');
     return out; }
@@ -2194,13 +2246,25 @@ function skillArea(id) { // quadrado → 'p' (caminho) ou 'h' (onde acerta)
     if (id === 'fire' && hoverK != null && out.has(hoverK)) fireBlast(at(hoverK)).forEach(k => out.set(k, 'x')); } // fogo: esfera da explosão em volta do quadrado sob o mouse (pega aliado também)
   return out;
 }
+// veneno e fogo no corpo: 2 de dano no fim do turno de quem carrega (pode matar). Só aplica; quem morre cai no settle/die
+const DOT = 2;
+function dots() {
+  const p = S.player; if (S.god) { S.poisonT = S.burnT = 0; return; }
+  if (S.poisonT > 0) { S.poisonT--; p.hp -= DOT; S.dotBy = 'veneno'; pop(p.x, p.y, `-${DOT}`, 'ps'); log(`${S.name} sofre com o veneno (-${DOT}).`, 'hit'); }
+  if (S.burnT > 0) { S.burnT--; p.hp -= DOT; S.dotBy = 'fogo'; pop(p.x, p.y, `-${DOT}`, 'me'); log(`${S.name} está queimando (-${DOT}).`, 'hit'); }
+}
 function endTurn(idle = false, tick = false) { // idle = explorando sem andar (luz não gasta) · tick = turno do relógio, não ação sua
   freshTurn(); armed = null;
   for (const id in S.cd || {}) if (S.cd[id] > 0) S.cd[id]--;
   if (S.combat && !S.over) { S.done = true; // combate: cada um da equipe tem a sua vez; acabou a equipe, vão os inimigos
+    dots(); if (S.player.hp <= 0) die(S.dotBy); // morreu no fim da própria vez: sai da equipe, a rodada segue
+    if (S.over) return render();
     const j = S.party.findIndex((_, i) => !mem(i).done);
     if (j >= 0) { become(j); S.cam = { x: S.player.x, y: S.player.y }; return render(); } }
   S.turn++;
+  if (!S.combat) { const L0 = S.party[S.cur]; eachMember(dots); // explorando: o turno é de todos
+    for (let j; !S.over && (j = S.party.findIndex((_, i) => mem(i).player.hp <= 0)) >= 0;) { become(j); die(S.dotBy); }
+    if (S.over) return render(); back(L0); }
   const p = S.player;
   const onStairs = key(p.x, p.y) === S.stairs && !bossAlive(); // pisar na escada não desce: o jogador escolhe quando (E ou botão)
   if (onStairs && !S.wasStairs) log('Você está na escada. Aperte E para descer.');
@@ -2362,9 +2426,9 @@ function discard(b) {
 // durabilidade: arma gasta a cada golpe; escudo e uma peça de armadura gastam a cada dano recebido
 function wear(slot) {
   const o = S.eq[slot], it = o && itemOf(o), max = it?.dur;
-  if (!max) return;
+  if (!max || o.dur <= 0) return; // já quebrado: não gasta mais
   const before = o.dur, now = --o.dur;
-  if (now <= 0) { S.eq[slot] = null; recalc(); log(`${it.name} quebrou!`, 'hit'); }
+  if (now <= 0) { recalc(); log(`${it.name} quebrou! Continua equipado, mas sem efeito até um ferreiro consertar.`, 'hit'); }
   else if (before > max / 4 && now <= max / 4) log(`${it.name} está quase quebrando (${now}/${max}).`, 'hit');
 }
 const use = b => lootSwap ? (say(`Essa mochila é de ${mem(lootSwap.b).name}: aqui só dá para guardar e trocar itens.`), render()) : ITEMS[b.id].heal ? drink(b) : ITEMS[b.id].refill ? refill(b) : ITEMS[b.id].use === 'throw' ? throwItem(b) : ITEMS[b.id].use === 'read' ? readScroll(b) : equip(b);
@@ -2405,7 +2469,7 @@ function burnFloor() { // fogo no chão: 2 de dano por turno em quem estiver em 
     const x = k % W, y = Math.floor(k / W), e = enemyAt(x, y);
     if (barrelAt(x, y)) explode(x, y);
     if (e) magic(e, 2, 'cr');
-    if (x === p.x && y === p.y && !S.god && !S.over) { p.hp -= 2; pop(x, y, '-2', 'me'); log('Você está pegando fogo (-2)!', 'hit'); if (p.hp <= 0) die('fogo'); }
+    S.party.forEach((_, i) => { const m = mem(i), q = m.player; if (q.x === x && q.y === y && !S.god && !S.over) { if (!(m.burnT > 0)) log(`${m.name} pegou fogo! Queima 2 por turno por 3 turnos.`, 'hit'); m.burnT = 3; } }); // fogo no chão: incendeia quem pisa
     if (--S.fires[k] <= 0) delete S.fires[k];
   }
 }
@@ -2465,9 +2529,10 @@ function enemyTurn(e) {
     pop(p.x, p.y, `-${dmg}`, 'me'); stain(p.x, p.y, 'me'); sfx('hurt'); if (dmg >= 4) shake();
     if (Math.abs(e.x - p.x) + Math.abs(e.y - p.y) === 1) lunge(e, p);
     wear('off');
-    const armor = ['head', 'torso', 'legs', 'feet'].filter(s => S.eq[s]);
+    const armor = ['head', 'torso', 'legs', 'feet'].filter(s => S.eq[s]?.dur > 0); // peça quebrada não gasta mais
     if (armor.length) wear(pick(armor));
     log(`${T.name} ${S.party.length > 1 ? verb.replace("você", S.name) : verb} (-${dmg})${S.god ? ' · invencível' : ''}`, 'hit');
+    if (T.poison && !S.god && Math.random() < T.poison) { S.poisonT = 3; log(`${S.name} foi envenenado: ${DOT} de dano no fim de cada turno, por 3 turnos.`, 'hit'); }
     viewEl.classList.add('hurt'); setTimeout(() => viewEl.classList.remove('hurt'), 160);
     const saver = p.hp <= 0 && ['ring1', 'ring2'].find(sl => S.eq[sl] && ITEMS[S.eq[sl].id].save);
     if (saver) { p.hp = 1; S.eq[saver] = null; recalc(); log('O Anel do Último Fôlego se parte e te mantém de pé com 1 HP!', 'good'); say('Ainda não!', 'me', false); }
@@ -2588,9 +2653,23 @@ function wander(e) { // patrulha: às vezes vira, às vezes anda para onde olha
 
 // ---- mercador ----
 const sellPrice = o => { const it = itemOf(o); return Math.floor(it.price / 2 * (it.dur && o.dur != null ? o.dur / it.dur : 1) * (o.n ? o.n / it.stack : 1)); }; // gasto vale menos
-function openShop() { $('shopmsg').textContent = 'Compro o que você tiver na mochila pela metade do preço.'; renderShop(); shopEl.showModal(); }
+function openShop() { const sm = S.merchant.smith;
+  $('mimg').src = sm ? BROM_FACE : ODO_FACE; $('shopt').textContent = sm ? 'Brom, o ferreiro anão' : 'Odo, o mascate';
+  $('shopmsg').textContent = sm ? 'Conserto o que estiver gasto ou quebrado, de qualquer um da equipe. E compro o que tiver na mochila pela metade do preço.' : 'Compro o que você tiver na mochila pela metade do preço.';
+  renderShop(); shopEl.showModal(); }
+// conserto: metade do preço do item novo, proporcional ao que falta. Vale para a equipe toda, equipado ou na mochila
+const fixCost = o => Math.max(1, Math.ceil(itemOf(o).price / 2 * (1 - Math.max(0, o.dur) / itemOf(o).dur)));
+const worn = () => S.party.flatMap((_, i) => [...Object.values(mem(i).eq || {}), ...bagOf(i)].filter(o => o && itemOf(o).dur && o.dur < itemOf(o).dur).map(o => ({ i, o })));
+function repair(list) {
+  for (const { i, o } of list) { const c = fixCost(o); if (S.gold < c) break; S.gold -= c; o.dur = itemOf(o).dur; asMember(i, recalc); }
+}
 function renderShop() {
   $('gold').textContent = `Você tem ${S.gold} de ouro`;
+  const fx = S.merchant.smith ? worn() : [], all = fx.reduce((n, { o }) => n + fixCost(o), 0);
+  $('fixh').hidden = $('fix').hidden = !S.merchant.smith;
+  $('fix').innerHTML = (fx.length > 1 ? `<button class="it" type="button" data-fixall="1"${S.gold < all ? ' disabled' : ''}><span>Consertar tudo<small>${all} de ouro · ${fx.length} itens</small></span></button>` : '')
+    + fx.map(({ i, o }, n) => itemBtn(o, `data-fix="${n}"`, `${S.party.length > 1 ? `${mem(i).name} · ` : ''}${o.dur}/${itemOf(o).dur} · conserta por ${fixCost(o)} de ouro`, S.gold < fixCost(o) ? ' disabled' : '')).join('')
+    || '<p class="keys">Nada gasto. Volte quando apanhar mais.</p>';
   $('buy').innerHTML = S.merchant.stock.map((o, i) => { const it = itemOf(o), q = qLabel(it);
     return itemBtn(o, `data-buy="${i}"`, `${it.price} de ouro · ${o.left ? `<b>${o.left} em estoque</b> · ` : ''}${q ? `<b style="color:${qColor(it)}">${q}</b> · ` : ''}${it.grid ? 'melhoria permanente' : o.id === 'mapscr' ? 'usa na hora' : it.sz.join('×')} · ${o.id === 'mapscr' ? 'revela o mapa deste nível agora (não serve para os próximos)' : desc(it)}`,
       S.gold < it.price || (it.grid && !isUpgrade(o.id)) ? ' disabled' : ''); }).join('')
@@ -2603,7 +2682,10 @@ shopEl.addEventListener('click', ev => {
   const btn = ev.target.closest('button');
   if (!btn) return;
   if (btn.id === 'close') return shopEl.close();
-  if (btn.dataset.buy) {
+  if (btn.dataset.fix || btn.dataset.fixall) {
+    const fx = worn(), list = btn.dataset.fixall ? fx : [fx[+btn.dataset.fix]];
+    repair(list); $('shopmsg').textContent = `Brom martela na bigorna. ${list.length > 1 ? 'Tudo como novo' : `${itemOf(list[0].o).name} como novo`}.`;
+  } else if (btn.dataset.buy) {
     const i = +btn.dataset.buy, o = S.merchant.stock[i], it = itemOf(o);
     if (o.id === 'mapscr') { // mapa do mascate é deste nível: revela na hora, não vai para a mochila
       if (S.gold < it.price) return;
@@ -2651,6 +2733,8 @@ function render() {
   $('descend').disabled = !act && panel !== 'loot'; $('actlbl').textContent = panel === 'loot' ? 'Fechar' : actName;
   const own = lootSwap ? mem(lootSwap.b).bag : S.bag, pot = own === S.bag ? bestPotion() : own.find(o => ITEMS[o.id].heal), pots = own.filter(o => ITEMS[o.id].heal).length; // conta só a mochila de quem bebe
   $('quaffimg').innerHTML = pot ? img(itemOf(pot)) : ''; $('quaffn').textContent = pots || '';
+  $('giveimg').innerHTML = pot ? img(itemOf(pot)) : ''; $('give').hidden = S.party.length < 2;
+  $('give').classList.toggle('off', !pots || lootSwap != null || (!!S.combat && !(S.atkN > 0))); $('give').classList.toggle('armed', armed === 'give');
   const am = rangedW()?.[1]; // só flecha (faca é o Arremesso, Shift)
   $('ammoimg').innerHTML = am ? img(itemOf(am)) : ''; $('ammon').textContent = am ? S.bag.filter(b => b.id === am.id).reduce((n, b) => n + b.n, 0) : '';
   $('ammo').classList.toggle('off', !am);
@@ -2728,7 +2812,7 @@ function render() {
     else if (e) { const T = TYPES[e.t], [src, flip] = facing(T, e.dir);
       inner = `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.poison ? ' pz' : ''}">`
             + `<span class="fc ${DN[e.dir]}"></span>${e.sleep ? '<em class="zz">z</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn ? '<em class="hq">?</em>' : ''}<b><i style="width:${100 * e.hp / e.max}%"></i></b>${bubble(e, x - x0)}`; }
-    else if (known && isMerchant(x, y)) inner = `<img src="${MERCHANT.img}" alt="Mercador" title="Mercador: esbarre para negociar">`;
+    else if (known && isMerchant(x, y)) inner = S.merchant.smith ? `<img src="${DWARF.img}" alt="Ferreiro anão" title="Brom, o ferreiro anão: esbarre para negociar e consertar">` : `<img src="${MERCHANT.img}" alt="Mercador" title="Mercador: esbarre para negociar">`;
     else if (k === S.stairs && known && !bossAlive()) inner = `<img src="${STAIRS}" alt="Escada">`;
     else if (door && known) inner = `<img src="${door === 'open' ? DOOR_OPEN : door === 'locked' ? DOOR_LOCK : DOOR}" alt="${door === 'open' ? 'Porta aberta' : door === 'locked' ? 'Porta trancada' : 'Porta'}">`;
     else if (known && S.camp === k) inner = '<img src="' + CAMPFIRE + '" alt="Fogueira" class="campf">';
@@ -2810,7 +2894,7 @@ function render() {
   $('doll').classList.toggle('hk', S.pack === 'travel');
   $('doll').innerHTML = Object.entries(SLOT_NAMES).filter(([s]) => s !== 'hook' || S.pack === 'travel').map(([s, label]) => {
     const o = S.eq[s], area = `style="grid-area:${s}"`;
-    if (o) { const it = itemOf(o); return `<button class="slot${qc(it)}" type="button" data-slot="${s}" data-eq="${s}" ${area} aria-label="${it.name}">${img(it)}${durBar(it, o.dur)}</button>`; }
+    if (o) { const it = itemOf(o); return `<button class="slot${qc(it)}${it.broken ? ' broke' : ''}" type="button" data-slot="${s}" data-eq="${s}" ${area} aria-label="${it.name}">${img(it)}${durBar(it, o.dur)}</button>`; }
     if (s === 'off' && w?.two) return `<div class="slot ghosted" data-slot="off" ${area} title="Ocupada pela arma de duas mãos">${img(w)}</div>`;
     return `<div class="slot" data-slot="${s}" ${area}><span>${label}</span></div>`;
   }).join('') + `<div class="slot portrait" style="grid-area:hero"><img src="${HERO.img}" alt=""></div>`;
@@ -3116,6 +3200,8 @@ mapEl.addEventListener('click', ev => {
   auto = null;
   if (isIt(armed)) { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (k == null) return; const b = S.bag.find(o => o.id === armedItem());
     if (b && skillArea(armed).has(k)) return throwItem(b, at(k)); armed = null; return render(); } // arremesso de item: no quadrado clicado
+  if (armed === 'give') { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (k == null) return; const t = at(k), a = allyAt(t.x, t.y);
+    if (a >= 0) giveTo(a); else { armed = null; render(); } return; } // dar poção: clique no colega
   if (armed === 'atk' || armed === 'throw') { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (k == null) return;
     const t = at(k), e = enemyAt(t.x, t.y), a = allyAt(t.x, t.y); if (e && (armed === 'atk' ? attackFoe(e) : throwKnife(e))) return;
     if (a >= 0 && hitAlly(a, armed)) return; armed = null; return render(); } // atacar/arremessar: clique no inimigo aceso (ou num colega, de propósito)
@@ -3167,7 +3253,7 @@ $('ammo').addEventListener('click', () => { const have = ARROWS.filter(id => S.b
   const cur = ranged()?.[1]?.id, nx = have[(have.indexOf(cur) + 1) % have.length]; S.ammo = nx; log(`Usando ${ITEMS[nx].name}.`); render(); });
 $('throw').addEventListener('click', armThrow);
 $('guard').addEventListener('click', guard);
-$('quaff').addEventListener('click', quaff);
+$('quaff').addEventListener('click', quaff); $('give').addEventListener('click', armGive);
 $('restart').addEventListener('click', reset);
 // ---- modo dev ----
 const toggleDev = () => { S.dev = !S.dev; render(); };
@@ -3234,6 +3320,7 @@ addEventListener('keydown', ev => {
   else if (k === '.') { ev.preventDefault(); act(0, 0); } // avançar turno: os inimigos se mexem mesmo sem ameaça
   else if (k === 'f') armAtk();
   else if (k === 'g') guard();
+  else if (k === 'h') armGive();
   else if (k === 'q') quaff();
   else if (k === 'i' || k === 'tab') { ev.preventDefault(); openPanel('inv'); } // Tab também abre (e não pula o foco)
   else if (k === 'l') toggleLight();
@@ -3277,14 +3364,29 @@ function toggleCombat() { // C: entra no modo por turno quando quiser; sair só 
   else endCombat();
   render();
 }
+// efeitos no membro i para a lista da equipe: [ícone, classe (vermelho = ruim, laranja = alerta, verde = bom), o que é]
+function statuses(i) {
+  const m = mem(i), out = [], gear = Object.values(m.eq || {}).filter(o => o && itemOf(o).dur), nm = l => l.map(o => ITEMS[o.id].name).join(', ');
+  const broke = gear.filter(o => o.dur <= 0), low = gear.filter(o => o.dur > 0 && o.dur <= itemOf(o).dur / 4);
+  if (broke.length) out.push(['🔨', 'bad', `Equipamento quebrado, sem efeito: ${nm(broke)}. O ferreiro anão conserta.`]);
+  if (low.length) out.push(['⚠', 'warn', `Quase quebrando: ${nm(low)}.`]);
+  if (m.poisonT > 0) out.push(['☠', 'bad', `Envenenado: perde ${DOT} HP no fim de cada turno, por mais ${m.poisonT} turnos. Pode matar.`]);
+  if (m.burnT > 0) out.push(['🔥', 'bad', `Queimando: perde ${DOT} HP no fim de cada turno, por mais ${m.burnT} turnos. Pode matar.`]);
+  if (m.webbed) out.push(['🕸', 'bad', 'Preso na teia: o próximo movimento só solta.']);
+  if (S.gasT > S.turn) out.push(['☁', 'bad', `Gás nos olhos: visão −2 por mais ${S.gasT - S.turn} turnos.`]);
+  if (S.event === 'dark') out.push(['🌑', 'bad', 'Escuridão do nível: visão −2.']);
+  if (S.blessT > S.turn) out.push(['✨', 'good', `Bênção do altar: +1 ataque, defesa e visão por mais ${S.blessT - S.turn} turnos.`]);
+  if (m.guard) out.push(['🛡', 'good', 'Defendendo: leva metade do dano até a próxima rodada.']);
+  return out;
+}
 function renderQueue() { // combate: quem age agora, os próximos e a rodada seguinte · explorando: a equipe (clique troca o líder)
-  const looks = render.looks || [], face = i => i === S.cur ? HERO.imgs?.d || HERO.img : looks[i]?.d;
+  const face = i => portrait(mem(i).cls || 'vigia', faceOf(i)); // retrato do rosto: mais fácil de lembrar quem é quem que o sprite
   const hp = (a, b) => `<i><b style="width:${100 * Math.max(0, a) / b}%"></b></i>`;
-  const one = (i, cls = '') => { const m = mem(i); return `<button type="button" class="${cls}" data-qm="${i}"${!S.combat && S.party.length > 1 ? ' draggable="true"' : ''} title="${m.name}, ${CLASSES[m.cls || 'vigia'].name}"><span>${m.name}${hp(m.player.hp, m.player.max)}</span><img src="${face(i)}" alt=""></button>`; };
+  const one = (i, cls = '') => { const m = mem(i), sts = statuses(i); return `<button type="button" class="${cls}" data-qm="${i}"${!S.combat && S.party.length > 1 ? ' draggable="true"' : ''} title="${m.name}, ${CLASSES[m.cls || 'vigia'].name}"><span>${m.name} <span class="nv">Nv ${m.lvl || 1}</span>${hp(m.player.hp, m.player.max)}<span class="hpn">${Math.max(0, m.player.hp)}/${m.player.max} HP</span>${sts.length ? `<span class="sts">${sts.map(([ic, c, t]) => `<em class="${c}" title="${t}">${ic}</em>`).join('')}</span>` : ''}</span><img src="${face(i)}" alt=""></button>`; };
   const foe = (e, cls = '') => `<button type="button" class="foe ${cls}" data-qe="${S.enemies.indexOf(e)}" title="${TYPES[e.t].name}"><span>${e.elite || TYPES[e.t].name}${hp(e.hp, e.max)}</span><img src="${TYPES[e.t].img}" alt=""></button>`;
   let h = '';
   if (panel === 'inv') h = S.party.length > 1 ? '<span class="lbl">Inventário de</span>' + S.party.map((_, i) => one(i, i === S.cur ? 'now' : S.combat ? 'later' : '')).join('') : ''; // inventário: escolhe de quem
-  else if (!S.combat) h = S.party.length > 1 ? S.party.map((_, i) => one(i, i === S.cur ? 'now' : '')).join('') : '';
+  else if (!S.combat) h = S.party.map((_, i) => one(i, i === S.cur ? 'now' : '')).join(''); // sozinha também: mostra vida, nível e efeitos
   else {
     const foes = S.enemies.filter(inFight), from = busy && S.acting ? Math.max(0, foes.indexOf(S.acting)) : 0;
     const left = busy ? [] : [S.cur, ...S.party.map((_, i) => i).filter(i => i !== S.cur && !mem(i).done)];
@@ -3304,6 +3406,7 @@ $('queue').addEventListener('drop', ev => { const b = ev.target.closest('[data-q
 $('queue').addEventListener('dragend', () => { qDrag = null; });
 $('queue').addEventListener('click', ev => {
   const b = ev.target.closest('[data-qm],[data-qe]'); if (!b || busy) return;
+  if (armed === 'give' && b.dataset.qm != null) return giveTo(+b.dataset.qm); // dar poção pela lista
   const u = b.dataset.qm != null ? mem(+b.dataset.qm).player : S.enemies[+b.dataset.qe];
   if (panel === 'inv' && b.dataset.qm != null) { const i = +b.dataset.qm; // inventário aberto: mostra o de quem foi clicado (em combate, só quem está na vez)
     if (S.combat) { if (i !== S.cur) say('Em combate, só a mochila de quem está na vez.'); return render(); }
