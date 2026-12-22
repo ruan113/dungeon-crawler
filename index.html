@@ -33,7 +33,13 @@
   /* inventário: coluna inteira à direita, atributos + boneco em cima, mochila embaixo, sem rolagem */
   .sheet[data-mode="inv"] { top: 0; right: 0; bottom: var(--hudh, 0); width: min(430px, 100%); max-height: none; overflow: hidden; border-width: 0 0 0 2px; border-radius: 0;
                             display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; }
-  .sheet[data-mode="inv"] #ground { display: none; } /* larga arrastando para o mapa */
+  .sheet[data-mode="inv"] #ground { display: none; }
+  .sheet[data-mode="shop"] { top: 0; right: 0; bottom: var(--hudh, 0); width: min(430px, 100%); max-height: none; border-width: 0 0 0 2px; border-radius: 0; }
+  .sheet[data-mode="shop"] .inv-only, .sheet[data-mode="shop"] .loot-only:not(#mates) { display: none; }
+  #shop:not(:modal) { --shopw: min(560px, 56vw); position: fixed; inset: 12px auto auto 12px; width: var(--shopw); margin: 0; max-height: calc(100vh - var(--hudh, 0px) - 24px); overflow: auto; z-index: 30; }
+  body:has(#shop[open]) .sheet[data-mode="shop"] { position: fixed; top: 12px; bottom: auto; left: calc(min(560px, 56vw) + 20px); right: auto; width: min(430px, calc(100vw - min(560px, 56vw) - 32px));
+    max-height: calc(100vh - var(--hudh, 0px) - 24px); overflow: auto; border-width: 2px; border-radius: 10px; } /* mochilas coladas na loja */
+  #buy .it { cursor: grab; } /* larga arrastando para o mapa */
   .sheet[data-mode="inv"].hg h3.loot-only { display: block; } .sheet[data-mode="inv"].hg div.controls.loot-only { display: flex; margin-top: 4px; }
   .sheet[data-mode="inv"].hg #ground { display: grid; }
   .sheet[data-mode="inv"] h3 { margin: 4px 0 0; } .sheet[data-mode="inv"] #info { min-height: 0; margin-top: 0; }
@@ -167,6 +173,13 @@
           background: radial-gradient(circle at 50% 20%, #3a2c1e, #15100c); border: 2px solid #7a5a2a; border-radius: 8px; color: var(--ink); font-size: 13px; line-height: 1.4; }
   .talc:hover, .talc:focus-visible { border-color: var(--torch); box-shadow: 0 0 16px #ffb34755; }
   .talc kbd { position: absolute; left: 6px; top: 6px; }
+  #talents { width: min(980px, 96vw); } #talents .talopts { align-items: start; }
+  .tbr { display: grid; gap: 8px; } .tbr h3 { margin: 0; text-align: center; font: 600 16px 'Pixelify Sans', monospace; color: var(--torch); } .tbr h3 em { color: var(--dim); font-size: 12px; font-style: normal; }
+  .trow { display: flex; gap: 6px; } .trow + .trow { position: relative; } .trow + .trow::before { content: ''; position: absolute; left: 50%; top: -8px; height: 8px; border-left: 2px solid #7a5a2a; }
+  .tnode { flex: 1; min-height: 0; padding: 8px 6px; gap: 3px; font-size: 11px; } .tnode .ti { font-size: 22px; } .tnode strong { font-size: 13px; }
+  .tnode > span:not(.ti) { display: none; } .tnode:hover > span:not(.ti), .tnode:focus-visible > span:not(.ti) { display: block; }
+  .tnode.own { border-color: #ffd54f; background: radial-gradient(circle at 50% 20%, #5a4420, #1b140c); }
+  .tnode:disabled { cursor: default; box-shadow: none; } .tnode.lock { opacity: .4; filter: grayscale(1); } .tnode:disabled:not(.lock) { opacity: .75; }
   .talc .ti { font-size: 30px; } .talc strong { font: 600 16px/1.2 'Pixelify Sans', monospace; color: var(--torch); } .talc em { color: var(--dim); font-size: 12px; }
   .teams { display: grid; gap: 10px; margin-top: 12px; }
   .team .tdesc { margin: 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
@@ -221,9 +234,10 @@
                       linear-gradient(var(--cc), var(--cc)) bottom left / 30% 3px, linear-gradient(var(--cc), var(--cc)) bottom left / 3px 30%,
                       linear-gradient(var(--cc), var(--cc)) bottom right / 30% 3px, linear-gradient(var(--cc), var(--cc)) bottom right / 3px 30%; background-repeat: no-repeat; filter: drop-shadow(0 0 2px #000); }
   .ptgt.atk { --cc: #ff8a65; } .ehint.ptag { padding-left: 6px; }
+  .ptgt.ia { --cc: #ffd54f; } .c:has(> .ptgt.ia) { cursor: pointer; } /* explorando: dá para interagir aqui com um clique */
   .wpath { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; } /* explorando: caminho do botão direito, por cima da névoa e por baixo da Ilda */
-  .wpath path { fill: none; stroke-linecap: round; stroke-linejoin: round; } .wpath .wb { stroke: #0009; } .wpath .wf { stroke: #ffe1a3; filter: drop-shadow(0 0 3px #ffb347); }
-  .wpath circle { fill: #ffb34726; stroke: #ffe1a3; filter: drop-shadow(0 0 4px #ffb347); } .wpath circle.atk { fill: #ff8a6533; stroke: #ff8a65; filter: drop-shadow(0 0 4px #ff5a3d); } .wpath .wd { fill: #ffe1a3; } .wpath .wd.atk { fill: #ff8a65; }
+  .wpath path { fill: none; stroke-linecap: round; stroke-linejoin: round; } .wpath .wb { stroke: #0009; } .wpath .wf { stroke: #ffffff; filter: drop-shadow(0 0 3px #fff8); }
+  .wpath circle { fill: #ffffff26; stroke: #ffffff; filter: drop-shadow(0 0 4px #fff8); } .wpath circle.atk { fill: #ff8a6533; stroke: #ff8a65; filter: drop-shadow(0 0 4px #ff5a3d); } .wpath .wd { fill: #ffffff; } .wpath .wd.atk { fill: #ff8a65; }
   .ptgt.no { --cc: #e5533d; } /* visto, mas sem caminho conhecido até lá */
   .c em.zz { color: #9fb8ff; font-size: 13px; animation: zz 1.6s ease-in-out infinite; } @keyframes zz { 50% { translate: 3px -4px; opacity: .5; } }
   .c img.elite { filter: drop-shadow(0 0 3px #ff8a3d) saturate(1.3); }
@@ -238,7 +252,7 @@
   .pop { position: absolute; left: calc(50% + var(--ox, 0%)); top: 4%; z-index: 7; translate: -50% 0; font: 700 15px/1 'Pixelify Sans', monospace; color: #fff;
          text-shadow: 0 0 2px #000, 0 2px 0 #000; pointer-events: none; white-space: nowrap; animation: popup .9s ease-out both; }
   .pop.hl { color: #7dff9a; } .pop.cr { color: #ffd54f; font-size: 24px; animation-name: popcr; } .pop.me { color: #ff6b5a; } .pop.mg { color: #c58bff; } .pop.ic { color: #9fe6ff; } .pop.ps { color: #8be36b; } .pop.ev { color: #cfd8dc; font-size: 12px; } .pop.pa { color: #9fb8ff; font-size: 12px; }
-  .c img.fz { filter: drop-shadow(0 0 3px #7fd3ff) saturate(.3) brightness(1.4); } .c img.pz { filter: drop-shadow(0 0 3px #6fe36b); }
+  .c img.fz { filter: drop-shadow(0 0 3px #7fd3ff) saturate(.3) brightness(1.4); } .c img.pz { filter: drop-shadow(0 0 3px #6fe36b); } .c img.sg { filter: drop-shadow(0 0 3px #e5533d); } .pop.sg { color: #e5533d; }
   .c.st-f { --st: radial-gradient(circle at 50% 50%, #1a1410 0 30%, #2a1c12 45%, transparent 60%); }
   @keyframes popup { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { transform: translateY(-20%) scale(1.2); opacity: 1; } 100% { transform: translateY(-150%); opacity: 0; } }
   @keyframes popcr { 0% { transform: scale(.4); opacity: 0; } 10% { transform: scale(1.6) rotate(-8deg); opacity: 1; } 18% { transform: scale(1.4) rotate(7deg); } 26% { transform: scale(1.3) rotate(-4deg); }
@@ -320,7 +334,7 @@
   .c img.acting { filter: drop-shadow(0 0 4px #ffcc33) drop-shadow(0 0 2px #ff8a3d); } .c img.ally.done { filter: saturate(.4) brightness(.75); }
   .c .hb { position: absolute; left: 10%; right: 10%; bottom: 2px; height: 3px; background: #2a0f0f; } .c .hb i { display: block; height: 100%; background: #6fd36b; }
   #map.grid { cursor: grab; }
-  #mini { position: absolute; left: 10px; top: 10px; z-index: 6; width: 180px; height: 120px; image-rendering: pixelated; pointer-events: none;
+  #mini { position: absolute; left: 10px; top: 10px; z-index: 6; width: 180px; height: 120px; image-rendering: pixelated; cursor: crosshair;
           background: #000a; border: 1px solid #7a5a2a; border-radius: 4px; }
   #feed { position: absolute; left: 12px; bottom: 10px; z-index: 6; display: grid; gap: 2px; max-width: min(520px, 45vw); pointer-events: none;
           font-size: 13px; line-height: 1.35; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
@@ -401,7 +415,7 @@
   button[aria-pressed="true"] { border-color: #8f7aa8; background: #3a2c47; }
   #map.grid .c:not(.w) { --gd: linear-gradient(to right, #ffffff2e 1px, transparent 1px), linear-gradient(to bottom, #ffffff2e 1px, transparent 1px); } /* combate: os quadradinhos aparecem */
   .c.mv { --mvh: linear-gradient(#64b5f64d, #64b5f64d); cursor: pointer; } /* combate: alcance dos passos deste turno */
-  .hero { position: absolute; inset: 0; z-index: 3; } /* explorando: desliza fora da grade (glide) */
+  .hero { position: absolute; inset: 0; z-index: 3; } .hero > img { transform-origin: 50% 90%; transition: rotate .09s linear; } /* explorando: desliza fora da grade (glide) */
   .c.r { cursor: pointer; outline: 1px dashed #ffb34788; outline-offset: -2px; }
   .c.r:hover { --ov: linear-gradient(#ffffff14, #ffffff14); }
   .c[data-s] { cursor: crosshair; outline: 2px dashed var(--blood); outline-offset: -2px; }
@@ -626,13 +640,21 @@
     <div class="mrctalk"><h2 id="mrct"></h2><p id="mrcsay"></p><div id="mrcopts" class="mrcopts"></div></div>
     <aside id="mrcsheet" class="mrcsheet" aria-label="Ficha do mercenário"></aside></div>
 </dialog>
+<dialog id="deal" aria-labelledby="dealt">
+  <h2 id="dealt"></h2><p id="dealmsg"></p>
+  <div id="dealopts" class="talopts"></div>
+</dialog>
+<dialog id="sellq" aria-labelledby="sellmsg" style="width: min(380px, 94vw)">
+  <p id="sellmsg"></p><p class="keys">Dica: botão direito no item vende na hora, sem perguntar.</p>
+  <div class="controls"><button id="sellyes" type="button">Vender (Enter)</button><button id="sellno" type="button">Não (Esc)</button></div>
+</dialog>
 <dialog id="pass" aria-labelledby="passt" style="width: min(380px, 94vw)">
   <h2 id="passt">Passar a vez?</h2><p id="passmsg"></p>
   <div class="controls"><button id="passyes" type="button">Sim (Espaço)</button><button id="passno" type="button">Não (Esc)</button></div>
 </dialog>
 <dialog id="altar" aria-labelledby="altt">
-  <h2 id="altt">Altar antigo</h2><p class="keys">Funciona uma vez. Clique ou aperte 1 ou 2 (Esc sai sem usar).</p>
-  <div id="altopts" class="talopts" style="grid-template-columns: repeat(2, 1fr)"></div>
+  <h2 id="altt">Altar antigo</h2><p class="keys">Funciona uma vez. A oferta em ouro cresce a cada andar. Clique ou aperte 1, 2 ou 3 (Esc sai sem usar).</p>
+  <div id="altopts" class="talopts"></div>
 </dialog>
 <dialog id="death" aria-labelledby="dtt">
   <h2 id="dtt">Fim da descida</h2><p id="dcause"></p><div id="drec"></div>
@@ -646,7 +668,7 @@
   <div class="controls"><button id="dyclose" type="button">Fechar</button></div>
 </dialog>
 <dialog id="talents" aria-labelledby="talt">
-  <h2 id="talt">Subiu de nível!</h2><p class="keys">Escolha um talento: clique ou aperte 1, 2 ou 3.</p>
+  <h2 id="talt">Subiu de nível!</h2><p class="keys">Cada nível dá 1 ponto. Investir num ramo abre as linhas de baixo (2 pontos no ramo por linha).</p>
   <div id="talopts" class="talopts"></div>
 </dialog>
 <dialog id="shop" aria-labelledby="shopt">
@@ -654,7 +676,6 @@
   <p id="shopmsg" class="keys">Compro o que você tiver na mochila pela metade do preço.</p>
   <h3 id="fixh">Consertar</h3><div class="list" id="fix"></div>
   <h3>Comprar</h3><div class="list" id="buy"></div>
-  <h3>Vender</h3><div class="list" id="sell"></div>
 </dialog>
 
 <script>
@@ -845,7 +866,7 @@ const KIND = {
   arrows: ['.l...l..l.', 'lll.llllll', ...rep('.b...b..b.', 7), 'nnnnnnnnnn', ...rep('.b...b..b.', 4), ...rep('wbw.wbwwbw', 4), '.b...b..b.', '..........'],
   knives: ['.w..w..w..', ...rep('.ww.ww.ww.', 10), ...rep('.nn.nn.nn.', 6), '.ll.ll.ll.', '..........', '..........'],
   midpot: ['....TT....', '....TT....', '...kkkk...', '....kk....', '....kk....', '...k..k...', '..k....k..', '.k......k.', '.krtrrrrk.', '.krtrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '..krrrrk..', '...kkkk...', '..........'],
-  bigpot: ['........TTTT........', '........TTTT........', '.......kkkkkk.......', '........kkkk........', '........k..k........', '.......k....k.......', '.....kk......kk.....', '....k..........k....', '...k............k...', '..krrrrrrrrrrrrrrk..', '.krttrrrrrrrrrrrrrk.', '.krtrrrrrrrrrrrrrrk.', '.krrrrrrrrrrrrrrrrk.', '.krrrrrrrrrrrrrrrrk.', '.krrrrrrrrrrrrrrrrk.', '.krrrrrrrrrrrrrrrrk.', '..krrrrrrrrrrrrrrk..', '...krrrrrrrrrrrrk...', '....kkkkkkkkkkkk....', '....................'],
+  bigpot: ['...TTTT...', '...TTTT...', '..kkkkkk..', '...kkkk...', '...k..k...', '...k..k...', '..k....k..', '.k......k.', 'krtrrrrrrk', 'krtrrrrrrk', 'krtrrrrrrk', 'krrrrrrrrk', 'krrrrrrrrk', 'krrrrrrrrk', 'krrrrrrrrk', 'krrrrrrrrk', 'krrrrrrrrk', '.krrrrrrk.', '..kkkkkk..', '..........'], // frasco bojudo 1×2: cabe no lugar da média
   potion: ['....TT....', '....kk....', '...k..k...', '..krrrrk..', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '..krrrrk..', '...kkkk...', '..........'],
   coins:  ['..........', '..........', '....LLLL..', '....yyyy..', 'LLLLLLLL..', 'yyyyyyyy..', 'LLLLLLLL..', 'yyyyyyyy..', '..........', '..........'],
   dagger: ['..w..', ...rep('.www.', 4), 'LLLLL', ...rep('..b..', 2), '.LLL.', '.....'],
@@ -870,8 +891,8 @@ const KIND = {
 const ITEMS = {
   // heal = % da vida máxima que a poção cura
   potion:  { name: 'Poção pequena', kind: 'potion', sz: [1, 1], heal: 20, price: 10 },
-  midpot:  { name: 'Poção média', kind: 'midpot', sz: [1, 2], heal: 50, price: 25, min: 4, tint: { r: '#d81b60' } },
-  bigpot:  { name: 'Poção grande', kind: 'bigpot', sz: [2, 2], heal: 100, price: 50, min: 7, tint: { r: '#8e24aa' } },
+  midpot:  { name: 'Poção média', kind: 'midpot', sz: [1, 2], heal: 50, price: 20, min: 4, tint: { r: '#d81b60' } },
+  bigpot:  { name: 'Poção grande', kind: 'bigpot', sz: [1, 2], heal: 100, price: 35, min: 7, tint: { r: '#8e24aa' } },
   dagger:  { name: 'Adaga', kind: 'dagger', sz: [1, 2], dodge: 5, parry: 5, slot: 'main', style: 'stealth', sneak: 4, atk: [1, 4], crit: 10, dur: 30, price: 8 },
   sword:   { name: 'Espada curta', kind: 'sword', sz: [1, 3], parry: 8, slot: 'main', atk: [2, 5], dur: 40, price: 20 },
   longsw:  { name: 'Espada longa', kind: 'sword', sz: [1, 3], parry: 12, slot: 'main', atk: [3, 7], crit: 5, dur: 50, price: 45, min: 3, tint: { w: '#e8f4ff', L: '#e53935' } },
@@ -879,11 +900,11 @@ const ITEMS = {
   bow:     { name: 'Arco curto', kind: 'bow', sz: [2, 3], slot: 'main', style: 'stealth', sneak: 3, two: true, atk: [2, 4], range: 4, crit: 5, dur: 35, price: 30 },
   xbow:    { name: 'Besta', kind: 'bow', sz: [2, 3], slot: 'main', style: 'stealth', sneak: 3, two: true, atk: [3, 6], range: 6, crit: 5, dur: 45, price: 60, min: 3, tint: { b: '#5d4037', l: '#cfd8dc' } },
   // varinha: arma de uma mão da maga. bolt = raio que atira em linha (sem munição, ignora armadura) · mpow = + dano das magias
-  wand:    { name: 'Varinha de freixo', kind: 'wand', sz: [1, 2], slot: 'main', atk: [1, 2], bolt: [1, 3], range: 3, mpow: 1, dur: 40, price: 20, tint: { w: '#a1887f' } },
-  bwand:   { name: 'Varinha de osso', kind: 'wand', sz: [1, 2], slot: 'main', atk: [1, 2], bolt: [2, 4], range: 4, mpow: 2, dur: 50, price: 50, min: 3, tint: { n: '#e8e2d0', u: '#e53935', k: '#ffcdd2', w: '#e8e2d0' } },
+  wand:    { name: 'Varinha de freixo', kind: 'wand', sz: [1, 2], slot: 'main', atk: [1, 2], bolt: [1, 3], range: 3, mpow: 1, dur: 120, price: 20, tint: { w: '#a1887f' } },
+  bwand:   { name: 'Varinha de osso', kind: 'wand', sz: [1, 2], slot: 'main', atk: [1, 2], bolt: [2, 4], range: 4, mpow: 2, dur: 150, price: 50, min: 3, tint: { n: '#e8e2d0', u: '#e53935', k: '#ffcdd2', w: '#e8e2d0' } },
   // grimório: mão secundária da maga. Não bate: aumenta o poder das magias (cdr = turnos a menos de recarga)
-  grim:    { name: 'Grimório do aprendiz', kind: 'book', sz: [2, 2], slot: 'off', mpow: 1, price: 25, min: 2, tint: { m: '#7b2d26' } },
-  grim2:   { name: 'Grimório das cinzas', kind: 'book', sz: [2, 2], slot: 'off', mpow: 2, cdr: 1, price: 65, min: 4, tint: { a: '#37474f', L: '#ff8a3d', k: '#ffcc80', m: '#37474f' } },
+  grim:    { name: 'Grimório do aprendiz', kind: 'book', sz: [2, 2], slot: 'off', mpow: 1, dur: 180, price: 25, min: 2, tint: { m: '#7b2d26' } },
+  grim2:   { name: 'Grimório das cinzas', kind: 'book', sz: [2, 2], slot: 'off', mpow: 2, cdr: 1, dur: 240, price: 65, min: 4, tint: { a: '#37474f', L: '#ff8a3d', k: '#ffcc80', m: '#37474f' } },
   buckler: { name: 'Broquel', kind: 'shield', sz: [2, 2], parry: 15, slot: 'off', def: 1, dur: 25, price: 15, tint: { m: '#a1887f' } },
   shield:  { name: 'Escudo de ferro', kind: 'shield', sz: [2, 2], parry: 10, slot: 'off', def: 2, noise: 1, dur: 40, price: 35, min: 3, tint: { b: '#5f6a72' } },
   // armaduras em 3 materiais: couro (fraca, silenciosa) · malha (média, algum barulho) · placas (forte, muito barulho)
@@ -924,6 +945,9 @@ const ITEMS = {
   firepot: { name: 'Frasco incendiário', kind: 'firepot', sz: [1, 1], use: 'throw', price: 15, min: 2 },
   smokeb:  { name: 'Bomba de fumaça', kind: 'bomb', sz: [1, 1], use: 'throw', price: 12, tint: { m: '#b0bec5', w: '#eceff1' } },
   mapscr:  { name: 'Pergaminho de mapa', kind: 'scroll', sz: [1, 1], use: 'read', price: 25 },
+  sbolt:   { name: 'Pergaminho de raio', kind: 'scroll', sz: [1, 1], use: 'throw', spell: 'bolt', price: 15, tint: { n: '#b388ff' } }, // magia de uso único: qualquer classe lê (mira como arremesso)
+  sice:    { name: 'Pergaminho de gelo', kind: 'scroll', sz: [1, 1], use: 'throw', spell: 'ice', price: 25, min: 2, tint: { n: '#9fe6ff' } },
+  sfire:   { name: 'Pergaminho de fogo', kind: 'scroll', sz: [1, 1], use: 'throw', spell: 'fire', price: 35, min: 3, tint: { n: '#ff8a3d' } },
   recall:  { name: 'Pergaminho de retorno', kind: 'scroll', sz: [1, 1], use: 'read', price: 30, min: 2, tint: { n: '#4aa3df' } },
   key:     { name: 'Chave de ferro', kind: 'key', sz: [1, 1], price: 0 },
   gkey:    { name: 'Chave dourada', kind: 'key', sz: [1, 1], price: 0, tint: { m: '#ffcc33', l: '#ffcc33', w: '#fff3b0' } }, // abre baú ornamentado (de elite ou chefe); vale em qualquer nível // abre a porta trancada do nível; some ao descer
@@ -1105,12 +1129,13 @@ const BONES = sprite(['..........', '..........', '..........', '..........', '.
 const COIN = sprite(['..yyyy..', '.yLLLLy.', 'yLtLLLLy', 'yLtLyLLy', 'yLLLyLLy', 'yLLLLLLy', '.yLLLLy.', '..yyyy..']); // moeda redonda do "+N"
 
 const USE_DESC = { farrows: 'flecha: o alvo atingido pega fogo (fogo no chão, 3 turnos)', parrows: 'flecha: o alvo atingido fica envenenado (2 por turno, 3 turnos)', bomb: 'arremessa (clique duplo): explode em volta do ponto (raio 1,5), dano 4–7 em todos, colegas também; muito barulho', smokeb: 'arremessa: quem estiver a até 4 do impacto perde você de vista',
-  firepot: 'arremessa: fogo em volta do ponto (raio 1,5) por 4 turnos, 2 de dano por turno em quem estiver nele', 'Pergaminho de mapa': 'ler: revela o mapa do nível', 'Pergaminho de retorno': 'ler: leva você direto para a escada' };
+  firepot: 'arremessa: fogo em volta do ponto (raio 1,5) por 4 turnos, 2 de dano por turno em quem estiver nele', 'Pergaminho de mapa': 'ler: revela o mapa do nível', 'Pergaminho de retorno': 'ler: leva você direto para a escada',
+  'Pergaminho de raio': 'ler (mira até 4): raio arcano 3–6 num alvo, ignora armadura', 'Pergaminho de gelo': 'ler (mira até 4): 2–4 de dano e congela o alvo por 2 turnos', 'Pergaminho de fogo': 'ler (mira até 4): bola de fogo, raio 2, 3–5 em todos ali (aliados também)' };
 const desc = it => [it.broken && 'QUEBRADO: sem efeito até um ferreiro consertar', it.mat && `${it.mat}`, it.atk && `dano ${it.atk[0]}–${it.atk[1]}`, it.bolt && `raio mágico ${it.bolt[0]}–${it.bolt[1]} (pelo Atacar, sem munição, ignora armadura)`, it.mpow && `+${it.mpow} de dano nas magias`, it.cdr && `magias recarregam ${it.cdr} turno mais rápido`, it.two && 'duas mãos', it.range && `alcance ${it.range}`, it.stack && !it.atk && 'munição de arco e besta', it.stack && it.atk && 'arremessa com Shift (Arremesso)',
                     it.def && `DEF +${it.def}`, it.atkb && `ATQ +${it.atkb}`, it.hp && `HP máx +${it.hp}`,
                     it.sight && `visão +${it.sight}`, it.crit && `crítico +${it.crit}%`, it.grid && `mochila ${it.grid.join('×')}`, it.heal && `cura ${it.heal}% da vida`, it.light && `luz: enxerga ${it.light} quadrados`, it.hook && 'cabe no gancho da Mochila de viagem', it.refill && `reabastece lanterna/lampião (+${it.refill} turnos)`, (it.ammo ? USE_DESC[it.ammo === 'fire' ? 'farrows' : 'parrows'] : USE_DESC[it.kind === 'bomb' && it.tint ? 'smokeb' : it.kind]) || (it.kind === 'scroll' && USE_DESC[it.name]),
                     it.sneak && `furtiva: ataque surpresa ×${it.sneak}`, it.dodge && `esquiva ${it.dodge > 0 ? '+' : ''}${it.dodge}%`, it.parry && `aparar +${it.parry}%`, it.venom && `${it.venom}% de envenenar no golpe`, it.leech && `cura ${it.leech} HP por golpe`, it.cold && 'luz fria: não denuncia você aos inimigos', it.save && 'salva da morte 1 vez e quebra',
-                    it.noise < 0 ? `abafa ${-it.noise} de barulho` : it.noise ? `barulho ${it.noise}` : it.dur && it.slot !== 'main' && 'silencioso'].filter(Boolean).join(' · ');
+                    it.noise < 0 ? `abafa ${-it.noise} de barulho` : it.noise ? `barulho ${it.noise}` : it.dur && it.slot !== 'main' && !it.mpow && 'silencioso'].filter(Boolean).join(' · ');
 // ---- qualidade: cada item é uma instância {id, q, by, dur} ----
 // crude = tosco, feito por monstro (só arma, escudo e armadura) · normal = comum · fine = raro · epic = muito raro
 const isJewel = it => it.slot === 'ring' || it.slot === 'neck';
@@ -1130,15 +1155,15 @@ function rollAffixes(id, n) {
 }
 const MAT_DODGE = { malha: [-3, -5], placas: [-5, -10] }; // esquiva perdida por peça [outras, torso]; couro não pesa
 function itemOf(o) {
-  const base = ITEMS[o.id], q = o.q || 'normal', it = { ...base, q, by: o.by, ...(o.amt ? { amt: o.amt, name: `${o.amt} de ouro` } : {}) };
+  const base = ITEMS[o.id], q = base.light ? 'normal' : o.q || 'normal', it = { ...base, q, by: o.by, ...(o.amt ? { amt: o.amt, name: `${o.amt} de ouro` } : {}) };
   if (q === 'crude') Object.assign(it, { atk: base.atk?.map(v => Math.max(1, v - 1)),
     def: base.def && Math.max(1, base.def - 1), dur: Math.ceil(base.dur / 2), price: Math.max(2, Math.round(base.price * 0.4)) });
   if (q === 'fine') Object.assign(it, { atk: base.atk?.map(v => v + 1),
     def: up(base.def, 1), atkb: up(base.atkb, 1), crit: up(base.crit, 5), hp: up(base.hp, 4), sight: up(base.sight, 2),
-    dur: base.dur && Math.round(base.dur * 1.3), price: base.price * 2 });
+    dur: base.dur && Math.round(base.dur * 1.3), price: base.price * 3 });
   if (q === 'epic') Object.assign(it, { atk: base.atk?.map(v => v + 2),
     def: up(base.def, 2), atkb: up(base.atkb, 2), crit: up(base.crit, 10), hp: up(base.hp, 8), sight: up(base.sight, 3),
-    dur: base.dur && Math.round(base.dur * 1.6), price: base.price * 4 });
+    dur: base.dur && Math.round(base.dur * 1.6), price: base.price * 6 });
   if (MAT_DODGE[base.mat]) it.dodge = (it.dodge || 0) + MAT_DODGE[base.mat][base.slot === 'torso' ? 1 : 0]; // metal pesa: tira esquiva
   for (const a of o.ax || []) for (const [f, v] of Object.entries(AFFIX[a].stat)) it[f] = (it[f] || 0) + v;
   if (o.ax?.length) { it.name += ' ' + o.ax.map(a => AFFIX[a].name).join(' e '); it.price = Math.round(it.price * (1 + 0.3 * o.ax.length)); }
@@ -1153,7 +1178,7 @@ function itemOf(o) {
 }
 const BROKE = ['atk', 'bolt', 'mpow', 'cdr', 'range', 'def', 'atkb', 'hp', 'sight', 'crit', 'parry', 'venom', 'leech', 'sneak', 'save'];
 const IMG = {}; // cache de sprites por item, qualidade e desgaste
-const make = (id, q = 'normal', by) => { const o = { id, q, ...(by ? { by } : {}) }, b = ITEMS[id];
+const make = (id, q = 'normal', by) => { if (ITEMS[id].light) q = 'normal'; const o = { id, q, ...(by ? { by } : {}) }, b = ITEMS[id]; // luz (tocha, lanterna) é sempre comum: raridade não muda nada nela
   if ((q === 'fine' || q === 'epic') && b.slot && !b.light && !b.unique) o.ax = rollAffixes(id, q === 'epic' ? 2 : 1);
   const max = itemOf(o).dur; if (max) o.dur = max; if (ITEMS[id].stack) o.n = ITEMS[id].stack; if (ITEMS[id].fuel) o.fuel = ITEMS[id].fuel; return o; };
 const inst = ({ id, q, by, dur, n, fuel, ax }) => ({ id, q, by, dur, n, fuel, ...(ax ? { ax } : {}) }); // tira posição da mochila
@@ -1197,30 +1222,50 @@ const TALENTS = {
   quick:   { name: 'Mão rápida', ic: '✋', desc: 'Mexer no inventário não gasta turno 1 vez a cada 3.' },
   thrift:  { name: 'Econômica', ic: '🕯', desc: 'Sua luz gasta óleo e fogo na metade da velocidade.' },
   herbal:  { name: 'Herbalista', ic: '🌿', desc: 'Poções curam 50% a mais.' },
+  arcane:  { name: 'Foco arcano', ic: '🔮', desc: '+1 de dano em todas as magias.', stat: { mpow: 1 }, stack: true },
+  focus:   { name: 'Mente rápida', ic: '⏳', desc: 'Magias e habilidades recarregam 1 turno mais rápido.', stat: { cdr: 1 } },
+  serrate: { name: 'Lâmina serrilhada', ic: '🪚', desc: 'Golpe corpo a corpo tem 20% de chance de abrir um corte: sangra 1 por turno por 3 turnos. Esqueletos e lodos não sangram.' },
   // ativas de classe (cls): só aparecem no sorteio da classe certa · start = vem com a classe, não sorteia
   dash:    { name: 'Investida', ic: '💨', desc: 'Ativa: escolha um alvo a até 3 quadrados em volta (sem parede no meio): corre até colar e golpeia com +50% de dano. Num quadrado vazio, só corre.', act: 12, cls: 'vigia', dmg: 'golpe da arma +50%', range: 3 },
   whirl:   { name: 'Golpe giratório', ic: '🌀', desc: 'Ativa: golpeia todos os inimigos colados em você (os 8 em volta, diagonal também).', act: 10, cls: 'vigia', dmg: 'golpe da arma em cada um', area: '8 quadrados em volta' },
   bolt:    { name: 'Raio arcano', ic: '⚡', desc: 'Ativa: escolha um inimigo a até 5 quadrados em volta (sem parede no meio): 3–6 de dano. Ignora armadura.', act: 3, cls: 'mistica', start: true, dmg: [3, 6], range: 5 },
   fire:    { name: 'Bola de fogo', ic: '🔥', desc: 'Ativa: escolha um quadrado a até 5 em volta (sem parede no meio): explode numa esfera de raio 2, 3–5 de dano em todos ali, aliados também. Barulho alto.', act: 12, cls: 'mistica', dmg: [3, 5], range: 5, area: 'esfera de raio 2 (pega aliados)' },
+  gash:    { name: 'Corte profundo', ic: '🩸', desc: 'Ativa: golpeia um inimigo colado (os 8 em volta) e abre um corte fundo: sangra 2 por turno por 4 turnos. Esqueletos e lodos não sangram (só levam o golpe).', act: 8, cls: 'ladina', dmg: 'golpe da arma + sangramento 2×4', area: 'inimigo colado' },
   ice:     { name: 'Lança de gelo', ic: '❄', desc: 'Ativa: escolha um inimigo a até 5 quadrados em volta: 2–4 de dano e congela por 2 turnos.', act: 10, cls: 'mistica', dmg: [2, 4], range: 5, area: 'congela 2 turnos' },
 };
 // classes: escolhidas no começo da partida. hp = vida base · kit = equipamento inicial · bag = mochila · talents = talentos de saída
 const CLASSES = {
   vigia:   { name: 'Guerreiro', ic: '🏮', hp: 20, dodge: 8, mv: 4, desc: 'Linha de frente. Espada curta, tocha, 3 facas. Talentos de guerra: Investida e Golpe giratório.',
              kit: () => ({ main: make('sword'), off: make('torch') }), bag: () => [make('potion'), { ...make('knives'), n: 3 }, make('torch')] },
-  ladina:  { name: 'Ladino', ic: '🗡', hp: 16, dodge: 15, mv: 4, desc: 'Furtivo. Adaga, gibão de couro, 5 facas e uma tocha. Já começa com Lâmina na sombra. A adaga envenena (efeito da arma). Leva uma bomba de fumaça: arraste para a barra (1–4) para arremessar.',
+  ladina:  { name: 'Ladino', ic: '🗡', hp: 16, dodge: 15, mv: 4, desc: 'Furtivo. Adaga, gibão de couro, 5 facas e uma tocha. Já começa com Lâmina na sombra. A adaga envenena (efeito da arma). Leva uma bomba de fumaça: arraste para a barra (1–4) para arremessar. Talento de classe: Corte profundo (faz sangrar).',
              kit: () => ({ main: { ...make('dagger'), ax: ['venom'] }, torso: make('vest'), off: make('torch') }), bag: () => [make('potion'), make('knives'), make('torch'), make('smokeb')], talents: { shadow: 1 } },
   mistica: { name: 'Mago', ic: '✨', hp: 15, dodge: 10, mv: 4, desc: 'Magia. Pouca vida, varinha (raio sem munição) e tocha. Começa com Raio arcano (slot 1, ignora armadura). Grimório na outra mão aumenta as magias. Talentos: Bola de fogo (área: pega aliado também) e Lança de gelo.',
              kit: () => ({ main: make('wand'), off: make('torch') }), bag: () => [make('potion'), make('potion'), make('torch')], talents: { bolt: 1 } },
 };
 const tal = id => S.talents?.[id] || 0;
+// árvore de talentos por classe: 3 ramos, 4 linhas. Cada nível dá 1 ponto; a linha r abre com 2×r pontos gastos naquele ramo
+const TREES = {
+  vigia:   [{ name: 'Armas', ic: '⚔', rows: [['brawl'], ['lucky', 'serrate'], ['dash'], ['whirl']] },
+            { name: 'Couraça', ic: '🛡', rows: [['tough'], ['hide', 'guard'], ['herbal'], ['carrion']] },
+            { name: 'Batedor', ic: '🧭', rows: [['keen'], ['quiet', 'thrift'], ['eagle'], ['quick']] }],
+  ladina:  [{ name: 'Sombra', ic: '🌑', rows: [['quiet'], ['evade'], ['keen', 'thrift'], ['quick']] },
+            { name: 'Lâmina', ic: '🗡', rows: [['brawl'], ['lucky', 'serrate'], ['gash'], ['eagle']] },
+            { name: 'Sobrevivência', ic: '🌿', rows: [['tough'], ['hide', 'carrion'], ['herbal'], ['guard']] }],
+  mistica: [{ name: 'Fogo', ic: '🔥', rows: [['arcane'], ['lucky'], ['fire'], ['focus']] },
+            { name: 'Gelo', ic: '❄', rows: [['keen'], ['evade', 'quiet'], ['ice'], ['thrift']] },
+            { name: 'Vida', ic: '🌿', rows: [['tough'], ['hide', 'herbal'], ['carrion'], ['quick']] }],
+};
+const talMax = id => TALENTS[id].act ? 1 : TALENTS[id].stack ? 3 : 1; // passiva de atributo: até 3 · o resto: 1
+const branchPts = b => b.rows.flat().reduce((n, id) => n + tal(id), 0);
+const skillFull = () => (S.skills || []).filter(id => id && TALENTS[id]).length >= 4; // barra 1–4 cheia de habilidades
+const canTake = (b, r, id) => branchPts(b) >= 2 * r && tal(id) < talMax(id) && !(TALENTS[id].act && skillFull());
 const heroCls = () => S.cls || 'vigia';
 const moveRange = () => CLASSES[heroCls()].mv || 4; // combate: passos por turno (máx. 4 por enquanto; nível/passiva pode subir)
 const atkPerTurn = () => 1; // combate: ataques por turno · ponytail: fixo em 1, nível/passiva sobe quando existir
 const freshTurn = () => { S.mv = moveRange(); S.atkN = atkPerTurn(); }; // passos e ação (atacar ou defender) de volta
 const turnDone = () => !(S.mv > 0) && !(S.atkN > 0); // andou tudo e já atacou/defendeu: passa a vez sozinho
 // ---- equipe: 1 a 4. Quem age agora mora nos campos de S (o jogo todo lê S.player, S.eq...); os outros ficam guardados em S.party ----
-const MEMBER = ['name', 'g', 'player', 'eq', 'bag', 'pack', 'cls', 'talents', 'skills', 'cd', 'lvl', 'xp', 'pick', 'offer', 'webbed', 'dark', 'warn', 'quickN', 'venom', 'ammo', 'mv', 'done', 'atkN', 'guard', 'poisonT', 'burnT', 'dotBy', 'face'];
+const MEMBER = ['hired', 'contract', 'name', 'g', 'player', 'eq', 'bag', 'pack', 'cls', 'talents', 'skills', 'cd', 'lvl', 'xp', 'pick', 'offer', 'webbed', 'dark', 'warn', 'quickN', 'venom', 'ammo', 'mv', 'done', 'atkN', 'guard', 'poisonT', 'burnT', 'dotBy', 'face'];
 const NAMES = ['Ilda', 'Bento', 'Cora', 'Davi'];
 const TEAMS = () => Object.keys(CLASSES).map(id => ({ name: CLASSES[id].name, members: [id] })); // tela inicial: desce sozinho; o resto da equipe se contrata nas fogueiras
 const mem = i => i === S.cur ? S : S.party[i]; // membro i (o ativo é o próprio S)
@@ -1240,13 +1285,13 @@ function settle(me, why) { // quem chegou a 0 cai; volta para me. false = me cai
   for (let j; !S.over && (j = S.party.findIndex((_, i) => mem(i).player.hp <= 0)) >= 0;) { become(j); die(why); }
   if (S.over || !S.party.includes(me)) return false; back(me); return true; }
 const allyAt = (x, y) => S.party ? S.party.findIndex((_, i) => i !== S.cur && mem(i).player.x === x && mem(i).player.y === y) : -1;
-const inFight = e => e.alert && !e.sleep && S.party.some((_, i) => { const q = mem(i).player; return Math.hypot(e.x - q.x, e.y - q.y) <= CHASE; });
-const alertNear = () => S.enemies.some(inFight);
+const inFight = e => e.alert && !e.sleep && !(e.fled && !e.cornered && e.hp <= e.max * 0.35 && !seenFoes.includes(e)) && S.party.some((_, i) => { const q = mem(i).player; return Math.hypot(e.x - q.x, e.y - q.y) <= CHASE; }); // covarde fugindo (sem estar encurralado nem curado) só solta o combate depois que some da vista
+const alertNear = () => S.enemies.some(e => inFight(e) && !(TYPES[e.t].healer && !e.cornered && !seenFoes.includes(e))); // xamã mantendo distância solta o combate quando some da vista; encurralado (aí briga) sempre conta
 function fall(cause) { // um da equipe caiu: o equipamento fica no chão, o resto segue
   const p = S.player; log(`${S.name} caiu, morto por ${cause}.`, 'hit'); stain(p.x, p.y, 'me'); sfx('die');
   Object.values(S.eq).forEach(o => o && S.loot.push({ x: p.x, y: p.y, it: o }));
   (S.fallen ??= []).push({ name: S.name, cls: heroCls(), face: faceOf(S.cur) }); // tela de fim: pode recomeçar com ele
-  S.party.splice(S.cur, 1); load(Math.min(S.cur, S.party.length - 1));
+  loyalAll(-10); S.party.splice(S.cur, 1); load(Math.min(S.cur, S.party.length - 1));
 }
 function follow(prev) { // explorando: a equipe vem atrás, cada um no rastro de quem está na frente
   (S.trail ??= []).unshift(prev); S.trail.splice(S.party.length - 1);
@@ -1265,7 +1310,7 @@ function spread() { // começo do combate: quem está empilhado vai para o quadr
 const bestPot = D => D >= ITEMS.bigpot.min ? 'bigpot' : D >= ITEMS.midpot.min ? 'midpot' : 'potion'; // recompensa: a maior poção que o andar permite (min de cada uma)
 const XP_NEED = l => 15 * l; // xp para passar do nível de personagem l para o l + 1
 const foeLvl = e => (S.depth || 1) + (e.elite ? 2 : 0) + (e.boss ? 3 : 0); // nível do inimigo: o do andar (os atributos já sobem com ele)
-const xpMult = d => d >= 1 ? Math.min(2, 1 + 0.25 * d) : d >= -1 ? 1 : d === -2 ? 0.5 : 0.1; // d = nível do inimigo − o seu
+const xpMult = d => Math.max(0.1, Math.min(3, 1 + 0.25 * d)); // d = nível do inimigo − o de quem ganha: cada nível de diferença vale ±25% (de ×0,1 a ×3)
 const lvTier = e => { const d = foeLvl(e) - (S.lvl || 1); return d >= 1 ? 'hi' : d >= -1 ? '' : 'lo'; }; // cor do nível: acima, perto, abaixo
 const bonus = f => Object.values(S.eq).reduce((sum, o) => sum + (o && itemOf(o)[f] || 0), 0) + (S.blessT > S.turn ? ({ atkb: 1, sight: 1, def: 1 })[f] || 0 : 0) // bênção do altar
   + Object.entries(S.talents || {}).reduce((sum, [id, n]) => sum + (TALENTS[id]?.stat?.[f] || 0) * n, 0);
@@ -1447,7 +1492,7 @@ function chestLoot(kind, D) { // madeira 1–3 coisas, mais lixo que tesouro · 
     return ITEMS[id].stack ? { ...make(id), n: rand(2, Math.min(5, ITEMS[id].stack)) } : make(id); };
   if (kind === 'ornate') return [make(pick(gearIds(D)), 'epic'), { id: 'gold', amt: 30 + 10 * D }, make(bestPot(D))];
   return [...Array.from({ length: kind === 'iron' ? rand(2, 4) : rand(1, 3) }, () => Math.random() < (kind === 'iron' ? 0.4 : 0.6) ? junk() : gear()),
-          { id: 'gold', amt: rand(5, 12) + 3 * D * (kind === 'iron' ? 2 : 1) }];
+          { id: 'gold', amt: rand(3, 8) + 2 * D * (kind === 'iron' ? 2 : 1) }];
 }
 function addChest(k, kind, D, extra = {}) { S.chests.push({ ...at(k), kind, ...extra }); chestLoot(kind, D).forEach(it => S.loot.push({ ...at(k), it })); }
 const MERC_NAMES = ['Rufo', 'Lia', 'Tomé', 'Brisa', 'Galo', 'Nina', 'Otto', 'Iara', 'Caio', 'Maura', 'Zeca', 'Edna'];
@@ -1487,15 +1532,15 @@ function fillRooms(plains, { D, pool, scale, biome, merchant, merc, px, py }) {
         continue; }
       type = 'empty'; }
     if (type === 'camp') {}
-    else if (type === 'empty') { for (let i = rand(1, 2); i--;) S.loot.push({ ...at(next()), gold: rand(3, 8) + 2 * D }); if (Math.random() < 0.35) S.loot.push({ ...at(next()), it: make(pick(gearIds(D))) }); }
+    else if (type === 'empty') { for (let i = rand(1, 2); i--;) S.loot.push({ ...at(next()), gold: rand(2, 5) + D }); if (Math.random() < 0.35) S.loot.push({ ...at(next()), it: make(pick(gearIds(D))) }); }
     else if (type === 'treasure') { // baú visível da porta + guarda
       if (D >= 4 && Math.random() < 0.15) { addChest(c, 'wood', D, { mimic: true }); continue; } // mímico: sozinho, para não entregar
       addChest(c, D >= 3 && Math.random() < 0.2 ? 'ornate' : 'iron', D);
       if (Math.random() < 0.5) foe(pick(foes), next(), { elite: pick(ELITE_NAMES), gkey: Math.random() < 0.4 }); else for (let i = 2; i--;) foe(pick(foes), next()); }
     else if (type === 'group') for (let i = rand(3, 5); i--;) foe(pick(foes), next());
-    else if (type === 'elite') { foe(pick(foes), c, { elite: pick(ELITE_NAMES), gkey: Math.random() < 0.4 }); S.loot.push({ ...at(next()), gold: rand(6, 12) + 3 * D }); }
+    else if (type === 'elite') { foe(pick(foes), c, { elite: pick(ELITE_NAMES), gkey: Math.random() < 0.4 }); S.loot.push({ ...at(next()), gold: rand(4, 8) + 2 * D }); }
     else if (type === 'shrine') S.shrines.push({ k: c, used: false });
-    else if (type === 'trap') { S.traps.push({ cells: room, type: pick(['darts', 'rocks', 'gas']), done: false }); S.loot.push({ ...at(c), gold: rand(4, 9) + 2 * D }); } // isca
+    else if (type === 'trap') { S.traps.push({ cells: room, type: pick(['darts', 'rocks', 'gas']), done: false }); S.loot.push({ ...at(c), gold: rand(3, 6) + D }); } // isca
     else if (type === 'armory') { for (let i = rand(2, 3); i--;) S.loot.push({ ...at(next()), it: make(pick(gearIds(D)), Math.random() < 0.3 ? 'fine' : 'normal') });
       if (Math.random() < 0.4) for (let i = 2; i--;) foe(pick(foes), next()); }
     else if (type === 'crypt') for (let i = rand(2, 3); i--;) S.sarcs.push({ k: next(), open: false });
@@ -1516,7 +1561,7 @@ function roomEvents() { // armadilha ao entrar, sarcófago que abre quando você
     sc.open = true; const t = S.depth > 4 ? 'skelarm' : 'skel', hp = Math.round(TYPES[t].hp * (1 + 0.15 * (S.depth - 1)));
     const k = [sc.k, sc.k + 1, sc.k - 1, sc.k + W, sc.k - W].find(q => !S.grid[q] && !enemyAt(q % W, Math.floor(q / W)) && q !== pk);
     if (k != null) S.enemies.push({ t, hp, max: hp, ...at(k), dir: faceTo(at(k), p), alert: true, lost: 0 });
-    S.loot.push({ ...at(sc.k), it: { id: 'gold', amt: rand(4, 10) + 2 * S.depth } }); if (Math.random() < 0.5) S.loot.push({ ...at(sc.k), it: make(pick(gearIds(S.depth)), Math.random() < 0.35 ? 'fine' : 'normal') });
+    S.loot.push({ ...at(sc.k), it: { id: 'gold', amt: rand(3, 6) + S.depth } }); if (Math.random() < 0.5) S.loot.push({ ...at(sc.k), it: make(pick(gearIds(S.depth)), Math.random() < 0.35 ? 'fine' : 'normal') });
     log('A tampa do sarcófago desliza... algo sai lá de dentro!', 'hit'); sfx('door');
   }
   if (S.secret && S.grid[S.secret.k] && !S.secret.hint && near(S.secret.k, 2)) { S.secret.hint = true; say('Essa parede... tem vento passando.', 'me', false); }
@@ -1685,13 +1730,19 @@ function genLevel() {
     const fineP = D >= 5 ? 0.14 : D >= 3 ? 0.08 : 0, epicP = D >= 5 ? 0.04 : 0;
     const quality = id => { const r = Math.random(), it = ITEMS[id];
       return make(id, r < epicP ? 'epic' : r < epicP + fineP ? 'fine' : it.dur && r < 0.35 ? 'crude' : 'normal'); };
-    merchant = { x: k % W, y: Math.floor(k / W), smith: Math.random() < 0.5, // metade das vezes é o ferreiro anão: vende e conserta
-      // mascate carrega pouco: o essencial sempre, mais 2–4 extras sorteados (equipamento, consumível, poção maior, bolsa)
-      stock: [['potion', 3], ['torch', 3], ['oil', 3], ['arrows', 2], ['knives', 2], ...(S.depth >= 2 ? [['farrows', 1], ['parrows', 1]] : [])].map(([id, n]) => ({ ...make(id), left: rand(1, n) })) }; // left = quantos ele trouxe
-    const extras = [...Array.from({ length: 4 }, () => () => quality(pick(goods))), ...(D >= ITEMS.midpot.min ? [() => make('midpot')] : []), () => make('mapscr'),
-                    ...['smokeb', ...(D >= 3 ? ['bomb', 'firepot', 'recall'] : [])].map(id => () => make(id)), // explosivo e retorno só mais fundo
-                    ...(D >= ITEMS.bigpot.min ? [() => make('bigpot')] : []), ...(better.length ? [() => make(pick(better))] : [])].shuffled();
-    merchant.stock.push(...extras.slice(0, rand(2, 4)).map(f => f()));
+    const smith = Math.random() < 0.5, magicK = ['wand', 'book']; // metade das vezes é o ferreiro anão: vende e conserta (nada de magia nem poção)
+    const forge = goods.filter(k => !magicK.includes(ITEMS[k].kind)), base = smith ? [['torch', 3], ['oil', 3], ['arrows', 2], ['knives', 2]] : [['potion', 3], ['torch', 3], ['oil', 3], ['arrows', 2], ['knives', 2]];
+    merchant = { x: k % W, y: Math.floor(k / W), smith,
+      stock: [...base, ...(S.depth >= 2 ? [['farrows', 1], ['parrows', 1]] : [])].map(([id, n]) => ({ ...make(id), left: rand(1, n) })) }; // left = quantos ele trouxe
+    // ferreiro: 3–5 armas e armaduras · mascate: 2–4 extras (equipamento, varinha/grimório, poção maior, explosivo, pergaminho, bolsa) e 1 item de vitrine
+    const scrolls = ['sbolt', 'sice', 'sfire'].filter(id => D >= (ITEMS[id].min || 1)).map(id => () => make(id));
+    const extras = smith ? Array.from({ length: 6 }, () => () => quality(pick(forge)))
+      : [...Array.from({ length: 3 }, () => () => quality(pick(goods))), ...(D >= ITEMS.midpot.min ? [() => make('midpot')] : []), () => make('mapscr'), ...scrolls, ...scrolls,
+         ...['smokeb', ...(D >= 3 ? ['bomb', 'firepot', 'recall'] : [])].map(id => () => make(id)), // explosivo e retorno só mais fundo
+         ...(D >= ITEMS.bigpot.min ? [() => make('bigpot')] : []), ...(better.length ? [() => make(pick(better))] : [])];
+    merchant.stock.push(...extras.shuffled().slice(0, smith ? rand(3, 5) : rand(2, 4)).map(f => f()));
+    if (!smith) { const uq = D >= 3 ? Object.keys(ITEMS).filter(i => ITEMS[i].unique && !S.foundU?.includes(i)) : []; // vitrine: um muito raro (ou, mais fundo, um único) caro
+      merchant.stock.push({ ...(uq.length && Math.random() < 0.3 ? make(pick(uq)) : make(pick(gearIds(D)), 'epic')), show: true }); }
   }
   // chave: com o inimigo mais forte do nível (55%) ou num baú de madeira perdido no mapa
   const chests = [], keyLoot = [];
@@ -1801,6 +1852,9 @@ const faceTo = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y; return Math.abs
 const DN = { '0,-1': 'u', '0,1': 'd', '-1,0': 'l', '1,0': 'r' };
 
 const enemyAt = (x, y) => S.enemies.find(e => e.x === x && e.y === y);
+const hasBlood = e => !TYPES[e.t].undead && !['slime', 'slimelet', 'mother'].includes(e.t); // esqueleto e lodo não sangram
+const cut = (e, n, dmg) => { if (e.hp <= 0) return; if (!hasBlood(e)) return log(`${TYPES[e.t].name} não sangra.`); // sangramento: dmg por turno por n turnos (corte novo renova, fica o mais forte)
+  e.cut = Math.max(e.cut || 0, n); e.cutD = Math.max(e.cutD || 0, dmg); log(`${TYPES[e.t].name} está sangrando!`, 'good'); };
 const isMerchant = (x, y) => S.merchant && S.merchant.x === x && S.merchant.y === y;
 const isMerc = (x, y) => S.merc && S.merc.x === x && S.merc.y === y;
 const npcAt = (x, y) => isMerchant(x, y) || isMerc(x, y); // mercador ou mercenário: ninguém passa por cima
@@ -1824,14 +1878,14 @@ function explode(x, y) {
 function drop(e) { // o corpo fica onde caiu, com tudo que o monstro tinha dentro (ouro também: tem que saquear)
   const at = { x: e.x, y: e.y };
   (S.corpses ??= []).push({ ...at, t: e.t });
-  if (Math.random() < 0.7) S.loot.push({ ...at, it: { id: 'gold', amt: rand(1, 4) + 2 * S.depth } });
+  if (['goblin', 'archer', 'shaman', 'orc', 'ogre'].includes(e.t) && Math.random() < 0.6) S.loot.push({ ...at, it: { id: 'gold', amt: rand(1, 3) + S.depth } }); // só quem anda com bolsa de moedas (bicho, lodo e morto-vivo não)
   if (Math.random() < (TYPES[e.t].size === 'small' ? 0.04 : 0.1)) { const r = Math.random(); // 10% (bicho pequeno: 4%) · poção maior fica mais comum nos níveis fundos
     S.loot.push({ ...at, it: make(S.depth >= ITEMS.bigpot.min && r < 0.1 ? 'bigpot' : S.depth >= ITEMS.midpot.min && r < 0.4 ? 'midpot' : 'potion') }); }
   if ((e.t === 'archer' || e.t === 'skelarch') && Math.random() < 0.7) S.loot.push({ ...at, it: { ...make(S.depth >= 2 && Math.random() < 0.25 ? pick(['farrows', 'parrows']) : 'arrows'), n: rand(2, 6) } }); // arqueiro: aljava (às vezes especial)
   if (e.t === 'goblin' && Math.random() < 0.25) S.loot.push({ ...at, it: Math.random() < 0.6 ? { ...make('arrows'), n: rand(3, 8) } : { ...make('knives'), n: rand(1, 3) } });
   if (e.key) S.loot.push({ ...at, it: make('key') });
   if (e.gkey) S.loot.push({ ...at, it: make('gkey') });
-  if (e.elite) S.loot.push({ ...at, it: make(pick(gearIds(S.depth)), Math.random() < 0.3 ? 'epic' : 'fine') }, { ...at, it: { id: 'gold', amt: rand(8, 15) + 3 * S.depth } });
+  if (e.elite) S.loot.push({ ...at, it: make(pick(gearIds(S.depth)), Math.random() < 0.3 ? 'epic' : 'fine') }, { ...at, it: { id: 'gold', amt: rand(5, 10) + 2 * S.depth } });
   if (e.loot) e.loot.forEach(it => S.loot.push({ ...at, it }));
   if (e.boss) { // baú ornamentado do lado, chave dourada e ouro no corpo; o primeiro chefe dá bolsa ou um único
     const k = key(e.x, e.y), c = [k + 1, k - 1, k + W, k - W, k + W + 1, k - W - 1].find(q => !S.grid[q] && q !== S.stairs && !enemyAt(q % W, Math.floor(q / W)) && !S.chests.some(o => key(o.x, o.y) === q)) ?? k;
@@ -1888,6 +1942,7 @@ const groundHere = () => S.loot.filter(l => l.it && l.x === S.player.x && l.y ==
 function take(l) { // pegar um item do chão: equipa se o slot está vago, senão vai para a mochila
   const it = itemOf(l.it); if (!it.amt) sfx('pick');
   if (it.amt) gainGold(it.amt);
+  else if (l.it.id === 'mapscr') { revealMap(); log('Você abre o pergaminho: o mapa do nível aparece.', 'good'); } // mapa: lido na hora, não vai para a mochila (igual ao do mascate)
   else if (it.grid) { // bolsa achada: melhor que a sua vira sua; senão você vende o couro
     if (isUpgrade(l.it.id)) getPack(l.it.id);
     else { const g = sellPrice(l.it); S.gold += g; log(`Você já tem bolsa igual ou maior: vendeu o couro da ${it.name} por ${g} de ouro.`); }
@@ -1954,7 +2009,7 @@ function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: 
   // ladino completo: arma furtiva + roupa silenciosa (barulho 0) = +1 no multiplicador
   const sneak = surprise && w?.sneak && w.sneak + (noise() ? 0 : 1), mult = Math.min(e.boss ? 2 : 99, (sneak || (crit ? CRIT_MULT : 1)) + (surprise ? tal('shadow') : 0)); // chefe: surpresa no máximo ×2
   const dmg = Math.max(w ? 1 : 0, Math.round(rand(...(thrown ? w.atk.map(v => v + bonus('atkb')) : playerAtk())) * mult * boost) - (T.def || 0)); // armadura do inimigo · soco não passa da armadura
-  bleed(e, e.hp); e.hp -= dmg; split(e, dmg);
+  bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg);
   pop(e.x, e.y, crit ? `${dmg}!` : dmg, crit ? 'cr' : ''); stain(e.x, e.y, e.t); sfx(crit ? 'crit' : 'hit');
   hitFx(e, S.player, crit, thrown || w?.range ? 'pf' : w ? 'bd' : 'bl'); if (crit) hitstop(e.boss ? 3 : 2);
   if (Math.abs(e.x - S.player.x) + Math.abs(e.y - S.player.y) === 1) lunge(S.player, e);
@@ -1964,11 +2019,16 @@ function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: 
   Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); // apanhou: vira e persegue
   if (!thrown && w?.leech && S.player.hp < S.player.max) S.player.hp = Math.min(S.player.max, S.player.hp + w.leech); // afixo da Sede / Lâmina Sedenta
   if (!thrown && w?.venom && e.hp > 0 && Math.random() * 100 < w.venom) { e.poison = 3; log(`${T.name} foi envenenado!`, 'good'); }
+  if (!thrown && !w?.range && tal('serrate') && e.hp > 0 && hasBlood(e) && Math.random() < 0.2) cut(e, 3, 1); // Lâmina serrilhada
   if (e.hp <= 0) kill(e);
 }
-function kill(e) { const T = TYPES[e.t]; S.kills = (S.kills || 0) + 1; S.enemies = S.enemies.filter(o => o !== e); log(`${T.name} (nível ${foeLvl(e)}) morreu!`, 'good'); drop(e); sfx('die'); gainXp(Math.ceil(T.hp / 2), foeLvl(e)); }
+// participação: quanto dano cada membro deu no inimigo (o que passa da vida não conta) · veneno e sangramento vão para quem bateu por último
+const credit = (e, d, who = S.name) => { if (!who) return; const n = Math.max(0, Math.min(d, e.hp)); (e.by ??= {})[who] = (e.by[who] || 0) + n; e.last = who; track(who, 'd', n); };
+// contribuição de cada um (para o salário): d = dano causado, t = dano recebido (golpe esquivado/aparado conta pelo que viria)
+const track = (who, f, n) => { if (!who || !(n > 0)) return; ((S.contrib ??= {})[who] ??= { d: 0, t: 0 })[f] += n; (S.contribTot ??= { d: 0, t: 0 })[f] += n; };
+function kill(e) { const T = TYPES[e.t]; S.kills = (S.kills || 0) + 1; S.enemies = S.enemies.filter(o => o !== e); log(`${T.name} (nível ${foeLvl(e)}) morreu!`, 'good'); drop(e); sfx('die'); feat(e); if (e.boss) loyalAll(5); gainXp(Math.ceil(T.hp / 2 * (1 + foeLvl(e)) / 2), foeLvl(e), e.by); } // xp cresce com o nível do inimigo (nível 1: ×1, nível 7: ×4): acompanha o XP_NEED, que sobe 15 por nível
 // magia: dano direto, ignora a DEF do inimigo
-function magic(e, dmg, c = 'mg') { bleed(e, e.hp); e.hp -= dmg; split(e, dmg); pop(e.x, e.y, dmg, c); hitFx(e, S.player, false, c === 'cr' ? 'bl' : 'mg'); Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); if (e.hp <= 0) kill(e); }
+function magic(e, dmg, c = 'mg') { bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg); pop(e.x, e.y, dmg, c); hitFx(e, S.player, false, c === 'cr' ? 'bl' : 'mg'); Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); if (e.hp <= 0) kill(e); }
 const line = n => { const p = S.player, [dx, dy] = p.dir, out = [];
   for (let i = 1, x = p.x, y = p.y; i <= n; i++) { x += dx; y += dy; if (S.grid[key(x, y)] || npcAt(x, y)) break; out.push({ x, y, e: enemyAt(x, y), b: barrelAt(x, y) }); if (barrelAt(x, y)) break; }
   return out; };
@@ -2124,13 +2184,17 @@ function slideOf(o) {
     const pts = (tr?.[0].x === was.x && tr[0].y === was.y ? tr : d <= 4 ? [was] : []).map(q => [q.x - o.x, q.y - o.y]);
     // explorando: quem segue o líder e os inimigos vagando deslizam no ritmo do líder (1 quadrado por TICK); o líder já desliza pelo glide()
     const ms = S.combat ? Math.round(110 * (pts.length > 1 ? pts.length : Math.min(2.5, d))) : TICK;
-    if (pts.length && (S.combat || o !== S.player)) { slides.set(o, { pts, t0: now, ms, lin: !S.combat }); if (S.combat) fxUntil(now + ms); } else slides.delete(o); }
+    if (pts.length && (S.combat || o !== S.player)) { slides.set(o, { pts, t0: now, ms, lin: !S.combat, par: Math.abs(o.x + o.y) % 2 }); if (S.combat) fxUntil(now + ms); } else slides.delete(o); }
   const sl = slides.get(o); return sl && now - sl.t0 < sl.ms ? sl : null;
 }
 function slideIn(list, cell) { // Web Animations com composite add: soma às animações CSS do sprite (golpe, investida, vida baixa) em vez de trocar
   mapEl.querySelectorAll('[data-sl]').forEach(c => { const sl = list[c.dataset.sl];
     c.querySelectorAll(':scope > :not(.flame, .burn, .tr, .pop, .hitm, .pj, .ptgt, .pdot, .ptag, .lm, .gain, .noise, .clank)').forEach(el =>
-      el.animate([...sl.pts.map(([dx, dy]) => ({ translate: `${dx * cell}px ${dy * cell}px` })), { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' })); });
+      el.animate([...sl.pts.map(([dx, dy]) => ({ translate: `${dx * cell}px ${dy * cell}px` })), { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' }));
+    const sw = [{ rotate: '0deg' }]; // andando: bambaleia ±15° (meio balanço por quadrado, lado alternando como na Ilda)
+    sl.pts.forEach((_, i) => { const [dx, dy] = sl.pts[i + 1] || [0, 0], s = (dx + dy + sl.par) % 2 ? 15 : -15; sw.push({ rotate: `${s}deg` }, { rotate: '0deg' }); });
+    c.querySelectorAll(':scope > img:first-child, :scope > .hero > img').forEach(el => el.animate(sw.map(f => ({ ...f, transformOrigin: '50% 90%' })),
+      { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' })); });
 }
 const bubble = (who, x) => talk.has(who) ? `<span class="say${x < 3 + CAM_PAD ? ' sl' : x > viewCols - 4 - CAM_PAD ? ' sr' : ''}" role="status" style="bottom:calc(100% + ${8 + 30 * stacked++}px);${since(talk.get(who).t0)}">${talk.get(who).text}</span>` : '';
 function quaff() { // Q: bebe da própria mochila, nunca da de outro (no saque com a mochila de um colega em cima, destroca antes)
@@ -2169,22 +2233,27 @@ function giveTo(i) {
   log(`${S.name} dá ${it.name} para ${m.name} (+${q.hp - before} HP).`, 'good');
   afterAttack(); return true;
 }
-function gainXp(n, lv) { eachMember(() => { // a equipe toda ganha; cada um escolhe o talento na sua vez. lv = nível do inimigo: cada um ganha conforme a diferença pro seu
-  S.lvl ||= 1; S.xp = (S.xp || 0) + (lv ? Math.max(1, Math.round(n * xpMult(lv - S.lvl))) : n);
-  while (S.xp >= XP_NEED(S.lvl)) { S.xp -= XP_NEED(S.lvl); S.lvl++; S.pick = (S.pick || 0) + 1; log(`${S.name || 'Ilda'}: nível ${S.lvl}! Escolha um talento.`, 'good'); }
+function gainXp(n, lv, by) { const tot = by ? Object.values(by).reduce((a, b) => a + b, 0) : 0; eachMember(() => { // by: dano por membro → cada um leva a sua fatia (quem não bateu, nada) · sem registro (dev): todos levam tudo
+  const f = tot ? (by[S.name] || 0) / tot : 1; if (!f) return; // cada um escolhe o talento na sua vez. lv = nível do inimigo: a fatia de cada um cresce ou encolhe pela diferença pro nível dele (xpMult)
+  S.lvl ||= 1; S.xp = (S.xp || 0) + (lv ? Math.max(1, Math.round(n * f * xpMult(lv - S.lvl))) : n);
+  while (S.xp >= XP_NEED(S.lvl)) { S.xp -= XP_NEED(S.lvl); S.lvl++; S.pick = (S.pick || 0) + 1; log(`${S.name || 'Ilda'}: nível ${S.lvl}! +1 ponto de talento.`, 'good'); }
 }); }
-function openTalents() {
-  if (!S.offer) { const pool = Object.keys(TALENTS).filter(id => !TALENTS[id].start && (!TALENTS[id].cls || TALENTS[id].cls === heroCls())).filter(id => TALENTS[id].stack || !tal(id)).filter(id => !TALENTS[id].act || (S.skills || []).length < 4);
-    S.offer = pool.shuffled().slice(0, 3); }
-  $('talopts').innerHTML = S.offer.map((id, i) => { const t = TALENTS[id];
-    return `<button type="button" class="talc" data-t="${id}"><kbd>${i + 1}</kbd><span class="ti">${t.ic}</span><strong>${t.name}</strong>${tal(id) ? `<em>você tem ×${tal(id)}</em>` : ''}<span>${t.desc}</span>${t.act ? `<em>Recarga ${t.act} turnos · vai no slot ${(S.skills || []).length + 1}</em>` : ''}</button>`; }).join('');
-  talEl.showModal();
+function openTalents() { // árvore da classe: gasta os pontos (S.pick) até zerar
+  const tree = TREES[heroCls()];
+  if (!tree.some(b => b.rows.some((row, r) => row.some(id => canTake(b, r, id))))) { S.pick = 0; log('Árvore completa: nada mais para aprender.'); return; }
+  $('talt').textContent = `${S.name || 'Ilda'} · ${S.pick} ponto${S.pick > 1 ? 's' : ''} de talento`;
+  $('talopts').innerHTML = tree.map(b => { const n = branchPts(b);
+    return `<section class="tbr"><h3>${b.ic} ${b.name} <em>${n} pts</em></h3>${b.rows.map((row, r) => `<div class="trow">${row.map(id => { const t = TALENTS[id], k = tal(id), mx = talMax(id), lock = n < 2 * r;
+      return `<button type="button" class="talc tnode${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}"${canTake(b, r, id) ? '' : ' disabled'} title="${t.desc}"><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em><span>${t.desc}</span>${lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
+  if (!talEl.open) talEl.showModal();
 }
 function chooseTalent(id) {
-  (S.talents ??= {})[id] = tal(id) + 1; S.offer = null; S.pick--;
+  if (!TREES[heroCls()].some(b => b.rows.some((row, r) => row.includes(id) && canTake(b, r, id)))) return;
+  (S.talents ??= {})[id] = tal(id) + 1; S.pick--;
   if (TALENTS[id].act) { S.skills ??= []; const f = [0, 1, 2, 3].find(j => !S.skills[j]); if (f != null) S.skills[f] = id; else S.skills.push(id); } // primeiro slot vazio
   if (id === 'tough') S.player.hp += 4;
-  recalc(); log(`Talento: ${TALENTS[id].name}.`, 'good'); talEl.close(); render();
+  recalc(); log(`Talento: ${TALENTS[id].name}${talMax(id) > 1 ? ` (${tal(id)}/${talMax(id)})` : ''}.`, 'good');
+  if (S.pick > 0) openTalents(); if (S.pick <= 0) talEl.close(); render();
 }
 talEl.addEventListener('cancel', ev => ev.preventDefault()); // tem que escolher
 clsEl.addEventListener('cancel', ev => ev.preventDefault());
@@ -2282,9 +2351,9 @@ $('clspick').addEventListener('click', ev => { const b = ev.target.closest('[dat
   const j = +b.dataset.j, f = pickFaces[j], inp = $('clspick').querySelector(`[data-n="${j}"]`);
   if (inp && inp.value === DEF_NAME[f.g]) inp.value = DEF_NAME[b.dataset.g]; // nome sugerido acompanha o sexo; nome digitado fica
   f.g = b.dataset.g; drawPick(); });
-function newMember({ name, g, cls, face, x, y, dir = [0, 1], talents, skills, lvl = 1, eq }) { // membro novo da equipe (início ou mercenário contratado)
+function newMember({ name, g, cls, face, x, y, dir = [0, 1], talents, skills, lvl = 1, eq, hired }) { // membro novo da equipe (início ou mercenário contratado)
   const c = CLASSES[cls]; talents ??= { ...(c.talents || {}) }; g ??= face?.g; if (face && g) face = { ...face, g };
-  return { name, g, cls, face, bag: [], pack: null, player: { hp: c.hp, max: c.hp, x, y, dir: [...dir] }, talents, skills: skills ?? Object.keys(talents).filter(k => TALENTS[k].act), cd: {}, lvl, xp: 0, pick: 0, mv: c.mv,
+  return { hired, name, g, cls, face, bag: [], pack: null, player: { hp: c.hp, max: c.hp, x, y, dir: [...dir] }, talents, skills: skills ?? Object.keys(talents).filter(k => TALENTS[k].act), cd: {}, lvl, xp: 0, pick: 0, mv: c.mv,
     eq: eq ?? { neck: null, head: null, main: null, torso: null, off: null, legs: null, ring1: null, feet: null, ring2: null, ...c.kit() } };
 }
 // ---- mercenário: conversa na fogueira, contrata com ouro ----
@@ -2308,7 +2377,8 @@ function openMerc() {
   const m = S.merc; if (!m) return; genderOf(m); const c = CLASSES[m.cls], d = m.lvl - (S.lvl || 1);
   dressHero(m.eq, m.cls, m.face); $('mrcimg').src = HERO.imgs.f; heroKey = null; // retrato nas cores do sprite dele
   $('mrct').innerHTML = `${m.name} <small>${c.ic} ${clsName(m.cls, m.g)} · nível ${m.lvl}</small>`;
-  $('mrcsay').textContent = `"${MERC_SAY[m.cls](m, m.price)} ${d > 0 ? 'Já vi mais desta masmorra do que vocês.' : d < 0 ? 'Ainda estou aprendendo, por isso cobro pouco.' : 'Estamos no mesmo pé, pelo que vejo.'}"`;
+  m.price = hireCost(m); const rt = rateOf(m);
+  $('mrcsay').textContent = `"${MERC_SAY[m.cls](m, m.price)} Contrato de ${TERM} andares a ${rt} por andar: ${m.price} agora de sinal e ${rt * TERM - m.price} no acerto, quando chegarmos no andar ${(S.depth || 1) + TERM}. ${d > 0 ? 'Já vi mais desta masmorra do que vocês.' : d < 0 ? 'Ainda estou aprendendo, por isso cobro pouco.' : 'Estamos no mesmo pé, pelo que vejo.'}"`;
   const full = S.party.length >= 4, short = m.price - S.gold;
   $('mrcopts').innerHTML = `<button type="button" data-mo="hire"${full || short > 0 ? ' disabled' : ''}><kbd>1</kbd>${full ? 'A equipe já está cheia (4).' : short > 0 ? `Contratar (${m.price} de ouro · faltam ${short})` : `Contratar por ${m.price} de ouro (você tem ${S.gold})`}</button>`
     + `<button type="button" data-mo="no"><kbd>2</kbd>Agora não.</button>`;
@@ -2316,11 +2386,11 @@ function openMerc() {
   mercEl.showModal();
 }
 function hireMerc() {
-  const m = S.merc; if (!m || S.party.length >= 4 || S.gold < m.price) return;
-  S.gold -= m.price; S.merc = null; S.party.push(newMember(m)); const i = S.party.length - 1, who = S.party[i];
+  const m = S.merc; if (!m || S.party.length >= 4) return; m.price = hireCost(m); if (S.gold < m.price) return;
+  S.gold -= m.price; S.merc = null; S.party.push(newMember({ ...m, hired: true })); const i = S.party.length - 1, who = S.party[i]; who.contract = newContract(m, rateOf(m));
   asMember(i, () => { CLASSES[S.cls].bag().forEach(o => addToBag(o) || S.loot.push({ x: S.player.x, y: S.player.y, it: o })); recalc(); S.player.hp = S.player.max; });
   heroKey = null; mercEl.close(); sfx('coin');
-  log(`${m.name} (${clsName(m.cls, m.g)}, nível ${m.lvl}) entra para a equipe por ${m.price} de ouro.`, 'good'); say('Fechado. Vamos nessa.', who, false); render();
+  log(`${m.name} (${clsName(m.cls, m.g)}, nível ${m.lvl}) entra para a equipe: sinal de ${m.price}, acerto de ${who.contract.rest} no andar ${S.depth + TERM}.`, 'good'); say('Fechado. Vamos nessa.', who, false); render();
 }
 $('mrcopts').addEventListener('click', ev => { const b = ev.target.closest('[data-mo]'); if (!b) return; if (b.dataset.mo === 'hire') hireMerc(); else { mercEl.close(); if (S.merc) say('Fico aqui perto do fogo. Se mudar de ideia...', S.merc); } });
 function startParty(names) { // names: recomeço com quem caiu (sem a tela de nomes)
@@ -2372,7 +2442,7 @@ function armAtk() { // Atacar: acende os inimigos ao alcance; clique num deles. 
   if (!(S.atkN > 0)) return say(S.guard ? 'Estou me defendendo neste turno.' : 'Já ataquei neste turno.');
   armed = armed === 'atk' ? null : 'atk'; render();
 }
-const TOSS = 4, BLAST = { bomb: 1.5, firepot: 1.5, smokeb: 4 }; // arremesso de item: alcance e raio do efeito
+const TOSS = 4, BLAST = { bomb: 1.5, firepot: 1.5, smokeb: 4, sbolt: 0, sice: 0, sfire: 2 }; // arremesso de item: alcance e raio do efeito
 const tossArea = c => { const n = BLAST[ITEMS[armedItem()]?.id] ?? 1.5, out = []; for (let y = Math.floor(c.y - n); y <= c.y + n; y++) for (let x = Math.floor(c.x - n); x <= c.x + n; x++)
   if (Math.hypot(x - c.x, y - c.y) <= n + 0.01 && !S.grid[key(x, y)] && los(c.x, c.y, x, y)) out.push(key(x, y)); return out; };
 const armedItem = () => isIt(armed) ? armed.slice(3) : null;
@@ -2440,11 +2510,15 @@ function useSkill(i, tgt) { // habilidade ativa do slot i (0–3); magia: tgt = 
     for (const i of allies) hurtMember(i, rand(...TALENTS.fire.dmg) + mpow(), 'O fogo'); // fogo amigo: pega a equipe também
     return settle(me, 'a bola de fogo'); });
     if (!ok) return render(); // a própria maga caiu: a vez segue com quem sobrou
+  } else if (id === 'gash') {
+    const t = tgt && enemyAt(tgt.x, tgt.y) && cheb(p, tgt) === 1 ? enemyAt(tgt.x, tgt.y) : S.enemies.find(e => cheb(p, e) === 1 && e.x === p.x + dx && e.y === p.y + dy) || S.enemies.find(e => cheb(p, e) === 1);
+    if (!t) return say('Ninguém colado em mim.'); p.dir = faceTo(p, t); log('Corte profundo!', 'good'); strike(t); cut(t, 4, 2);
   } else if (id === 'ice') {
     const t = spellTarget(tgt); if (!t) return say('Ninguém ao alcance.'); p.dir = faceTo(p, t);
     log('Lança de gelo!', 'good'); sfx('shoot'); lagged(proj(p, t, 'ic'), () => { if (boomAt(t)) {} else if (t.e) { t.e.frozen = 2; magic(t.e, rand(...TALENTS.ice.dmg) + mpow(), 'ic'); }
     else { hurtMember(t.a, rand(...TALENTS.ice.dmg) + mpow(), 'A lança de gelo'); settle(S.party[S.cur], 'uma lança de gelo'); } });
   }
+  if (SPELLS[id]) wearMagic();
   (S.cd ??= {})[id] = Math.max(1, TALENTS[id].act - bonus('cdr')) + 1; endTurn(); // +1: o próprio turno já desconta
 }
 document.querySelector('.slots').addEventListener('click', ev => { const b = ev.target.closest('[data-sk]'); if (b) armSkill(+b.dataset.sk); });
@@ -2469,6 +2543,7 @@ function skillArea(id) { // quadrado → 'p' (caminho) ou 'h' (onde acerta)
   if (id === 'dash') { for (let y = p.y - DASH - 1; y <= p.y + DASH + 1; y++) for (let x = p.x - DASH - 1; x <= p.x + DASH + 1; x++) { const c = { x, y }; if ((x !== p.x || y !== p.y) && dashDest(c))
     mark(x, y, enemyAt(x, y) || (S.combat && barrelAt(x, y)) ? 'h' : allyAt(x, y) >= 0 ? 'x' : 'p'); } } // investida: círculo, alvo ou quadrado livre
   else if (id === 'whirl') AROUND.forEach(([a, b]) => mark(p.x + a, p.y + b, 'h'));
+  else if (id === 'gash') AROUND.forEach(([a, b]) => mark(p.x + a, p.y + b, enemyAt(p.x + a, p.y + b) ? 'h' : 'p')); // corte: o inimigo colado que você clicar
   else if (SPELLS[id]) { for (let y = p.y - 5; y <= p.y + 5; y++) for (let x = p.x - 5; x <= p.x + 5; x++) if (inSpell({ x, y })) mark(x, y, tgt({ e: enemyAt(x, y), b: barrelAt(x, y) }) ? 'h' : allyAt(x, y) >= 0 ? 'x' : 'p'); // magia: círculo, alvos acesos
     if (id === 'fire' && hoverK != null && out.has(hoverK)) fireBlast(at(hoverK)).forEach(k => out.set(k, 'x')); } // fogo: esfera da explosão em volta do quadrado sob o mouse (pega aliado também)
   return out;
@@ -2542,9 +2617,19 @@ const facingDoor = () => { const p = S.player, k = key(p.x + p.dir[0], p.y + p.d
 const chestHere = () => S.chests?.find(c => c.x === S.player.x && c.y === S.player.y);
 const shrineHere = () => S.shrines?.find(o => !o.used && o.k === key(S.player.x, S.player.y));
 const bossAlive = () => S.enemies?.some(e => e.boss);
-const actionE = () => S.over ? null : groundHere().length ? 'loot' : shrineHere() ? 'shrine' : key(S.player.x, S.player.y) === S.stairs && !bossAlive() ? 'stairs' : facingDoor() >= 0 ? 'door' : facingTorch() ? 'torch' : null;
+function iaLabel(k, x, y, actName) { const p = S.player, n = npcNear(), o = n === 'shop' ? S.merchant : S.merc;
+  if (k === key(p.x, p.y)) return ['loot', 'stairs', 'shrine'].includes(actionE()) ? actName : ''; // no próprio quadrado: saquear, abrir baú, descer, orar
+  if ([S.merchant, S.merc].some(o => o && o.x === x && o.y === y) && S.seen[k]) return 'Falar'; // NPC: colado conversa, longe vai até ele
+  if (S.doors?.[k] && S.doors[k] !== 'open' && Math.abs(x - p.x) + Math.abs(y - p.y) === 1) return 'Abrir'; // porta colada (o clique esbarra nela)
+  if (S.torches?.some(t => t.on && t.k === k) && S.seen[k]) return 'Pegar tocha'; // tocha acesa na parede: colado pega, longe vai até lá
+  if (lootAtK(k)) { const c = S.chests?.find(o => o.x === x && o.y === y && !o.open); return c ? 'Abrir' : 'Saquear'; } // corpo, baú ou item já visto: o clique anda até lá e abre
+  return ''; }
+const lootAtK = k => S.seen[k] && !S.grid[k] && S.loot.some(l => l.it && key(l.x, l.y) === k);
+const npcNear = () => { const p = S.player, m = S.merchant, c = S.merc, by = o => o && Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y)) === 1; return by(m) ? 'shop' : by(c) ? 'merc' : null; }; // NPC num dos 8 quadrados em volta
+const actionE = () => S.over ? null : groundHere().length ? 'loot' : npcNear() ? 'npc' : shrineHere() ? 'shrine' : key(S.player.x, S.player.y) === S.stairs && !bossAlive() ? 'stairs' : facingDoor() >= 0 ? 'door' : facingTorch() ? 'torch' : null;
 function doE() { if (busy) return; if (panel === 'loot') { panel = null; return render(); } // E de novo fecha o saque, mesmo depois de pegar tudo
   const a = actionE();
+  if (a === 'npc') { const n = npcNear(), o = n === 'shop' ? S.merchant : S.merc; S.player.dir = faceTo(S.player, o); render(); return n === 'shop' ? openShop() : openMerc(); } // conversar não gasta turno
   if (a === 'loot') { const body = corpseHere();
     if (body && !body.looted) { body.looted = true; if (tal('carrion') && S.player.hp < S.player.max) { S.player.hp = Math.min(S.player.max, S.player.hp + 2); log('Carniceira: +2 HP.', 'good'); } }
     const c = chestHere();
@@ -2574,29 +2659,103 @@ function mimicBite(c) { // era um mímico: morde e vira inimigo; o que ele guard
   render(); // a mordida é o turno dele: você reage antes do próximo ataque
 }
 const altEl = $('altar');
+const offering = () => 10 + 5 * (S.depth || 1); // altar: oferta em ouro (andar 1: 15 · 10: 60 · 20: 110)
 function openAltar() {
-  $('altopts').innerHTML = `<button type="button" class="talc" data-alt="heal"><kbd>1</kbd><span class="ti">❤</span><strong>Cura total</strong><span>Volta a vida toda agora.</span></button>
-    <button type="button" class="talc" data-alt="bless"><kbd>2</kbd><span class="ti">✦</span><strong>Bênção</strong><span>+1 ataque, +1 defesa e +1 visão por 50 turnos.</span></button>`;
+  const c = offering(), no = S.gold < c ? ' disabled' : '';
+  $('altopts').innerHTML = `<button type="button" class="talc" data-alt="heal"${no}><kbd>1</kbd><span class="ti">❤</span><strong>Cura total</strong><span>Volta a vida toda agora.</span><em>oferta: ${c} de ouro</em></button>
+    <button type="button" class="talc" data-alt="bless"${no}><kbd>2</kbd><span class="ti">✦</span><strong>Bênção</strong><span>+1 ataque, +1 defesa e +1 visão por 50 turnos.</span><em>oferta: ${c} de ouro</em></button>
+    <button type="button" class="talc" data-alt="weak"><kbd>3</kbd><span class="ti">🕯</span><strong>Orar sem oferta</strong><span>Bênção fraca: cura 25% da vida.</span><em>de graça</em></button>`;
   altEl.showModal();
 }
 function pray(c) {
   const sh = shrineHere(); if (!sh) return altEl.close();
+  if (c !== 'weak') { if (S.gold < offering()) return; S.gold -= offering(); sfx('coin'); }
   sh.used = true; altEl.close(); sfx('drink');
   if (c === 'heal') { S.player.hp = S.player.max; log('Uma luz quente fecha suas feridas. Vida cheia.', 'good'); }
+  else if (c === 'weak') { const h = Math.ceil(S.player.max / 4); S.player.hp = Math.min(S.player.max, S.player.hp + h); log(`Sem oferta, o altar responde fraco: +${h} HP.`); }
   else { S.blessT = S.turn + 50; log('Você sente o altar te abençoar: +1 ataque, defesa e visão por 50 turnos.', 'good'); }
   endTurn();
 }
-$('altopts').addEventListener('click', ev => { const b = ev.target.closest('[data-alt]'); if (b) pray(b.dataset.alt); });
+$('altopts').addEventListener('click', ev => { const b = ev.target.closest('[data-alt]'); if (b && !b.disabled) pray(b.dataset.alt); });
+// ---- contrato de mercenário: 3 andares · sinal de 40% ao contratar · o resto no acerto de contas, que é sempre ao descer ----
+const TERM = 3, dealEl = $('deal');
+const rateOf = (m, share = 0) => Math.round((4 + 3 * (m.lvl || 1)) * costMult() * (1 + share)); // por andar: nível 1 = 7 · nível 5 = 19 (andar 1, +8%/andar) · renovação soma a contribuição
+const hireCost = m => Math.round(rateOf(m) * TERM * 0.4);
+const loyTier = l => l >= 75 ? ['💚', 'good', 'leal'] : l >= 50 ? ['💛', 'good', 'satisfeito'] : l >= 25 ? ['🧡', 'warn', 'insatisfeito'] : ['💢', 'bad', 'prestes a sair'];
+function newContract(m, rate, loyal = 60) { const total = rate * TERM, me = S.contrib?.[m.name] || { d: 0, t: 0 }, tot = S.contribTot || { d: 0, t: 0 };
+  return { left: TERM, rate, rest: total - Math.round(total * 0.4), d0: me.d, t0: me.t, td0: tot.d, tt0: tot.t, loyal: Math.max(0, Math.min(100, loyal)), kills: 0 }; }
+function shareOf(m) { // parte dele na equipe desde o começo do contrato: metade pelo dano causado, metade pelo recebido
+  const c = m.contract, me = S.contrib?.[m.name] || { d: 0, t: 0 }, tot = S.contribTot || { d: 0, t: 0 }, td = tot.d - c.td0, tt = tot.t - c.tt0;
+  const d = td > 0 ? (me.d - c.d0) / td : 0, t = tt > 0 ? (me.t - c.t0) / tt : 0; return { d, t, all: (d + t) / 2 }; }
+const hiredIdx = name => S.party.findIndex((_, i) => mem(i).name === name && mem(i).hired && mem(i).contract);
+const loyalAll = (n, why) => S.party.forEach((_, i) => { const c = mem(i).hired && mem(i).contract; if (c) c.loyal = Math.max(0, Math.min(100, c.loyal + n)); });
+function leave(i) { // vai embora com o equipamento; a mochila fica no chão
+  asMember(i, () => S.bag.forEach(o => S.loot.push({ x: S.player.x, y: S.player.y, it: inst(o) })));
+  if (i === S.cur) { S.party.splice(i, 1); load(0); } else { const a = S.party[S.cur]; S.party.splice(i, 1); S.cur = S.party.indexOf(a); }
+  heroKey = null;
+}
+function payday() { // desceu: cada contrato anda 1 andar; quem venceu (ou o fiado) entra na fila do acerto
+  S.dueQ = [];
+  S.party.forEach((_, i) => { const m = mem(i), c = m.hired && m.contract; if (!c) return;
+    if (--c.left <= 0) S.dueQ.push(m.name); else log(`${m.name}: contrato ${TERM - c.left}/${TERM} · acerto no andar ${S.depth + c.left} (${c.rest} de ouro).`); });
+}
+function openDeal() { // acerto de contas (fila dueQ) ou pedido de aumento (askQ): um de cada vez, nunca em combate
+  const name = S.dueQ?.[0] ?? S.askQ, i = hiredIdx(name), el = i >= 0 && mem(i).g === 'f' ? 'ela' : 'ele'; if (i < 0) { if (S.dueQ?.length) S.dueQ.shift(); else S.askQ = null; return; }
+  const m = mem(i), c = m.contract, sh = shareOf(m), pc = v => `${Math.round(v * 100)}%`, [ic, , lt] = loyTier(c.loyal), btn = (k, id, t, sub, off) => `<button type="button" class="talc" data-deal="${id}"${off ? ' disabled' : ''}><kbd>${k}</kbd><strong>${t}</strong><span>${sub}</span></button>`;
+  const who = `Contribuição no contrato: ${pc(sh.all)} (dano causado ${pc(sh.d)}, recebido ${pc(sh.t)}). Lealdade: ${ic} ${lt}.`;
+  if (S.dueQ?.[0] === name) { const due = c.rest, nr = rateOf(m, sh.all), ns = Math.round(nr * TERM * 0.4), gone = c.loyal < 25;
+    $('dealt').textContent = `Acerto de contas · ${m.name}`;
+    $('dealmsg').textContent = `${c.owe ? 'O fiado venceu' : 'O contrato venceu'}: falta pagar ${due} de ouro. ${who} ${gone ? `"Não renovo. Me pague e sigo meu caminho."` : `Para mais ${TERM} andares ${el} quer ${nr} por andar.`} Você tem ${S.gold}.`;
+    $('dealopts').innerHTML = btn(1, 'renew', 'Pagar e renovar', gone ? `${el} não quer renovar` : `${due} + sinal ${ns} = ${due + ns} de ouro`, gone || S.gold < due + ns)
+      + btn(2, 'pay', 'Pagar e dispensar', `${due} de ouro · ${el} vai embora`, S.gold < due)
+      + (S.gold < due ? btn(3, c.owe ? 'quit' : 'owe', c.owe ? 'Não tenho' : 'Pagar no próximo andar', c.owe ? `${el} vai embora sem receber` : `fiado: ${Math.round(due * 1.5)} de ouro no próximo acerto · lealdade cai`) : '');
+  } else { const pct = c.ask;
+    $('dealt').textContent = `${m.name} quer conversar`;
+    $('dealmsg').textContent = `"Tenho segurado essa equipe. Quero ${pct}% a mais por andar." ${who} Hoje: ${c.rate} por andar; com o aumento, +${Math.round(c.rate * pct / 100) * c.left} no próximo acerto.`;
+    $('dealopts').innerHTML = btn(1, 'yes', 'Aceitar', `+${pct}% · lealdade sobe`) + btn(2, 'half', 'Oferecer metade', `+${Math.round(pct / 2)}% · ${el} pode recusar`) + btn(3, 'no', 'Recusar', 'lealdade cai bastante');
+  }
+  dealEl.dataset.who = name; if (!dealEl.open) dealEl.showModal();
+}
+function deal(choice) {
+  const i = hiredIdx(dealEl.dataset.who); if (i < 0) return dealEl.close();
+  const m = mem(i), c = m.contract, raise = p => { const up = Math.round(c.rate * p / 100); c.rate += up; c.rest += up * c.left; };
+  if (S.dueQ?.[0] === m.name) { const due = c.rest;
+    if (choice === 'renew') { const nr = rateOf(m, shareOf(m).all), ns = Math.round(nr * TERM * 0.4); if (c.loyal < 25 || S.gold < due + ns) return;
+      S.gold -= due + ns; m.contract = newContract(m, nr, c.loyal + 10); log(`${m.name} recebe ${due} e renova por mais ${TERM} andares (${nr} por andar, sinal ${ns}).`, 'good'); }
+    else if (choice === 'pay') { if (S.gold < due) return; S.gold -= due; log(`${m.name} recebe ${due} de ouro e segue o próprio caminho.`); leave(i); }
+    else if (choice === 'owe' && !c.owe) { c.owe = true; c.rest = Math.round(due * 1.5); c.left = 1; c.loyal = Math.max(0, c.loyal - 20); log(`${m.name} aceita esperar mais um andar, mas vai cobrar ${c.rest}.`, 'hit'); }
+    else if (choice === 'quit' || choice === 'owe') { log(`${m.name} não recebeu e foi embora. A mochila ficou no chão.`, 'hit'); leave(i); }
+    else return;
+    S.dueQ.shift();
+  } else {
+    if (choice === 'yes') { raise(c.ask); c.loyal = Math.min(100, c.loyal + 15); log(`${m.name} ganha ${c.ask}% de aumento.`, 'good'); }
+    else if (choice === 'half') { if (Math.random() * 100 < c.loyal) { raise(Math.round(c.ask / 2)); log(`${m.name} aceita ${Math.round(c.ask / 2)}%.`); }
+      else { c.loyal = Math.max(0, c.loyal - 10); log(`${m.name} recusa a contraproposta e não esconde a cara feia.`, 'hit'); } }
+    else if (choice === 'no') { c.loyal = Math.max(0, c.loyal - 25); log(`${m.name} não gostou nada da resposta.`, 'hit'); }
+    else return;
+    c.asked = true; c.ask = 0; S.askQ = null;
+  }
+  dealEl.close(); render();
+}
+function feat(e) { // abate de um contratado: elite/chefe (35%) ou a cada 6 abates (20%) ele pode pedir aumento (1 vez por contrato)
+  const i = hiredIdx(e.last); if (i < 0 || S.askQ) return; const m = mem(i), c = m.contract; if (c.asked || c.ask) return;
+  const big = e.elite || e.boss; c.kills = (c.kills || 0) + 1;
+  if (Math.random() < (big ? 0.35 : c.kills % 6 === 0 ? 0.2 : 0)) { c.ask = Math.max(10, Math.min(40, Math.round(shareOf(m).all * 60))); S.askQ = m.name; }
+}
+$('dealopts').addEventListener('click', ev => { const b = ev.target.closest('[data-deal]'); if (b && !b.disabled) deal(b.dataset.deal); });
+dealEl.addEventListener('cancel', ev => ev.preventDefault()); // tem que decidir
 function descend() {
   const p = S.player;
   if (S.over || key(p.x, p.y) !== S.stairs || bossAlive()) return;
   S.depth++; p.hp = Math.min(p.max, p.hp + 5);
   log('Você desce a escada e recupera 5 HP.', 'good');
-  newLevel();
+  newLevel(); payday();
 }
 $('descend').addEventListener('click', doE);
 $('mute').addEventListener('click', toggleMute);
-addEventListener('resize', () => S && render());
+const viewSize = { w: 0, h: 0 }; // tamanho da tela do mapa, lido pelo ResizeObserver (não no render)
+new ResizeObserver(([en]) => { const { width, height } = en.contentRect; if (width === viewSize.w && height === viewSize.h) return; Object.assign(viewSize, { w: width, h: height }); S && render(); }).observe(viewEl);
+new ResizeObserver(() => document.documentElement.style.setProperty('--hudh', `${$('hud').offsetHeight}px`)).observe($('hud')); // inventário não cobre a barra
 
 // ---- inventário: mover, girar, largar, pegar, equipar e tirar gastam o turno (os inimigos agem) ----
 const spend = () => S.over ? render() : tal('quick') && (S.quickN = (S.quickN || 0) + 1) % 3 === 0 ? (log('Mão rápida: não gastou o turno.', 'good'), render()) : endTurn();
@@ -2651,6 +2810,7 @@ function discard(b) {
 }
 
 // durabilidade: arma gasta a cada golpe; escudo e uma peça de armadura gastam a cada dano recebido
+function wearMagic() { if (weapon()?.mpow) wear('main'); if (S.eq.off && itemOf(S.eq.off).mpow) wear('off'); } // magia lançada gasta varinha e grimório (o que dá poder mágico)
 function wear(slot) {
   const o = S.eq[slot], it = o && itemOf(o), max = it?.dur;
   if (!max || o.dur <= 0) return; // já quebrado: não gasta mais
@@ -2675,6 +2835,13 @@ function throwItem(b, hit) { // sem alvo: arma a mira; com alvo: arremessa lá (
   } else if (b.id === 'firepot') {
     log('O frasco quebra e o chão pega fogo!', 'good'); sfx('door');
     area((x, y) => { if (terr(x, y) === 'water') return; if (barrelAt(x, y)) return explode(x, y); if (terr(x, y) !== 'stone') delete S.terrain?.[key(x, y)]; (S.fires ??= {})[key(x, y)] = 4; }); // água não pega fogo; grama e teia queimam
+  } else if (ITEMS[b.id].spell) { // pergaminho de magia: o mesmo efeito do talento, sem gastar varinha nem recarga
+    const sp = ITEMS[b.id].spell, dmg = () => rand(...TALENTS[sp].dmg); log(`Você lê o ${ITEMS[b.id].name}!`, 'good'); sfx(sp === 'fire' ? 'crit' : 'shoot');
+    if (sp === 'fire') { shake(3); clank = { r: loud(5), turn: S.turn + 1, t0: performance.now() }; }
+    area((x, y) => { if (sp === 'fire') (S.stains ??= {})[key(x, y)] = 'f'; if (barrelAt(x, y) && (sp !== 'ice')) return explode(x, y); const e = enemyAt(x, y); if (!e) return;
+      if (sp === 'ice') e.frozen = 2; magic(e, dmg(), sp === 'fire' ? 'cr' : sp === 'ice' ? 'ic' : 'mg'); });
+    allies.forEach(i => hurtMember(i, dmg(), `O ${ITEMS[b.id].name}`));
+    if (!settle(me, ITEMS[b.id].name.toLowerCase())) return render();
   } else if (b.id === 'smokeb') {
     const near = S.enemies.filter(e => blast.includes(key(e.x, e.y)));
     near.forEach(e => Object.assign(e, { alert: false, lost: 0, dir: pick(DIRS) }));
@@ -2716,7 +2883,8 @@ function enemyTurn(e) {
   aim(e);
   const p = S.player, dist = flood(S.grid, p.x, p.y), bonusAtk = Math.floor((S.depth - 1) / 2), ES = esight();
   const T = TYPES[e.t];
-  if (e.poison > 0) { e.poison--; e.hp -= 2; pop(e.x, e.y, 2, 'ps'); if (e.hp <= 0) { kill(e); return; } } // veneno: 2 por turno
+  if (e.poison > 0) { e.poison--; credit(e, 2, e.last); e.hp -= 2; pop(e.x, e.y, 2, 'ps'); if (e.hp <= 0) { kill(e); return; } } // veneno: 2 por turno
+  if (e.cut > 0) { const d = e.cutD || 1; if (!--e.cut) e.cutD = 0; bleed(e, e.hp); credit(e, d, e.last); e.hp -= d; pop(e.x, e.y, d, 'sg'); stain(e.x, e.y, e.t); if (e.hp <= 0) { kill(e); return; } } // sangramento: deixa rastro de sangue
   if (e.frozen > 0) { e.frozen--; return; } // congelado: perde a vez
   if (e.fresh) { e.fresh = 0; return; } // acabou de ser chamado
   if (terr(e.x, e.y) === 'web' && !e.webbed) { e.webbed = 1; return; } // teia: perde uma vez e rasga
@@ -2747,18 +2915,18 @@ function enemyTurn(e) {
       .sort((a, b) => dist.get(key(b[0], b[1])) - dist.get(key(a[0], a[1])))[0];
     if (st) { e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; } return !!st; };
   const hit = (atk, verb, shot = false) => { // dano em você: gasta escudo e uma peça de armadura
-    e.dir = faceTo(e, p);
-    if (Math.random() * 100 < dodgeChance()) { pop(p.x, p.y, 'esquiva', 'ev'); log(`Você se esquiva ${shot ? 'da flecha' : 'do golpe'} de ${T.name}.`, 'good'); return; }
+    e.dir = faceTo(e, p); const would = Math.max(1, (atk[0] + atk[1]) / 2 + bonusAtk + (e.elite ? 2 : 0) - defense());
+    if (Math.random() * 100 < dodgeChance()) { track(S.name, 't', would); pop(p.x, p.y, 'esquiva', 'ev'); log(`Você se esquiva ${shot ? 'da flecha' : 'do golpe'} de ${T.name}.`, 'good'); return; }
     if (!shot && Math.random() * 100 < parryChance()) { // aparar gasta quem aparou: escudo se ele apara, senão a arma
-      pop(p.x, p.y, 'aparou', 'pa'); log(`Você apara o golpe de ${T.name}.`, 'good'); sfx('clank');
+      track(S.name, 't', would); pop(p.x, p.y, 'aparou', 'pa'); log(`Você apara o golpe de ${T.name}.`, 'good'); sfx('clank');
       wear(S.eq.off && itemOf(S.eq.off).parry ? 'off' : 'main'); return; }
     let dmg = Math.max(1, rand(...atk) + bonusAtk + (e.elite ? 2 : 0) - defense());
     if (S.guard) dmg = Math.max(1, Math.ceil(dmg / 2)); // defendendo: metade
-    if (!S.god) p.hp -= dmg;
+    if (!S.god) p.hp -= dmg; track(S.name, 't', dmg);
     pop(p.x, p.y, `-${dmg}`, 'me'); stain(p.x, p.y, 'me'); sfx('hurt'); hitFx(p, e, false, shot ? 'pf' : 'cl');
     if (dmg >= p.max / 4) shake(3); else if (dmg >= 4) shake(2); // tremor do tamanho do estrago
     if (Math.abs(e.x - p.x) + Math.abs(e.y - p.y) === 1) lunge(e, p);
-    wear('off');
+    if (!(S.eq.off && itemOf(S.eq.off).mpow)) wear('off'); // escudo/tocha gastam ao apanhar; grimório só gasta lançando magia
     const armor = ['head', 'torso', 'legs', 'feet'].filter(s => S.eq[s]?.dur > 0); // peça quebrada não gasta mais
     if (armor.length) wear(pick(armor));
     log(`${T.name} ${S.party.length > 1 ? verb.replace("você", S.name) : verb} (-${dmg})${S.god ? ' · invencível' : ''}`, 'hit');
@@ -2771,8 +2939,8 @@ function enemyTurn(e) {
   if (e.boss && bossTurn(e, T, d, dist, hit, away)) { if (S.over) return; return; }
   if (T.coward && e.hp <= e.max * 0.35) { // covarde: com pouca vida grita por ajuda e foge (encurralado, briga)
     if (!e.fled) { e.fled = true; callHelp(e); }
-    if (away()) return; }
-  if (T.healer) { if (heal(e)) return; if (d <= 3 && away()) return; if (d > 1 && d <= 5) return; }
+    e.cornered = !away() && d <= 1; if (!e.cornered) return; } // fugindo não segura o combate (inFight); só briga colado e sem saída: num beco longe fica parado (não avança e foge de novo a cada turno, entrando e saindo do combate)
+  if (T.healer) { if (heal(e)) return; const fled = d <= 3 && away(); e.cornered = !fled && d <= 1; if (fled || (d > 1 && d <= 5)) return; } // cornered: colado e sem para onde recuar, vai bater
   let ogre;
   if (T.range && d <= 2) away(); // arqueiro: perto demais, recua um passo (e ainda atira abaixo); encurralado, briga
   const here = () => dist.get(key(e.x, e.y)); d = here();
@@ -2889,13 +3057,16 @@ function wander(e) { // patrulha: às vezes vira, às vezes anda para onde olha
 }
 
 // ---- mercador ----
+const costMult = () => 1 + 0.08 * ((S.depth || 1) - 1); // compra, conserto, salário: +8% por andar (a venda não sobe)
+const buyPrice = o => Math.ceil(itemOf(o).price * costMult() * (o.show ? 1.5 : 1)); // vitrine: +50%
 const sellPrice = o => { const it = itemOf(o); return Math.floor(it.price / 2 * (it.dur && o.dur != null ? o.dur / it.dur : 1) * (o.n ? o.n / it.stack : 1)); }; // gasto vale menos
 function openShop() { const sm = S.merchant.smith;
   $('mimg').src = sm ? BROM_FACE : ODO_FACE; $('shopt').textContent = sm ? 'Brom, o ferreiro anão' : 'Odo, o mascate';
-  $('shopmsg').textContent = sm ? 'Conserto o que estiver gasto ou quebrado, de qualquer um da equipe. E compro o que tiver na mochila pela metade do preço.' : 'Compro o que você tiver na mochila pela metade do preço.';
-  renderShop(); shopEl.showModal(); }
+  $('shopmsg').textContent = sm ? 'Conserto o que estiver gasto ou quebrado, de qualquer um da equipe. Para vender, arraste da mochila para cá (pago metade do preço).' : 'Para vender, arraste da mochila para cá: pago metade do preço.';
+  unswap(); panel = 'shop'; renderShop(); shopEl.show(); render(); } // sem modal: a loja à esquerda e as mochilas da equipe à direita (painel 'shop')
+shopEl.addEventListener('close', () => { if (panel === 'shop') { panel = null; render(); } });
 // conserto: metade do preço do item novo, proporcional ao que falta. Vale para a equipe toda, equipado ou na mochila
-const fixCost = o => Math.max(1, Math.ceil(itemOf(o).price / 2 * (1 - Math.max(0, o.dur) / itemOf(o).dur)));
+const fixCost = o => Math.max(1, Math.ceil(itemOf(o).price * costMult() * (1 - Math.max(0, o.dur) / itemOf(o).dur))); // o preço cheio do item (com o andar) pelo que falta: quebrado custa como novo
 const worn = () => S.party.flatMap((_, i) => [...Object.values(mem(i).eq || {}), ...bagOf(i)].filter(o => o && itemOf(o).dur && o.dur < itemOf(o).dur).map(o => ({ i, o })));
 function repair(list) {
   for (const { i, o } of list) { const c = fixCost(o); if (S.gold < c) break; S.gold -= c; o.dur = itemOf(o).dur; asMember(i, recalc); }
@@ -2908,12 +3079,38 @@ function renderShop() {
     + fx.map(({ i, o }, n) => itemBtn(o, `data-fix="${n}"`, `${S.party.length > 1 ? `${mem(i).name} · ` : ''}${o.dur}/${itemOf(o).dur} · conserta por ${fixCost(o)} de ouro`, S.gold < fixCost(o) ? ' disabled' : '')).join('')
     || '<p class="keys">Nada gasto. Volte quando apanhar mais.</p>';
   $('buy').innerHTML = S.merchant.stock.map((o, i) => { const it = itemOf(o), q = qLabel(it);
-    return itemBtn(o, `data-buy="${i}"`, `${it.price} de ouro · ${o.left ? `<b>${o.left} em estoque</b> · ` : ''}${q ? `<b style="color:${qColor(it)}">${q}</b> · ` : ''}${it.grid ? 'melhoria permanente' : o.id === 'mapscr' ? 'usa na hora' : it.sz.join('×')} · ${o.id === 'mapscr' ? 'revela o mapa deste nível agora (não serve para os próximos)' : desc(it)}`,
-      S.gold < it.price || (it.grid && !isUpgrade(o.id)) ? ' disabled' : ''); }).join('')
+    return itemBtn(o, `data-buy="${i}"`, `${o.show ? '<b style="color:#ffd54f">Vitrine</b> · ' : ''}${buyPrice(o)} de ouro · ${o.left ? `<b>${o.left} em estoque</b> · ` : ''}${q ? `<b style="color:${qColor(it)}">${q}</b> · ` : ''}${it.grid ? 'melhoria permanente' : o.id === 'mapscr' ? 'usa na hora' : it.sz.join('×')} · ${o.id === 'mapscr' ? 'revela o mapa deste nível agora (não serve para os próximos)' : desc(it)}`,
+      S.gold < buyPrice(o) || (it.grid && !isUpgrade(o.id)) ? ' disabled' : ''); }).join('')
     || '<p class="keys">Esgotado.</p>';
-  $('sell').innerHTML = S.bag.map(b => { const it = itemOf(b);
-    return itemBtn(b, `data-sell="${b.uid}"`, `vende por ${sellPrice(b)} · ${desc(it)}${it.dur ? ` · ${b.dur}/${it.dur}` : ''}`); }).join('')
-    || '<p class="keys">Mochila vazia.</p>';
+}
+function sellItem(i, b) { // vende da mochila do membro i (arrastar para a loja ou o botão Vender do item)
+  const g = sellPrice(b); asMember(i, () => removeFromBag(b)); S.gold += g; sfx('coin');
+  $('shopmsg').textContent = `Vendeu ${itemOf(b).name} por ${g}${S.party.length > 1 ? ` (de ${mem(i).name})` : ''}.`; render();
+}
+function askSell(i, b) { const it = itemOf(b); $('sellmsg').textContent = `Vender ${it.name}${S.party.length > 1 ? ` (de ${mem(i).name})` : ''} por ${sellPrice(b)} de ouro?`;
+  sellAsk = { i, b }; $('sellq').showModal(); }
+let sellAsk = null; // venda esperando o Sim
+$('sellyes').addEventListener('click', () => { const a = sellAsk; sellAsk = null; $('sellq').close(); if (a) sellItem(a.i, a.b); });
+$('sellno').addEventListener('click', () => { sellAsk = null; $('sellq').close(); });
+function buyItem(i, put) { // put(o) guarda o item e devolve [membro, 'eq'|'bag'] ou null (não coube)
+  const o = S.merchant.stock[i], it = o && itemOf(o), price = o && buyPrice(o); if (!o || S.gold < price) return;
+  if (o.id === 'mapscr') { // mapa do mascate é deste nível: revela na hora, não vai para a mochila
+    S.gold -= price; S.merchant.stock.splice(i, 1); revealMap();
+    $('shopmsg').textContent = 'O mascate rabisca o mapa deste nível para você. Pronto, já está no seu mapa.';
+    return render();
+  }
+  if (it.grid) { // bolsa: fica presa ao personagem na hora
+    if (!isUpgrade(o.id)) return;
+    S.gold -= price; S.merchant.stock.splice(i, 1); getPack(o.id);
+    $('shopmsg').textContent = `Comprou ${it.name}. Sua mochila agora tem ${it.grid.join('×')}.`;
+    return render();
+  }
+  const got = put(o);
+  if (!got) { $('shopmsg').textContent = `${it.name} (${it.sz.join('×')}) não cabe ${S.party.length > 1 ? 'em nenhuma mochila da equipe' : 'na sua mochila'}.`; return render(); }
+  S.gold -= price; if (o.left > 1) o.left--; else S.merchant.stock.splice(i, 1); // estoque acaba
+  if (it.unique) (S.foundU ??= []).push(o.id);
+  $('shopmsg').textContent = `${got[1] === 'eq' ? 'Comprou e equipou' : 'Comprou'} ${it.name}${S.party.length > 1 ? ` · ${mem(got[0]).name}` : ''}.`;
+  render();
 }
 shopEl.addEventListener('click', ev => {
   const btn = ev.target.closest('button');
@@ -2922,28 +3119,9 @@ shopEl.addEventListener('click', ev => {
   if (btn.dataset.fix || btn.dataset.fixall) {
     const fx = worn(), list = btn.dataset.fixall ? fx : [fx[+btn.dataset.fix]];
     repair(list); $('shopmsg').textContent = `Brom martela na bigorna. ${list.length > 1 ? 'Tudo como novo' : `${itemOf(list[0].o).name} como novo`}.`;
-  } else if (btn.dataset.buy) {
-    const i = +btn.dataset.buy, o = S.merchant.stock[i], it = itemOf(o);
-    if (o.id === 'mapscr') { // mapa do mascate é deste nível: revela na hora, não vai para a mochila
-      if (S.gold < it.price) return;
-      S.gold -= it.price; S.merchant.stock.splice(i, 1); revealMap();
-      $('shopmsg').textContent = 'O mascate rabisca o mapa deste nível para você. Pronto, já está no seu mapa.';
-      renderShop(); return render();
-    }
-    if (it.grid) { // bolsa: fica presa ao personagem na hora
-      S.gold -= it.price; S.merchant.stock.splice(i, 1); getPack(o.id);
-      $('shopmsg').textContent = `Comprou ${it.name}. Sua mochila agora tem ${it.grid.join('×')}.`;
-      renderShop(); return render();
-    }
-    const got = obtain(o);
-    if (!got) { $('shopmsg').textContent = `${it.name} (${it.sz.join('×')}) não cabe na sua mochila.`; return; }
-    S.gold -= it.price; if (o.left > 1) o.left--; else S.merchant.stock.splice(i, 1); // estoque acaba
-    $('shopmsg').textContent = `${got === 'eq' ? 'Comprou e equipou' : 'Comprou'} ${it.name}.`;
-  } else if (btn.dataset.sell) {
-    const b = bagItem(+btn.dataset.sell);
-    removeFromBag(b);
-    S.gold += sellPrice(b);
-    $('shopmsg').textContent = `Vendeu ${itemOf(b).name} por ${sellPrice(b)}.`;
+  } else if (btn.dataset.buy) { if (skipClick) return;
+    const order = [S.cur, ...S.party.map((_, j) => j).filter(j => j !== S.cur)]; // clique: primeira mochila da equipe com espaço (quem está ativo primeiro)
+    return buyItem(+btn.dataset.buy, o => { for (const j of order) { const g = asMember(j, () => obtain(o)); if (g) return [j, g]; } return null; });
   }
   renderShop(); render();
 });
@@ -2961,12 +3139,14 @@ function viewBag(j) { // clique no nome: a grade grande vira a mochila de j
 }
 function render() {
   if (!panel && invBack != null) { const b = invBack; invBack = null; become(b); }
-  if (panel !== 'loot' && lootSwap) unswap();
+  if (panel !== 'loot' && panel !== 'shop' && lootSwap) unswap();
+  if (shopEl.open && panel !== 'shop') shopEl.close(); // × do painel de mochilas fecha a loja junto
+  if (shopEl.open) renderShop(); // venda lista a mochila que está na grade grande (troca pelo nome do colega)
   dressHero(S.eq);
   const p = S.player, w = weapon(), shot = ranged()?.[0];
   // barra: ação do E (saquear > descer), poção do Q, flechas
   const act = actionE();
-  const actName = act === 'shrine' ? 'Orar' : act === 'loot' ? (chestHere() && !chestHere().open ? (chestHere().kind === 'iron' && !chestHere().unlocked && !partyItem('key') ? 'Arrombar' : 'Abrir') : 'Saquear') : act === 'stairs' ? 'Descer' : act === 'door' ? 'Abrir' : act === 'torch' ? 'Pegar tocha' : '—';
+  const actName = act === 'shrine' ? 'Orar' : act === 'loot' ? (chestHere() && !chestHere().open ? (chestHere().kind === 'iron' && !chestHere().unlocked && !partyItem('key') ? 'Arrombar' : 'Abrir') : 'Saquear') : act === 'stairs' ? 'Descer' : act === 'door' ? 'Abrir' : act === 'npc' ? 'Falar' : act === 'torch' ? 'Pegar tocha' : '—';
   $('descend').disabled = !act && panel !== 'loot'; $('actlbl').textContent = panel === 'loot' ? 'Fechar' : actName;
   const own = lootSwap ? mem(lootSwap.b).bag : S.bag, pot = own === S.bag ? bestPotion() : own.find(o => ITEMS[o.id].heal), pots = own.filter(o => ITEMS[o.id].heal).length; // conta só a mochila de quem bebe
   $('quaffimg').innerHTML = pot ? img(itemOf(pot)) : ''; $('quaffn').textContent = pots || '';
@@ -2978,8 +3158,8 @@ function render() {
   // painel: I = inventário, E = saque (fecha sozinho quando você sai do quadrado)
   if (panel === 'loot' && (lootAt !== key(p.x, p.y) || S.over)) panel = null;
   const sheet = document.querySelector('.sheet');
-  sheet.hidden = !panel; sheet.dataset.mode = panel || ''; sheet.style.setProperty('--hudh', `${$('hud').offsetHeight}px`); // inventário não cobre a barra (arrastar item para os atalhos)
-  $('ptitle').textContent = panel === 'inv' ? 'Inventário' : 'Saque';
+  sheet.hidden = !panel; sheet.dataset.mode = panel || ''; // --hudh: ResizeObserver no #hud (ler offsetHeight aqui forçava layout no meio do render) // inventário não cobre a barra (arrastar item para os atalhos)
+  $('ptitle').textContent = panel === 'inv' ? 'Inventário' : panel === 'shop' ? 'Mochilas da equipe' : 'Saque';
   $('eqbtn').setAttribute('aria-pressed', panel === 'inv');
   const low = !S.over && p.hp <= p.max * 0.3; viewEl.classList.toggle('low', low); $('hpbar').classList.toggle('low', low); // shot = o que atira agora (sem munição: sem pontinhos)
   const fire = new Map(), rw = rangedW()?.[0]; // alcance da arma à distância: círculo em volta, sem atravessar parede
@@ -2999,15 +3179,16 @@ function render() {
   const view = sight(), visSet = new Set(), far = Math.max(view, LIT_RANGE);
   // cada um vê em círculo em volta de si (calculado em volta da Ilda, mesmo fora da câmera)
   if (!S.lit) computeLit();
+  const torchOn = new Set(S.torches?.filter(t => t.on).map(t => t.k));
   const lookFrom = () => { const p = S.player, view = sight(), far = Math.max(view, LIT_RANGE); // cada um da equipe enxerga do seu lugar
   for (let y = Math.max(0, p.y - far); y <= Math.min(H - 1, p.y + far); y++)
     for (let x = Math.max(0, p.x - far); x <= Math.min(W - 1, p.x + far); x++)
       if ((Math.abs(x - p.x) <= 1 && Math.abs(y - p.y) <= 1) || (Math.hypot(x - p.x, y - p.y) <= NEAR && los(p.x, p.y, x, y)) || seesP(x, y, view) || (S.lit[key(x, y)] && seesP(x, y, LIT_RANGE))
-          || (S.torches?.some(t => t.on && t.k === key(x, y)) && seesP(x, y, LIT_RANGE))) { visSet.add(key(x, y)); S.seen[key(x, y)] = 1; } };
+          || (torchOn.has(key(x, y)) && seesP(x, y, LIT_RANGE))) { visSet.add(key(x, y)); S.seen[key(x, y)] = 1; } };
   S.party.length > 1 ? eachMember(lookFrom) : lookFrom();
   // câmera centrada na Ilda; fora do mapa = escuro. Zoom máximo do dev mostra o mapa inteiro
   // câmera: quantos quadrados cabem na tela (ímpar, para a Ilda ficar no meio); zoom 0 do dev = mapa inteiro encaixado
-  const vw = viewEl.clientWidth || innerWidth, vh = viewEl.clientHeight || innerHeight - 100, z = ZOOMS[zoomIdx()], whole = !z;
+  const vw = viewSize.w || innerWidth, vh = viewSize.h || innerHeight - 100, z = ZOOMS[zoomIdx()], whole = !z;
   const cell = whole ? Math.floor(Math.min(vw / W, vh / H)) : z, odd = n => n | 1;
   const cols = whole ? W : odd(Math.ceil(vw / cell)) + 2 * CAM_PAD, rows = whole ? H : odd(Math.ceil(vh / cell)) + 2 * CAM_PAD; // sem grade entre os quadrados · com a margem fora da tela
   const cam = S.combat && S.cam || p, x0 = whole ? 0 : cam.x - (cols >> 1), y0 = whole ? 0 : cam.y - (rows >> 1); // combate: câmera livre (arrastar, fila)
@@ -3027,6 +3208,9 @@ function render() {
   const looks = S.party.map((m, i) => i === S.cur ? null : (dressHero(m.eq, m.cls || 'vigia', faceOf(i)), HERO.imgs)); dressHero(S.eq); // sprite de cada colega
   render.looks = looks;
   const mercImgs = S.merc && (dressHero(S.merc.eq, S.merc.cls, S.merc.face), HERO.imgs); dressHero(S.eq); // sprite do mercenário (e volta para o do líder)
+  const now = performance.now(), byK = (list, kOf, last) => { const m = new Map(); for (const o of list || []) { const k = kOf(o); if (last || !m.has(k)) m.set(k, o); } return m; }, groupK = list => { const m = new Map(); for (const o of list) (m.get(o.k) || m.set(o.k, []).get(o.k)).push(o); return m; };
+  const xyK = o => key(o.x, o.y), foeAt = byK(S.enemies, xyK), lootK = byK(S.loot, xyK), bodyAt = byK(S.corpses, xyK, true), chestAt = byK(S.chests, xyK), shrineAt = byK(S.shrines, o => o.k), sarcAt = byK(S.sarcs, o => o.k);
+  const lungeAt = byK(lunges.filter(l => now - l.t0 < 250), l => l.k), fxAt = groupK(fxs.filter(f => now - f.t0 < f.ms)), popAt = groupK(pops.filter(q => now - q.t0 < 900));
   let html = '', foes = [], slid = []; // slid: deslizes deste render (data-sl aponta aqui)
   stacked = 0;
   for (let y = y0; y < y0 + rows; y++) for (let x = x0; x < x0 + cols; x++) {
@@ -3034,16 +3218,17 @@ function render() {
     const k = key(x, y), dx = x - p.x, dy = y - p.y;
     const vis = visSet.has(k);
     const known = S.seen[k] || S.dev; // modo dev: mostra o mapa inteiro
+    if (!vis && !known && k !== hoverK) { html += '<div class="c f"></div>'; continue; } // escuro nunca visto: só névoa (inimigos ali andam no estado, sem desenho)
     const adj = S.combat && !S.over && Math.abs(dx) + Math.abs(dy) === 1 && (!S.grid[k] || S.doors?.[k]);
-    const e = (vis || S.dev) && (S.terrain?.[k] !== 'grass' || Math.hypot(dx, dy) < 1.5 || S.dev) && enemyAt(x, y), f = fire.get(k), loot = known && S.loot.find(l => l.x === x && l.y === y);
-    const body = known && S.corpses?.findLast(c => c.x === x && c.y === y);
-    const door = S.doors?.[k], chest = known && S.chests?.find(c => c.x === x && c.y === y), shrine = known && S.shrines?.find(o => o.k === k), sarc = known && S.sarcs?.find(o => o.k === k);
+    const e = (vis || S.dev) && (S.terrain?.[k] !== 'grass' || Math.hypot(dx, dy) < 1.5 || S.dev) && foeAt.get(k), f = fire.get(k), loot = known && lootK.get(k);
+    const body = known && bodyAt.get(k);
+    const door = S.doors?.[k], chest = known && chestAt.get(k), shrine = known && shrineAt.get(k), sarc = known && sarcAt.get(k);
     const tr = known && !S.grid[k] && S.terrain?.[k];
     const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ' lt' : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '');
     const dd = Math.hypot(dx, dy), fade = vis && !S.lit[k] && !S.dev && dd > NEAR ? (dd > view - 1.2 ? ' fd2' : dd > view - 2.6 ? ' fd1' : '') : ''; // borda da visão escurece
-    const lg = lunges.find(l => l.k === k && performance.now() - l.t0 < 250);
-    const fl = fxs.filter(f => f.k === k && performance.now() - f.t0 < f.ms), fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
-    let inner = known && S.torches?.some(t => t.on && t.k === k) ? '<i class="flame"></i>' : '', sv = null; // sv: deslize de quem está aqui
+    const lg = lungeAt.get(k);
+    const fl = fxAt.get(k) || [], fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
+    let inner = known && torchOn.has(k) ? '<i class="flame"></i>' : '', sv = null; // sv: deslize de quem está aqui
     if (!dx && !dy) { const [src, flip] = S.over ? [HERO.img, 'dead'] : facing(HERO, p.dir); sv = slideOf(p);
       inner = `<span class="hero"><img src="${src}" alt="Ilda" class="${flip}${!S.over && p.hp <= p.max * 0.3 ? ' lowhp' : ''}"><span class="fc me ${DN[p.dir]}"></span></span>`
             + (act && !S.over && !panel ? `<span class="ehint"><kbd>E</kbd> ${actName}</span>` : '') // dica acima da Ilda: o que o E faz aqui
@@ -3051,7 +3236,7 @@ function render() {
     else if (allyAt(x, y) >= 0) { const ai = allyAt(x, y), m = mem(ai), [src, flip] = facing({ imgs: looks[ai] }, m.player.dir); sv = slideOf(m.player);
       inner = `<img src="${src}" alt="${m.name}" title="${m.name}, ${clsName(m.cls || 'vigia', m.g)} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}${m.player.hp <= m.player.max * 0.3 ? ' lowhp' : ''}"><span class="fc ${DN[m.player.dir]}"></span>${bubble(S.party[ai], x - x0)}<b class="hb${m.player.hp <= m.player.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>`; }
     else if (e) { const T = TYPES[e.t], [src, flip] = facing(T, e.dir); sv = slideOf(e);
-      inner = `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · nível ${foeLvl(e)} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.poison ? ' pz' : ''}">`
+      inner = `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · nível ${foeLvl(e)} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.poison ? ' pz' : ''}${e.cut ? ' sg' : ''}">`
             + `<span class="fc ${DN[e.dir]}"></span><u class="lv ${lvTier(e)}">${foeLvl(e)}</u>${e.sleep ? '<em class="zz">z</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn ? '<em class="hq">?</em>' : ''}<b>${ghost(e)}<i style="width:${100 * Math.max(0, e.hp) / e.max}%"></i></b>${bubble(e, x - x0)}`; }
     else if (known && isMerc(x, y)) { const [src, flip] = facing({ imgs: mercImgs }, S.merc.dir), c = CLASSES[S.merc.cls];
       inner = `<img src="${src}" alt="${S.merc.name}, mercenário" title="${S.merc.name}, ${c.name} de nível ${S.merc.lvl} · mercenário: esbarre para conversar" class="${flip} sit">${bubble(S.merc, x - x0)}`; }
@@ -3068,17 +3253,20 @@ function render() {
     const data = (adj ? ` data-d="${dx},${dy}"` : '') + (e && f && !adj ? ' data-s="1"' : '') + (shot && f?.[2] === shot.range ? ` data-n="${shot.range}"` : '');
     if (tr === 'grass' || tr === 'web') inner += `<i class="tr ${tr}${tr === 'grass' ? ' g' + (x * 7 + y * 13) % 3 : ''}"></i>`;
     if (known && S.fires?.[k]) inner += '<i class="burn"></i>';
-    inner += pops.filter(q => q.k === k && performance.now() - q.t0 < 900).map(q => `<span class="pop ${q.cls}" style="--ox:${q.ox}%;${since(q.t0)}">${q.text}</span>`).join('');
+    inner += (popAt.get(k) || []).map(q => `<span class="pop ${q.cls}" style="--ox:${q.ox}%;${since(q.t0)}">${q.text}</span>`).join('');
     inner += fl.map(f => f.h ? f.h(since(f.t0)) : '').join('');
     if (e && vis) foes.push(e);
     const lab = k === hk && (dx || dy) && !auto && !S.over && S.combat ? (hf ? (mage ? mageLabel() : 'Atacar') : known && S.loot.some(l => l.it && l.x === x && l.y === y) ? 'Saquear' : '') : ''; // o que o clique faz ali
+    const ia = k === hk && !S.combat && !auto && !S.over && !lab && iaLabel(k, x, y, actName); // explorando: o que dá para fazer ali com um clique agora
     if (lab) inner += `<i class="ptgt${hf ? ' atk' : ''}${pathSet.size || hAdj || hitNow ? '' : ' no'}"></i><span class="ehint ptag">${lab}</span>`;
+    else if (ia) inner += `<i class="ptgt ia"></i><span class="ehint ptag">${ia}</span>`;
     else if (pathSet.has(k)) inner += k === hoverK ? '<i class="ptgt"></i>' : '<i class="pdot"></i>';
     else if (k === hoverK && S.combat && !pathSet.size && !hAdj) inner += '<i class="ptgt no"></i>';
     const sty = (lg ? `--lx:${lg.dx};--ly:${lg.dy};${since(lg.t0)};` : '') + (fc ? `--kx:${fc.kx};--ky:${fc.ky};--d:${Math.round(fc.t0 - performance.now())}ms` : '');
-    html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${slid.push(sv) - 1}"` : ''}>${inner}</div>`;
+    html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || torchOn.has(k)) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${slid.push(sv) - 1}"` : ''}>${inner}</div>`;
   }
-  mapEl.innerHTML = html + '<svg class="wpath"></svg>'; render.cell = cell; glide(); renderQueue(); slideIn(slid, cell);
+  if (html !== render.html) { mapEl.innerHTML = (render.html = html) + '<svg class="wpath"></svg>'; slideIn(slid, cell); } // igual ao anterior: mantém o DOM (e as animações CSS seguem sem reiniciar)
+  render.cell = cell; glide(); renderQueue();
   const cm = render.cam; render.cam = { x0, y0, cell }; // combate: a câmera desliza até o novo centro (pulo curto; longe demais: corta direto)
   if (S.combat && cm?.cell === cell && (cm.x0 !== x0 || cm.y0 !== y0) && Math.hypot(x0 - cm.x0, y0 - cm.y0) <= CAM_PAD + 1)
     mapEl.animate([{ translate: `${(x0 - cm.x0) * cell}px ${(y0 - cm.y0) * cell}px` }, { translate: '0px 0px' }], { duration: 200, easing: 'ease-out', composite: 'add' });
@@ -3099,6 +3287,7 @@ function render() {
   HERO.name = `${S.name || 'Ilda'}, ${clsName(heroCls(), S.g)}`;
   if (!S.cls && S.turn === 0 && S.depth === 1 && !S.over && !clsEl.open) openClasses();
   else if (S.pick > 0 && !S.over && !talEl.open && !clsEl.open) openTalents();
+  else if ((S.dueQ?.length || S.askQ) && !S.combat && !S.over && !busy && !talEl.open && !clsEl.open && !dealEl.open && !shopEl.open && !mercEl.open && !altEl.open) openDeal(); // acerto ao chegar no andar · pedido de aumento fora de combate
   $('depth').textContent = `Nível ${S.depth}${S.daily ? ' · do dia' : ''}${S.event ? ` · ${EVENTS[S.event][1]}` : ''}`; $('depth').title = S.event ? EVENTS[S.event][0] : '';
   $('turn').textContent = S.combat ? (busy ? `Combate · turno ${S.turn} · vez dos inimigos` : `Combate · turno ${S.turn} · ${S.name} · ${S.mv ?? 0} passos · ${S.atkN ?? 0} ataque${S.guard ? ' · defendendo' : ''}`) : 'Explorando';
   $('fight').setAttribute('aria-pressed', !!S.combat);
@@ -3133,12 +3322,13 @@ function render() {
     ].join(' · ');
   }
 
-  $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><div class="chips"><span>HP <b>${hp}/${p.max}</b></span>
-    <span>Ataque <b>${a}–${b}</b></span><span>Defesa <b>${defense()}</b></span><span title="Esquiva: evita qualquer ataque">Esquiva <b>${dodgeChance()}%</b></span><span title="Aparar: evita golpe corpo a corpo (gasta a arma ou o escudo)">Aparar <b>${parryChance()}%</b></span><span>Crítico <b>${critChance()}%</b></span>${mpow() ? `<span title="Dano extra em todas as magias (varinha + grimório)">Poder mágico <b>+${mpow()}</b></span>` : ''}</div><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div>${Object.keys(S.talents || {}).length ? `<div class="tals">${Object.entries(S.talents).filter(([id]) => TALENTS[id]).map(([id, n]) => `<span data-tal="${id}" data-n="${n}" data-own="1">${TALENTS[id].ic} ${talName(id, S.g)}${n > 1 ? ` ×${n}` : ''}</span>`).join('')}</div>` : ''}</div>`;
   // atributos secundários: lista simples fora da ficha
   $('stats').innerHTML = [['HP', `${hp}/${p.max}`], ['Ataque', `${a}–${b}`], ['Defesa', defense()], ['Chance de crítico', `${critChance()}%`], ['Esquiva', `${dodgeChance()}%`], ['Aparar', `${parryChance()}%`], ...(mpow() ? [['Poder mágico', `+${mpow()}`]] : []),
     ['Dano crítico', `×${CRIT_MULT}`], ['Alcance', ranged()?.[0].range || 1], ['Visão', `${view} quadrados`], ['Barulho ao andar', noise() ? `${noise()} quadrados` : 'silencioso'], ['Ataque surpresa', `×${weapon()?.sneak ? weapon().sneak + (noise() ? 0 : 1) : CRIT_MULT}`], ['Ouro', S.gold]]
     .map(([k, v]) => `<li>${k}: <b>${v}</b></li>`).join('');
+  if (!panel) return; // ficha fechada: mochila, boneco e chão só são montados quando aparecem (openPanel chama render)
+  $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><div class="chips"><span>HP <b>${hp}/${p.max}</b></span>
+    <span>Ataque <b>${a}–${b}</b></span><span>Defesa <b>${defense()}</b></span><span title="Esquiva: evita qualquer ataque">Esquiva <b>${dodgeChance()}%</b></span><span title="Aparar: evita golpe corpo a corpo (gasta a arma ou o escudo)">Aparar <b>${parryChance()}%</b></span><span>Crítico <b>${critChance()}%</b></span>${mpow() ? `<span title="Dano extra em todas as magias (varinha + grimório)">Poder mágico <b>+${mpow()}</b></span>` : ''}</div><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div>${Object.keys(S.talents || {}).length ? `<div class="tals">${Object.entries(S.talents).filter(([id]) => TALENTS[id]).map(([id, n]) => `<span data-tal="${id}" data-n="${n}" data-own="1">${TALENTS[id].ic} ${talName(id, S.g)}${n > 1 ? ` ×${n}` : ''}</span>`).join('')}</div>` : ''}</div>`;
   $('doll').classList.toggle('hk', S.pack === 'travel');
   $('doll').innerHTML = Object.entries(SLOT_NAMES).filter(([s]) => s !== 'hook' || S.pack === 'travel').map(([s, label]) => {
     const o = S.eq[s], area = `style="grid-area:${s}"`;
@@ -3149,7 +3339,7 @@ function render() {
   const [BW, BH] = bagSize();
   $('bagn').textContent = (S.party.length > 1 ? `${mem(bagOwner(S.cur)).name} · ` : '') + (S.pack ? ITEMS[S.pack].name : 'Bolsos da calça'); // dono e nome da bolsa
   // saque: as mochilas do resto da equipe aparecem embaixo; arraste para elas para guardar com outro membro
-  $('mates').innerHTML = panel === 'loot' ? S.party.map((m, i) => { if (i === S.cur) return ''; const [MW, MH] = m.pack ? ITEMS[m.pack].grid : POCKETS;
+  $('mates').innerHTML = panel === 'loot' || panel === 'shop' ? S.party.map((m, i) => { if (i === S.cur) return ''; const [MW, MH] = m.pack ? ITEMS[m.pack].grid : POCKETS;
     return `<div><h4><button type="button" class="mname" data-view="${bagOwner(i)}" title="Mostrar esta mochila em cima">${mem(bagOwner(i)).name}</button> · ${m.pack ? ITEMS[m.pack].name : 'Bolsos'}</h4><div class="mbag" data-mbag="${i}" style="aspect-ratio:${MW} / ${MH};background-size:${100 / MW}% ${100 / MH}%;grid-template-columns:repeat(${MW}, minmax(0, 1fr));grid-template-rows:repeat(${MH}, minmax(0, 1fr))">`
       + (m.bag || []).map(o => { const [bw, bh] = dims(o), it = itemOf(o), size = o.rot ? `width:${bh / bw * 100}%;height:${bw / bh * 100}%` : '';
         return `<button class="bi${qc(it)}${o.rot ? ' rot' : ''}" type="button" data-m="${i}" data-muid="${o.uid}" aria-label="${it.name}, de ${m.name}" style="grid-area:${o.y + 1} / ${o.x + 1} / span ${bh} / span ${bw}">${img(it, '', ` style="${size}"`)}${durBar(it, o.dur)}${count(o)}</button>`; }).join('') + '</div></div>'; }).join('') : '';
@@ -3194,7 +3384,7 @@ function select(uid) {
 function cellSize() { const r = bagEl.getBoundingClientRect(), [BW, BH] = bagSize(); return [r.width / BW, r.height / BH, r]; }
 function sizeDrag() {
   const [cw, ch] = cellSize(), [w, h] = dimsOf(drag.b.id, drag.rot), img = drag.el.firstChild;
-  Object.assign(drag.el.style, { position: 'fixed', width: `${w * cw}px`, height: `${h * ch}px`, zIndex: 25, pointerEvents: 'none' }); // acima do painel de equipamento
+  Object.assign(drag.el.style, { position: 'fixed', width: `${w * cw}px`, height: `${h * ch}px`, zIndex: 40, pointerEvents: 'none' }); // acima do painel de equipamento e da loja
   drag.el.classList.toggle('rot', !!drag.rot);
   img.style.width = drag.rot ? `${h / w * 100}%` : '';
   img.style.height = drag.rot ? `${w / h * 100}%` : '';
@@ -3242,6 +3432,10 @@ function handOver(from, b, to) { // passa um item de uma mochila para outra (lug
   asMember(from, () => S.bag.push(b)); say(`Não cabe na mochila de ${mem(to).name}.`); render();
 }
 const mateAt = over => { const t = over?.closest('[data-mbag]'); return t ? +t.dataset.mbag : null; };
+$('buy').addEventListener('pointerdown', ev => { // arrastar da loja para uma mochila: compra ao soltar
+  const el = ev.target.closest('[data-buy]'); if (!el || el.disabled || ev.button !== 0 || S.over) return;
+  const i = +el.dataset.buy; startDrag(ev, el, { id: S.merchant.stock[i].id, rot: 0 }); Object.assign(drag, { buy: i, el: null });
+});
 $('ground').addEventListener('pointerdown', ev => {
   const el = ev.target.closest('.bi');
   if (!el || ev.button !== 0 || S.over) return;
@@ -3254,9 +3448,15 @@ function stackOnto(o, over) {
   if (!cap || !t || t === o || t.id !== o.id || t.n >= cap) return 0;
   const k = Math.min(cap - t.n, o.n); t.n += k; o.n -= k; return k;
 }
+const over_ = ev => document.elementFromPoint(ev.clientX, ev.clientY);
+function dropBuy(d, over, w, h) { // soltou item da loja: na grade grande vai onde caiu (ou onde couber), na mochila de um colega vai para ela
+  const to = over?.closest('#bag') ? S.cur : mateAt(over); if (to == null) return render();
+  buyItem(d.buy, o => to === S.cur && !ITEMS[o.id].stack && fits(d.tx, d.ty, w, h) ? (S.bag.push({ ...inst(o), x: d.tx, y: d.ty, rot: d.rot, uid: ++S.uid }), [to])
+    : asMember(to, () => ITEMS[o.id].stack ? obtain(o) : addToBag(o)) ? [to] : null);
+}
 function dropFromGround(d, over, w, h) { // soltar item do chão: num slot equipa, na mochila guarda onde caiu
   const l = d.loot, it = itemOf(l.it), slot = over?.closest('[data-slot]');
-  if ((it.grid || it.amt) && over?.closest('#bag, [data-slot], [data-mbag]')) { take(l); return spend(); }
+  if ((it.grid || it.amt || l.it.id === 'mapscr') && over?.closest('#bag, [data-slot], [data-mbag]')) { take(l); return spend(); }
   if (mateAt(over) != null) { const i = mateAt(over);
     if (!asMember(i, () => addToBag(l.it))) { say(`Não cabe na mochila de ${mem(i).name}.`); return render(); }
     S.loot = S.loot.filter(o => o !== l); log(`${mem(i).name} pegou ${it.name}.`, 'good'); return spend(); } // bolsa vira sua, ouro vai para a bolsa de moedas
@@ -3279,8 +3479,8 @@ addEventListener('pointermove', ev => {
   if (!drag.moved) {
     if (Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) < 6) return;
     drag.moved = true;
-    if (drag.eq) { // cópia do item equipado, do tamanho que ele ocupa na mochila, segurada pelo meio
-      const it = itemOf(S.eq[drag.eq]), [cw, ch] = cellSize(), [w, h] = dimsOf(drag.b.id, 0);
+    if (drag.eq || drag.buy != null) { // cópia do item equipado (ou da loja), do tamanho que ele ocupa na mochila, segurada pelo meio
+      const it = itemOf(drag.buy != null ? S.merchant.stock[drag.buy] : S.eq[drag.eq]), [cw, ch] = cellSize(), [w, h] = dimsOf(drag.b.id, 0);
       drag.el = document.createElement('div'); drag.el.className = 'bi' + qc(it); drag.el.innerHTML = img(it); document.body.append(drag.el);
       drag.gx = w * cw / 2; drag.gy = h * ch / 2;
     } else { // mochila e chão: arrasta uma cópia solta; o render() reconstrói as listas (ex.: mouse passando no mapa) e levaria o original junto
@@ -3294,11 +3494,15 @@ addEventListener('pointermove', ev => {
 addEventListener('pointerup', ev => {
   if (!drag) return;
   const d = drag; drag = null;
+  if (d.buy != null && !d.moved) return; // clique na loja: o click compra
+  if (d.buy != null) { d.el.remove(); skipClick = true; setTimeout(() => skipClick = false); return dropBuy(d, over_(ev), ...dimsOf(d.b.id, d.rot)); }
+  if (!d.moved && shopEl.open && !d.loot && !d.eq) return askSell(d.m ?? S.cur, d.b); // loja aberta: clique no item da mochila pergunta se vende
   if (!d.moved) return d.loot || d.eq || d.m != null ? undefined : select(d.b.uid); // clique no chão pega, no equipamento tira
   if (!d.eq) d.el.remove(); // a cópia solta; o render() de cada saída abaixo redesenha o original
   const [w, h] = dimsOf(d.b.id, d.rot), over = document.elementFromPoint(ev.clientX, ev.clientY);
   const skSlot = !d.eq && over?.closest('[data-sk]');
   if (skSlot && (d.m != null || d.loot)) { say('Na barra só vão itens da própria mochila.'); return render(); } // nunca item de outro membro (nem do chão) na barra
+  if (shopEl.open && over?.closest('#shop') && !d.eq && !d.loot) return sellItem(d.m ?? S.cur, d.b); // arrastou da mochila para a loja: vende
   if (d.loot) return dropFromGround(d, over, w, h);
   if (d.m != null) { // item da mochila de um colega: para outra mochila, ou largar no chão
     const to = over?.closest('#bag') ? S.cur : mateAt(over);
@@ -3327,8 +3531,13 @@ addEventListener('pointerup', ev => {
 addEventListener('pointercancel', () => { if (drag) { if (drag.moved) drag.el?.remove(); drag = null; render(); } });
 addEventListener('contextmenu', ev => {
   if (drag?.moved) { ev.preventDefault(); return rotateDrag(); }
+  if (shopEl.open) { ev.preventDefault(); const bi = ev.target.closest?.('#bag .bi[data-uid], #mates .bi[data-muid]'); // loja aberta: botão direito vende na hora (no mapa, nada)
+    if (bi) { const i = bi.dataset.m != null ? +bi.dataset.m : S.cur, b = bagOf(i).find(o => o.uid === +(bi.dataset.uid ?? bi.dataset.muid)); if (b) sellItem(i, b); } return; }
   const skEl = ev.target.closest?.('[data-sk]'), skId = skEl && S.skills?.[+skEl.dataset.sk];
   if (isIt(skId)) { ev.preventDefault(); S.skills[+skEl.dataset.sk] = undefined; if (armed === skId) armed = null; return render(); } // tira o item da barra
+  if (ev.target.id === 'mini') { ev.preventDefault(); const c = ev.target; // minimapa: botão direito anda até lá, igual ao mapa
+    const x = Math.floor(ev.offsetX / c.clientWidth * W), y = Math.floor(ev.offsetY / c.clientHeight * H);
+    if (!S.combat && !busy && !S.over && x >= 0 && y >= 0 && x < W && y < H && key(x, y) !== key(S.player.x, S.player.y)) walkTo(key(x, y)); return; }
   if (ev.target.closest?.('#map')) ev.preventDefault(); // mapa é do jogo: sem menu do navegador (parede, escuro)
   const cell = ev.target.closest?.('#map [data-k],#map [data-d]'); // clique direito no mapa: a Ilda olha para lá
   if (cell) { ev.preventDefault(); const k = cellK(cell); if (k == null || k === key(S.player.x, S.player.y)) return;
@@ -3433,6 +3642,8 @@ function walkTo(k) { // botão direito explorando: anda até o quadrado (sem cam
   if (k !== here) startAuto('walk', k, foe ? { foe } : { loot: S.loot.some(l => l.it && key(l.x, l.y) === k) }), render();
 } // o.foe: anda até colar e ataca · o.loot: chegando, abre o saque
 function autoPath() { const f = auto.foe, rr = f && rangedW();
+  if (auto.talk) return pathTo(k => cheb(at(k), auto.talk) === 1);
+  if (auto.torch != null) return pathTo(k => [1, -1, W, -W].includes(auto.torch - k)); // de frente para a tocha (sem diagonal) // falar: qualquer um dos 8 em volta do NPC
   return f ? pathTo(k => S.cls === 'mistica' ? shotFrom(k, f, atkRange()) : cheb(at(k), f) === 1 || (rr && shotFrom(k, f, rr[0].range))) : auto.mode === 'walk' ? pathTo(k => k === auto.to)
     : pathTo(k => [1, -1, W, -W].some(d => !S.seen[k + d]) || S.loot.some(l => (l.it || l.page != null) && key(l.x, l.y) === k)); }
 function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar até esse quadrado
@@ -3441,9 +3652,11 @@ function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar 
   const spotted = () => { if (S.combat) return false; // em combate a equipe já sabe da briga: ver inimigo não interrompe o passo
     const e = seenFoes.find(o => !auto.foes.has(o)); if (!e) return false; // só quem ainda não tinha visto nesta caminhada
     pop(e.x, e.y, '!', 'cr'); stop(['rat', 'slime', 'slimelet', 'mother', 'mimic'].includes(e.t) ? 'Opa, tem algo ali.' : 'Opa, tem alguém ali.'); render(); return true; };
-  const arrive = n => { if (auto.mode !== 'walk' || n !== auto.to) return false; const l = auto.loot, f2 = auto.foe; stop(); // chegou: abre o saque / maga ataca
+  const arrive = n => { if (auto.talk && cheb(at(n), auto.talk) === 1) { stop(); doE(); return true; }
+    if (auto.torch != null && [1, -1, W, -W].includes(auto.torch - n)) { const t = auto.torch; stop(); S.player.dir = faceTo(S.player, at(t)); doE(); return true; } // chegou: vira para a tocha e pega // chegou do lado do NPC: conversa
+    if (auto.mode !== 'walk' || n !== auto.to) return false; const l = auto.loot, f2 = auto.foe; stop(); // chegou: abre o saque / maga ataca
     if (f2) setTimeout(() => S.enemies.includes(f2) && !S.over && mageAttack(f2, false), 110); else if (l && actionE() === 'loot') doE(); return true; };
-  if (S.over || panel || shopEl.open || clsEl.open || talEl.open || mercEl.open) return stop();
+  if (S.over || panel || shopEl.open || clsEl.open || talEl.open || mercEl.open || dealEl.open) return stop();
   if (arrived != null) { if (arrive(arrived) || spotted()) return; seenFoes.forEach(e => auto.foes.add(e)); auto.hp = p.hp; }
   if (spotted()) return;
   if (p.hp < auto.hp) return stop();
@@ -3464,19 +3677,23 @@ function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar 
   seenFoes.forEach(e => auto.foes.add(e)); auto.hp = p.hp;
   autoT = setTimeout(autoStep, 110);
 }
-const MINI = { wall: '#3a2d23', floor: '#7a6a56', water: '#2c6a8a', door: '#c27a3a', stairs: '#9ccc65', merchant: '#b388ff', chest: '#ffb347', me: '#ffe066' };
+const MINI = { wall: '#3a2d23', floor: '#7a6a56', water: '#2c6a8a', door: '#c27a3a', stairs: '#9ccc65', merchant: '#b388ff', chest: '#ffb347', me: '#ffe066', path: '#ffffff' };
+let miniWas = []; // minimapa: cor de cada pixel já pintado ('' = vazio); só repinta o que mudou
 function drawMini() { // minimapa: só o que já foi visto, 1 pixel por quadrado (CSS amplia)
   const cv = $('mini'); cv.hidden = !!S.nomini; if (S.nomini) return;
-  const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
-  for (let k = 0; k < W * H; k++) { if (!S.seen[k] && !S.dev) continue;
-    g.fillStyle = S.doors?.[k] ? MINI.door : S.grid[k] ? MINI.wall : S.terrain?.[k] === 'water' ? MINI.water : MINI.floor; g.fillRect(k % W, Math.floor(k / W), 1, 1); }
-  const dot = (k, c) => { if (S.seen[k] || S.dev) { g.fillStyle = c; g.fillRect(k % W, Math.floor(k / W), 1, 1); } };
+  const g = cv.getContext('2d'), want = Array(W * H).fill('');
+  for (let k = 0; k < W * H; k++) if (S.seen[k] || S.dev) want[k] = S.doors?.[k] ? MINI.door : S.grid[k] ? MINI.wall : S.terrain?.[k] === 'water' ? MINI.water : MINI.floor;
+  const dot = (k, c) => { if (S.seen[k] || S.dev) want[k] = c; };
   if (!bossAlive()) dot(S.stairs, MINI.stairs); S.chests?.forEach(c => dot(key(c.x, c.y), MINI.chest)); if (S.merchant) dot(key(S.merchant.x, S.merchant.y), MINI.merchant);
-  g.fillStyle = MINI.me; g.fillRect(S.player.x - 1, S.player.y, 3, 1); g.fillRect(S.player.x, S.player.y - 1, 1, 3);
+  render.wp?.line.slice(1).forEach(k => { want[k] = MINI.path; }); // caminho do botão direito, igual ao do mapa
+  const { x, y } = S.player; [[x - 1, y], [x, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(([a, b]) => { if (a >= 0 && b >= 0 && a < W && b < H) want[key(a, b)] = MINI.me; }); // cruz da Ilda
+  for (let k = 0; k < W * H; k++) { const c = want[k]; if (c === miniWas[k]) continue; miniWas[k] = c;
+    if (c) { g.fillStyle = c; g.fillRect(k % W, Math.floor(k / W), 1, 1); } else g.clearRect(k % W, Math.floor(k / W), 1, 1); }
 }
 
 // ---- entrada ----
 mapEl.addEventListener('click', ev => {
+  if (shopEl.open) return; // loja aberta: o mapa não responde
   if (busy || panned) return (panned = false);
   const c = ev.target.closest('[data-d],[data-s]');
   auto = null;
@@ -3489,16 +3706,22 @@ mapEl.addEventListener('click', ev => {
     if (a >= 0 && hitAlly(a, armed)) return; armed = null; return render(); } // atacar/arremessar: clique no inimigo aceso (ou num colega, de propósito)
   if (armed != null) { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')), p = S.player, id = S.skills[armed];
     if (k == null) return; const x = k % W, y = Math.floor(k / W);
-    if ((SPELLS[id] || id === 'dash') && skillArea(id).has(k)) return useSkill(armed, at(k)); // mira: no quadrado clicado
+    if ((SPELLS[id] || id === 'dash' || id === 'gash') && skillArea(id).has(k)) return useSkill(armed, at(k)); // mira: no quadrado clicado
     if (k === key(p.x, p.y) || skillArea(id).has(k)) return useSkill(armed); // clicou na área (ou em si): usa
     armed = null; return render(); } // fora: cancela
   { const bk = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (bk != null && S.barrels?.[bk] && S.seen[bk]) { say('Barril de pólvora. Só explode com uma habilidade de dano, em combate.'); return render(); } } // clique no barril: diz o que é
+  { const nk = cellK(ev.target.closest('[data-k],[data-d],[data-s]')), n = npcNear(), o = n === 'shop' ? S.merchant : S.merc; // clique no NPC colado: conversa
+    if (n && nk === key(o.x, o.y)) { S.player.dir = faceTo(S.player, o); render(); return n === 'shop' ? openShop() : openMerc(); }
+    if (!S.combat && nk != null && nk !== key(S.player.x, S.player.y) && !ev.target.closest('[data-d]') && lootAtK(nk)) return startAuto('walk', nk, { loot: true });
+    const far = !S.combat && nk != null && [S.merchant, S.merc].find(q => q && key(q.x, q.y) === nk && S.seen[nk]); if (far) return startAuto('walk', nk, { talk: far });
+    if (!S.combat && nk != null && S.torches?.some(t => t.on && t.k === nk) && S.seen[nk]) { const p = S.player, d = Math.abs(nk % W - p.x) + Math.abs(Math.floor(nk / W) - p.y); // tocha: colada pega, longe vai até um quadrado de frente para ela
+      if (d === 1) { p.dir = faceTo(p, at(nk)); return doE(); } return startAuto('walk', nk, { torch: nk }); } } // NPC longe: anda até o lado e conversa // saque longe: vai até lá e abre
   if (!S.combat && cellK(ev.target.closest('[data-k]')) !== key(S.player.x, S.player.y)) return; // explorando: clique no mapa não anda (só em si mesma)
   const tk = cellK(ev.target.closest('[data-k],[data-d]')), tf = tk != null && hoverK === tk && render.hf;
   if (tf && S.cls === 'mistica') return mageAttack(tf); // maga: magia, varinha ou mão, nessa ordem
   if (tf && attackFoe(tf)) return; // inimigo ao alcance (colado em qualquer lado, ou no círculo da arma): ataca
   if (!c) { const t = ev.target.closest('[data-k]'); if (!t) return;
-    if (+t.dataset.k === key(S.player.x, S.player.y)) { if (['loot', 'stairs'].includes(actionE()) || panel === 'loot') doE(); return; } // clique em si mesma: abre/fecha o saque, ou desce a escada
+    if (+t.dataset.k === key(S.player.x, S.player.y)) { if (['loot', 'stairs', 'shrine'].includes(actionE()) || panel === 'loot') doE(); return; } // clique em si mesma: abre/fecha o saque, ou desce a escada
     let k = +t.dataset.k; const foe = hoverK === k && render.hf;
     if (S.dev && !foe) { const r = []; pathTo(q => { r.push(q); return false; }); // dev: alvo sem caminho (parede, bolsão, atrás de porta) → vai até o ponto alcançável mais perto dele
       if (!r.includes(k)) { let best = Infinity; r.forEach(n => { const d = Math.hypot(n % W - k % W, Math.floor(n / W) - Math.floor(k / W)); if (d < best) { best = d; k = n; } }); } } // clique longe: vai andando até lá (inimigo visível: até colar e ataca)
@@ -3587,12 +3810,15 @@ const KEYS = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrow
 addEventListener('keydown', ev => {
   const k = ev.key.toLowerCase(), m = KEYS[k];
   if (auto) { auto = null; if (k === 'x') return; } // qualquer tecla interrompe o andar sozinho
+  if ($('sellq').open) { if (k === 'enter' || k === ' ') { ev.preventDefault(); $('sellyes').click(); } return; } // Esc fecha sozinho (modal)
   if ($('pass').open) { if (k === ' ' || k === 'enter') { ev.preventDefault(); $('pass').close(); act(0, 0); } return; } // Espaço de novo = Sim · Esc fecha sozinho
   if (clsEl.open) { if (/^[1-9]$/.test(k) && ev.target.tagName !== 'INPUT') chooseTeam(+k - 1); if (k === 'enter') { ev.preventDefault(); startParty(); } return; }
-  if (talEl.open) { if (S.offer?.[+k - 1]) chooseTalent(S.offer[+k - 1]); return; }
-  if (altEl.open) { if (k === '1') pray('heal'); if (k === '2') pray('bless'); return; }
+  if (talEl.open) return;
+  if (altEl.open) { if (k === '1') pray('heal'); if (k === '2') pray('bless'); if (k === '3') pray('weak'); return; }
+  if (dealEl.open) { const b = $('dealopts').querySelectorAll('[data-deal]')[+k - 1]; if (b && !b.disabled) deal(b.dataset.deal); return; }
   if (mercEl.open) { if (k === '1') hireMerc(); if (k === '2') $('mrcopts').querySelector('[data-mo="no"]').click(); return; }
-  if (shopEl.open && k === 'e') { ev.preventDefault(); return shopEl.close(); } // E fecha a loja, como fecha o saque
+  if (shopEl.open && (k === 'e' || k === 'escape')) { ev.preventDefault(); return shopEl.close(); } // E ou Esc fecha a loja (sem modal: Esc não fecha sozinho)
+  if (shopEl.open && k === 'r') { if (drag?.moved) return rotateDrag(); const b = bagItem(sel); if (b) rotateInPlace(b); return; } // girar item nas mochilas ao lado
   if (shopEl.open || /^(INPUT|SELECT)$/.test(ev.target.tagName) || (ev.target.closest?.('button') && (k === ' ' || k === 'enter'))) return;
   if (k === 'r') { if (drag?.moved) return rotateDrag(); const b = bagItem(sel); if (b && !S.over) rotateInPlace(b); return; }
   if (m && armed != null) { ev.preventDefault(); return turn(...m); } // habilidade armada: setas só miram
@@ -3660,6 +3886,7 @@ function statuses(i) {
   if (S.event === 'dark') out.push(['🌑', 'bad', 'Escuridão do nível: visão −2.']);
   if (S.blessT > S.turn) out.push(['✨', 'good', `Bênção do altar: +1 ataque, defesa e visão por mais ${S.blessT - S.turn} turnos.`]);
   if (m.guard) out.push(['🛡', 'good', 'Defendendo: leva metade do dano até a próxima rodada.']);
+  if (m.hired && m.contract) { const c = m.contract, [ic, cl, t] = loyTier(c.loyal); out.push([ic, cl, `Lealdade: ${t} · contrato ${TERM - c.left}/${TERM} · acerto no andar ${S.depth + c.left}: ${c.rest} de ouro${c.owe ? ' (fiado)' : ''}.`]); }
   return out;
 }
 function renderQueue() { // combate: quem age agora, os próximos e a rodada seguinte · explorando: a equipe (clique troca o líder)
@@ -3710,6 +3937,10 @@ function glide() { // explorando: a câmera e a Ilda seguem a posição fina, se
   const p = S.player, c = render.cell || 0, ox = S.combat ? 0 : (p.fx ?? p.x) - p.x, oy = S.combat ? 0 : (p.fy ?? p.y) - p.y, whole = !ZOOMS[zoomIdx()];
   mapEl.style.translate = whole ? '' : `${-ox * c}px ${-oy * c}px`;
   const h = mapEl.querySelector('.hero'); if (h) h.style.translate = `${ox * c}px ${oy * c}px`;
+  const fx = p.fx ?? p.x, fy = p.fy ?? p.y, step = Math.hypot(fx - (glide.x ?? fx), fy - (glide.y ?? fy)); glide.x = fx; glide.y = fy;
+  if (step && step < .5 && !S.combat) { // andando: bambaleia de +15° a −15°, meio balanço por quadrado; parou, volta ao prumo
+    glide.w = (glide.w || 0) + step; clearTimeout(glide.t); glide.t = setTimeout(() => { glide.w = 0; mapEl.querySelector('.hero > img')?.style.removeProperty('rotate'); }, 90); }
+  const img = h?.querySelector(':scope > img'); if (img) img.style.rotate = glide.w ? `${15 * Math.sin(glide.w * Math.PI)}deg` : '';
   drawWp();
 }
 function drawWp() { // caminho do botão direito: sai dos pés da Ilda, curvas arredondadas, tracejado andando para o alvo
@@ -3723,14 +3954,16 @@ function drawWp() { // caminho do botão direito: sai dos pés da Ilda, curvas a
     const l1 = Math.hypot(x - px, y - py), l2 = Math.hypot(nx[0] - x, nx[1] - y), a = Math.min(c * .45, l1 / 2, l2 / 2);
     d += `L${x - (x - px) / l1 * a},${y - (y - py) / l1 * a}Q${x},${y} ${x + (nx[0] - x) / l2 * a},${y + (nx[1] - y) / l2 * a}`; }
   const on = c * .14, off = c * .12, sw = Math.max(2, c * .06), [ex, ey] = P(w.end % W, Math.floor(w.end / W));
-  g.innerHTML = (pts.length > 1 ? `<path class="wb" d="${d}" stroke-width="${sw + 3}" stroke-dasharray="${on} ${off}" stroke-dashoffset="${-(t / 25) % (on + off)}"/>`
-    + `<path class="wf" d="${d}" stroke-width="${sw}" stroke-dasharray="${on} ${off}" stroke-dashoffset="${-(t / 25) % (on + off)}"/>` : '')
+  g.innerHTML = (pts.length > 1 ? `<path class="wb" d="${d}" stroke-width="${sw + 3}" stroke-dasharray="${on} ${off}"/>`
+    + `<path class="wf" d="${d}" stroke-width="${sw}" stroke-dasharray="${on} ${off}"/>` : '')
     + `<circle class="${w.foe ? 'atk' : ''}" cx="${ex}" cy="${ey}" r="${c * (.26 + .04 * Math.sin(t / 180))}" stroke-width="${sw}"/><circle class="wd${w.foe ? ' atk' : ''}" cx="${ex}" cy="${ey}" r="${c * .06}" stroke-width="0"/>`;
+  const len = g.querySelector('path')?.getTotalLength(); // traços presos ao destino: a linha fica parada no chão e só some atrás da Ilda
+  if (len) g.querySelectorAll('path').forEach(el => el.setAttribute('stroke-dashoffset', -len % (on + off)));
 }
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(100, t - lastT); lastT = t;
-  if (!S || S.over || busy || panel || shopEl.open || clsEl.open || talEl.open || altEl.open || deathEl.open || mercEl.open) return; // janela aberta: o tempo para
+  if (!S || S.over || busy || panel || shopEl.open || clsEl.open || talEl.open || altEl.open || deathEl.open || mercEl.open || dealEl.open) return; // janela aberta: o tempo para
   const p = S.player;
   if (p.fx == null || Math.round(p.fx) !== p.x || Math.round(p.fy) !== p.y) { p.fx = p.x; p.fy = p.y; } // andou por turno, desceu, teleportou: alinha
   if (S.combat === 'auto' && !alertNear()) { endCombat('good'); render(); }
