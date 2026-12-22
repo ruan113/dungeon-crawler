@@ -3262,8 +3262,7 @@ shopEl.addEventListener('click', ev => {
 });
 
 // ---- desenho ----
-let invBack = null; // inventário aberto noutro membro: volta para quem estava ativo quando fechar
-const blocksWalk = () => panel && (panel !== 'inv' || invBack != null); // inventário aberto não para o tempo: dá para andar com ele aberto (menos olhando a mochila de outro membro, que vira o ativo)
+const blocksWalk = () => panel && panel !== 'inv'; // inventário aberto não para o tempo: dá para andar com ele aberto
 // saque: ver a mochila de outro membro na grade grande = trocar as mochilas de lugar enquanto o saque está aberto (quem saqueia continua o mesmo)
 let lootSwap = null; // { a, b }: membro a (quem saqueia) está com a mochila de b na mão
 function swapBags(i, j) { const a = mem(i), b = mem(j); [a.bag, b.bag] = [b.bag, a.bag]; [a.pack, b.pack] = [b.pack, a.pack]; }
@@ -3274,7 +3273,6 @@ function viewBag(j) { // clique no nome: a grade grande vira a mochila de j
   unswap(); if (j !== S.cur) { swapBags(S.cur, j); lootSwap = { a: S.cur, b: j }; sel = null; } render();
 }
 function render() {
-  if (!panel && invBack != null) { const b = invBack; invBack = null; become(b); }
   if (panel !== 'loot' && panel !== 'shop' && lootSwap) unswap();
   if (shopEl.open && panel !== 'shop') shopEl.close(); // × do painel de mochilas fecha a loja junto
   if (shopEl.open) renderShop(); // venda lista a mochila que está na grade grande (troca pelo nome do colega)
@@ -4108,7 +4106,7 @@ $('queue').addEventListener('click', ev => {
   const u = b.dataset.qm != null ? mem(+b.dataset.qm).player : S.enemies[+b.dataset.qe];
   if (panel === 'inv' && b.dataset.qm != null) { const i = +b.dataset.qm; // inventário aberto: mostra o de quem foi clicado (em combate, só quem está na vez)
     if (S.combat) { if (i !== S.cur) say('Em combate, só a mochila de quem está na vez.'); return render(); }
-    if (i !== S.cur) { if (invBack == null) invBack = S.cur; become(i); } return render(); }
+    if (i !== S.cur) { become(i); S.trail = []; } return render(); } // explorando: quem foi clicado passa a liderar (anda com WASD)
   if (!S.combat && b.dataset.qm != null) { become(+b.dataset.qm); S.trail = []; } // explorando: troca quem lidera
   else if (u) S.cam = { x: u.x, y: u.y }; // combate: a câmera vai até ele
   render();
