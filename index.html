@@ -2620,11 +2620,14 @@ const bossAlive = () => S.enemies?.some(e => e.boss);
 function iaLabel(k, x, y, actName) { const p = S.player, n = npcNear(), o = n === 'shop' ? S.merchant : S.merc;
   if (k === key(p.x, p.y)) return ['loot', 'stairs', 'shrine'].includes(actionE()) ? actName : ''; // no próprio quadrado: saquear, abrir baú, descer, orar
   if ([S.merchant, S.merc].some(o => o && o.x === x && o.y === y) && S.seen[k]) return 'Falar'; // NPC: colado conversa, longe vai até ele
-  if (S.doors?.[k] && S.doors[k] !== 'open' && Math.abs(x - p.x) + Math.abs(y - p.y) === 1) return 'Abrir'; // porta colada (o clique esbarra nela)
+  if (S.doors?.[k] && S.doors[k] !== 'open' && S.seen[k]) return 'Abrir'; // porta fechada: colada o clique esbarra nela, longe vai até a frente dela
   if (S.torches?.some(t => t.on && t.k === k) && S.seen[k]) return 'Pegar tocha'; // tocha acesa na parede: colado pega, longe vai até lá
   if (lootAtK(k)) { const c = S.chests?.find(o => o.x === x && o.y === y && !o.open); return c ? 'Abrir' : 'Saquear'; } // corpo, baú ou item já visto: o clique anda até lá e abre
-  return ''; }
-const lootAtK = k => S.seen[k] && !S.grid[k] && S.loot.some(l => l.it && key(l.x, l.y) === k);
+  return farUse(k) || ''; }
+// o que se faz pisando no quadrado (o clique anda até lá e faz): descer, orar, pegar ouro/página · parede falsa fica de fora (é segredo: o mouse não entrega)
+const farUse = k => !S.seen[k] ? '' : k === S.stairs && !bossAlive() ? 'Descer' : S.shrines?.some(o => !o.used && o.k === k) ? 'Orar'
+  : S.loot.some(l => (l.gold || l.it?.id === 'gold' || l.page != null) && key(l.x, l.y) === k) ? 'Pegar' : '';
+const lootAtK = k => S.seen[k] && !S.grid[k] && S.loot.some(l => l.it && l.it.id !== 'gold' && key(l.x, l.y) === k); // ouro solto é "Pegar" (entra sozinho ao pisar)
 const npcNear = () => { const p = S.player, m = S.merchant, c = S.merc, by = o => o && Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y)) === 1; return by(m) ? 'shop' : by(c) ? 'merc' : null; }; // NPC num dos 8 quadrados em volta
 const actionE = () => S.over ? null : groundHere().length ? 'loot' : npcNear() ? 'npc' : shrineHere() ? 'shrine' : key(S.player.x, S.player.y) === S.stairs && !bossAlive() ? 'stairs' : facingDoor() >= 0 ? 'door' : facingTorch() ? 'torch' : null;
 function doE() { if (busy) return; if (panel === 'loot') { panel = null; return render(); } // E de novo fecha o saque, mesmo depois de pegar tudo
@@ -3263,7 +3266,7 @@ function render() {
     else if (pathSet.has(k)) inner += k === hoverK ? '<i class="ptgt"></i>' : '<i class="pdot"></i>';
     else if (k === hoverK && S.combat && !pathSet.size && !hAdj) inner += '<i class="ptgt no"></i>';
     const sty = (lg ? `--lx:${lg.dx};--ly:${lg.dy};${since(lg.t0)};` : '') + (fc ? `--kx:${fc.kx};--ky:${fc.ky};--d:${Math.round(fc.t0 - performance.now())}ms` : '');
-    html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || torchOn.has(k)) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${slid.push(sv) - 1}"` : ''}>${inner}</div>`;
+    html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || torchOn.has(k) || (S.doors?.[k] && S.doors[k] !== 'open')) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${slid.push(sv) - 1}"` : ''}>${inner}</div>`;
   }
   if (html !== render.html) { mapEl.innerHTML = (render.html = html) + '<svg class="wpath"></svg>'; slideIn(slid, cell); } // igual ao anterior: mantém o DOM (e as animações CSS seguem sem reiniciar)
   render.cell = cell; glide(); renderQueue();
@@ -3643,7 +3646,7 @@ function walkTo(k) { // botão direito explorando: anda até o quadrado (sem cam
 } // o.foe: anda até colar e ataca · o.loot: chegando, abre o saque
 function autoPath() { const f = auto.foe, rr = f && rangedW();
   if (auto.talk) return pathTo(k => cheb(at(k), auto.talk) === 1);
-  if (auto.torch != null) return pathTo(k => [1, -1, W, -W].includes(auto.torch - k)); // de frente para a tocha (sem diagonal) // falar: qualquer um dos 8 em volta do NPC
+  if (auto.torch != null || auto.door != null) { const t = auto.torch ?? auto.door; return pathTo(k => [1, -1, W, -W].includes(t - k)); } // de frente para a tocha/porta (sem diagonal) // de frente para a tocha (sem diagonal) // falar: qualquer um dos 8 em volta do NPC
   return f ? pathTo(k => S.cls === 'mistica' ? shotFrom(k, f, atkRange()) : cheb(at(k), f) === 1 || (rr && shotFrom(k, f, rr[0].range))) : auto.mode === 'walk' ? pathTo(k => k === auto.to)
     : pathTo(k => [1, -1, W, -W].some(d => !S.seen[k + d]) || S.loot.some(l => (l.it || l.page != null) && key(l.x, l.y) === k)); }
 function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar até esse quadrado
@@ -3653,6 +3656,8 @@ function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar 
     const e = seenFoes.find(o => !auto.foes.has(o)); if (!e) return false; // só quem ainda não tinha visto nesta caminhada
     pop(e.x, e.y, '!', 'cr'); stop(['rat', 'slime', 'slimelet', 'mother', 'mimic'].includes(e.t) ? 'Opa, tem algo ali.' : 'Opa, tem alguém ali.'); render(); return true; };
   const arrive = n => { if (auto.talk && cheb(at(n), auto.talk) === 1) { stop(); doE(); return true; }
+    if (auto.use && n === auto.to) { stop(); if (['loot', 'stairs', 'shrine'].includes(actionE())) doE(); else render(); return true; } // pisou: ouro e página já entram sozinhos
+    if (auto.door != null && [1, -1, W, -W].includes(auto.door - n)) { const t = at(auto.door); stop(); act(...faceTo(S.player, t)); return true; } // chegou: esbarra na porta (abre ou avisa que está trancada)
     if (auto.torch != null && [1, -1, W, -W].includes(auto.torch - n)) { const t = auto.torch; stop(); S.player.dir = faceTo(S.player, at(t)); doE(); return true; } // chegou: vira para a tocha e pega // chegou do lado do NPC: conversa
     if (auto.mode !== 'walk' || n !== auto.to) return false; const l = auto.loot, f2 = auto.foe; stop(); // chegou: abre o saque / maga ataca
     if (f2) setTimeout(() => S.enemies.includes(f2) && !S.over && mageAttack(f2, false), 110); else if (l && actionE() === 'loot') doE(); return true; };
@@ -3714,6 +3719,8 @@ mapEl.addEventListener('click', ev => {
     if (n && nk === key(o.x, o.y)) { S.player.dir = faceTo(S.player, o); render(); return n === 'shop' ? openShop() : openMerc(); }
     if (!S.combat && nk != null && nk !== key(S.player.x, S.player.y) && !ev.target.closest('[data-d]') && lootAtK(nk)) return startAuto('walk', nk, { loot: true });
     const far = !S.combat && nk != null && [S.merchant, S.merc].find(q => q && key(q.x, q.y) === nk && S.seen[nk]); if (far) return startAuto('walk', nk, { talk: far });
+    if (!S.combat && nk != null && S.doors?.[nk] && S.doors[nk] !== 'open' && S.seen[nk] && !ev.target.closest('[data-d]')) return startAuto('walk', nk, { door: nk }); // porta longe: vai até a frente e esbarra
+    if (!S.combat && nk != null && nk !== key(S.player.x, S.player.y) && !ev.target.closest('[data-d]') && farUse(nk)) return startAuto('walk', nk, { use: true }); // escada, altar, ouro, página: anda até lá e faz
     if (!S.combat && nk != null && S.torches?.some(t => t.on && t.k === nk) && S.seen[nk]) { const p = S.player, d = Math.abs(nk % W - p.x) + Math.abs(Math.floor(nk / W) - p.y); // tocha: colada pega, longe vai até um quadrado de frente para ela
       if (d === 1) { p.dir = faceTo(p, at(nk)); return doE(); } return startAuto('walk', nk, { torch: nk }); } } // NPC longe: anda até o lado e conversa // saque longe: vai até lá e abre
   if (!S.combat && cellK(ev.target.closest('[data-k]')) !== key(S.player.x, S.player.y)) return; // explorando: clique no mapa não anda (só em si mesma)
@@ -3726,7 +3733,7 @@ mapEl.addEventListener('click', ev => {
     if (S.dev && !foe) { const r = []; pathTo(q => { r.push(q); return false; }); // dev: alvo sem caminho (parede, bolsão, atrás de porta) → vai até o ponto alcançável mais perto dele
       if (!r.includes(k)) { let best = Infinity; r.forEach(n => { const d = Math.hypot(n % W - k % W, Math.floor(n / W) - Math.floor(k / W)); if (d < best) { best = d; k = n; } }); } } // clique longe: vai andando até lá (inimigo visível: até colar e ataca)
     startAuto('walk', k, foe ? { foe } : { loot: S.loot.some(l => l.it && key(l.x, l.y) === k) }); return; }
-  if (c.dataset.d) { const k = cellK(c); act(...c.dataset.d.split(',').map(Number)); if (key(S.player.x, S.player.y) === k && actionE() === 'loot') doE(); } // pisou num corpo com coisa: abre o saque
+  if (c.dataset.d) { const k = cellK(c); act(...c.dataset.d.split(',').map(Number)); if (key(S.player.x, S.player.y) === k && ['loot', 'stairs', 'shrine'].includes(actionE())) doE(); } // pisou num corpo com coisa: abre o saque
   else { const t = at(cellK(c)); attackFoe(enemyAt(t.x, t.y)); }
 });
 let skipClick = false; // soltar um arrasto em cima do próprio slot não conta como clique
