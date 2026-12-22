@@ -2874,17 +2874,14 @@ function equip(b, target) {
               : slot === 'off' ? ['off', ...(weapon()?.two ? ['main'] : [])]
               : [slot];
   const back = clear.map(s => S.eq[s]).filter(Boolean);
-  const bag0 = S.bag.slice(), eq0 = { ...S.eq }, uid0 = S.uid;
   removeFromBag(b);
   clear.forEach(s => { S.eq[s] = null; });
   S.eq[slot] = inst(b);
-  if (!back.every(addToBag)) { // o que saiu não coube: desfaz tudo
-    S.bag = bag0; S.eq = eq0; S.uid = uid0;
-    log('Sem espaço na mochila para guardar o que estava equipado.', 'hit');
-    return render();
-  }
+  const floor = back.filter(o => !addToBag(o)); // o que saiu e não coube na mochila: fica no chão, embaixo de você
+  floor.forEach(o => S.loot.push({ x: S.player.x, y: S.player.y, it: o }));
   recalc();
-  log(`Equipou ${it.name}.` + (back.length ? ` Guardou ${back.map(o => itemOf(o).name).join(' e ')}.` : ''));
+  const kept = back.filter(o => !floor.includes(o)), names = l => l.map(o => itemOf(o).name).join(' e ');
+  log(`Equipou ${it.name}.` + (kept.length ? ` Guardou ${names(kept)}.` : '') + (floor.length ? ` Sem espaço: ${names(floor)} ficou no chão.` : ''));
   spend();
   return true;
 }
