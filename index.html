@@ -400,9 +400,10 @@
   #map.dark .c.fd1:not(.lt), #map.dark .c.fd2:not(.lt) { filter: brightness(.3) saturate(.3); }
   #map.dark .c.m:not(.lt) { filter: brightness(.18) saturate(.3); }
   /* quadrado com gente: filtro no quadrado recortava o sprite (o vizinho cobria a cabeça/ombro que passa da borda) e escurecia o balão.
-     Aqui o chão escurece por sombra interna, o sprite por filtro próprio, e o quadrado fica por cima dos vizinhos */
-  #map.dark .c:not(.lt):has(> .hero, > img.ally, > img[title]) { filter: none; z-index: 1; box-shadow: inset 0 0 0 999px #0a0c1299; }
+     Aqui o chão escurece por sombra interna e o sprite por filtro próprio, numa camada acima do chão de todos os quadrados (dois colados: o de baixo não corta o de cima) */
+  #map.dark .c:not(.lt):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #0a0c1299; }
   #map.dark .c:not(.lt) > img.ally, #map.dark .c:not(.lt) > img[title], #map.dark .c:not(.lt) > .hero > img { filter: brightness(.65) saturate(.5); }
+  #map.dark .c > img.ally, #map.dark .c > img[title] { position: relative; z-index: 2; }
   .c.sk::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; box-shadow: inset 0 0 0 1px #b388ff99; background: #7c4dff22; }
   .c.sk.sk-x::before, .c.sk.on.sk-x::before { background: #ff6a2a66; box-shadow: inset 0 0 0 2px #ffa04a; animation: none; } /* área da explosão: pega todo mundo, aliado também */
   .c.sk.sk-h::before { background: #b388ff44; box-shadow: inset 0 0 0 2px #b388ffcc; }
