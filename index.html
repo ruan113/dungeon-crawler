@@ -636,7 +636,7 @@
   <div><h2>Personagens</h2><div class="cards" id="foes"></div></div>
   <div><h2>Regras</h2>
     <ol class="steps">
-      <li>Controles: botão direito no mapa, explorando, anda até lá (num inimigo: vai até ele e ataca). I abre inventário e equipamento. E é a ação do lugar: em cima de corpo ou item abre o saque (mochila + chão); na escada desce. + e − (ou a rodinha do mouse) mudam o zoom. Esc fecha a janela. A masmorra alterna caverna (níveis 1–2, 5–6…) e tumba de salas e corredores (3–4, 7–8…).</li>
+      <li>Controles: botão direito no mapa, explorando, anda até lá (num inimigo: vai até ele e ataca). I abre inventário e equipamento. E é a ação do lugar: em cima de corpo ou item abre o saque (mochila + chão); na escada desce. + e − (ou a rodinha do mouse) mudam o zoom. Esc fecha a janela. A masmorra vai em trechos de 5 níveis: o primeiro (1–5) é sempre caverna; depois cada trecho sorteia um bioma (tumba de salas e corredores a partir do 6), e o chefe do bioma guarda a escada no último nível do trecho.</li>
       <li>Luz: você enxerga até onde sua luz alcança. Lanterna 8 (óleo 400 turnos), Lampião 10 (600), Tocha 7 (queima em 150 e vira cinza). A equipe gasta uma luz só: a do primeiro da fila com luz acesa; as dos outros ficam acesas sem gastar. Quando ela acaba, a reposição (tocha ou óleo) sai da mochila de quem tiver. Sem luz, só 3. Cada um da equipe enxerga em círculo em volta de si, e a borda da visão escurece aos poucos. A luz vai na mão secundária (no lugar do escudo) ou, com a Mochila de viagem, lanterna e lampião vão no Gancho. Frasco de óleo reabastece (clique duplo). Quando a tocha vira cinza ou a lanterna seca, troca sozinha por outra tocha ou gasta um frasco de óleo da mochila. L cobre a luz: no escuro os inimigos só te veem a 3 quadrados, com luz a 6. Tochas de parede iluminam em volta: o que está iluminado você vê de longe. E de frente para uma tocha de parede: pega a tocha (o lugar fica escuro).</li>
       <li>Experiência: matar dá XP (metade da vida do inimigo). Todo inimigo tem nível (o do andar; elite +2, chefe +3), no canto do quadrado: vermelho = acima do seu (até o dobro de XP), branco = perto do seu (XP normal), cinza = 2 ou mais abaixo (metade, e quase nada se for bem abaixo). Cada nível de personagem abre 3 talentos sorteados; escolha 1. Talentos ativos (Investida, Golpe giratório) ocupam os slots 1–4 da barra e têm recarga em turnos. Eventos: a partir do nível 2, às vezes o andar vem com um modificador (escuro, ratos, tesouro, silêncio, ossos), anunciado na barra.</li>
       <li>Classes (escolha ao começar), todas com tocha na mão e outra na mochila: Guerreiro (20 HP, espada curta; talentos Investida e Golpe giratório), Ladino (16 HP, adaga, couro, já com Lâmina na sombra; Ataque envenenado e Bomba de fumaça) e Mago (15 HP, varinha, Raio arcano no slot 1 que ignora armadura; Bola de fogo e Lança de gelo que congela).</li>
@@ -893,23 +893,23 @@ const TYPES = {
     pxR: ['..........', '.nnnnnnnn.', 'nppppppppn', 'npppppprpn', 'wwwwwwwwww', 'w.w.w.w.ww', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'] },
   ogre: { name: 'Ogro', hp: 22, atk: [4, 7], slow: true, size: 'big', gear: ['great'],
     hear: ['Hrrm?', 'OGRO OUVIU.'], shout: ['OGRO ESMAGA!', 'COMIDA PEQUENA! OGRO COMÊ!', 'HRRRAAAAH!', 'Tu... virá... PASTA!'],
-    lore: 'Surge a partir do nível 4. Enorme e lento (age a cada 2 turnos), com muita vida e pancada pesada.',
+    lore: 'Da caverna, a partir do nível 4. Enorme e lento (age a cada 2 turnos), com muita vida e pancada pesada.',
     px: ['.OOOOOOOO.', 'OOOOOOOOOO', 'OOeOOOOeOO', 'OOOOOOOOOO', 'OOtwwwwtOO', 'OOOOOOOOOO', 'aaaaaaaaaa', 'OppppppppO', '.ppp..ppp.', '.OOO..OOO.'],
     pxU: ['.OOOOOOOO.', 'OOOOOOOOOO', 'OOOOOOOOOO', 'OOOOOOOOOO', 'OOOOOOOOOO', '.OOOOOOOO.', 'aaaaaaaaaa', 'OppppppppO', '.ppp..ppp.', '.OOO..OOO.'],
     pxR: ['.OOOOOOOO.', 'OOOOOOOOOO', 'OOOOOOOeOO', 'OOOOOOOOOO', 'OOOOOOOwtO', '.OOOOOOOO.', 'aaaaaaaaab', 'pppppppppb', '.ppp.ppp.b', '.OOO.OOO..'] },
   // esqueletos (undead): não falam, só fazem barulho de osso, nunca perdem você de vista e viram pilha de ossos · def = desconta do seu dano
   skel: { name: 'Esqueleto guerreiro', hp: 7, mv: 3, atk: [2, 4], undead: true, gear: ['sword'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
-    lore: 'Morto-vivo, surge a partir do nível 3. Não fala, não cansa e nunca perde você de vista.',
+    lore: 'Morto-vivo da tumba. Não fala, não cansa e nunca perde você de vista.',
     px: ['...tttt...', '..tttttt..', '..tettet..', '..tttttt..', '...tttt..w', '....tt...w', '.ttttttttw', 't.t.tt.t.L', '...t..t...', '..tt..tt..'],
     pxU: ['...tttt...', '..tttttt..', '..tttttt..', '..tttttt..', '...tttt...', '....tt....', '.tttttttt.', 't.t.tt.t.t', '...t..t...', '..tt..tt..'],
     pxR: ['...tttt...', '..tttttt..', '..tttttet.', '..tttttt..', '....tttt..', '....tt....', '...tttttw.', '...t.tt.w.', '....t.t...', '...tt.tt..'] },
   skelarch: { name: 'Esqueleto arqueiro', hp: 6, mv: 2, atk: [1, 2], range: 5, ratk: [2, 3], undead: true, gear: ['bow'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
-    lore: 'Surge a partir do nível 4. Atira em linha reta de até 5 quadrados e não para de perseguir.',
+    lore: 'Morto-vivo da tumba. Atira em linha reta de até 5 quadrados e não para de perseguir.',
     px: ['...tttt...', '..tttttt..', '..tettet..', 'b.tttttt..', 'bl.tttt...', 'bl..tt....', 'bltttttt..', 'b.t.tt.t..', '...t..t...', '..tt..tt..'],
     pxU: ['...tttt...', '..tttttt..', '..tttttt..', '..tttttt..', '...tttt...', '....ttn...', '.tttttntt.', 't.t.tn.t.t', '...t..t...', '..tt..tt..'],
     pxR: ['...tttt...', '..tttttt..', '..tttttet.', '..tttttt.b', '....tttt.b', '....tt..lb', '...tttttlb', '...t.tt..b', '....t.t...', '...tt.tt..'] },
   skelarm: { name: 'Esqueleto blindado', hp: 9, mv: 1, atk: [2, 4], def: 2, undead: true, gear: ['sword', 'shield', 'helm', 'mail'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
-    lore: 'Surge a partir do nível 5. Escudo e armadura: cada golpe seu perde 2 de dano (mínimo 1).',
+    lore: 'Morto-vivo da tumba. Escudo e armadura: cada golpe seu perde 2 de dano (mínimo 1).',
     px: ['..mmmmmm..', '.mmmmmmmm.', '..tettet..', '..tttttt..', '...tttt..w', 'mm..tt...w', 'mmmmmmmmmw', 'mmt.mm.t.L', '...t..t...', '..tt..tt..'],
     pxU: ['..mmmmmm..', '.mmmmmmmm.', '..tttttt..', '..tttttt..', '...tttt...', '....tt....', '.mmmmmmmm.', 't.mmmmm.t.', '...t..t...', '..tt..tt..'],
     pxR: ['..mmmmmm..', '.mmmmmmmm.', '..tttttet.', '..tttttt..', '....tttt..', '....tt....', '..mmmmmmw.', '..mmmmm.w.', '....t.t...', '...tt.tt..'] },
@@ -1048,21 +1048,21 @@ Object.assign(TYPES, {
   chief: { name: 'Chefe Dentuço', hp: 30, atk: [2, 4], tatk: [3, 5], boss: true, biome: 'cave', size: 'huge',
     hear: ['QUEM ACORDÁ CHEFE?!'], shout: ['Moleques! Pegá ela!', 'Chefe manda! Goblin obedece!', 'Tu entrá na casa do chefe!'],
     p2: ['CHEFE MESMO VAI ESMAGÁ TU!', 'O Chefe Dentuço desce do trono, furioso!'],
-    lore: 'Chefe do nível 5. Não briga de perto: chama goblins e arremessa lança em linha reta (os quadrados ficam vermelhos um turno antes). Com metade da vida, investe 3 quadrados.',
+    lore: 'Chefe da caverna, no fim do 1º trecho (nível 5). Não briga de perto: chama goblins e arremessa lança em linha reta (os quadrados ficam vermelhos um turno antes). Com metade da vida, investe 3 quadrados.',
     px: ['..L.LL.L..', '..LLLLLL..', '.gggggggg.', 'ggrggggrgg', 'gggwwwwggg', 'gggggggggg', 'gyyyyyyyyg', 'gyyyyyyyyg', '.gg....gg.', '.bb....bb.'],
     pxU: ['..L.LL.L..', '..LLLLLL..', '.gggggggg.', 'gggggggggg', 'gggggggggg', 'gggggggggg', 'gyyyyyyyyg', 'gyyyyyyyyg', '.gg....gg.', '.bb....bb.'],
     pxR: ['...L.LL.L.', '...LLLLLL.', '..gggggggg', '.ggggggrgg', '.gggggggww', '.ggggggggg', '.gyyyyyyyy', '.gyyyyyyyy', '..gg...gg.', '..bb...bb.'] },
   guard: { name: 'Guardião da Cripta', hp: 30, atk: [3, 5], tatk: [5, 8], def: 3, undead: true, boss: true, biome: 'tomb', size: 'huge',
     hear: ['*metal arrastando*'], shout: ['*o elmo vira devagar*', '*um rangido de armadura velha*'],
     p2: ['*os ossos do chão respondem*', 'O Guardião bate o machado no chão: esqueletos se levantam!'],
-    lore: 'Chefe do nível 10. DEF 3: adaga quase não passa. Quando você fica colado, gira o machado nos 8 quadrados em volta (anunciado). Com metade da vida, levanta 3 esqueletos.',
+    lore: 'Chefe da tumba, no último nível do trecho dela. DEF 3: adaga quase não passa. Quando você fica colado, gira o machado nos 8 quadrados em volta (anunciado). Com metade da vida, levanta 3 esqueletos.',
     px: ['...mLLm...', '..mmmmmm..', '..mrmmrm..', '..mmmmmm..', 'mmmmmmmmmm', 'mLmmmmmmLm', 'mmmmmmmmmm', '..mm..mm..', '..mm..mm..', '.mmm..mmm.'],
     pxU: ['...mLLm...', '..mmmmmm..', '..mmmmmm..', '..mmmmmm..', 'mmmmmmmmmm', 'mLmmmmmmLm', 'mmmmmmmmmm', '..mm..mm..', '..mm..mm..', '.mmm..mmm.'],
     pxR: ['....mLLm..', '...mmmmmm.', '...mmmmrm.', '...mmmmmm.', '.mmmmmmmmm', '.mLmmmmmmm', '.mmmmmmmmm', '...mm.mm..', '...mm.mm..', '..mmm.mmm.'] },
   mother: { name: 'Mãe-Lodo', hp: 26, atk: [3, 5], slow: true, boss: true, biome: 'cave', size: 'huge',
     hear: ['*glub... GLUB*'], shout: ['*a gosma inteira treme*', '*BLUUURP*'],
     p2: ['*borbulha mais rápido*', 'A Mãe-Lodo encolhe e ferve.'],
-    lore: 'Chefe do nível 15. Lenta. Cada golpe forte (4 ou mais) solta um lodinho. Golpe fraco não divide: bater forte e lidar com os filhotes, ou bater fraco e demorar.',
+    lore: 'Chefe da caverna funda, no último nível do trecho dela. Lenta. Cada golpe forte (4 ou mais) solta um lodinho. Golpe fraco não divide: bater forte e lidar com os filhotes, ou bater fraco e demorar.',
     px: ['....PP....', '..PPPPPP..', '.PPPkkPPP.', 'PPePPPPePP', 'PPPPPPPPPP', 'PPPrrrrPPP', 'PPPPPPPPPP', 'PPPPPPPPPP', '.PPPPPPPP.', 'PP.PP.PP.P'],
     pxU: ['....PP....', '..PPPPPP..', '.PPPkkPPP.', 'PPPPPPPPPP', 'PPPPPPPPPP', 'PPPPPPPPPP', 'PPPPPPPPPP', 'PPPPPPPPPP', '.PPPPPPPP.', 'PP.PP.PP.P'],
     pxR: ['.....PP...', '...PPPPPP.', '..PPPkkPPP', '.PPPPPPePP', '.PPPPPPPPP', '.PPPPPrrrP', '.PPPPPPPPP', '.PPPPPPPPP', '..PPPPPPPP', '.PP.PP.PP.'] },
@@ -1563,6 +1563,23 @@ function genTomb() {
   for (let n = 0; n < 3; n++) dig(pick(rooms), pick(rooms));
   return g;
 }
+// corredor de 1 quadrado vira de 2: sem fila indiana (tanque tapando a passagem e o resto atirando de trás).
+// Roda depois das portas: porta segue sendo passagem de 1, e só cava rocha cujo chão em volta é todo da mesma região
+// (nunca liga a área principal a uma sala atrás de porta, senão abriria um desvio dela)
+function widen(grid, doors) {
+  const reg = new Map(); // região de cada chão (porta conta como parede): área principal, cada sala atrás de porta
+  grid.forEach((w, k) => { if (!w && !reg.has(k)) flood(grid, k % W, Math.floor(k / W)).forEach((_, q) => reg.set(q, k)); });
+  const ok = (t, r) => !edge(t) && grid[t] && !doors[t] && [-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1].every(d => grid[t + d] || reg.get(t + d) === r);
+  for (let pass = 0; pass < 3; pass++) {
+    let dug = 0;
+    for (const [k, r] of [...reg]) for (const [a, b] of [[-W, W], [-1, 1]]) { // paredes dos dois lados (em cima e embaixo, ou esquerda e direita): estreito
+      if (!grid[k + a] || !grid[k + b]) continue;
+      const t = [k + b, k + a].find(t => ok(t, r)); if (t === undefined) continue;
+      grid[t] = false; reg.set(t, r); dug++;
+    }
+    if (!dug) break;
+  }
+}
 // ---- o que tem atrás das portas comuns (e na sala secreta) ----
 const ELITE_NAMES = ['Grak', 'Mordo', 'Ssira', 'Bruk', 'Unha-Velha', 'Zarg', 'Tormo', 'Pústula'];
 const wpick = o => { let r = Math.random() * Object.values(o).reduce((a, b) => a + b, 0); for (const [k, v] of Object.entries(o)) if ((r -= v) < 0) return k; return Object.keys(o)[0]; };
@@ -1770,11 +1787,31 @@ function newLevel() {
   Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   try { genLevel(); } finally { Math.random = rnd; }
 }
+// biomas por trecho de 5 níveis: o 1º (1–5) é sempre caverna; depois sorteia entre os liberados (min), sem repetir o anterior.
+// o chefe do bioma guarda a escada no último nível do trecho. bosses: um por vez que o bioma aparece (cicla)
+const BIOMES = {
+  // caverna: bichos e o povo goblin/orc que mora na rocha. Nada de morto-vivo
+  cave: { name: 'Caverna', min: 16, bosses: ['chief', 'mother'], intro: 'Rocha bruta de novo. Mais funda que a de cima.',
+    foes: D => ['rat', ...(D <= 3 ? ['rat', 'rat'] : []), 'goblin', 'goblin', 'slime', ...(D > 1 ? ['orc', 'archer', 'shaman'] : []),
+                ...(D > 2 ? ['orc', 'archer'] : []), ...(D > 3 ? ['orc', 'ogre'] : []), ...(D > 10 ? ['ogre', 'orc', 'shaman'] : [])] }, // ogro: no máx. 2 de ~18 fichas
+  // tumba: os mortos de pé, a praga da cripta (ratos, lodo da umidade) e uns goblins saqueadores de túmulo
+  tomb: { name: 'Tumba', min: 6, bosses: ['guard'], intro: 'Lajes e paredes feitas à mão. Isto aqui é uma tumba.',
+    foes: D => ['skel', 'skel', 'skel', 'skelarch', 'skelarch', 'skelarm', ...(D > 7 ? ['skelarm', 'skelarch'] : []), ...(D > 11 ? ['skelarm'] : []),
+                'rat', 'rat', 'slime', 'goblin', 'archer'] },
+};
+function biomeOf(D) {
+  const b = S.biomes ||= ['cave'], k = Math.ceil(D / 5) - 1;
+  for (let i = b.length; i <= k; i++) { // sorteia uma vez, no 1º nível do trecho (no diário o sorteio é semeado por nível)
+    const first = i * 5 + 1, prev = b[i - 1], ok = Object.keys(BIOMES).filter(n => n !== prev && BIOMES[n].min <= first);
+    b[i] = ok.length ? wpick(Object.fromEntries(ok.map(n => [n, BIOMES[n].min > first - 5 ? 2 : 1]))) : Object.keys(BIOMES).find(n => n !== prev); // recém-liberado pesa 2
+  }
+  return b[k];
+}
 function genLevel() {
   S.wasStairs = false;
-  // bioma: níveis 1–2 caverna, 3–4 tumba, 5–6 caverna... (alterna de 2 em 2)
-  const bossT = S.depth % 5 ? null : ['chief', 'guard', 'mother'][(S.depth / 5 - 1) % 3]; // chefe a cada 5 níveis
-  const biome = bossT ? TYPES[bossT].biome : Math.ceil(S.depth / 2) % 2 ? 'cave' : 'tomb', grid = biome === 'cave' ? genCave() : genTomb();
+  const biome = biomeOf(S.depth), k = Math.ceil(S.depth / 5) - 1, bs = BIOMES[biome].bosses;
+  const bossT = S.depth % 5 ? null : bs[S.biomes.slice(0, k).filter(n => n === biome).length % bs.length]; // chefe fecha o trecho
+  const grid = biome === 'tomb' ? genTomb() : genCave();
   // sem área inacessível: só a maior região de chão conectada sobrevive, o resto vira rocha
   let main = new Map(); const done = new Set();
   grid.forEach((w, k) => { if (w || done.has(k)) return; const f = flood(grid, k % W, Math.floor(k / W)); f.forEach((_, q) => done.add(q)); if (f.size > main.size) main = f; });
@@ -1782,6 +1819,7 @@ function genLevel() {
   const floors = grid.map((w, k) => w ? -1 : k).filter(k => k >= 0), start = pick(floors), px = start % W, py = Math.floor(start / W);
   // porta comum conta como passagem para espalhar coisas (dá para abrir); a sala trancada fica fora: só baú dentro
   let { doors, vault, plains } = placeDoors(grid, start);
+  widen(grid, doors);
   if (S.depth < 2 && vault.length) { for (const k in doors) if (doors[k] === 'locked') doors[k] = 'closed'; vault = []; } // nível 1: sem baú dourado nem chave (a sala do cofre vira sala comum, vazia)
   const walk = grid.map((w, k) => w && doors[k] !== 'closed');
   const conn = flood(grid.map((w, k) => w && !doors[k]), px, py); // sala murada pela porta pode ter deixado um bolsão sem saída: vira rocha
@@ -1800,11 +1838,9 @@ function genLevel() {
   let secret = null;
   if (Math.random() < 0.4) { const c = carveVault(grid, flood(grid, px, py)); if (c) { grid[c.door] = true; secret = { k: c.door, room: c.room, hits: 0 }; } }
   reach.shuffled();
-  const D = S.depth, event = D > 1 && Math.random() < 0.25 ? pick(Object.keys(EVENTS)) : null, scale = 1 + 0.15 * (D - 1) + (event === 'gold' ? 0.2 : 0);
+  const D = S.depth, event = D > 1 && Math.random() < 0.25 ? pick(Object.keys(EVENTS).filter(e => e !== 'skel' || biome === 'tomb')) : null, scale = 1 + 0.15 * (D - 1) + (event === 'gold' ? 0.2 : 0);
   // fundo = mais inimigo difícil: rato some aos poucos, arqueiro e orc a partir do 2, ogro a partir do 4
-  const pool = ['rat', ...(D <= 3 ? ['rat', 'rat'] : []), 'goblin', 'goblin', 'slime', ...(D > 1 ? ['orc', 'archer', 'shaman'] : []),
-                ...(D > 2 ? ['orc', 'archer'] : []), ...(D > 3 ? ['orc', 'ogre'] : []), ...(D > 5 ? ['ogre', 'ogre'] : []),
-                ...(D > 2 ? ['skel'] : []), ...(D > 3 ? ['skel', 'skelarch'] : []), ...(D > 4 ? ['skelarm', 'skelarch'] : []), ...(D > 5 ? ['skelarm'] : [])];
+  const pool = BIOMES[biome].foes(D); // inimigos do bioma (a lista repete para pesar o sorteio)
   let merchant = null;
   if (D >= 2 && Math.random() < 0.6) {
     // no meio da sala, não na entrada nem no canto: o quadrado mais longe de qualquer parede (empate: sorteado, reach já vem embaralhado)
@@ -1892,7 +1928,8 @@ function genLevel() {
   // começa olhando para o lado mais aberto
   const open = dir => S.grid.reduce((n, wall, k) => n + (!wall && sees(px, py, dir, k % W, Math.floor(k / W), SIGHT)), 0);
   S.player.dir = DIRS.reduce((best, d) => open(d) > open(best) ? d : best);
-  log(`Nível ${D} · ${biome === 'cave' ? 'Caverna' : 'Tumba'}. ${S.enemies.length} inimigos à espreita.`);
+  log(`Nível ${D} · ${BIOMES[biome].name}. ${S.enemies.length} inimigos à espreita.`);
+  if (D > 1 && D % 5 === 1) { log(`Novo trecho: ${BIOMES[biome].name} até o nível ${D + 4}.`, 'hit'); say(BIOMES[biome].intro, 'me', false); }
   if (event) { log(`Evento: ${EVENTS[event][0]}.`, 'hit'); say(EVENTS[event][2], 'me', false); }
   if (vault.length) log('Há uma porta trancada neste nível. A chave está com algum inimigo ou num baú.', 'good');
   if (merchant) log('Você ouve um mercador anunciando mercadorias em algum lugar do nível.', 'good');
@@ -3934,7 +3971,7 @@ $('lvlup').addEventListener('click', () => { S.lvl ||= 1; gainXp(XP_NEED(S.lvl) 
 $('god').addEventListener('click', () => { S.god = !S.god; render(); });
 $('rich').addEventListener('click', () => { S.gold += 100; render(); });
 // dev: atalhos de teste. window.dev expõe o estado para automação (console, Playwright): dev.S, dev.render()
-window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), openAltar: () => openAltar(), ITEMS, TYPES, CLASSES };
+window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), openAltar: () => openAltar(), genLevel: () => genLevel(), startParty: n => startParty(n), ITEMS, TYPES, CLASSES };
 const devNext = () => { const k = key(S.player.x, S.player.y); return [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(d => k + d).find(q => !blocked(q % W, Math.floor(q / W))); }; // quadrado livre colado em você
 $('dheal').addEventListener('click', () => { eachMember(() => { recalc(); S.player.hp = S.player.max; S.poisonT = 0; S.burnT = 0; S.cd = {}; }); log('Dev: equipe curada, recargas zeradas.'); render(); });
 $('dapts').addEventListener('click', () => { S.apts = (S.apts || 0) + 5; render(); });
