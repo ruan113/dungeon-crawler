@@ -831,7 +831,7 @@ const shade = (hex, f = 0.68) => '#' + [1, 3, 5].map(i => Math.round(parseInt(he
 // sprite da Ilda montado com o que ela veste. Sem nada: cabelo à mostra, túnica de pano, calça escura, sapato simples, mãos vazias
 let heroKey = null; const DRESS = {}; // sprites já montados por conjunto de equipamento
 const CLOAK = { vigia: ['#26575c', '#173a3f'], ladina: ['#4a2f5e', '#2a1a38'], mistica: ['#2f4a8a', '#1b2b55'] }; // capa por classe: dá para distinguir a equipe
-function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) : null, dark = false) { // dark: luz coberta (L), some o fogo/brilho
+function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) : null, dark = eq === S?.eq && !!S.dark) { // dark: luz coberta (L), some o fogo/brilho (o do líder vem sozinho)
   const key = cls + (dark ? 'dk' : '') + (face ? `${face.s}.${face.h}.${face.g || ''}` : '') + ['head', 'torso', 'legs', 'feet', 'main', 'off', 'hook'].map(sl => eq[sl] ? eq[sl].id : '').join();
   if (key === heroKey) return; heroKey = key;
   if (DRESS[key]) { HERO.imgs = DRESS[key]; HERO.img = HERO.imgs.d; return; }
@@ -1163,7 +1163,7 @@ Object.assign(TYPES, {
 TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Mãe-Lodo: sai dela a cada golpe forte. Fraco, mas cerca.' };
 for (const t of [HERO, MERCHANT, DWARF, ...Object.values(TYPES)]) t.img = sprite(t.px, t.tint);
 for (const t of Object.values(TYPES)) t.imgs = { d: t.img, u: sprite(t.pxU, t.tint), r: sprite(t.pxR, t.tint) };
-dressHero({}, 'vigia', null); // null: S ainda não existe aqui
+dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
 const facing = (t, dir) => dir[1] < 0 ? [t.imgs.u, ''] : dir[1] > 0 ? [t.imgs.d, ''] : [t.imgs.r, dir[0] < 0 ? 'flip' : ''];
 const STAIRS = sprite(['..........', '..........', 'TT........', 'ddTT......', 'ddddTT....', 'ddddddTT..', 'ddddddddTT', 'dddddddddd', 'dddddddddd', '..........']);
@@ -3796,7 +3796,7 @@ function render() {
   render.wp = wline.length > 1 || auto?.foe && !S.combat ? { line: wline, end: auto.foe ? key(auto.foe.x, auto.foe.y) : wline.at(-1), foe: !!auto.foe, x0, y0, cell } : null;
   const moves = S.combat && !S.over && !auto ? reach(S.mv ?? 0) : new Set(); // combate: onde dá para andar neste turno
   mapEl.classList.toggle('grid', !!S.combat);
-  const looks = S.party.map((m, i) => i === S.cur ? null : (dressHero(m.eq, m.cls || 'vigia', faceOf(i), m.dark), HERO.imgs)); dressHero(S.eq, undefined, undefined, S.dark); // sprite de cada colega
+  const looks = S.party.map((m, i) => i === S.cur ? null : (dressHero(m.eq, m.cls || 'vigia', faceOf(i), m.dark), HERO.imgs)); dressHero(S.eq); // sprite de cada colega
   render.looks = looks;
   const mercImgs = S.merc && (dressHero(S.merc.eq, S.merc.cls, S.merc.face), HERO.imgs); dressHero(S.eq); // sprite do mercenário (e volta para o do líder)
   const now = performance.now(), byK = (list, kOf, last) => { const m = new Map(); for (const o of list || []) { const k = kOf(o); if (last || !m.has(k)) m.set(k, o); } return m; }, groupK = list => { const m = new Map(); for (const o of list) (m.get(o.k) || m.set(o.k, []).get(o.k)).push(o); return m; };
