@@ -2681,8 +2681,9 @@ function slideIn(list, cell) { // Web Animations com composite add: soma às ani
       el.animate([...sl.pts.map(([dx, dy]) => ({ translate: `${dx * cell}px ${dy * cell}px` })), { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' }));
     const sw = [{ rotate: '0deg' }]; // andando: bambaleia ±15° (meio balanço por quadrado, lado alternando como na Ilda)
     sl.pts.forEach((_, i) => { const [dx, dy] = sl.pts[i + 1] || [0, 0], s = (dx + dy + sl.par) % 2 ? 15 : -15; sw.push({ rotate: `${s}deg` }, { rotate: '0deg' }); });
-    c.querySelectorAll(':scope > img:first-child, :scope > .hero > img').forEach(el => el.animate(sw.map(f => ({ ...f, transformOrigin: '50% 90%' })),
-      { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' })); });
+    // eixo do balanço no pé: no estilo, não no keyframe (com composite add a origem somava e o sprite espelhado pulava 1 quadrado)
+    c.querySelectorAll(':scope > img:first-child, :scope > .hero > img').forEach(el => { el.style.transformOrigin = '50% 90%';
+      el.animate(sw, { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' }).onfinish = () => el.style.transformOrigin = ''; }); });
 }
 const bubble = (who, x) => talk.has(who) ? `<span class="say${x < 3 + CAM_PAD ? ' sl' : x > viewCols - 4 - CAM_PAD ? ' sr' : ''}" role="status" style="bottom:calc(100% + ${8 + 30 * stacked++}px);${since(talk.get(who).t0)}">${talk.get(who).text}</span>` : '';
 function quaff() { // Q: bebe da própria mochila, nunca da de outro (no saque com a mochila de um colega em cima, destroca antes)
