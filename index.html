@@ -222,7 +222,9 @@
   .team li .ti { font-size: 24px; } .team li em { color: var(--dim); font-size: 12px; }
   .talmore { min-height: 0; padding: 2px 8px; margin-top: 2px; font-size: 12px; align-self: start; }
   .invtop .lvl { margin: -4px 0 6px; font-size: 12px; color: var(--dim); } .invtop .lvl b { color: var(--torch); }
-  .invtop .chips.key { margin-top: 8px; } .invtop .chips.key b { color: var(--torch); }
+  .keyst { display: grid; gap: 4px; margin: 8px 0 6px; } /* os 3 números que decidem a luta: ícone grande, rótulo pequeno, valor forte */
+  .keyst span { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid #3a2d23; border-radius: 4px; background: #1a1410; }
+  .keyst i { font-style: normal; font-size: 16px; text-align: center; } .keyst em { font-style: normal; font-size: 12px; color: var(--dim); } .keyst b { font: 700 15px 'Pixelify Sans', monospace; color: var(--torch); }
   .tstats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; font-size: 13px; }
   .tstats li { display: flex; justify-content: space-between; border-bottom: 1px solid #2a2018; padding: 2px 0; color: var(--dim); } .tstats b { color: var(--ink); }
   .tview { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } #tvbody h3 { margin: 12px 0 6px; color: var(--torch); }
@@ -3430,7 +3432,8 @@ function render() {
   // ficha enxuta: o que decide a luta (atributos, dano, defesa, vida); o resto (esquiva, crítico, visão, talentos...) fica em Detalhes
   $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><p class="lvl">Nível ${S.lvl || 1}${S.apts > 0 ? ` · <b>${S.apts} pts</b>` : ''}</p>
     <div class="chips">${ATTRS.map(([a, ab, nm, fx]) => `<span title="${nm}: ${fx}">${nm} <b>${attr(a)}</b></span>`).join('')}</div>
-    <div class="chips key"><span>${mpow() && weapon()?.bolt ? 'Magia' : 'Dano'} <b>${mpow() && weapon()?.bolt ? `+${mpow()}` : `${a}–${b}`}</b></span><span>Defesa <b>${defense()}</b></span><span>Vida <b>${hp}/${p.max}</b></span></div>
+    <div class="keyst">${[mpow() && weapon()?.bolt ? ['✨', 'Magia', `+${mpow()}`] : ['⚔', 'Dano', `${a}–${b}`], ['🛡', 'Defesa', defense()], ['❤', 'Vida', `${hp}/${p.max}`]]
+      .map(([ic, k, v]) => `<span><i aria-hidden="true">${ic}</i><em>${k}</em><b>${v}</b></span>`).join('')}</div>
     <button type="button" class="talmore" id="talmore">Detalhes</button><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div></div>`;
   $('doll').classList.toggle('hk', S.pack === 'travel');
   $('doll').innerHTML = Object.entries(SLOT_NAMES).filter(([s]) => s !== 'hook' || S.pack === 'travel').map(([s, label]) => {
