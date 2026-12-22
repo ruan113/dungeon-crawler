@@ -183,6 +183,10 @@
   .tnode { flex: 1; min-height: 0; padding: 8px 6px; gap: 3px; font-size: 11px; } .tnode .ti { font-size: 22px; } .tnode strong { font-size: 13px; }
   .tnode > span:not(.ti) { display: none; } .tnode:hover > span:not(.ti), .tnode:focus-visible > span:not(.ti) { display: block; }
   .tnode.own { border-color: #ffd54f; background: radial-gradient(circle at 50% 20%, #5a4420, #1b140c); }
+  /* habilidade (vai para a barra 1–4): borda azul arcana, faixa no topo e cantos chanfrados, para não confundir com passiva */
+  .tnode.act { border-color: #4f78c4; border-style: double; border-width: 4px; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); padding-top: 18px; }
+  .tnode.act::before { content: 'HABILIDADE · BARRA'; position: absolute; top: 3px; left: 0; right: 0; font: 700 9px/1 Inter, sans-serif; letter-spacing: .08em; color: #9ec1ff; }
+  .tnode.act.own { border-color: #9ec1ff; background: radial-gradient(circle at 50% 20%, #24406e, #0f1626); } .tnode.act strong { color: #cfe0ff; }
   .tnode:disabled { cursor: default; box-shadow: none; } .tnode.lock { opacity: .4; filter: grayscale(1); } .tnode:disabled:not(.lock) { opacity: .75; }
   .talc .ti { font-size: 30px; } .talc strong { font: 600 16px/1.2 'Pixelify Sans', monospace; color: var(--torch); } .talc em { color: var(--dim); font-size: 12px; }
   .teams { display: grid; gap: 10px; margin-top: 12px; }
@@ -224,6 +228,8 @@
   .talmore { min-height: 0; padding: 2px 8px; margin-top: 2px; font-size: 12px; align-self: start; }
   .invtop .lvl { margin: -4px 0 6px; font-size: 12px; color: var(--dim); } .invtop .lvl b { color: var(--torch); }
   .invtop #talmore { align-self: stretch; justify-content: center; text-align: center; margin: auto 0 6px; min-height: 28px; } .invtop #talmore + .goldbox { margin-top: 0; } /* Detalhes: largura do ouro, colado em cima dele */
+  .aplus { min-height: 0; width: 18px; height: 18px; padding: 0; margin-left: 6px; font: 700 13px/1 monospace; color: #000; background: var(--torch); border: 0; border-radius: 3px; vertical-align: middle; }
+  #talbtn[data-pts]::after { content: attr(data-pts); margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: var(--torch); color: #000; font: 700 11px/1.4 monospace; } /* pontos esperando */
   .keyst { display: grid; gap: 4px; margin: 8px 0 6px; } /* os 3 números que decidem a luta: ícone grande, rótulo pequeno, valor forte */
   .keyst span { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid #3a2d23; border-radius: 4px; background: #1a1410; }
   .keyst i { font-style: normal; font-size: 16px; text-align: center; } .keyst em { font-style: normal; font-size: 12px; color: var(--dim); } .keyst b { font: 700 15px 'Pixelify Sans', monospace; color: var(--torch); }
@@ -520,6 +526,7 @@
     <div id="hud">
       <div class="hl">
         <button id="eqbtn" class="mb" type="button" aria-pressed="false" title="Inventário (I ou Tab)">Inventário<kbd>I</kbd></button>
+        <button id="talbtn" class="mb" type="button" title="Atributos e talentos (P)">Talentos<kbd>P</kbd></button>
         <div><button id="devbtn" class="mb" type="button" aria-pressed="false" title="Modo dev (')">Dev</button>
         <button id="mute" class="mb" type="button" title="Som (M)">🔊</button>
         <button id="restart" class="mb" type="button" title="Recomeçar">↺</button>
@@ -704,7 +711,7 @@
   <div class="controls"><button id="dyclose" type="button">Fechar</button></div>
 </dialog>
 <dialog id="talents" aria-labelledby="talt">
-  <h2 id="talt">Subiu de nível!</h2><p class="keys">Cada nível dá 5 pontos de atributo e 1 de talento. Investir num ramo abre as linhas de baixo (2 pontos no ramo por linha).</p>
+  <div class="shophead"><h2 id="talt">Talentos</h2><button type="button" style="margin-left: auto" onclick="this.closest('dialog').close()">Fechar <kbd>P</kbd></button></div><p class="keys">Cada nível dá 5 pontos de atributo e 1 de talento, para gastar quando quiser (aqui ou no inventário). Investir num ramo abre as linhas de baixo (2 pontos no ramo por linha).</p>
   <div id="attrs"></div>
   <div id="talopts" class="talopts"></div>
 </dialog>
@@ -2305,21 +2312,21 @@ function giveTo(i) {
 function gainXp(n, lv, by) { const tot = by ? Object.values(by).reduce((a, b) => a + b, 0) : 0; eachMember(() => { // by: dano por membro → cada um leva a sua fatia (quem não bateu, nada) · sem registro (dev): todos levam tudo
   const f = tot ? (by[S.name] || 0) / tot : 1; if (!f) return; // cada um escolhe o talento na sua vez. lv = nível do inimigo: a fatia de cada um cresce ou encolhe pela diferença pro nível dele (xpMult)
   S.lvl ||= 1; S.xp = (S.xp || 0) + (lv ? Math.max(1, Math.round(n * f * xpMult(lv - S.lvl))) : n);
-  while (S.xp >= XP_NEED(S.lvl)) { S.xp -= XP_NEED(S.lvl); S.lvl++; S.pick = (S.pick || 0) + 1; S.apts = (S.apts || 0) + 5; log(`${S.name || 'Ilda'}: nível ${S.lvl}! +1 ponto de talento e +5 de atributo.`, 'good'); }
+  while (S.xp >= XP_NEED(S.lvl)) { S.xp -= XP_NEED(S.lvl); S.lvl++; S.pick = (S.pick || 0) + 1; S.apts = (S.apts || 0) + 5; log(`${S.name || 'Ilda'}: nível ${S.lvl}! +1 ponto de talento e +5 de atributo (P ou inventário).`, 'good'); }
 }); }
-function openTalents() { // subiu de nível: gasta os pontos de atributo (S.apts) e de talento (S.pick) até zerar os dois
+function openTalents() { // P: atributos e árvore do membro ativo. Os pontos ganhos esperam aqui (ou no inventário): nada abre sozinho ao subir de nível
   const tree = TREES[heroCls()];
   if (S.pick > 0 && !tree.some(b => b.rows.some((row, r) => row.some(id => canTake(b, r, id))))) { S.pick = 0; log('Árvore completa: nada mais para aprender.'); }
-  if (!(S.pick > 0) && !(S.apts > 0)) { if (talEl.open) talEl.close(); return; }
   const pts = (n, w) => n > 0 ? `${n} ponto${n > 1 ? 's' : ''} de ${w}` : '';
-  $('talt').textContent = `${S.name || 'Ilda'} · ${[pts(S.apts, 'atributo'), pts(S.pick, 'talento')].filter(Boolean).join(' e ')}`;
-  $('attrs').innerHTML = S.apts > 0 ? ATTRS.map(([a, ab, nm, fx]) => `<div class="attr"><b>${ab}</b><span><strong>${nm} ${attr(a)}</strong><em>${fx}</em></span><button type="button" data-a="${a}" aria-label="+1 de ${nm}">+1</button></div>`).join('') : '';
-  $('talopts').innerHTML = !(S.pick > 0) ? '' : tree.map(b => { const n = branchPts(b);
+  $('talt').textContent = `${S.name || 'Ilda'} · ${[pts(S.apts, 'atributo'), pts(S.pick, 'talento')].filter(Boolean).join(' e ') || 'sem pontos para gastar'}`;
+  $('attrs').innerHTML = ATTRS.map(([a, ab, nm, fx]) => `<div class="attr"><b>${ab}</b><span><strong>${nm} ${attr(a)}</strong><em>${fx}</em></span><button type="button" data-a="${a}" aria-label="+1 de ${nm}"${S.apts > 0 ? '' : ' disabled'}>+1</button></div>`).join('');
+  $('talopts').innerHTML = tree.map(b => { const n = branchPts(b);
     return `<section class="tbr"><h3>${b.ic} ${b.name} <em>${n} pts</em></h3>${b.rows.map((row, r) => `<div class="trow">${row.map(id => { const t = TALENTS[id], k = tal(id), mx = talMax(id), lock = n < 2 * r;
-      return `<button type="button" class="talc tnode${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}"${canTake(b, r, id) ? '' : ' disabled'} title="${t.desc}"><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em><span>${t.desc}</span>${lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
+      return `<button type="button" class="talc tnode${t.act ? ' act' : ''}${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}"${S.pick > 0 && canTake(b, r, id) ? '' : ' disabled'} title="${t.desc}"><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em><span>${t.desc}</span>${lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
   if (!talEl.open) talEl.showModal();
 }
 function chooseTalent(id) {
+  if (!(S.pick > 0)) return;
   if (!TREES[heroCls()].some(b => b.rows.some((row, r) => row.includes(id) && canTake(b, r, id)))) return;
   (S.talents ??= {})[id] = tal(id) + 1; S.pick--;
   if (TALENTS[id].act) { S.skills ??= []; const f = [0, 1, 2, 3].find(j => !S.skills[j]); if (f != null) S.skills[f] = id; else S.skills.push(id); } // primeiro slot vazio
@@ -2339,9 +2346,8 @@ function openTalView() { // Detalhes da ficha: todos os números do membro ativo
 function addAttr(a) { // +1 num atributo: definitivo (desfazer só no respec do mercador)
   if (!(S.apts > 0) || !ATTRS.some(([k]) => k === a)) return;
   (S.attr ??= { ...CLASSES[heroCls()].attr })[a]++; S.apts--; if (a === 'vit') S.player.hp++;
-  recalc(); openTalents(); render();
+  recalc(); if (talEl.open) openTalents(); render(); // do inventário: só atualiza a ficha
 }
-talEl.addEventListener('cancel', ev => ev.preventDefault()); // tem que escolher
 clsEl.addEventListener('cancel', ev => ev.preventDefault());
 // ---- entre descidas: recordes, herança, diário (fica salvo mesmo recomeçando) ----
 const PAGES = [
@@ -3184,7 +3190,7 @@ const respecCost = lv => 20 * lv;
 function respec(i) { // mercador: zera os atributos do membro i para os da classe e devolve todos os pontos; o que ele não aguenta mais volta para a mochila
   const m = mem(i), lv = m.lvl || 1, c = respecCost(lv); if (lv < 2 || S.gold < c) return;
   S.gold -= c; asMember(i, () => { S.attr = { ...CLASSES[heroCls()].attr }; S.apts = 5 * (lv - 1); recalc(); }); fitGear(); sfx('coin');
-  log(`${m.name} redistribui os atributos: ${5 * (lv - 1)} pontos para gastar${i === S.cur ? '' : ' (abre quando ele for o ativo: clique nele na lista do inventário)'}.`, 'good'); renderShop(); render();
+  log(`${m.name} redistribui os atributos: ${5 * (lv - 1)} pontos para gastar (P ou inventário).`, 'good'); renderShop(); render();
 }
 function sellItem(i, b) { // vende da mochila do membro i (arrastar para a loja ou o botão Vender do item)
   const g = sellPrice(b); asMember(i, () => removeFromBag(b)); S.gold += g; sfx('coin');
@@ -3265,6 +3271,7 @@ function render() {
   sheet.hidden = !panel; sheet.dataset.mode = panel || ''; // --hudh: ResizeObserver no #hud (ler offsetHeight aqui forçava layout no meio do render) // inventário não cobre a barra (arrastar item para os atalhos)
   $('ptitle').textContent = panel === 'inv' ? 'Inventário' : panel === 'shop' ? 'Mochilas da equipe' : 'Saque';
   $('eqbtn').setAttribute('aria-pressed', panel === 'inv');
+  { const n = (S.pick || 0) + (S.apts || 0); if (n) $('talbtn').dataset.pts = n; else delete $('talbtn').dataset.pts; }
   const low = !S.over && p.hp <= p.max * 0.3; viewEl.classList.toggle('low', low); $('hpbar').classList.toggle('low', low); // shot = o que atira agora (sem munição: sem pontinhos)
   const fire = new Map(), rw = rangedW()?.[0]; // alcance da arma à distância: círculo em volta, sem atravessar parede
   if (rw && !S.over) for (let y = p.y - rw.range; y <= p.y + rw.range; y++) for (let x = p.x - rw.range; x <= p.x + rw.range; x++) {
@@ -3390,7 +3397,6 @@ function render() {
     el.title = t ? '' : `Habilidade ${i + 1}: vazio. Talentos ativos entram aqui.`; } // talento: a dica flutuante mostra
   HERO.name = `${S.name || 'Ilda'}, ${clsName(heroCls(), S.g)}`;
   if (!S.cls && S.turn === 0 && S.depth === 1 && !S.over && !clsEl.open) openClasses();
-  else if ((S.pick > 0 || S.apts > 0) && !S.over && !talEl.open && !clsEl.open) openTalents();
   else if ((S.dueQ?.length || S.askQ) && !S.combat && !S.over && !busy && !talEl.open && !clsEl.open && !dealEl.open && !shopEl.open && !mercEl.open && !altEl.open) openDeal(); // acerto ao chegar no andar · pedido de aumento fora de combate
   $('depth').textContent = `Nível ${S.depth}${S.daily ? ' · do dia' : ''}${S.event ? ` · ${EVENTS[S.event][1]}` : ''}`; $('depth').title = S.event ? EVENTS[S.event][0] : '';
   $('turn').textContent = S.combat ? (busy ? `Combate · turno ${S.turn} · vez dos inimigos` : `Combate · turno ${S.turn} · ${S.name} · ${S.mv ?? 0} passos · ${S.atkN ?? 0} ataque${S.guard ? ' · defendendo' : ''}`) : 'Explorando';
@@ -3433,7 +3439,7 @@ function render() {
   if (!panel) return; // ficha fechada: mochila, boneco e chão só são montados quando aparecem (openPanel chama render)
   // ficha enxuta: o que decide a luta (atributos, dano, defesa, vida); o resto (esquiva, crítico, visão, talentos...) fica em Detalhes
   $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><p class="lvl">Nível ${S.lvl || 1}${S.apts > 0 ? ` · <b>${S.apts} pts</b>` : ''}</p>
-    <div class="chips">${ATTRS.map(([a, ab, nm, fx]) => `<span title="${nm}: ${fx}">${nm} <b>${attr(a)}</b></span>`).join('')}</div>
+    <div class="chips">${ATTRS.map(([a, ab, nm, fx]) => `<span title="${nm}: ${fx}">${nm} <b>${attr(a)}${S.apts > 0 ? `<button type="button" class="aplus" data-a="${a}" aria-label="+1 de ${nm}">+</button>` : ''}</b></span>`).join('')}</div>${S.pick > 0 ? `<button type="button" class="talmore" data-opental="1">${S.pick} ponto${S.pick > 1 ? 's' : ''} de talento · P</button>` : ''}
     <div class="keyst">${[mpow() && weapon()?.bolt ? ['✨', 'Magia', `+${mpow()}`] : ['⚔', 'Dano', `${a}–${b}`], ['🛡', 'Defesa', defense()], ['❤', 'Vida', p.max]]
       .map(([ic, k, v]) => `<span><i aria-hidden="true">${ic}</i><em>${k}</em><b>${v}</b></span>`).join('')}</div>
     <button type="button" class="talmore" id="talmore">Detalhes</button><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div></div>`;
@@ -3540,7 +3546,7 @@ function handOver(from, b, to) { // passa um item de uma mochila para outra (lug
   asMember(from, () => S.bag.push(b)); say(`Não cabe na mochila de ${mem(to).name}.`); render();
 }
 const mateAt = over => { const t = over?.closest('[data-mbag]'); return t ? +t.dataset.mbag : null; };
-$('hero').addEventListener('click', ev => { if (ev.target.closest('#talmore')) openTalView(); });
+$('hero').addEventListener('click', ev => { if (ev.target.closest('#talmore')) openTalView(); const a = ev.target.closest('[data-a]'); if (a) addAttr(a.dataset.a); if (ev.target.closest('[data-opental]')) openTalents(); });
 $('respec').addEventListener('click', ev => { const b = ev.target.closest('[data-respec]'); if (b && !b.disabled) respec(+b.dataset.respec); });
 $('buy').addEventListener('pointerdown', ev => { // arrastar da loja para uma mochila: compra ao soltar
   const el = ev.target.closest('[data-buy]'); if (!el || el.disabled || ev.button !== 0 || S.over) return;
@@ -3934,6 +3940,7 @@ $('catalog').addEventListener('click', ev => {
   render();
 });
 $('eqbtn').addEventListener('click', () => openPanel('inv'));
+$('talbtn').addEventListener('click', () => openTalents());
 $('pclose').addEventListener('click', () => { panel = null; render(); });
 $('zin').addEventListener('click', () => zoom(-1));
 $('zout').addEventListener('click', () => zoom(1));
@@ -3942,6 +3949,7 @@ const KEYS = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrow
 addEventListener('keydown', ev => {
   const k = ev.key.toLowerCase(), m = KEYS[k];
   if (auto) { auto = null; if (k === 'x') return; } // qualquer tecla interrompe o andar sozinho
+  if (talEl.open) { if (k === 'p') talEl.close(); return; } // P de novo (ou Esc) fecha
   if ($('talview').open) return; // lista de talentos aberta: Esc fecha sozinho (modal), o resto não mexe no jogo
   if ($('sellq').open) { if (k === 'enter' || k === ' ') { ev.preventDefault(); $('sellyes').click(); } return; } // Esc fecha sozinho (modal)
   if ($('pass').open) { if (k === ' ' || k === 'enter') { ev.preventDefault(); $('pass').close(); act(0, 0); } return; } // Espaço de novo = Sim · Esc fecha sozinho
@@ -3965,6 +3973,7 @@ addEventListener('keydown', ev => {
   else if (k === 'h') armGive();
   else if (k === 'q') quaff();
   else if (k === 'i' || k === 'tab') { ev.preventDefault(); openPanel('inv'); } // Tab também abre (e não pula o foco)
+  else if (k === 'p') openTalents();
   else if (k === 'l') toggleLight();
   else if (k === 'm') toggleMute();
   else if (k === 'x') startAuto('explore');
