@@ -3433,7 +3433,7 @@ function render() {
   // ficha enxuta: o que decide a luta (atributos, dano, defesa, vida); o resto (esquiva, crítico, visão, talentos...) fica em Detalhes
   $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><p class="lvl">Nível ${S.lvl || 1}${S.apts > 0 ? ` · <b>${S.apts} pts</b>` : ''}</p>
     <div class="chips">${ATTRS.map(([a, ab, nm, fx]) => `<span title="${nm}: ${fx}">${nm} <b>${attr(a)}</b></span>`).join('')}</div>
-    <div class="keyst">${[mpow() && weapon()?.bolt ? ['✨', 'Magia', `+${mpow()}`] : ['⚔', 'Dano', `${a}–${b}`], ['🛡', 'Defesa', defense()], ['❤', 'Vida', `${hp}/${p.max}`]]
+    <div class="keyst">${[mpow() && weapon()?.bolt ? ['✨', 'Magia', `+${mpow()}`] : ['⚔', 'Dano', `${a}–${b}`], ['🛡', 'Defesa', defense()], ['❤', 'Vida', p.max]]
       .map(([ic, k, v]) => `<span><i aria-hidden="true">${ic}</i><em>${k}</em><b>${v}</b></span>`).join('')}</div>
     <button type="button" class="talmore" id="talmore">Detalhes</button><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div></div>`;
   $('doll').classList.toggle('hk', S.pack === 'travel');
