@@ -571,6 +571,24 @@
         <button id="god" type="button" aria-pressed="false">Invencível</button>
         <button id="rich" type="button">+100 de ouro</button>
       </div>
+      <h4>Equipe</h4>
+      <div class="controls">
+        <button id="dheal" type="button">Curar todos (HP, veneno, recargas)</button>
+        <button id="dapts" type="button">+5 pontos de atributo</button>
+        <button id="dmerc" type="button">Mercenário ao lado</button>
+      </div>
+      <h4>Mapa</h4>
+      <div class="controls">
+        <button id="dshop" type="button">Mercador ao lado</button>
+        <button id="dstairs" type="button">Ir para a escada</button>
+        <button id="dkill" type="button">Matar todos os inimigos</button>
+      </div>
+      <h4>Criar inimigo ao lado</h4>
+      <div class="controls">
+        <select id="dfoe" aria-label="Tipo de inimigo"></select>
+        <label><input id="delite" type="checkbox"> elite</label>
+        <button id="dspawn" type="button">Criar</button>
+      </div>
       <h4>Dar item</h4>
       <div class="controls">
         <input id="catq" type="search" placeholder="Buscar item pelo nome" aria-label="Buscar item">
@@ -3853,6 +3871,22 @@ $('down').addEventListener('click', () => { revive(); S.depth++; newLevel(); });
 $('lvlup').addEventListener('click', () => { S.lvl ||= 1; gainXp(XP_NEED(S.lvl) - (S.xp || 0)); render(); }); // dev: xp que falta para o próximo nível
 $('god').addEventListener('click', () => { S.god = !S.god; render(); });
 $('rich').addEventListener('click', () => { S.gold += 100; render(); });
+// dev: atalhos de teste. window.dev expõe o estado para automação (console, Playwright): dev.S, dev.render()
+window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), ITEMS, TYPES, CLASSES };
+const devNext = () => { const k = key(S.player.x, S.player.y); return [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(d => k + d).find(q => !blocked(q % W, Math.floor(q / W))); }; // quadrado livre colado em você
+$('dheal').addEventListener('click', () => { eachMember(() => { recalc(); S.player.hp = S.player.max; S.poisonT = 0; S.burnT = 0; S.cd = {}; }); log('Dev: equipe curada, recargas zeradas.'); render(); });
+$('dapts').addEventListener('click', () => { S.apts = (S.apts || 0) + 5; render(); });
+$('dmerc').addEventListener('click', () => { const k = devNext(); if (k == null) return log('Dev: sem espaço em volta.');
+  S.merc = makeMerc(S.depth, at(k), key(S.player.x, S.player.y)); log(`Dev: ${S.merc.name} (${clsName(S.merc.cls, S.merc.g)}, nível ${S.merc.lvl}) ao lado. Clique nele para conversar.`); render(); });
+$('dshop').addEventListener('click', () => { // gera mapas do mesmo nível (a partir do 2) até vir um mercador, e o traz para o seu lado
+  revive(); if (S.depth < 2) S.depth = 2; for (let i = 0; i < 40 && !S.merchant; i++) newLevel();
+  const k = S.merchant && devNext(); if (k == null) return log('Dev: não achei mercador.'); Object.assign(S.merchant, at(k)); log(`Dev: ${S.merchant.smith ? 'ferreiro' : 'mascate'} ao lado.`); render(); });
+$('dstairs').addEventListener('click', () => { S.player.x = S.stairs % W; S.player.y = Math.floor(S.stairs / W); enterTile(); render(); });
+$('dkill').addEventListener('click', () => { [...S.enemies].forEach(kill); render(); });
+$('dfoe').innerHTML = Object.entries(TYPES).map(([t, T]) => `<option value="${t}">${T.name}${T.boss ? ' (chefe)' : ''}</option>`).join('');
+$('dspawn').addEventListener('click', () => { const t = $('dfoe').value, k = devNext(); if (k == null) return log('Dev: sem espaço em volta.');
+  const el = $('delite').checked, hp = Math.round(TYPES[t].hp * (1 + 0.15 * (S.depth - 1)) * (el ? 2 : 1));
+  S.enemies.push({ t, hp, max: hp, ...at(k), dir: faceTo(at(k), S.player), alert: true, lost: 0, ...(el ? { elite: pick(ELITE_NAMES) } : {}) }); log(`Dev: ${TYPES[t].name} criado ao lado.`); render(); });
 // dar qualquer item: tosco só em arma/escudo/armadura, raro e muito raro em joia e equipamento; poção e bolsa não têm qualidade
 const devItem = id => { const q = $('giveq').value, base = ITEMS[id];
   return make(id, base.dur ? q : isJewel(base) && q !== 'crude' ? q : 'normal'); };
