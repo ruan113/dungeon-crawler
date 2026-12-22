@@ -168,6 +168,9 @@
   .sl.skill b { font-size: 16px; right: 50%; bottom: 50%; translate: 50% 50%; color: #fff; }
   #xpbar { width: 100%; max-width: 420px; height: 4px; margin-top: -3px; background: #0b0806; border-radius: 2px; overflow: hidden; }
   #xpbar i { display: block; height: 100%; background: linear-gradient(90deg, #b8860b, #ffd54f); transition: width .3s; }
+  #attrs { display: grid; gap: 6px; margin-top: 12px; } #attrs:empty { display: none; }
+  .attr { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px; background: #1a1410; }
+  .attr > b { font: 600 16px 'Pixelify Sans', monospace; color: var(--torch); text-align: center; } .attr span { display: grid; } .attr em { font-size: 12px; color: var(--dim); font-style: normal; }
   .talopts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
   .talc { position: relative; display: grid; gap: 6px; align-content: start; justify-items: center; text-align: center; padding: 14px 10px; min-height: 180px;
           background: radial-gradient(circle at 50% 20%, #3a2c1e, #15100c); border: 2px solid #7a5a2a; border-radius: 8px; color: var(--ink); font-size: 13px; line-height: 1.4; }
@@ -604,6 +607,7 @@
       <li>Cada um da equipe vê em círculo em volta de si, até onde a luz alcança, sem atravessar paredes. A setinha laranja mostra para onde cada um olha (é a direção das habilidades).</li>
       <li>Olhar em volta não gasta turno: clique direito no mapa (a Ilda vira para aquele lado), Ctrl + seta ou esbarrar numa parede.</li>
       <li>Inimigos também têm cone de visão (6 quadrados) e patrulham até te ver. A setinha branca mostra para onde olham. <strong style="color:#ff4a2e">!</strong> vermelho = te viu e vai atrás. Quem te vê às vezes grita alguma coisa num balão. Sem marca = não te viu: o ataque é crítico garantido.</li>
+      <li>Atributos: cada membro tem Força, Agilidade, Vitalidade e Intelecto. Cada nível dá 5 pontos para distribuir (e 1 de talento). FOR: +1 de dano corpo a corpo a cada 5; malha pede FOR 15, placas 25, espada longa 12, besta e escudo de ferro 15, espadão 20 (sem força, não equipa). AGI: +1% de esquiva e de crítico a cada 2, +1 de dano à distância a cada 5. VIT: +1 de HP máximo. INT: +1 de dano nas magias a cada 5. Os bônus contam a partir do que a classe já traz. Peso: malha completa tira 1 passo em combate, placas completas tiram 2.</li>
       <li>Defesa corta uma parte do golpe, nunca ele todo: DEF 5 tira um terço, DEF 10 a metade, DEF 20 dois terços. Os inimigos batem +1 a cada andar que você desce. Armaduras em 4 materiais. Pano: DEF mínima, silencioso, +2% de esquiva e +1 de dano nas magias por peça (só serve a quem lança magia). Couro: DEF baixa, gasta rápido, silencioso. Malha: DEF média, barulho médio (coifa, calça e botas 1, cota 2). Placas: DEF alta, dura mais, muito barulho (elmo, grevas e botas 2, couraça 3). Escudo de ferro faz 1. A onda laranja ao redor da Ilda mostra até onde o som vai. Inimigo que ouve vira para o som (<strong style="color:#ffd54f">?</strong> amarelo) e pode te ver.</li>
       <li>Estilo da arma: adaga, arco e besta são furtivas: o ataque surpresa com elas causa ×4 (adaga) ou ×3 (arco e besta), em vez de ×2. Com roupa silenciosa (barulho 0), o multiplicador furtivo ganha +1: adaga ×5. Espadas e espadão batem o dano normal: sem bônus de estilo.</li>
       <li>Depois, cada inimigo responde: ataca se estiver colado em você, senão anda na sua direção (em combate, rato e goblin até 4 quadrados, orc e esqueleto guerreiro 3, arqueiros e xamã 2, esqueleto blindado 1; lodo, ogro e mímico só nos turnos pares) e, se colar, já ataca.</li>
@@ -670,7 +674,8 @@
   <div class="controls"><button id="dyclose" type="button">Fechar</button></div>
 </dialog>
 <dialog id="talents" aria-labelledby="talt">
-  <h2 id="talt">Subiu de nível!</h2><p class="keys">Cada nível dá 1 ponto. Investir num ramo abre as linhas de baixo (2 pontos no ramo por linha).</p>
+  <h2 id="talt">Subiu de nível!</h2><p class="keys">Cada nível dá 5 pontos de atributo e 1 de talento. Investir num ramo abre as linhas de baixo (2 pontos no ramo por linha).</p>
+  <div id="attrs"></div>
   <div id="talopts" class="talopts"></div>
 </dialog>
 <dialog id="shop" aria-labelledby="shopt">
@@ -897,10 +902,10 @@ const ITEMS = {
   bigpot:  { name: 'Poção grande', kind: 'bigpot', sz: [1, 2], heal: 100, price: 35, min: 7, tint: { r: '#8e24aa' } },
   dagger:  { name: 'Adaga', kind: 'dagger', sz: [1, 2], dodge: 5, parry: 5, slot: 'main', style: 'stealth', sneak: 4, atk: [1, 4], crit: 10, dur: 30, price: 8 },
   sword:   { name: 'Espada curta', kind: 'sword', sz: [1, 3], parry: 8, slot: 'main', atk: [2, 5], dur: 40, price: 20 },
-  longsw:  { name: 'Espada longa', kind: 'sword', sz: [1, 3], parry: 12, slot: 'main', atk: [3, 7], crit: 5, dur: 50, price: 45, min: 3, tint: { w: '#e8f4ff', L: '#e53935' } },
-  great:   { name: 'Espadão', kind: 'great', sz: [2, 4], parry: 15, slot: 'main', two: true, atk: [4, 9], dur: 55, price: 50, min: 3 },
+  longsw:  { name: 'Espada longa', kind: 'sword', str: 12, sz: [1, 3], parry: 12, slot: 'main', atk: [3, 7], crit: 5, dur: 50, price: 45, min: 3, tint: { w: '#e8f4ff', L: '#e53935' } },
+  great:   { name: 'Espadão', kind: 'great', str: 20, sz: [2, 4], parry: 15, slot: 'main', two: true, atk: [4, 9], dur: 55, price: 50, min: 3 },
   bow:     { name: 'Arco curto', kind: 'bow', sz: [2, 3], slot: 'main', style: 'stealth', sneak: 3, two: true, atk: [2, 4], range: 4, crit: 5, dur: 35, price: 30 },
-  xbow:    { name: 'Besta', kind: 'bow', sz: [2, 3], slot: 'main', style: 'stealth', sneak: 3, two: true, atk: [3, 6], range: 6, crit: 5, dur: 45, price: 60, min: 3, tint: { b: '#5d4037', l: '#cfd8dc' } },
+  xbow:    { name: 'Besta', kind: 'bow', str: 15, sz: [2, 3], slot: 'main', style: 'stealth', sneak: 3, two: true, atk: [3, 6], range: 6, crit: 5, dur: 45, price: 60, min: 3, tint: { b: '#5d4037', l: '#cfd8dc' } },
   // varinha: arma de uma mão da maga. bolt = raio que atira em linha (sem munição, ignora armadura) · mpow = + dano das magias
   wand:    { name: 'Varinha de freixo', kind: 'wand', sz: [1, 2], slot: 'main', atk: [1, 2], bolt: [1, 3], range: 3, mpow: 1, dur: 120, price: 20, tint: { w: '#a1887f' } },
   bwand:   { name: 'Varinha de osso', kind: 'wand', sz: [1, 2], slot: 'main', atk: [1, 2], bolt: [2, 4], range: 4, mpow: 2, dur: 150, price: 50, min: 3, tint: { n: '#e8e2d0', u: '#e53935', k: '#ffcdd2', w: '#e8e2d0' } },
@@ -908,7 +913,7 @@ const ITEMS = {
   grim:    { name: 'Grimório do aprendiz', kind: 'book', sz: [2, 2], slot: 'off', mpow: 1, dur: 180, price: 25, min: 2, tint: { m: '#7b2d26' } },
   grim2:   { name: 'Grimório das cinzas', kind: 'book', sz: [2, 2], slot: 'off', mpow: 2, cdr: 1, dur: 240, price: 65, min: 4, tint: { a: '#37474f', L: '#ff8a3d', k: '#ffcc80', m: '#37474f' } },
   buckler: { name: 'Broquel', kind: 'shield', sz: [2, 2], parry: 15, slot: 'off', def: 1, dur: 25, price: 15, tint: { m: '#a1887f' } },
-  shield:  { name: 'Escudo de ferro', kind: 'shield', sz: [2, 2], parry: 10, slot: 'off', def: 2, noise: 1, dur: 40, price: 35, min: 3, tint: { b: '#5f6a72' } },
+  shield:  { name: 'Escudo de ferro', kind: 'shield', str: 15, sz: [2, 2], parry: 10, slot: 'off', def: 2, noise: 1, dur: 40, price: 35, min: 3, tint: { b: '#5f6a72' } },
   // armaduras em 3 materiais: couro (fraca, silenciosa) · malha (média, algum barulho) · placas (forte, muito barulho)
   // pano: DEF baixa, silencioso, sem peso; ajuda quem lança magia (mpow) e quem esquiva
   chood:   { name: 'Capuz de pano', kind: 'helm', sz: [2, 2], slot: 'head', mat: 'pano', def: 1, dodge: 2, mpow: 1, dur: 20, price: 12, tint: { m: '#5c4a8a' } },
@@ -1138,7 +1143,7 @@ const COIN = sprite(['..yyyy..', '.yLLLLy.', 'yLtLLLLy', 'yLtLyLLy', 'yLLLyLLy',
 const USE_DESC = { farrows: 'flecha: o alvo atingido pega fogo (fogo no chão, 3 turnos)', parrows: 'flecha: o alvo atingido fica envenenado (2 por turno, 3 turnos)', bomb: 'arremessa (clique duplo): explode em volta do ponto (raio 1,5), dano 4–7 em todos, colegas também; muito barulho', smokeb: 'arremessa: quem estiver a até 4 do impacto perde você de vista',
   firepot: 'arremessa: fogo em volta do ponto (raio 1,5) por 4 turnos, 2 de dano por turno em quem estiver nele', 'Pergaminho de mapa': 'ler: revela o mapa do nível', 'Pergaminho de retorno': 'ler: leva você direto para a escada',
   'Pergaminho de raio': 'ler (mira até 4): raio arcano 3–6 num alvo, ignora armadura', 'Pergaminho de gelo': 'ler (mira até 4): 2–4 de dano e congela o alvo por 2 turnos', 'Pergaminho de fogo': 'ler (mira até 4): bola de fogo, raio 2, 3–5 em todos ali (aliados também)' };
-const desc = it => [it.broken && 'QUEBRADO: sem efeito até um ferreiro consertar', it.mat && `${it.mat}`, it.atk && `dano ${it.atk[0]}–${it.atk[1]}`, it.bolt && `raio mágico ${it.bolt[0]}–${it.bolt[1]} (pelo Atacar, sem munição, ignora armadura)`, it.mpow && `+${it.mpow} de dano nas magias`, it.cdr && `magias recarregam ${it.cdr} turno mais rápido`, it.two && 'duas mãos', it.range && `alcance ${it.range}`, it.stack && !it.atk && 'munição de arco e besta', it.stack && it.atk && 'arremessa com Shift (Arremesso)',
+const desc = it => [it.broken && 'QUEBRADO: sem efeito até um ferreiro consertar', it.mat && `${it.mat}`, needStr(it) && `pede FOR ${needStr(it)}`, it.atk && `dano ${it.atk[0]}–${it.atk[1]}`, it.bolt && `raio mágico ${it.bolt[0]}–${it.bolt[1]} (pelo Atacar, sem munição, ignora armadura)`, it.mpow && `+${it.mpow} de dano nas magias`, it.cdr && `magias recarregam ${it.cdr} turno mais rápido`, it.two && 'duas mãos', it.range && `alcance ${it.range}`, it.stack && !it.atk && 'munição de arco e besta', it.stack && it.atk && 'arremessa com Shift (Arremesso)',
                     it.def && `DEF +${it.def}`, it.atkb && `ATQ +${it.atkb}`, it.hp && `HP máx +${it.hp}`,
                     it.sight && `visão +${it.sight}`, it.crit && `crítico +${it.crit}%`, it.grid && `mochila ${it.grid.join('×')}`, it.heal && `cura ${it.heal}% da vida`, it.light && `luz: enxerga ${it.light} quadrados`, it.hook && 'cabe no gancho da Mochila de viagem', it.refill && `reabastece lanterna/lampião (+${it.refill} turnos)`, (it.ammo ? USE_DESC[it.ammo === 'fire' ? 'farrows' : 'parrows'] : USE_DESC[it.kind === 'bomb' && it.tint ? 'smokeb' : it.kind]) || (it.kind === 'scroll' && USE_DESC[it.name]),
                     it.sneak && `furtiva: ataque surpresa ×${it.sneak}`, it.dodge && `esquiva ${it.dodge > 0 ? '+' : ''}${it.dodge}%`, it.parry && `aparar +${it.parry}%`, it.venom && `${it.venom}% de envenenar no golpe`, it.leech && `cura ${it.leech} HP por golpe`, it.cold && 'luz fria: não denuncia você aos inimigos', it.save && 'salva da morte 1 vez e quebra',
@@ -1242,11 +1247,11 @@ const TALENTS = {
 };
 // classes: escolhidas no começo da partida. hp = vida base · kit = equipamento inicial · bag = mochila · talents = talentos de saída
 const CLASSES = {
-  vigia:   { name: 'Guerreiro', ic: '🏮', hp: 20, dodge: 8, mv: 4, desc: 'Linha de frente. Espada curta, tocha, 3 facas. Talentos de guerra: Investida e Golpe giratório.',
+  vigia:   { name: 'Guerreiro', ic: '🏮', hp: 20, dodge: 8, mv: 4, attr: { for: 8, agi: 4, vit: 6, int: 2 }, desc: 'Linha de frente. Espada curta, tocha, 3 facas. Talentos de guerra: Investida e Golpe giratório.',
              kit: () => ({ main: make('sword'), off: make('torch') }), bag: () => [make('potion'), { ...make('knives'), n: 3 }, make('torch')] },
-  ladina:  { name: 'Ladino', ic: '🗡', hp: 16, dodge: 15, mv: 4, desc: 'Furtivo. Adaga, gibão de couro, 5 facas e uma tocha. Já começa com Lâmina na sombra. A adaga envenena (efeito da arma). Leva uma bomba de fumaça: arraste para a barra (1–4) para arremessar. Talento de classe: Corte profundo (faz sangrar).',
+  ladina:  { name: 'Ladino', ic: '🗡', hp: 16, dodge: 15, mv: 4, attr: { for: 4, agi: 8, vit: 5, int: 3 }, desc: 'Furtivo. Adaga, gibão de couro, 5 facas e uma tocha. Já começa com Lâmina na sombra. A adaga envenena (efeito da arma). Leva uma bomba de fumaça: arraste para a barra (1–4) para arremessar. Talento de classe: Corte profundo (faz sangrar).',
              kit: () => ({ main: { ...make('dagger'), ax: ['venom'] }, torso: make('vest'), off: make('torch') }), bag: () => [make('potion'), make('knives'), make('torch'), make('smokeb')], talents: { shadow: 1 } },
-  mistica: { name: 'Mago', ic: '✨', hp: 15, dodge: 10, mv: 4, desc: 'Magia. Pouca vida, varinha (raio sem munição), túnica de pano e tocha. Começa com Raio arcano (slot 1, ignora armadura). Grimório na outra mão aumenta as magias. Talentos: Bola de fogo (área: pega aliado também) e Lança de gelo.',
+  mistica: { name: 'Mago', ic: '✨', hp: 15, dodge: 10, mv: 4, attr: { for: 2, agi: 5, vit: 4, int: 9 }, desc: 'Magia. Pouca vida, varinha (raio sem munição), túnica de pano e tocha. Começa com Raio arcano (slot 1, ignora armadura). Grimório na outra mão aumenta as magias. Talentos: Bola de fogo (área: pega aliado também) e Lança de gelo.',
              kit: () => ({ main: make('wand'), torso: make('robe'), off: make('torch') }), bag: () => [make('potion'), make('potion'), make('torch')], talents: { bolt: 1 } },
 };
 const tal = id => S.talents?.[id] || 0;
@@ -1267,12 +1272,22 @@ const branchPts = b => b.rows.flat().reduce((n, id) => n + tal(id), 0);
 const skillFull = () => (S.skills || []).filter(id => id && TALENTS[id]).length >= 4; // barra 1–4 cheia de habilidades
 const canTake = (b, r, id) => branchPts(b) >= 2 * r && tal(id) < talMax(id) && !(TALENTS[id].act && skillFull());
 const heroCls = () => S.cls || 'vigia';
-const moveRange = () => CLASSES[heroCls()].mv || 4; // combate: passos por turno (máx. 4 por enquanto; nível/passiva pode subir)
+// atributos de cada membro: 5 pontos por nível, distribuídos pelo jogador. Os efeitos contam a partir do que a classe já traz (gain), então o começo não muda
+const ATTRS = [['for', 'FOR', 'Força', '+1 de dano corpo a corpo a cada 5 pontos. Malha (15), placas (25) e armas pesadas pedem força'],
+  ['agi', 'AGI', 'Agilidade', '+1% de esquiva e +1% de crítico a cada 2 pontos. +1 de dano à distância a cada 5'],
+  ['vit', 'VIT', 'Vitalidade', '+1 de HP máximo por ponto'], ['int', 'INT', 'Intelecto', '+1 de dano nas magias a cada 5 pontos']];
+const attr = a => S.attr?.[a] ?? CLASSES[heroCls()].attr[a];
+const gain = a => Math.max(0, attr(a) - CLASSES[heroCls()].attr[a]);
+const needStr = it => it.str ?? ({ malha: 15, placas: 25 })[it.mat] ?? 0; // força mínima para equipar: abaixo disso, não veste
+const strOk = it => attr('for') >= needStr(it);
+const armorLoad = () => Object.values(S.eq).reduce((s, o) => s + (o && ['malha', 'placas'].includes(ITEMS[o.id].mat) ? ITEMS[o.id].noise || 0 : 0), 0); // peso do metal vestido (o barulho das peças)
+const loadSteps = () => { const l = armorLoad(); return l >= 7 ? 2 : l >= 3 ? 1 : 0; }; // malha completa (5) −1 passo · placas completas (9) −2
+const moveRange = () => Math.max(1, (CLASSES[heroCls()].mv || 4) - loadSteps()); // combate: passos por turno, menos o peso da armadura
 const atkPerTurn = () => 1; // combate: ataques por turno · ponytail: fixo em 1, nível/passiva sobe quando existir
 const freshTurn = () => { S.mv = moveRange(); S.atkN = atkPerTurn(); }; // passos e ação (atacar ou defender) de volta
 const turnDone = () => !(S.mv > 0) && !(S.atkN > 0); // andou tudo e já atacou/defendeu: passa a vez sozinho
 // ---- equipe: 1 a 4. Quem age agora mora nos campos de S (o jogo todo lê S.player, S.eq...); os outros ficam guardados em S.party ----
-const MEMBER = ['hired', 'contract', 'name', 'g', 'player', 'eq', 'bag', 'pack', 'cls', 'talents', 'skills', 'cd', 'lvl', 'xp', 'pick', 'offer', 'webbed', 'dark', 'warn', 'quickN', 'venom', 'ammo', 'mv', 'done', 'atkN', 'guard', 'poisonT', 'burnT', 'dotBy', 'face'];
+const MEMBER = ['hired', 'contract', 'name', 'g', 'player', 'attr', 'apts', 'eq', 'bag', 'pack', 'cls', 'talents', 'skills', 'cd', 'lvl', 'xp', 'pick', 'offer', 'webbed', 'dark', 'warn', 'quickN', 'venom', 'ammo', 'mv', 'done', 'atkN', 'guard', 'poisonT', 'burnT', 'dotBy', 'face'];
 const NAMES = ['Ilda', 'Bento', 'Cora', 'Davi'];
 const TEAMS = () => Object.keys(CLASSES).map(id => ({ name: CLASSES[id].name, members: [id] })); // tela inicial: desce sozinho; o resto da equipe se contrata nas fogueiras
 const mem = i => i === S.cur ? S : S.party[i]; // membro i (o ativo é o próprio S)
@@ -1327,8 +1342,8 @@ const ARROWS = ['arrows', 'farrows', 'parrows'];
 const ranged = () => { const w = weapon(), find = id => S.bag.find(b => b.id === id), a = w?.range && (find(S.ammo) || ARROWS.map(find).find(Boolean)), k = find('knives'); // S.ammo: flecha escolhida no slot
   const far = o => ({ ...o, range: o.range + tal('eagle') });
   return w?.bolt ? [far(w), null] : a ? [far(w), a] : k ? [far(itemOf(k)), k] : null; }; // varinha: raio sem munição
-const playerAtk = () => (weapon()?.atk || [1, 1]).map(v => v + bonus('atkb')); // sem arma: soco de 1
-const mpow = () => bonus('mpow'); // varinha + grimório: dano extra nas magias
+const playerAtk = () => (weapon()?.atk || [1, 1]).map(v => v + bonus('atkb') + Math.floor(gain(weapon()?.range ? 'agi' : 'for') / 5)); // sem arma: soco de 1 · força no corpo a corpo, agilidade no arco
+const mpow = () => bonus('mpow') + Math.floor(gain('int') / 5); // varinha + grimório + pano + intelecto: dano extra nas magias
 const defense = () => bonus('def');
 const armorCut = raw => Math.max(1, Math.round(raw * 10 / (10 + defense()))); // defesa corta uma fração do golpe (DEF 10 = metade), nunca zera: DEF fixa subtraída deixava qualquer um intocável
 const lights = () => ['off', 'hook'].map(s => S.eq[s]).filter(o => o && ITEMS[o.id].light && o.fuel > 0);
@@ -1370,13 +1385,18 @@ function toggleLight() {
   S.dark = !S.dark; log(S.dark ? 'Você cobre a luz. No escuro, inimigos só te veem bem de perto.' : 'Você descobre a luz.'); render();
 }
 const CRIT_BASE = 5, CRIT_MULT = 2; // % de chance base e multiplicador do crítico
-const critChance = () => CRIT_BASE + bonus('crit');
+const critChance = () => CRIT_BASE + bonus('crit') + Math.floor(gain('agi') / 2);
 // esquiva: base da classe + itens (couro leve, metal pesa) · aparar: só com arma ou escudo que apare; só contra golpe corpo a corpo
-const dodgeChance = () => Math.max(0, Math.min(50, (CLASSES[heroCls()]?.dodge ?? 8) + bonus('dodge')));
+const dodgeChance = () => Math.max(0, Math.min(50, (CLASSES[heroCls()]?.dodge ?? 8) + bonus('dodge') + Math.floor(gain('agi') / 2)));
 const parryChance = () => ['main', 'off'].some(sl => S.eq[sl] && itemOf(S.eq[sl]).parry) ? Math.max(0, Math.min(40, bonus('parry'))) : 0;
 const noise = () => Math.max(0, bonus('noise')); // alcance do barulho ao andar: couro = 0, ferro faz barulho
 const gearFor = d => Object.keys(ITEMS).filter(k => (ITEMS[k].slot || ITEMS[k].grid) && !ITEMS[k].unique && (ITEMS[k].min || 1) <= d);
-function recalc() { const p = S.player; p.max = CLASSES[heroCls()].hp + bonus('hp'); p.hp = Math.min(p.hp, p.max); }
+function fitGear() { // tira de cada membro o que ele não tem força para vestir (save antigo, respec): volta para a mochila, ou o chão se não couber
+  eachMember(() => { for (const [sl, o] of Object.entries(S.eq)) if (o && !strOk(itemOf(o))) {
+    S.eq[sl] = null; const bag = addToBag(o); if (!bag) S.loot.push({ x: S.player.x, y: S.player.y, it: o });
+    log(`${S.name} não tem força para ${itemOf(o).name} (FOR ${needStr(itemOf(o))}): ${bag ? 'foi para a mochila' : 'ficou no chão'}.`, 'hit'); }
+    recalc(); }); }
+function recalc() { const p = S.player; p.max = CLASSES[heroCls()].hp + bonus('hp') + gain('vit'); p.hp = Math.min(p.hp, p.max); }
 
 function dbg(msg) { if (!S?.dev) return; const d = document.createElement('div'); d.textContent = `[${S.turn}] ${msg}`; const el = $('dbg'); el.append(d); while (el.children.length > 20) el.firstChild.remove(); } // modo dev: as 20 últimas ações no canto inferior direito
 function log(msg, cls = '') {
@@ -1415,7 +1435,7 @@ function addToBag(o) { // primeiro espaço livre, de pé ou deitado
 // item novo com o slot dele vago: equipa direto em vez de ir para a mochila (o que o jogador faria)
 function freeSlot(o) {
   const it = itemOf(o);
-  if (!it.slot) return null;
+  if (!it.slot || !strOk(it)) return null; // sem força: vai para a mochila
   if (it.slot === 'ring') return !S.eq.ring1 ? 'ring1' : !S.eq.ring2 ? 'ring2' : null;
   if (it.hook && S.pack === 'travel' && !S.eq.hook && (S.eq.off || weapon()?.two)) return 'hook'; // mão ocupada: lanterna vai pro gancho
   if (S.eq[it.slot] || (it.two && S.eq.off) || (it.slot === 'off' && weapon()?.two)) return null; // 2 mãos não tira escudo sozinha
@@ -2018,7 +2038,7 @@ function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: 
   const T = TYPES[e.t], surprise = !e.alert, crit = surprise || Math.random() * 100 < critChance();
   // ladino completo: arma furtiva + roupa silenciosa (barulho 0) = +1 no multiplicador
   const sneak = surprise && w?.sneak && w.sneak + (noise() ? 0 : 1), mult = Math.min(e.boss ? 2 : 99, (sneak || (crit ? CRIT_MULT : 1)) + (surprise ? tal('shadow') : 0)); // chefe: surpresa no máximo ×2
-  const dmg = Math.max(w ? 1 : 0, Math.round(rand(...(thrown ? w.atk.map(v => v + bonus('atkb')) : playerAtk())) * mult * boost) - (T.def || 0)); // armadura do inimigo · soco não passa da armadura
+  const dmg = Math.max(w ? 1 : 0, Math.round(rand(...(thrown ? w.atk.map(v => v + bonus('atkb') + Math.floor(gain('agi') / 5)) : playerAtk())) * mult * boost) - (T.def || 0)); // armadura do inimigo · soco não passa da armadura
   bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg);
   pop(e.x, e.y, crit ? `${dmg}!` : dmg, crit ? 'cr' : ''); stain(e.x, e.y, e.t); sfx(crit ? 'crit' : 'hit');
   hitFx(e, S.player, crit, thrown || w?.range ? 'pf' : w ? 'bd' : 'bl'); if (crit) hitstop(e.boss ? 3 : 2);
@@ -2247,13 +2267,16 @@ function giveTo(i) {
 function gainXp(n, lv, by) { const tot = by ? Object.values(by).reduce((a, b) => a + b, 0) : 0; eachMember(() => { // by: dano por membro → cada um leva a sua fatia (quem não bateu, nada) · sem registro (dev): todos levam tudo
   const f = tot ? (by[S.name] || 0) / tot : 1; if (!f) return; // cada um escolhe o talento na sua vez. lv = nível do inimigo: a fatia de cada um cresce ou encolhe pela diferença pro nível dele (xpMult)
   S.lvl ||= 1; S.xp = (S.xp || 0) + (lv ? Math.max(1, Math.round(n * f * xpMult(lv - S.lvl))) : n);
-  while (S.xp >= XP_NEED(S.lvl)) { S.xp -= XP_NEED(S.lvl); S.lvl++; S.pick = (S.pick || 0) + 1; log(`${S.name || 'Ilda'}: nível ${S.lvl}! +1 ponto de talento.`, 'good'); }
+  while (S.xp >= XP_NEED(S.lvl)) { S.xp -= XP_NEED(S.lvl); S.lvl++; S.pick = (S.pick || 0) + 1; S.apts = (S.apts || 0) + 5; log(`${S.name || 'Ilda'}: nível ${S.lvl}! +1 ponto de talento e +5 de atributo.`, 'good'); }
 }); }
-function openTalents() { // árvore da classe: gasta os pontos (S.pick) até zerar
+function openTalents() { // subiu de nível: gasta os pontos de atributo (S.apts) e de talento (S.pick) até zerar os dois
   const tree = TREES[heroCls()];
-  if (!tree.some(b => b.rows.some((row, r) => row.some(id => canTake(b, r, id))))) { S.pick = 0; log('Árvore completa: nada mais para aprender.'); return; }
-  $('talt').textContent = `${S.name || 'Ilda'} · ${S.pick} ponto${S.pick > 1 ? 's' : ''} de talento`;
-  $('talopts').innerHTML = tree.map(b => { const n = branchPts(b);
+  if (S.pick > 0 && !tree.some(b => b.rows.some((row, r) => row.some(id => canTake(b, r, id))))) { S.pick = 0; log('Árvore completa: nada mais para aprender.'); }
+  if (!(S.pick > 0) && !(S.apts > 0)) { if (talEl.open) talEl.close(); return; }
+  const pts = (n, w) => n > 0 ? `${n} ponto${n > 1 ? 's' : ''} de ${w}` : '';
+  $('talt').textContent = `${S.name || 'Ilda'} · ${[pts(S.apts, 'atributo'), pts(S.pick, 'talento')].filter(Boolean).join(' e ')}`;
+  $('attrs').innerHTML = S.apts > 0 ? ATTRS.map(([a, ab, nm, fx]) => `<div class="attr"><b>${ab}</b><span><strong>${nm} ${attr(a)}</strong><em>${fx}</em></span><button type="button" data-a="${a}" aria-label="+1 de ${nm}">+1</button></div>`).join('') : '';
+  $('talopts').innerHTML = !(S.pick > 0) ? '' : tree.map(b => { const n = branchPts(b);
     return `<section class="tbr"><h3>${b.ic} ${b.name} <em>${n} pts</em></h3>${b.rows.map((row, r) => `<div class="trow">${row.map(id => { const t = TALENTS[id], k = tal(id), mx = talMax(id), lock = n < 2 * r;
       return `<button type="button" class="talc tnode${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}"${canTake(b, r, id) ? '' : ' disabled'} title="${t.desc}"><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em><span>${t.desc}</span>${lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
   if (!talEl.open) talEl.showModal();
@@ -2264,7 +2287,12 @@ function chooseTalent(id) {
   if (TALENTS[id].act) { S.skills ??= []; const f = [0, 1, 2, 3].find(j => !S.skills[j]); if (f != null) S.skills[f] = id; else S.skills.push(id); } // primeiro slot vazio
   if (id === 'tough') S.player.hp += 4;
   recalc(); log(`Talento: ${TALENTS[id].name}${talMax(id) > 1 ? ` (${tal(id)}/${talMax(id)})` : ''}.`, 'good');
-  if (S.pick > 0) openTalents(); if (S.pick <= 0) talEl.close(); render();
+  openTalents(); render();
+}
+function addAttr(a) { // +1 num atributo: definitivo (desfazer só no respec do mercador)
+  if (!(S.apts > 0) || !ATTRS.some(([k]) => k === a)) return;
+  (S.attr ??= { ...CLASSES[heroCls()].attr })[a]++; S.apts--; if (a === 'vit') S.player.hp++;
+  recalc(); openTalents(); render();
 }
 talEl.addEventListener('cancel', ev => ev.preventDefault()); // tem que escolher
 clsEl.addEventListener('cancel', ev => ev.preventDefault());
@@ -2364,7 +2392,7 @@ $('clspick').addEventListener('click', ev => { const b = ev.target.closest('[dat
   f.g = b.dataset.g; drawPick(); });
 function newMember({ name, g, cls, face, x, y, dir = [0, 1], talents, skills, lvl = 1, eq, hired }) { // membro novo da equipe (início ou mercenário contratado)
   const c = CLASSES[cls]; talents ??= { ...(c.talents || {}) }; g ??= face?.g; if (face && g) face = { ...face, g };
-  return { hired, name, g, cls, face, bag: [], pack: null, player: { hp: c.hp, max: c.hp, x, y, dir: [...dir] }, talents, skills: skills ?? Object.keys(talents).filter(k => TALENTS[k].act), cd: {}, lvl, xp: 0, pick: 0, mv: c.mv,
+  return { hired, name, g, cls, face, bag: [], pack: null, player: { hp: c.hp, max: c.hp, x, y, dir: [...dir] }, talents, skills: skills ?? Object.keys(talents).filter(k => TALENTS[k].act), cd: {}, lvl, xp: 0, pick: 0, mv: c.mv, attr: { ...c.attr }, apts: 5 * (lvl - 1),
     eq: eq ?? { neck: null, head: null, main: null, torso: null, off: null, legs: null, ring1: null, feet: null, ring2: null, ...c.kit() } };
 }
 // ---- mercenário: conversa na fogueira, contrata com ouro ----
@@ -2418,6 +2446,7 @@ function startParty(names) { // names: recomeço com quem caiu (sem a tela de no
 }
 $('clsgo').addEventListener('click', () => startParty());
 $('clsopts').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) chooseTeam(+b.dataset.t); });
+$('attrs').addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b) addAttr(b.dataset.a); });
 $('talopts').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) chooseTalent(b.dataset.t); });
 let armed = null; // slot da habilidade armada: os quadrados dela acendem; confirma apertando de novo ou clicando na área, Esc cancela
 const knifeW = () => { const k = S.bag.find(b => b.id === 'knives'); return k && [{ ...itemOf(k), range: itemOf(k).range + tal('eagle') }, k]; }; // faca de arremesso: [arma, pilha]
@@ -2777,6 +2806,7 @@ const spend = () => S.over ? render() : tal('quick') && (S.quickN = (S.quickN ||
 function equip(b, target) {
   const it = itemOf(b);
   if (!it.slot) { log(`${it.name} não se equipa.`); return render(); }
+  if (!strOk(it)) { log(`${S.name} não tem força para ${it.name}: pede FOR ${needStr(it)}, tem ${attr('for')}.`, 'hit'); return render(); }
   const slot = target === 'hook' && it.hook && S.pack === 'travel' ? 'hook' : it.slot !== 'ring' ? it.slot
              : target === 'ring1' || target === 'ring2' ? target : !S.eq.ring1 ? 'ring1' : !S.eq.ring2 ? 'ring2' : 'ring1';
   if (target && target !== slot) { log(`${it.name} não vai em ${SLOT_NAMES[target]}.`, 'hit'); return render(); }
@@ -3305,7 +3335,7 @@ function render() {
     el.title = t ? '' : `Habilidade ${i + 1}: vazio. Talentos ativos entram aqui.`; } // talento: a dica flutuante mostra
   HERO.name = `${S.name || 'Ilda'}, ${clsName(heroCls(), S.g)}`;
   if (!S.cls && S.turn === 0 && S.depth === 1 && !S.over && !clsEl.open) openClasses();
-  else if (S.pick > 0 && !S.over && !talEl.open && !clsEl.open) openTalents();
+  else if ((S.pick > 0 || S.apts > 0) && !S.over && !talEl.open && !clsEl.open) openTalents();
   else if ((S.dueQ?.length || S.askQ) && !S.combat && !S.over && !busy && !talEl.open && !clsEl.open && !dealEl.open && !shopEl.open && !mercEl.open && !altEl.open) openDeal(); // acerto ao chegar no andar · pedido de aumento fora de combate
   $('depth').textContent = `Nível ${S.depth}${S.daily ? ' · do dia' : ''}${S.event ? ` · ${EVENTS[S.event][1]}` : ''}`; $('depth').title = S.event ? EVENTS[S.event][0] : '';
   $('turn').textContent = S.combat ? (busy ? `Combate · turno ${S.turn} · vez dos inimigos` : `Combate · turno ${S.turn} · ${S.name} · ${S.mv ?? 0} passos · ${S.atkN ?? 0} ataque${S.guard ? ' · defendendo' : ''}`) : 'Explorando';
@@ -3342,11 +3372,11 @@ function render() {
   }
 
   // atributos secundários: lista simples fora da ficha
-  $('stats').innerHTML = [['HP', `${hp}/${p.max}`], ['Ataque', `${a}–${b}`], ['Defesa', defense()], ['Chance de crítico', `${critChance()}%`], ['Esquiva', `${dodgeChance()}%`], ['Aparar', `${parryChance()}%`], ...(mpow() ? [['Poder mágico', `+${mpow()}`]] : []),
+  $('stats').innerHTML = [...ATTRS.map(([a, , nm]) => [nm, attr(a)]), ...(S.apts > 0 ? [['Pontos de atributo', S.apts]] : []), ...(loadSteps() ? [['Peso do metal', `−${loadSteps()} passo${loadSteps() > 1 ? 's' : ''} em combate`]] : []), ['HP', `${hp}/${p.max}`], ['Ataque', `${a}–${b}`], ['Defesa', defense()], ['Chance de crítico', `${critChance()}%`], ['Esquiva', `${dodgeChance()}%`], ['Aparar', `${parryChance()}%`], ...(mpow() ? [['Poder mágico', `+${mpow()}`]] : []),
     ['Dano crítico', `×${CRIT_MULT}`], ['Alcance', ranged()?.[0].range || 1], ['Visão', `${view} quadrados`], ['Barulho ao andar', noise() ? `${noise()} quadrados` : 'silencioso'], ['Ataque surpresa', `×${weapon()?.sneak ? weapon().sneak + (noise() ? 0 : 1) : CRIT_MULT}`], ['Ouro', S.gold]]
     .map(([k, v]) => `<li>${k}: <b>${v}</b></li>`).join('');
   if (!panel) return; // ficha fechada: mochila, boneco e chão só são montados quando aparecem (openPanel chama render)
-  $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><div class="chips"><span>HP <b>${hp}/${p.max}</b></span>
+  $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><div class="chips">${ATTRS.map(([a, ab, nm, fx]) => `<span title="${nm}: ${fx}">${ab} <b>${attr(a)}</b></span>`).join('')}<span>HP <b>${hp}/${p.max}</b></span>
     <span>Ataque <b>${a}–${b}</b></span><span>Defesa <b>${defense()}</b></span><span title="Esquiva: evita qualquer ataque">Esquiva <b>${dodgeChance()}%</b></span><span title="Aparar: evita golpe corpo a corpo (gasta a arma ou o escudo)">Aparar <b>${parryChance()}%</b></span><span>Crítico <b>${critChance()}%</b></span>${mpow() ? `<span title="Dano extra em todas as magias (varinha + grimório)">Poder mágico <b>+${mpow()}</b></span>` : ''}</div><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div>${Object.keys(S.talents || {}).length ? `<div class="tals">${Object.entries(S.talents).filter(([id]) => TALENTS[id]).map(([id, n]) => `<span data-tal="${id}" data-n="${n}" data-own="1">${TALENTS[id].ic} ${talName(id, S.g)}${n > 1 ? ` ×${n}` : ''}</span>`).join('')}</div>` : ''}</div>`;
   $('doll').classList.toggle('hk', S.pack === 'travel');
   $('doll').innerHTML = Object.entries(SLOT_NAMES).filter(([s]) => s !== 'hook' || S.pack === 'travel').map(([s, label]) => {
@@ -4025,7 +4055,7 @@ requestAnimationFrame(frame);
 
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => S);
-const start = d => { if (d?.v === 2 && d.grid?.length === W * H && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; S.corpses ??= []; S.party ??= [{}]; S.cur ??= 0; S.name ??= NAMES[0]; if (!META.best && d.meta) META = d.meta; render(); } else reset(); };
+const start = d => { if (d?.v === 2 && d.grid?.length === W * H && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; S.corpses ??= []; S.party ??= [{}]; S.cur ??= 0; S.name ??= NAMES[0]; if (!META.best && d.meta) META = d.meta; eachMember(() => { S.attr ??= { ...CLASSES[heroCls()].attr }; S.apts ??= 5 * ((S.lvl || 1) - 1); }); fitGear(); render(); } else reset(); };
 const SAVE_KEY = 'ilda-save'; // partida em andamento: grava ao sair/recarregar a página e a cada 5 s; morreu, apaga
 const saveRun = () => { try { if (!S || S.over) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} };
 addEventListener('pagehide', saveRun); setInterval(saveRun, 5000);
