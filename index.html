@@ -1557,7 +1557,8 @@ const defense = () => bonus('def');
 const armorCut = raw => Math.max(1, Math.round(raw * 10 / (10 + defense()))); // defesa corta uma fração do golpe (DEF 10 = metade), nunca zera: DEF fixa subtraída deixava qualquer um intocável
 const lights = () => ['off', 'hook'].map(s => S.eq[s]).filter(o => o && ITEMS[o.id].light && o.fuel > 0);
 const activeLight = () => S.dark ? null : lights().sort((a, b) => ITEMS[b.id].light - ITEMS[a.id].light)[0] || null;
-const sight = () => Math.max(1, (activeLight() ? ITEMS[activeLight().id].light : DARK_SIGHT) + bonus('sight') - (S.event === 'dark' ? 2 : 0) - (S.gasT > S.turn ? 2 : 0));
+const lightR = o => { const L = ITEMS[o.id].light; return o.fuel >= 10 ? L : DARK_SIGHT + (L - DARK_SIGHT) * o.fuel / 10; }; // nos últimos 10 turnos a chama míngua até quase o escuro; no 0 apaga de vez
+const sight = () => Math.max(1, (activeLight() ? lightR(activeLight()) : DARK_SIGHT) + bonus('sight') - (S.event === 'dark' ? 2 : 0) - (S.gasT > S.turn ? 2 : 0));
 const esight = () => (activeLight() && !ITEMS[activeLight().id].cold) || S.lit?.[key(S.player.x, S.player.y)] ? ESIGHT : ESIGHT_DARK; // luz te denuncia
 function computeLit() { // tochas de parede acesas iluminam em volta o mesmo que a tocha na mão, sem atravessar parede
   S.lit = Array(W * H).fill(0); S.litV = 4; // litV: save antigo guardou S.lit só com 0/1 (sem camadas): refaz
