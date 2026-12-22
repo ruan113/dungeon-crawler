@@ -333,6 +333,7 @@
   .sl.act:not(:disabled) { border-color: var(--torch); color: var(--torch); font-weight: 700; }
   /* vida baixa: vinheta vermelha por dentro do mapa (forte na borda, some no centro) e barra de vida piscando */
   #map { position: relative; }
+  #amb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; image-rendering: pixelated; }
   .view::after { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
                 background: radial-gradient(ellipse at center, transparent 50%, #e5333d26 72%, #e5333d99 100%); transition: opacity .4s; }
   #bossbar { position: absolute; top: 12px; left: 50%; translate: -50% 0; z-index: 6; width: min(420px, 50%); text-align: center; pointer-events: none; }
@@ -387,7 +388,7 @@
   .c.f { background: #0b0806; box-shadow: none; }
   /* tumba: pedra cinza, blocos regulares */
   /* parede com chão embaixo mostra a face (fileiras de blocos); o resto é o topo escuro do muro */
-  #map .c:not(.f) { background-image: var(--ov, none), var(--mvh, none), var(--ck, none), var(--gd, none), var(--st, none), var(--tx, none); background-size: 100% 100%; image-rendering: pixelated; } /* --tx = textura (tileCls); por cima: manchas, rachadura, destaques */
+  #map .c:not(.f) { background-image: var(--ov, none), var(--mvh, none), var(--ck, none), var(--gd, none), var(--st, none), var(--dc, none), var(--tx, none); background-size: 100% 100%; image-rendering: pixelated; } /* --tx = textura (tileCls); por cima: manchas, rachadura, destaques */
   #map.tomb .c { background-color: #3a3a41; }
   #map.tomb .c.w { background-color: #111114; }
   #map.tomb .c.f { background: #0b0806; box-shadow: none; }
@@ -1094,6 +1095,34 @@ const SARC = [sprite(['..........', '.mmmmmmmm.', '.mTTTTTTm.', '.mTttttTm.', '.
               sprite(['..........', '.mmmmmmmm.', '.mddddddm.', '.mddddddm.', '.mddddddm.', '.mddddddm.', '.mddddddm.', '.mddddddm.', '.mmmmmmmm.', '..........'])];
 const CAMPFIRE = sprite(['................', '........L.......', '.......LL.......', '...L...LoL..L...', '...LL.LooL.LL...', '....LLooYoLoL...', '....LoooYYooL...', '...LooYYYYYoL...', '...LoYYYYYYooL..', '...roYYYYYYoor..', '...rooYYYYoorr..', '.bnNrrooooorrNnb', '..bnNNrRRrNNnb..', '.hsSbnNaaNnbSsh.', 'hsSSsSaeeaSsSSsh', '.SSs.SSSSSS.sSS.'],
   { Y: '#fff3b0', L: '#ffcc33', o: '#ff8a3d', r: '#d8452a', R: '#8a2a1a', n: '#7a4a26', N: '#4a2c16', b: '#a8743e', s: '#6e665c', S: '#45403a', h: '#8e867a', e: '#ff6a2a', a: '#3a3430' }); // 16×16: chama em camadas, toras cruzadas, anel de pedras
+// ---- decoração de chão (só enfeite, por baixo de quem pisa): fogueira antiga apagada, cama improvisada, trilho (inteiro e quebrado) ----
+const flipT = rows => rows[0].split('').map((_, x) => rows.map(r => r[x]).join('')); // transpõe: trilho em pé
+const DECOR = (() => {
+  const railH = ['................', '................', '................', '................', '.nn..nn..nn..nn.', 'mmmmmmmmmmmmmmmm', '.nn..nn..nn..nn.', '.nn..nn..nn..nn.',
+                 '.nn..nn..nn..nn.', '.nn..nn..nn..nn.', 'mmmmmmmmmmmmmmmm', '.nn..nn..nn..nn.', '................', '................', '................', '................'];
+  const railHB = ['................', '................', '................', '................', '.nn......nn..nn.', 'mmmmmm......mmmm', '.nn......nn..nn.', '.nn...m..nn..nn.',
+                  '.nn....m.nn..nn.', '.nn......nn..nn.', 'mmmmmmmm..mmmmmm', '.nn......nn..nn.', '................', '......n.........', '.......n........', '................'];
+  const ash = ['................', '................', '................', '.....s.ss.s.....', '...ss..dd..ss...', '...s.dNddNd.s...', '..s.dddNNddd.s..', '..s.ddNddNdd.s..',
+               '..s.dddddddd.s..', '...s.dNdddd.s...', '...ss.dddd.ss...', '.....ss.s.s.....', '................', '................', '................', '................'];
+  const bed = ['................', '................', '....TTTTTT......', '...TTTTTTTT.....', '...rrrrrrrrr....', '...raaaaaaar....', '...raaaaaaar....', '...rrrrrrrrr....',
+               '...raaaaaaar....', '...raaaaaaar....', '...raaaaaaar....', '...rrrrrrrrr....', '....TTT.TT......', '.....T...T......', '................', '................'];
+  // esqueleto deitado, caveira sozinha e ossos soltos (3 jeitos)
+  const skel = ['................', '................', '..bbb...........', '.bkbkb..........', '.bbbbb.b........', '..b.b.bbbbbbbb..', '......b.b.b.b...', '.....bbbbbbbb...',
+                '......b.b.b.b...', '.....b......b.b.', '....b........b.b', '...b..........b.', '................', '................', '................', '................'];
+  const skull = ['................', '................', '................', '................', '................', '......bbbb......', '.....bbbbbb.....', '.....bkbbkb.....',
+                 '.....bbbbbb.....', '......bbbb......', '......b.b.......', '................', '................', '................', '................', '................'];
+  const bones = [['................', '................', '................', '...b........b...', '....bbbbbbbbb...', '...b........b...', '................', '................',
+                  '.........b......', '..........b.....', '...........b..b.', '............bb..', '................', '................', '................', '................'],
+                 ['................', '................', '................', '................', '......b.b.b.....', '.....bbbbbbbb...', '......b.b.b.....', '................',
+                  '................', '..b.............', '...b.......bb...', '....b......bb...', '.....b..........', '................', '................', '................'],
+                 ['................', '................', '................', '................', '................', '..b..b..........', '...bb...........', '...bb.....b..b..',
+                  '..b..b.....bbbb.', '...........b..b.', '................', '......bb........', '.....b..b.......', '................', '................', '................']];
+  const pal = { n: '#4a3220', m: '#7d8288', s: '#5e5850', d: '#1e1a17', N: '#3a2414', T: '#b59a62', r: '#5a2420', a: '#7a3a30', b: '#c9c2ae', k: '#14110f' };
+  const out = { railh: sprite(railH, pal), railv: sprite(flipT(railH), pal), railhb: sprite(railHB, pal), railvb: sprite(flipT(railHB), pal), ash: sprite(ash, pal), bed: sprite(bed, pal),
+    skel: sprite(skel, pal), skull: sprite(skull, pal), bones0: sprite(bones[0], pal), bones1: sprite(bones[1], pal), bones2: sprite(bones[2], pal) };
+  document.head.append(Object.assign(document.createElement('style'), { textContent: Object.entries(out).map(([n, u]) => `.dc-${n}{--dc:url(${u})}`).join('') }));
+  return out;
+})();
 // ---- texturas de chão e parede: 16×16 geradas uma vez, pixel a pixel, com variações para não repetir ----
 // cada célula conhecida ganha uma classe tx-* (tileCls) que só define --tx; manchas, mira e destaques ficam por cima (ver #map .c:not(.f))
 const TX = (() => {
@@ -1514,6 +1543,8 @@ function removeFromBag(b) { S.bag = S.bag.filter(o => o !== b); if (sel === b.ui
 
 // bloqueio (barril, fogueira, mercador) só onde não corta passagem: os lados abertos em volta têm de formar um trecho só no anel dos 8 vizinhos
 const RING = [-W - 1, -W, -W + 1, 1, W + 1, W, W - 1, -1];
+const impAt = k => S.terrain?.[k] === 'lava' || S.terrain?.[k] === 'deep'; // lava e água funda: não dá para pisar
+const propAt = k => S.props?.[k]; // objeto grande no chão (vagonete, tambor...): ocupa o quadrado
 const fireAt = k => S.camp === k || !!S.efires?.includes(k); // fogueira: a do acampamento seguro ou a de um acampamento inimigo
 const solidAt = k => (S.grid[k] && !S.doors?.[k] && S.secret?.k !== k) || S.barrels?.[k] || fireAt(k) || (S.merchant && key(S.merchant.x, S.merchant.y) === k);
 function cuts(k, solid = solidAt) {
@@ -1793,6 +1824,13 @@ function placeTerrain() {
   const spots = floor.filter(k => roomy(k) && !taken(k) && S.terrain[k] !== 'water').shuffled();
   for (const k of spots) { if (Object.keys(S.barrels).length >= (S.biome === 'tomb' ? rand(5, 8) : rand(3, 5))) break;
     if ([1, -1, W, -W].every(d => !S.barrels[k + d]) && !cuts(k)) S.barrels[k] = 1; }
+  // decoração: acampamento abandonado (fogueira apagada e 1–3 camas improvisadas em volta). Só enfeite: não bloqueia nada
+  S.decor = {}; const bare = k => !S.grid[k] && !S.doors[k] && !S.terrain[k] && !S.barrels[k] && !taken(k) && k !== S.stairs && !S.decor[k];
+  for (let i = BIOMES[S.biome].amb?.oldCamps ?? 1; i > 0; i--) { const c = spots.find(k => bare(k) && [1, -1, W, -W].every(d => bare(k + d)) && !S.decor[k]); if (c == null) break;
+    S.decor[c] = 'ash'; [W + 1, -W - 1, W - 1, -W + 1, 2, -2, 2 * W, -2 * W].filter(d => bare(c + d)).shuffled().slice(0, rand(1, 3)).forEach(d => S.decor[c + d] = 'bed'); }
+  // restos de quem não voltou: esqueleto deitado, caveira, ossos soltos (mais perto da parede)
+  floor.filter(k => bare(k) && [1, -1, W, -W].some(d => S.grid[k + d])).shuffled().slice(0, BIOMES[S.biome].amb?.bones ?? 4)
+    .forEach(k => S.decor[k] = wpick({ skel: 2, skull: 2, bones0: 2, bones1: 2, bones2: 2 }));
 }
 // masmorra do dia: mesma semente (data + nível) para todo mundo → mesmo mapa, mesmos inimigos no começo
 const strHash = str => [...str].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
@@ -1807,12 +1845,12 @@ function newLevel() {
 // o chefe do bioma guarda a escada no último nível do trecho. bosses: um por vez que o bioma aparece (cicla)
 const BIOMES = {
   // caverna: bichos e o povo goblin/orc que mora na rocha. Nada de morto-vivo
-  cave: { name: 'Caverna', min: 16, bosses: ['chief', 'mother'], intro: 'Rocha bruta de novo. Mais funda que a de cima.',
+  cave: { name: 'Caverna', min: 16, bosses: ['chief', 'mother'], intro: 'Rocha bruta de novo. Mais funda que a de cima.', amb: { mice: 6, bats: 1, drips: 14, shrooms: 10, oldCamps: 2, bones: 5 },
     foes: D => ['rat', ...(D <= 3 ? ['rat', 'rat'] : []), 'goblin', 'goblin', 'slime', ...(D > 1 ? ['orc', 'archer', 'shaman'] : []),
                 ...(D > 2 ? ['orc', 'archer'] : []), ...(D > 3 ? ['orc', 'ogre'] : []), ...(D > 10 ? ['ogre', 'orc', 'shaman'] : [])], // ogro: no máx. 2 de ~18 fichas
     camp: D => ['goblin', 'goblin', 'archer', 'orc', ...(D > 2 ? ['orc', 'shaman'] : []), ...(D > 5 ? ['ogre'] : [])] }, // acampamento: bando de goblins e orcs
   // tumba: os mortos de pé, a praga da cripta (ratos, lodo da umidade) e uns goblins saqueadores de túmulo
-  tomb: { name: 'Tumba', min: 6, bosses: ['guard'], intro: 'Lajes e paredes feitas à mão. Isto aqui é uma tumba.',
+  tomb: { name: 'Tumba', min: 6, bosses: ['guard'], intro: 'Lajes e paredes feitas à mão. Isto aqui é uma tumba.', amb: { mice: 3, drips: 6, fog: .1, oldCamps: 1, bones: 14 },
     foes: D => ['skel', 'skel', 'skel', 'skelarch', 'skelarch', 'skelarm', ...(D > 7 ? ['skelarm', 'skelarch'] : []), ...(D > 11 ? ['skelarm'] : []),
                 'rat', 'rat', 'slime', 'goblin', 'archer'],
     camp: D => ['goblin', 'goblin', 'archer', 'shaman', ...(D > 7 ? ['orc'] : [])] }, // morto não acampa: são saqueadores de túmulo
@@ -2212,7 +2250,7 @@ function enterTile() { // pisou num quadrado novo (andando por turno ou livre): 
   dbg(`${S.name} pisa em ${S.player.x},${S.player.y}`);
   const p = S.player; pickup();
   const t = terr(p.x, p.y), n = Math.max(noise(), t === 'water' ? 2 : 0); // água rasa: chapinha
-  if (t === 'web') { S.webbed = 1; log('Você ficou preso na teia! (próximo movimento só solta)', 'hit'); }
+  if (t === 'web') { S.webbed = 1; ambSpiders(p.x, p.y); log('Você ficou preso na teia! (próximo movimento só solta)', 'hit'); }
   if (n) { clank = { r: loud(n), turn: S.turn + 1, t0: performance.now() }; sfx('clank'); }
 }
 
@@ -3423,7 +3461,7 @@ function render() {
     const body = known && bodyAt.get(k);
     const door = S.doors?.[k], chest = known && chestAt.get(k), shrine = known && shrineAt.get(k), sarc = known && sarcAt.get(k);
     const tr = known && !S.grid[k] && S.terrain?.[k];
-    const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ' lt' : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '');
+    const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ' lt' : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '') + (known && S.decor?.[k] && !S.grid[k] ? ` dc-${S.decor[k]}` : '');
     const dd = Math.hypot(dx, dy), fade = vis && !S.lit[k] && !S.dev && dd > NEAR ? (dd > view - 1.2 ? ' fd2' : dd > view - 2.6 ? ' fd1' : '') : ''; // borda da visão escurece
     const lg = lungeAt.get(k);
     const fl = fxAt.get(k) || [], fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
@@ -3465,7 +3503,7 @@ function render() {
     html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || torchOn.has(k) || (S.doors?.[k] && S.doors[k] !== 'open')) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${slid.push(sv) - 1}"` : ''}>${inner}</div>`;
   }
   if (html !== render.html) { mapEl.innerHTML = (render.html = html) + '<svg class="wpath"></svg>'; slideIn(slid, cell); } // igual ao anterior: mantém o DOM (e as animações CSS seguem sem reiniciar)
-  render.cell = cell; glide(); renderQueue();
+  render.cell = cell; render.vis = visSet; glide(); renderQueue();
   const cm = render.cam; render.cam = { x0, y0, cell }; // combate: a câmera desliza até o novo centro (pulo curto; longe demais: corta direto)
   if (S.combat && cm?.cell === cell && (cm.x0 !== x0 || cm.y0 !== y0) && Math.hypot(x0 - cm.x0, y0 - cm.y0) <= CAM_PAD + 1)
     mapEl.animate([{ translate: `${(x0 - cm.x0) * cell}px ${(y0 - cm.y0) * cell}px` }, { translate: '0px 0px' }], { duration: 200, easing: 'ease-out', composite: 'add' });
@@ -3998,7 +4036,7 @@ $('lvlup').addEventListener('click', () => { S.lvl ||= 1; gainXp(XP_NEED(S.lvl) 
 $('god').addEventListener('click', () => { S.god = !S.god; render(); });
 $('rich').addEventListener('click', () => { S.gold += 100; render(); });
 // dev: atalhos de teste. window.dev expõe o estado para automação (console, Playwright): dev.S, dev.render()
-window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), openAltar: () => openAltar(), genLevel: () => genLevel(), startParty: n => startParty(n), enemyTurn: e => enemyTurn(e), ITEMS, TYPES, CLASSES };
+window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), openAltar: () => openAltar(), genLevel: () => genLevel(), startParty: n => startParty(n), enemyTurn: e => enemyTurn(e), amb: () => AMB, ITEMS, TYPES, CLASSES };
 const devNext = () => { const k = key(S.player.x, S.player.y); return [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(d => k + d).find(q => !blocked(q % W, Math.floor(q / W))); }; // quadrado livre colado em você
 $('dheal').addEventListener('click', () => { eachMember(() => { recalc(); S.player.hp = S.player.max; S.poisonT = 0; S.burnT = 0; S.cd = {}; }); log('Dev: equipe curada, recargas zeradas.'); render(); });
 $('dapts').addEventListener('click', () => { S.apts = (S.apts || 0) + 5; render(); });
@@ -4210,8 +4248,69 @@ function drawWp() { // caminho do botão direito: sai dos pés da Ilda, curvas a
   const len = g.querySelector('path')?.getTotalLength(); // traços presos ao destino: a linha fica parada no chão e só some atrás da Ilda
   if (len) g.querySelectorAll('path').forEach(el => el.setAttribute('stroke-dashoffset', -len % (on + off)));
 }
+// ---- vida no mapa: só enfeite (fora do jogo e do save). Canvas por cima do mapa, desenhado a cada quadro ----
+// ratinhos que fogem de você, morcegos cruzando, gotas pingando do teto (respingo maior na poça), ondinha na poça,
+// cogumelos que brilham no escuro, neblina e aranhinhas saindo da teia. O que cada bioma tem: BIOMES[x].amb
+const ambEl = Object.assign(document.createElement('canvas'), { id: 'amb' }); mapEl.after(ambEl);
+let AMB = null;
+function ambGen() {
+  const b = BIOMES[S.biome]?.amb || {}, ok = k => !S.grid[k] && !S.doors?.[k] && k !== S.stairs;
+  const floor = S.grid.map((w, k) => ok(k) ? k : -1).filter(k => k >= 0), under = floor.filter(k => S.grid[k - W]).shuffled(), rnd = Math.random;
+  AMB = { grid: S.grid, spiders: [], bats: [], batAt: performance.now() + 4000 + rnd() * 15000,
+    drips: under.slice(0, b.drips ?? 0).map(k => ({ k, per: 1800 + rnd() * 3500, ph: rnd() * 5000 })),
+    shrooms: floor.filter(k => [1, -1, W].some(d => S.grid[k + d])).shuffled().slice(0, b.shrooms ?? 0).map(k => ({ k, ox: .2 + rnd() * .6, hue: pick(['#5ff2d6', '#b388ff', '#9cff6a']), ph: rnd() * 6 })),
+    mice: floor.filter(k => !S.terrain?.[k]).shuffled().slice(0, b.mice ?? 0).map(k => ({ x: k % W, y: Math.floor(k / W), tx: k % W, ty: Math.floor(k / W), wait: rnd() * 3000, dir: 1 })),
+    ripples: floor.filter(k => S.terrain?.[k] === 'water').map(k => ({ k, per: 2500 + rnd() * 4000, ph: rnd() * 6000 })),
+    fog: b.fog ? Array.from({ length: 10 }, () => ({ x: rnd() * W, y: rnd() * H, r: 4 + rnd() * 5, v: (rnd() - .5) * .0004 })) : null };
+}
+function ambSpiders(x, y) { if (!AMB) return; const t = performance.now(); for (let i = rand(3, 5); i--;) { const a = Math.random() * 6.28; AMB.spiders.push({ x: x + .5, y: y + .5, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6, t0: t }); } }
+function ambFrame(t, dt) {
+  if (!S || !render.cam || S.grid !== AMB?.grid) { if (S?.grid && S.grid !== AMB?.grid) ambGen(); if (!render.cam) return; }
+  const b = BIOMES[S.biome]?.amb || {}, cr = ambEl.getBoundingClientRect(), mr = mapEl.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (ambEl.width !== Math.round(cr.width * dpr) || ambEl.height !== Math.round(cr.height * dpr)) { ambEl.width = Math.round(cr.width * dpr); ambEl.height = Math.round(cr.height * dpr); }
+  const g = ambEl.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cr.width, cr.height); g.imageSmoothingEnabled = false;
+  const { x0, y0, cell: c } = render.cam, ox = mr.left - cr.left, oy = mr.top - cr.top, u = c / 16, vis = render.vis || new Set();
+  const X = x => ox + (x - x0) * c, Y = y => oy + (y - y0) * c, px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
+  // cogumelos: brilham onde você já viu (mesmo fora da luz)
+  for (const m of AMB.shrooms) { if (!S.seen[m.k]) continue; const cx = X(m.k % W + m.ox), by = Y(Math.floor(m.k / W) + .92), pulse = .55 + .25 * Math.sin(t / 700 + m.ph);
+    const gr = g.createRadialGradient(cx, by - 2 * u, 0, cx, by - 2 * u, c * .7); gr.addColorStop(0, m.hue + Math.round(pulse * 90).toString(16).padStart(2, '0')); gr.addColorStop(1, m.hue + '00');
+    g.fillStyle = gr; g.fillRect(cx - c, by - c, 2 * c, 2 * c); px(cx - .5 * u, by - 2 * u, u, 2 * u, '#d8d0c0'); px(cx - 1.5 * u, by - 3 * u, 3 * u, u, m.hue); px(cx - .5 * u, by - 4 * u, u, u, m.hue); }
+  // gota: cai do teto (1/4 do ciclo) e respinga; na poça, a onda é maior
+  for (const d of AMB.drips) { if (!vis.has(d.k)) continue; const f = ((t + d.ph) % d.per) / d.per, cx = X(d.k % W + .5), top = Y(Math.floor(d.k / W)), wet = S.terrain?.[d.k] === 'water';
+    if (f < .22) px(cx - u / 2, top + f / .22 * c * .78, u, 1.5 * u, '#9fd8ff');
+    else if (f < .45) { const r = (f - .22) / .23; g.strokeStyle = `rgba(160,215,255,${(1 - r) * .8})`; g.lineWidth = Math.max(1, u * .7); g.beginPath(); g.ellipse(cx, top + c * .82, (wet ? 5 : 3) * u * r + u, (wet ? 2 : 1.2) * u * r + u * .4, 0, 0, 6.28); g.stroke();
+      if (!wet && r < .5) { px(cx - 2 * u * r - u, top + c * .78 - 2 * u * r, u, u, '#9fd8ff'); px(cx + 2 * u * r, top + c * .78 - 2 * u * r, u, u, '#9fd8ff'); } } }
+  for (const w of AMB.ripples) { if (!vis.has(w.k)) continue; const f = ((t + w.ph) % w.per) / w.per; if (f > .3) continue; const r = f / .3;
+    g.strokeStyle = `rgba(150,200,230,${(1 - r) * .5})`; g.lineWidth = Math.max(1, u * .6); g.beginPath(); g.ellipse(X(w.k % W + .5), Y(Math.floor(w.k / W) + .55), 6 * u * r + u, 2.5 * u * r + u * .4, 0, 0, 6.28); g.stroke(); }
+  // ratinhos: correm de canto a canto; você chega perto, eles disparam para longe
+  const p = S.player, pfx = p.fx ?? p.x, pfy = p.fy ?? p.y, free = (x, y) => { const k = key(x, y); return x > 0 && y > 0 && x < W - 1 && y < H - 1 && !S.grid[k] && !S.doors?.[k] && !S.barrels?.[k] && !impAt(k) && !propAt(k); };
+  for (const m of AMB.mice) { const near = Math.hypot(m.x - pfx, m.y - pfy) < 2.5, sp = (near ? 7 : 3.2) * dt / 1000;
+    if (Math.hypot(m.tx - m.x, m.ty - m.y) < .05) { m.x = m.tx; m.y = m.ty;
+      if (near || (m.wait -= dt) <= 0) { const opts = DIRS.map(([a, b2]) => [m.x + a, m.y + b2]).filter(([x, y]) => free(x, y));
+        const o = near ? opts.sort((a, b2) => Math.hypot(b2[0] - pfx, b2[1] - pfy) - Math.hypot(a[0] - pfx, a[1] - pfy))[0] : pick(opts.length ? opts : [[m.x, m.y]]);
+        if (o) { m.dir = Math.sign(o[0] - m.x) || m.dir; [m.tx, m.ty] = o; } m.wait = Math.random() < .35 ? 400 + Math.random() * 2500 : 0; } }
+    else { const dx = m.tx - m.x, dy = m.ty - m.y, r = Math.hypot(dx, dy); m.x += dx / r * Math.min(sp, r); m.y += dy / r * Math.min(sp, r); }
+    if (!vis.has(key(Math.round(m.x), Math.round(m.y)))) continue;
+    const mx = X(m.x + .5), my = Y(m.y + .75), d = m.dir, hop = Math.hypot(m.tx - m.x, m.ty - m.y) > .05 ? Math.abs(Math.sin(t / 40)) * u * .6 : 0;
+    px(mx - 2 * u, my - 2 * u - hop, 4 * u, 2 * u, '#7c726c'); px(mx + d * 2 * u - (d < 0 ? u : 0), my - 2.5 * u - hop, u, 1.5 * u, '#9a8f88'); px(mx + (d > 0 ? 1.4 : -2.4) * u, my - 2 * u - hop, u * .7, u * .7, '#111');
+    px(mx - d * 2 * u - (d > 0 ? 2 * u : 0), my - u - hop, 2 * u, u * .5, '#b88a80'); }
+  // aranhinhas que saem da teia
+  AMB.spiders = AMB.spiders.filter(a => t - a.t0 < 1300);
+  for (const a of AMB.spiders) { const s2 = (t - a.t0) / 1000, x = X(a.x + a.vx * s2), y = Y(a.y + a.vy * s2), l = Math.sin(t / 30) > 0 ? u : 0;
+    g.globalAlpha = 1 - (t - a.t0) / 1300; px(x - u, y - u, 2 * u, 2 * u, '#141014'); px(x - 2 * u, y - l, u, u, '#141014'); px(x + u, y - u + l, u, u, '#141014'); g.globalAlpha = 1; }
+  // morcegos: de vez em quando um bando cruza a tela
+  if (b.bats && t > AMB.batAt) { AMB.batAt = t + 15000 + Math.random() * 35000; const ltr = Math.random() < .5, y = cr.height * (.15 + Math.random() * .5);
+    for (let i = rand(1, 4); i--;) AMB.bats.push({ t0: t + i * 180, ltr, y: y + (Math.random() - .5) * 60, ph: Math.random() * 6, sp: .35 + Math.random() * .15 }); }
+  AMB.bats = AMB.bats.filter(bt => (t - bt.t0) * bt.sp < cr.width + 80);
+  for (const bt of AMB.bats) { if (t < bt.t0) continue; const d = (t - bt.t0) * bt.sp, x = bt.ltr ? d - 40 : cr.width + 40 - d, y = bt.y + Math.sin(d / 40 + bt.ph) * 18, up = Math.sin(t / 55 + bt.ph) > 0, s3 = Math.max(2, u * .9);
+    px(x - s3, y - s3, 2 * s3, 2 * s3, '#1a1416'); px(x - 4 * s3, y + (up ? -2 : 0) * s3, 3 * s3, s3, '#2a2024'); px(x + s3, y + (up ? -2 : 0) * s3, 3 * s3, s3, '#2a2024'); }
+  // neblina: manchas largas que derivam devagar (presas ao mapa, andam com a câmera)
+  if (AMB.fog) for (const f of AMB.fog) { f.x = (f.x + f.v * dt + W) % W; const cx = X(f.x), cy = Y(f.y), r = f.r * c;
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(190,200,205,${b.fog})`); gr.addColorStop(1, 'rgba(190,200,205,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); }
+}
 function frame(t) {
   requestAnimationFrame(frame);
+  try { ambFrame(t, Math.min(100, t - (frame.at ?? t))); } catch (err) { console.error(err); } frame.at = t;
   const dt = Math.min(100, t - lastT); lastT = t;
   if (!S || S.over || busy || blocksWalk() || shopEl.open || clsEl.open || talEl.open || altEl.open || deathEl.open || mercEl.open || dealEl.open) return; // janela aberta: o tempo para
   const p = S.player;
