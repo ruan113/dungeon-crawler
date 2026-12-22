@@ -525,8 +525,8 @@
     <!-- barra de ação: vida, atalhos e menus, colada embaixo do mapa -->
     <div id="hud">
       <div class="hl">
-        <button id="eqbtn" class="mb" type="button" aria-pressed="false" title="Inventário (I ou Tab)">Inventário<kbd>I</kbd></button>
-        <button id="talbtn" class="mb" type="button" title="Atributos e talentos (P)">Talentos<kbd>P</kbd></button>
+        <div><button id="eqbtn" class="mb" type="button" aria-pressed="false" title="Inventário (I ou Tab)">Inventário<kbd>I</kbd></button>
+        <button id="talbtn" class="mb" type="button" title="Atributos e talentos (P)">Talentos<kbd>P</kbd></button></div>
         <div><button id="devbtn" class="mb" type="button" aria-pressed="false" title="Modo dev (')">Dev</button>
         <button id="mute" class="mb" type="button" title="Som (M)">🔊</button>
         <button id="restart" class="mb" type="button" title="Recomeçar">↺</button>
@@ -3478,6 +3478,11 @@ function render() {
     return `<button class="bi${qc(it)}${rot ? ' rot' : ''}" type="button" data-loot="${S.loot.indexOf(l)}" data-rot="${rot}" aria-label="Pegar ${it.name}"
       style="grid-area:${y + 1} / ${x + 1} / span ${h} / span ${w}">${img(it, '', ` style="${size}"`)}${durBar(it, l.it.dur)}${count(l.it)}</button>`; }).join('');
   renderInfo();
+  groundEl.style.width = '';
+  if (panel === 'inv') for (let pass = 0; pass < 2; pass++) { // inventário sem rolagem: se não couber (ficha alta + mochila + chão), encolhe os quadrados das duas grades por igual
+    const over = sheet.scrollHeight - sheet.clientHeight, rows = BH + (sheet.classList.contains('hg') ? GH : 0);
+    if (over <= 0) break; const c = Math.max(30, bagEl.offsetWidth / BW - over / rows - 0.5); bagEl.style.width = `${c * BW}px`; groundEl.style.width = `${c * GW}px`; }
+  sheet.style.overflowY = panel === 'inv' && sheet.scrollHeight > sheet.clientHeight ? 'auto' : ''; // nem com quadrados de 30px coube: rola
 }
 
 function renderInfo() {
