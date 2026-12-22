@@ -1094,6 +1094,14 @@ TYPES.frog = { name: 'Sapo-boca', hp: 10, mv: 2, atk: [2, 3], tongue: 3, tint: {
   px: ['..........', '..........', '.gg....gg.', 'geeg..geeg', 'gggggggggg', 'gGGGGGGGGg', 'gggyyyyggg', '.gggggggg.', 'gg.gggg.gg', 'g........g'],
   pxU: ['..........', '..........', '.gg....gg.', 'gggg..gggg', 'gggggggggg', 'gggggggggg', 'gggggggggg', '.gggggggg.', 'gg.gggg.gg', 'g........g'],
   pxR: ['..........', '..........', '...gg..gg.', '..gggggeeg', '.ggggggggg', '.gggggGGGG', '.gggggyyyg', '..ggggggg.', '.gg.gggg.g', '.g.......g'] };
+// fortaleza: o Senhor da guerra (orcs a até 4 dele batem +1)
+TYPES.warlord = { name: 'Senhor da guerra', hp: 42, atk: [4, 7], tatk: [6, 9], def: 2, boss: true, size: 'huge', tint: { o: '#6a7f4a', m: '#3a3434', a: '#8a1c1c', L: '#d8c070' },
+  hear: ['QUEM OUSA?'], shout: ['ORCS! À GUERRA!', 'Tua cabeça vai pro meu estandarte!', 'Ninguém entra na minha fortaleza!'],
+  p2: ['SANGUE! MAIS SANGUE!', 'O Senhor da guerra urra: orcs entram pelo portão!'],
+  lore: 'Chefe da fortaleza, no último nível do trecho dela. Orcs a até 4 quadrados dele batem +1. Em linha reta, investe 4 quadrados com o machado (anunciado). Com metade da vida, chama dois orcs.',
+  px: ['m.mmmmmm.m', 'mmmmmmmmmm', '.oooooooo.', '.orooooro.', '.oooooooo.', '.oLooooLo.', 'aaaaaaaaaa', 'oaaammaaao', '..aa..aa..', '.mmm..mmm.'],
+  pxU: ['m.mmmmmm.m', 'mmmmmmmmmm', '.mmmmmmmm.', '.oooooooo.', '.oooooooo.', '..oooooo..', 'aaaaaaaaaa', 'oaaaaaaaao', '..aa..aa..', '.mmm..mmm.'],
+  pxR: ['.m.mmmmmm.', '.mmmmmmmmm', '..oooooooo', '..oooooroo', '..oooooooo', '...ooooooL', '.aaaaaaaaa', '.aaammaaao', '..aa.aa...', '.mmm.mmm..'] };
 TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Mãe-Lodo: sai dela a cada golpe forte. Fraco, mas cerca.' };
 for (const t of [HERO, MERCHANT, DWARF, ...Object.values(TYPES)]) t.img = sprite(t.px, t.tint);
 for (const t of Object.values(TYPES)) t.imgs = { d: t.img, u: sprite(t.pxU, t.tint), r: sprite(t.pxR, t.tint) };
@@ -1246,6 +1254,7 @@ const vnoise = (x, y, s, sc) => { const fx = x / sc, fy = y / sc, x0 = Math.floo
 function tileCls(k) {
   const x = k % W, y = (k - x) / W, s = S.depth * 7, B = BIOMES[S.biome] || {}, cave = B.look !== 'tomb', v = Math.floor(hash(x, y, s) * 3);
   if (S.grid[k] && !S.doors?.[k]) {
+    if (S.pal?.[k]) return y === H - 1 || S.grid[k + W] ? ` tx-rtop${v}` : ` tx-wface${v}`; // paliçada de madeira
     if (y === H - 1 || S.grid[k + W]) return ` tx-${cave ? 'rtop' : 'btop'}${v}`;
     const wood = vnoise(x, y, s + 1, 4) > (cave ? 1 - (B.beams ?? .28) : .7), h = hash(x, y, s + 2); // mina: muito escoramento
     if (cave) return ` tx-${wood ? (h < .35 ? 'rbeam' : 'wface' + v) : h < .08 ? 'rmoss' : h < .14 ? 'rroot' : 'rface' + v}`;
@@ -1706,7 +1715,7 @@ function fillRooms(plains, { D, pool, scale, biome, merchant, merc, px, py }) {
   let camp = !!merchant || merc; // acampamento: fogueira com mercador e/ou mercenário
   for (const { room } of plains) {
     const c = mid(room), cells = room.filter(k => k !== c && !S.chests.some(ch => key(ch.x, ch.y) === k)).shuffled(), next = () => cells.pop() ?? c;
-    let type = camp ? 'camp' : wpick({ empty: 22, treasure: 20, group: 18, elite: 12, shrine: 8, trap: 6, armory: 9, foecamp: 10, ...(biome === 'tomb' ? { crypt: 14 } : {}) });
+    let type = camp ? 'camp' : wpick({ empty: 22, treasure: 20, group: 18, elite: 12, shrine: 8, trap: 6, armory: 9, foecamp: 10, ...(biome === 'tomb' ? { crypt: 14 } : {}), ...BIOMES[biome].rooms });
     if (type === 'camp') { // acampamento: fogueira, mercador e/ou mercenário sem tampar a passagem; sala estreita demais fica para a próxima
       const d2 = k => Math.hypot(k % W - c % W, Math.floor(k / W) - Math.floor(c / W)), ok = (k, f) => room.includes(k) && k !== S.stairs && !cuts(k, q => solidAt(q) || q === f);
       // mercador no centro da sala (até 1,5 do meio), fogueira colada nele; sem centro livre a sala não serve
@@ -1866,7 +1875,7 @@ function placeTerrain() {
   // restos de quem não voltou: esqueleto deitado, caveira, ossos soltos (mais perto da parede)
   floor.filter(k => bare(k) && [1, -1, W, -W].some(d => S.grid[k + d])).shuffled().slice(0, BIOMES[S.biome].amb?.bones ?? 4)
     .forEach(k => S.decor[k] = wpick({ skel: 2, skull: 2, bones0: 2, bones1: 2, bones2: 2 }));
-  S.props = {}; S.rails = {}; S.gas = {}; S.gasSeen = {}; S.bombs = [];
+  S.props = {}; S.rails = {}; S.gas = {}; S.gasSeen = {}; S.bombs = []; S.pal = {}; S.drumRung = 0;
   BIOMES[S.biome].terrain?.({ floor, taken, bare, spots });
 }
 // masmorra do dia: mesma semente (data + nível) para todo mundo → mesmo mapa, mesmos inimigos no começo
@@ -1896,6 +1905,11 @@ const BIOMES = {
     amb: { mice: 10, drips: 18, shrooms: 16, fog: .14, oldCamps: 1, bones: 3 }, terrain: o => sewerTerrain(o),
     foes: D => ['slime', 'slime', 'slime', 'rat', 'rat', 'rat', 'frog', 'frog', 'goblin', ...(D > 7 ? ['frog', 'slime', 'archer'] : [])],
     camp: D => ['goblin', 'goblin', 'archer', 'shaman'] },
+  // fortaleza orc: salões grandes, paliçada de madeira (queima e abre passagem), tambor de guerra; orcs e goblins, mais arsenal
+  fort: { name: 'Fortaleza orc', min: 11, bosses: ['warlord'], gen: () => genTomb({ n: 12, w: [6, 12], h: [5, 8], links: 5 }), look: 'tomb', torches: [10, 14], barrels: [6, 9],
+    intro: 'Estandartes rasgados e cheiro de carne assada. Território orc.', amb: { mice: 4, drips: 4, bones: 8, oldCamps: 3 }, terrain: o => fortTerrain(o), rooms: { armory: 18, foecamp: 16 },
+    foes: D => ['orc', 'orc', 'orc', 'orc', 'goblin', 'goblin', 'archer', 'archer', 'shaman', 'ogre', ...(D > 13 ? ['ogre', 'orc'] : [])],
+    camp: D => ['orc', 'orc', 'goblin', 'archer', 'shaman'] },
   // mina: galerias retas e salas pequenas, trilhos com vagonete, bolsões de gás; kobolds sapadores e goblins mineiros
   mine: { name: 'Mina dos anões', min: 6, bosses: ['foreman'], gen: () => genTomb({ n: 24, w: [3, 7], h: [3, 5], links: 5 }), beams: .45, torches: [5, 8], barrels: [5, 8], smith: .8,
     intro: 'Trilhos e escoras de madeira. Uma mina abandonada... e cheiro de enxofre.', amb: { mice: 9, bats: 1, drips: 10, oldCamps: 2, bones: 5 }, terrain: o => mineTerrain(o),
@@ -2099,7 +2113,7 @@ const terr = (x, y) => S.terrain?.[key(x, y)];
 function explode(x, y, what = 'O barril explode!') {
   const p = S.player; delete S.barrels[key(x, y)];
   log(what, 'good'); sfx('crit'); shake(3); clank = { r: loud(6), turn: S.turn + 1, t0: performance.now() };
-  for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) { const k = key(i, j); if (S.grid[k]) continue;
+  for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) { const k = key(i, j); burnPal(k); if (S.grid[k]) continue;
     S.stains[k] = 'f';
     if (terr(i, j) !== 'water') (S.fires ??= {})[k] = 2; // água não pega fogo, mas a explosão machuca igual
     if (terr(i, j) === 'grass' || terr(i, j) === 'web' || terr(i, j) === 'spore') delete S.terrain[k];
@@ -2134,10 +2148,13 @@ const PROPS = {
   cartx: { name: 'Vagonete tombado', title: 'Vagonete tombado, fora do trilho',
     img: sprite(['..........', '..........', '..........', '...mmmmm..', '..mppppm..', '.mpPpPpm..', '.mppppm.n.', '.mmmmmm.nn', '........n.', '..........'], { p: '#6b4a2e', P: '#4a3220', m: '#7d8288', n: '#26221f' }) },
 };
+PROPS.drum = { name: 'Tambor de guerra', verb: 'Quebrar', title: 'Tambor de guerra: se um orc alerta chegar nele, toca e acorda a fortaleza inteira. Esbarre para rasgar o couro (barulho)',
+  img: sprite(['..........', '..tttttt..', '.tTTTTTTt.', '.aannnnaa.', '.anannana.', '.annaanna.', '.anannana.', '.aannnnaa.', '..n....n..', '.nn....nn.'], { t: '#d8c8a0', T: '#b8a070', a: '#7b2d26', n: '#4a3220' }) };
 const BOMB_IMG = sprite(KIND.bomb, { L: '#ffcc33', n: '#8b5a2b', m: '#3a3a40', w: '#cfd8dc' });
 const bumpSides = k => propAt(k)?.t === 'cart' ? (S.rails?.[k] === 'v' ? [W, -W] : [1, -1]) : [1, -1, W, -W]; // vagonete: só de ponta, ao longo do trilho
 function bumpProp(k, dx, dy) { const o = propAt(k);
   if (o.t === 'cart') return pushCart(k, dx, dy);
+  if (o.t === 'drum') { delete S.props[k]; clank = { r: loud(4), turn: S.turn + 1, t0: performance.now() }; sfx('clank'); log('Você rasga o couro do tambor de guerra. Um a menos para tocar.', 'good'); return true; }
   say(PROPS[o.t].title.split(':')[0] + '.'); return false; }
 function pushCart(k, dx, dy) { // dispara pelo trilho até o fim, trilho quebrado ou algo no caminho; atropela inimigo (morreu, segue)
   const ax = dx ? 'h' : 'v', d = dx + dy * W;
@@ -2166,6 +2183,14 @@ function gasNear() { // sente o cheiro: revela o bolsão perto da equipe
   for (const k in S.gas || {}) { const id = S.gas[k]; if (S.gasSeen[id] || Math.hypot(k % W - p.x, Math.floor(k / W) - p.y) > 2) continue;
     S.gasSeen[id] = 1; log('Cheiro forte de enxofre: gás de mina aqui (verde). Nada de fogo nem tocha acesa por perto.', 'hit'); say('Esse cheiro... gás. Nada de fogo aqui.', 'me', false); }
   const k = key(p.x, p.y); if (S.gas?.[k] && itemOf(S.eq.off)?.kind === 'torch') { log('A chama da tocha encontra o gás!', 'hit'); gasBoom(S.gas[k]); } }
+function fortTerrain({ floor, taken, bare, spots }) {
+  // paliçada: parede fina (chão dos dois lados, mesma área) que queima com fogo do lado ou explosão e vira passagem
+  const main = flood(S.grid, S.player.x, S.player.y); S.pal = {};
+  S.grid.forEach((w, k) => { if (w && !edge(k) && !S.doors[k] && S.secret?.k !== k && ((main.has(k - 1) && main.has(k + 1)) || (main.has(k - W) && main.has(k + W))) && Math.random() < .6) S.pal[k] = 1; });
+  // tambores de guerra: 2 em lugar aberto, longe da entrada
+  spots.filter(k => bare(k) && !cuts(k) && main.has(k)).slice(0, 2).forEach(k => S.props[k] = { t: 'drum' });
+}
+function burnPal(k) { if (!S.pal?.[k]) return; delete S.pal[k]; S.grid[k] = false; (S.fires ??= {})[k] = 2; S.stains[k] = 'f'; computeLit(); log('A paliçada pega fogo e desaba: passagem aberta!', 'good'); }
 function mineTerrain({ floor, taken, bare }) {
   // trilhos: trechos retos de chão (galeria ou parede de sala), de 7 a 14; quebrado no meio às vezes (vagonete para ali)
   const runs = [];
@@ -3221,6 +3246,7 @@ function burnFloor() { // fogo no chão: 2 de dano por turno em quem estiver em 
   if (S.bombs) S.bombs = S.bombs.filter(b => b.t > 0);
   for (const k in S.fires || {}) if (S.gas?.[k]) gasBoom(S.gas[k]);
   for (const e of S.enemies) if (terr(e.x, e.y) === 'spore') sporePuff(key(e.x, e.y));
+  if (S.pal) for (const k in S.fires || {}) [1, -1, W, -W].forEach(d => burnPal(+k + d));
   if (S.gas) gasNear();
   for (const k in S.fires || {}) {
     const x = k % W, y = Math.floor(k / W), e = enemyAt(x, y);
@@ -3247,7 +3273,7 @@ function enemyTurn(e) { const x0 = e.x, y0 = e.y, hp0 = S.player.hp; enemyAct(e)
 const passG = e => { const o = TYPES[e.t].over, id = `${S.turn}:${S.depth}:${o || ''}`; if (passG.id !== id) { passG.id = id; passG.g = S.grid.map((w, k) => w || (impAt(k) && !o?.includes(S.terrain[k]))); } return passG.g; };
 function enemyAct(e) {
   aim(e);
-  const p = S.player, dist = flood(passG(e), p.x, p.y), bonusAtk = S.depth - 1, ES = esight();
+  const p = S.player, dist = flood(passG(e), p.x, p.y), bonusAtk = S.depth - 1 + (e.t !== 'warlord' && S.enemies.some(o => o.t === 'warlord' && cheb(o, e) <= 4) ? 1 : 0), ES = esight(); // perto do Senhor da guerra: +1
   const T = TYPES[e.t];
   if (e.poison > 0) { e.poison--; credit(e, 2, e.last); e.hp -= 2; pop(e.x, e.y, 2, 'ps'); if (e.hp <= 0) { kill(e); return; } } // veneno: 2 por turno
   if (e.cut > 0) { const d = e.cutD || 1; if (!--e.cut) e.cutD = 0; bleed(e, e.hp); credit(e, d, e.last); e.hp -= d; pop(e.x, e.y, d, 'sg'); stain(e.x, e.y, e.t); if (e.hp <= 0) { kill(e); return; } } // sangramento: deixa rastro de sangue
@@ -3305,6 +3331,12 @@ function enemyAct(e) {
     if (p.hp <= 0) die(`um ${T.name}`);
   };
   if (e.boss && bossTurn(e, T, d, dist, hit, away)) { if (S.over) return; return; }
+  if (e.alert && !S.drumRung && ['orc', 'goblin', 'archer', 'shaman'].includes(e.t)) { // fortaleza: alerta perto do tambor, vai tocar
+    const dk = Object.keys(S.props || {}).map(Number).filter(k => S.props[k].t === 'drum').find(k => Math.hypot(k % W - e.x, Math.floor(k / W) - e.y) <= 5);
+    if (dk != null) { if (cheb(e, at(dk)) <= 1) { S.drumRung = 1; S.enemies.forEach(o => Object.assign(o, { alert: true, sleep: false, lost: 0 })); shake(3); sfx('crit');
+        say('BUM! BUM! BUM!', e, false); log('O tambor de guerra ressoa: a fortaleza inteira acorda e vem atrás de você!', 'hit'); return; }
+      const dd = flood(passG(e), dk % W, Math.floor(dk / W)), st = DIRS.map(([a, b]) => [e.x + a, e.y + b]).find(([x, y]) => !blocked(x, y, e) && (dd.get(key(x, y)) ?? 1e9) < (dd.get(key(e.x, e.y)) ?? 1e9));
+      if (st) { e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; if (!e.drumSaid) { e.drumSaid = 1; log(`${T.name} corre para o tambor de guerra!`, 'hit'); } return; } } }
   if (T.tongue && see && d > 1 && S.turn >= (e.lickAt || 0) && (e.x === p.x || e.y === p.y) && Math.abs(e.x - p.x) + Math.abs(e.y - p.y) <= T.tongue && clearShot(e, p, T.tongue)) { // sapo: puxa com a língua
     const tx = e.x + Math.sign(p.x - e.x), ty = e.y + Math.sign(p.y - e.y);
     if (!blocked(tx, ty) && !impAt(key(tx, ty))) { e.lickAt = S.turn + 4; e.dir = faceTo(e, p); proj(e, p, 'ar'); p.x = tx; p.y = ty; p.fx = null;
@@ -3354,7 +3386,8 @@ function bossTurn(e, T, d, dist, hit, away) { // golpe anunciado: marca os quadr
     return true; }
   if (!e.p2 && e.hp <= e.max / 2) { e.p2 = true; say(T.p2[0], e, false); log(T.p2[1], 'hit');
     if (e.t === 'guard') ['skelarm', 'skel', 'skel'].forEach(t => summon(e, t));
-    if (e.t === 'foreman') ['kobold', 'kobold'].forEach(t => summon(e, t)); return true; }
+    if (e.t === 'foreman') ['kobold', 'kobold'].forEach(t => summon(e, t));
+    if (e.t === 'warlord') ['orc', 'orc'].forEach(t => summon(e, t)); return true; }
   const near = Math.max(Math.abs(e.x - p.x), Math.abs(e.y - p.y)) <= 1, ready = S.turn >= (e.cd || 0), dir = faceTo(e, p);
   const tele = (cells, verb, miss, charge) => { e.tele = { cells, verb, miss, charge }; e.dir = dir; log(`${T.name} se prepara: saia dos quadrados vermelhos!`, 'hit'); return true; };
   const inLine = n => (e.x === p.x || e.y === p.y) && ray(e, dir, n).includes(pk);
@@ -3367,6 +3400,7 @@ function bossTurn(e, T, d, dist, hit, away) { // golpe anunciado: marca os quadr
     if (ready && !near && inLine(5)) return tele(ray(e, dir, 4), 'investe e te atropela', 'investe e passa direto.', true);
   }
   if (e.t === 'guard' && ready && near) return tele([1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(q => key(e.x, e.y) + q).filter(q => !S.grid[q]), 'gira o machado e te acerta', 'gira o machado no ar.');
+  if (e.t === 'warlord' && ready && !near && inLine(5)) return tele(ray(e, dir, 4), 'investe com o machado e te acerta', 'investe e passa direto.', true);
   if (e.t === 'foreman' && ready && near) return tele([1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(q => key(e.x, e.y) + q).filter(q => !S.grid[q]), 'esmurra o chão e te acerta', 'esmurra o chão: as pedras pulam.');
   if (e.t === 'mother') return false; // anda e bate como lodo: o truque dela é dividir
   if (d === 1) hit(T.atk, 'acerta você');
