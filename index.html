@@ -2329,7 +2329,7 @@ function openTalents() { // P: atributos e árvore do membro ativo. Os pontos ga
   $('attrs').innerHTML = ATTRS.map(([a, ab, nm, fx]) => `<div class="attr"><b>${ab}</b><span><strong>${nm} ${attr(a)}</strong><em>${fx}</em></span><button type="button" data-a="${a}" aria-label="+1 de ${nm}"${S.apts > 0 ? '' : ' disabled'}>+1</button></div>`).join('');
   $('talopts').innerHTML = tree.map(b => { const n = branchPts(b);
     return `<section class="tbr"><h3>${b.ic} ${b.name} <em>${n} pts</em></h3>${b.rows.map((row, r) => `<div class="trow">${row.map(id => { const t = TALENTS[id], k = tal(id), mx = talMax(id), lock = n < 2 * r;
-      return `<button type="button" class="talc tnode${t.act ? ' act' : ''}${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}"${S.pick > 0 && canTake(b, r, id) ? '' : ' disabled'} title="${t.desc}"><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em><span>${t.desc}</span>${lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
+      return `<button type="button" class="talc tnode${t.act ? ' act' : ''}${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}" data-tal="${id}"${S.pick > 0 && canTake(b, r, id) ? '' : ' disabled'}><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em><span>${t.desc}</span>${lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
   if (!talEl.open) talEl.showModal();
 }
 function chooseTalent(id) {
@@ -3699,7 +3699,7 @@ function tipHTML(o, where) {
     cmp = !strOk(it) ? `<div class="cmp"><div class="no">Não dá para vestir: ${S.name || 'Ilda'} tem FOR ${attr('for')}, precisa de ${needStr(it)}</div></div>` // sem força: nem compara
       : `<div class="cmp">${worn.length ? `<div class="tk">Trocando pelo equipado${worn.length > 1 ? ' (1º anel)' : ''}:</div>` : 'Slot livre: equipa direto'}${lines ? `<ul>${lines}</ul>` : worn.length ? '<ul><li>Mesmos atributos</li></ul>' : ''}</div>`;
   }
-  const hint = where === 'worn' ? '' : where === 'peek' ? 'Abra o Equipamento para tirar' : where === 'ground' ? 'Clique: guardar na bolsa (equipa se o slot estiver vago e a bolsa for sua)' : where === 'cat' ? 'Clique: dar este item' : where === 'eq' ? 'Clique: tirar e guardar na mochila'
+  const hint = where === 'worn' ? '' : where === 'peek' ? 'Abra o Equipamento para tirar' : where === 'ground' ? 'Clique: guardar na bolsa (equipa se o slot estiver vago e a bolsa for sua)' : where === 'cat' ? 'Clique: dar este item' : where === 'shop' ? 'Clique ou arraste para a mochila: comprar' : where === 'eq' ? 'Clique: tirar e guardar na mochila'
              : it.heal ? 'Clique duplo: beber (gasta o turno)' : it.use === 'throw' ? 'Clique duplo: arremessar para onde a Ilda olha' : it.use === 'read' ? 'Clique duplo: ler' : it.refill ? 'Clique duplo: reabastecer a luz' : 'Clique duplo ou arraste até o slot: equipar';
   return `<div class="tq${qc(it)}"><div class="th">${where === 'worn' ? '<div class="tag">Equipado</div>' : ''}<strong>${it.name}</strong><div class="tk">${[q, kind].filter(Boolean).join(' · ')}</div></div>
     <div class="tb"><div class="tk">Ocupa ${it.sz.join('×')} quadrados</div>
@@ -3729,12 +3729,12 @@ addEventListener('pointermove', ev => {
     const host = sk.closest('dialog') || document.body; if (tipEl.parentNode !== host) host.append(tipEl);
     if (tipEl.dataset.for !== k) { tipEl.innerHTML = talHTML(tid, +sk.dataset.n || 1, own, sk.dataset.g || S.g); tipEl.dataset.for = k; }
     return placeTip(ev); }
-  const t = ev.pointerType === 'mouse' && !drag?.moved && ev.target.closest?.('.bi,[data-eq],[data-cat],[data-loot],[data-peek],[data-meq]');
-  const o = t && (t.dataset.meq ? S.merc?.eq[t.dataset.meq] : t.dataset.peek ? S.eq[t.dataset.peek] : t.dataset.loot ? S.loot[+t.dataset.loot]?.it : t.dataset.cat ? devItem(t.dataset.cat) : t.dataset.uid ? bagItem(+t.dataset.uid) : S.eq[t.dataset.eq]);
+  const t = ev.pointerType === 'mouse' && !drag?.moved && ev.target.closest?.('.bi,[data-eq],[data-cat],[data-loot],[data-peek],[data-meq],[data-buy]');
+  const o = t && (t.dataset.buy ? S.merchant?.stock[+t.dataset.buy] : t.dataset.meq ? S.merc?.eq[t.dataset.meq] : t.dataset.peek ? S.eq[t.dataset.peek] : t.dataset.loot ? S.loot[+t.dataset.loot]?.it : t.dataset.cat ? devItem(t.dataset.cat) : t.dataset.uid ? bagItem(+t.dataset.uid) : S.eq[t.dataset.eq]);
   if (!o) { tipEl.hidden = true; return; }
   const host = t.closest('dialog') || document.body; if (tipEl.parentNode !== host) host.append(tipEl); // janela modal fica por cima de tudo: a dica vai junto
-  const k = `${t.dataset.meq ? 'm' + t.dataset.meq : t.dataset.peek ? 'p' + t.dataset.peek : t.dataset.loot ? 'g' + t.dataset.loot : t.dataset.cat || t.dataset.uid || t.dataset.eq}:${o.id}:${o.q}:${o.dur}`;
-  if (tipEl.dataset.for !== k) { tipEl.innerHTML = tipHTML(o, t.dataset.meq ? 'worn' : t.dataset.peek ? 'peek' : t.dataset.loot ? 'ground' : t.dataset.cat ? 'cat' : t.dataset.uid ? 'bag' : 'eq'); tipEl.dataset.for = k; }
+  const k = `${t.dataset.buy ? 'b' + t.dataset.buy : t.dataset.meq ? 'm' + t.dataset.meq : t.dataset.peek ? 'p' + t.dataset.peek : t.dataset.loot ? 'g' + t.dataset.loot : t.dataset.cat || t.dataset.uid || t.dataset.eq}:${o.id}:${o.q}:${o.dur}`;
+  if (tipEl.dataset.for !== k) { tipEl.innerHTML = tipHTML(o, t.dataset.buy ? 'shop' : t.dataset.meq ? 'worn' : t.dataset.peek ? 'peek' : t.dataset.loot ? 'ground' : t.dataset.cat ? 'cat' : t.dataset.uid ? 'bag' : 'eq'); tipEl.dataset.for = k; }
   placeTip(ev);
 });
 function placeTip(ev) { // a dica segue o mouse e vira para o outro lado perto da borda da tela
@@ -3910,7 +3910,7 @@ $('lvlup').addEventListener('click', () => { S.lvl ||= 1; gainXp(XP_NEED(S.lvl) 
 $('god').addEventListener('click', () => { S.god = !S.god; render(); });
 $('rich').addEventListener('click', () => { S.gold += 100; render(); });
 // dev: atalhos de teste. window.dev expõe o estado para automação (console, Playwright): dev.S, dev.render()
-window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), ITEMS, TYPES, CLASSES };
+window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), ITEMS, TYPES, CLASSES };
 const devNext = () => { const k = key(S.player.x, S.player.y); return [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(d => k + d).find(q => !blocked(q % W, Math.floor(q / W))); }; // quadrado livre colado em você
 $('dheal').addEventListener('click', () => { eachMember(() => { recalc(); S.player.hp = S.player.max; S.poisonT = 0; S.burnT = 0; S.cd = {}; }); log('Dev: equipe curada, recargas zeradas.'); render(); });
 $('dapts').addEventListener('click', () => { S.apts = (S.apts || 0) + 5; render(); });
