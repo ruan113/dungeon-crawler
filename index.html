@@ -397,8 +397,18 @@
   .c.m { filter: brightness(.1) saturate(.3); } /* memória: o mesmo escuro com ou sem luz (a tocha não clareia o que você não vê) */
   /* regra da luz: o brilho cai com a distância da fonte, em 4 camadas (l4 = colado ... l1 = borda) */
   /* gl: tocha na mão, de parede, fogueira (quente) · dg: visão no escuro, sem fonte (fria) · mg: cogumelo luminoso, só no que já foi visto (quase nada, só indica) */
-  .c.gl.l1 { filter: brightness(.3) sepia(.6) saturate(.8); } .c.gl.l2 { filter: brightness(.5) sepia(.5) saturate(.9); }
-  .c.gl.l3 { filter: brightness(.72) sepia(.35); } .c.gl.l4 { filter: brightness(1) sepia(.15); }
+  /* chama viva: o brilho da luz quente oscila. --fh = luz na mão (lanterna/lampião: menos), --fw = tocha de parede/fogueira (fora de compasso) */
+  @property --fh { syntax: '<number>'; inherits: true; initial-value: 1; }
+  @property --fw { syntax: '<number>'; inherits: true; initial-value: 1; }
+  @keyframes flick { 0% { --fh: 1; } 11% { --fh: .92; } 19% { --fh: 1.04; } 30% { --fh: .96; } 42% { --fh: 1.07; } 51% { --fh: .9; } 63% { --fh: 1.02; } 72% { --fh: .95; } 86% { --fh: 1.05; } 100% { --fh: 1; } }
+  @keyframes flickW { 0% { --fw: 1; } 14% { --fw: 1.06; } 25% { --fw: .93; } 37% { --fw: 1.01; } 49% { --fw: .91; } 60% { --fw: 1.05; } 74% { --fw: .96; } 88% { --fw: 1.03; } 100% { --fw: 1; } }
+  @keyframes flickL { 0% { --fh: 1; } 30% { --fh: .97; } 55% { --fh: 1.02; } 80% { --fh: .98; } 100% { --fh: 1; } }
+  #map { animation: flick 2.3s linear infinite, flickW 1.9s linear infinite; } #map.lamp { animation: flickL 3.1s ease-in-out infinite, flickW 1.9s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { #map, #map.lamp { animation: none; } }
+  .c.gl.l1 { filter: brightness(calc(.3 * var(--fh))) sepia(.6) saturate(.8); } .c.gl.gw.l1 { filter: brightness(calc(.3 * var(--fw))) sepia(.6) saturate(.8); }
+  .c.gl.l2 { filter: brightness(calc(.5 * var(--fh))) sepia(.5) saturate(.9); } .c.gl.gw.l2 { filter: brightness(calc(.5 * var(--fw))) sepia(.5) saturate(.9); }
+  .c.gl.l3 { filter: brightness(calc(.72 * var(--fh))) sepia(.35); } .c.gl.gw.l3 { filter: brightness(calc(.72 * var(--fw))) sepia(.35); }
+  .c.gl.l4 { filter: brightness(calc(1 * var(--fh))) sepia(.15); } .c.gl.gw.l4 { filter: brightness(calc(1 * var(--fw))) sepia(.15); }
   .c.dg.l1 { filter: brightness(.16) saturate(.3); } .c.dg.l2 { filter: brightness(.26) saturate(.35); }
   .c.dg.l3 { filter: brightness(.38) saturate(.4); } .c.dg.l4 { filter: brightness(.52) saturate(.45); }
   .c.mg.l1 { filter: brightness(.14) saturate(.5); } .c.mg.l2 { filter: brightness(.19) saturate(.6); } .c.mg.l3 { filter: brightness(.24) saturate(.7); } .c.mg.l4 { filter: brightness(.3) saturate(.8); }
@@ -406,8 +416,9 @@
   #map.dark .c:not(.gl):not(.dg):not(.f):not(.m) { filter: brightness(.3) saturate(.3); }
   /* quadrado com gente: filtro no quadrado recortava o sprite (o vizinho cobria o que passa da borda) e escurecia o balão.
      Aqui o chão escurece por sombra interna (mesmo brilho da camada) e o sprite fica numa camada acima do chão de todos os quadrados */
-  .c.gl:has(> .hero, > img.ally, > img[title]), .c.dg:has(> .hero, > img.ally, > img[title]) { filter: none; }
-  .c.gl.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e06b3; } .c.gl.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e0680; } .c.gl.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e0647; }
+  .c.gl:has(> .hero, > img.ally, > img[title]), .c.gl.gw:has(> .hero, > img.ally, > img[title]), .c.dg:has(> .hero, > img.ally, > img[title]) { filter: none; }
+  .c.gl.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .3 * var(--fh)))); } .c.gl.gw.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .3 * var(--fw)))); } .c.gl.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .5 * var(--fh)))); } .c.gl.gw.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .5 * var(--fw)))); }
+  .c.gl.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .72 * var(--fh)))); } .c.gl.gw.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .72 * var(--fw)))); } .c.gl.l4:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - 1 * var(--fh)))); } .c.gl.gw.l4:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - 1 * var(--fw)))); }
   .c.dg.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060ad6; } .c.dg.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060abd; } .c.dg.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060a9e; } .c.dg.l4:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060a7a; }
   #map.dark .c:not(.gl):not(.dg):not(.f):not(.m):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #05060ab3; }
   #map.dark .c:not(.gl) > img.ally, #map.dark .c:not(.gl) > img[title], #map.dark .c:not(.gl) > .hero > img { filter: brightness(.65) saturate(.5); }
@@ -3815,6 +3826,7 @@ function render() {
   mapEl.style.setProperty('--cell', `${cell}px`);
   mapEl.classList.toggle('tomb', BIOMES[S.biome]?.look === 'tomb');
   mapEl.classList.toggle('dark', !activeLight() && !S.dev);
+  mapEl.classList.toggle('lamp', !!activeLight() && !!ITEMS[activeLight().id].hook); // lanterna/lampião: chama mais firme que a tocha
   viewCols = cols; mapEl.style.setProperty('--cols', cols); mapEl.style.setProperty('--rows', rows);
   const hk = hoverK, hf = hk != null && visSet.has(hk) && (S.terrain?.[hk] !== 'grass' || Math.hypot(hk % W - p.x, Math.floor(hk / W) - p.y) < 1.5) && enemyAt(hk % W, Math.floor(hk / W)); // inimigo visível sob o mouse
   render.hf = hf;
@@ -3847,7 +3859,7 @@ function render() {
     const tr = known && !S.grid[k] && S.terrain?.[k];
     const tier = vis && !S.dev ? Math.max(glow.get(k) || 0, S.lit[k] || 0) : 0, dk = vis && !tier && !S.dev ? dim.get(k) || 0 : 0; // camada de luz (na mão ou de parede) · ou da visão no escuro
     const mt = !vis && known && !S.dev && AMB?.grid === S.grid ? AMB.glow?.get(k) || 0 : 0; // brilho de cogumelo no que já foi visto
-    const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ' lt' : '') + (tier ? ` gl l${tier}` : dk ? ` dg l${dk}` : mt ? ` mg l${mt}` : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '') + (known && S.decor?.[k] && !S.grid[k] ? ` dc-${S.decor[k]}` : '');
+    const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ' lt' : '') + (tier ? ` gl l${tier}${S.lit[k] >= (glow.get(k) || 0) ? ' gw' : ''}` : dk ? ` dg l${dk}` : mt ? ` mg l${mt}` : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '') + (known && S.decor?.[k] && !S.grid[k] ? ` dc-${S.decor[k]}` : '');
     const dd = Math.hypot(dx, dy), fade = vis && !tier && !dk && !S.dev && dd > NEAR ? (dd > view - 1.2 ? ' fd2' : dd > view - 2.6 ? ' fd1' : '') : ''; // borda da visão escurece
     const lg = lungeAt.get(k);
     const fl = fxAt.get(k) || [], fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
