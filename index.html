@@ -42,6 +42,9 @@
   #buy .it { cursor: grab; } /* larga arrastando para o mapa */
   .sheet[data-mode="inv"].hg h3.loot-only { display: block; } .sheet[data-mode="inv"].hg div.controls.loot-only { display: flex; margin-top: 4px; }
   .sheet[data-mode="inv"].hg #ground { display: grid; }
+  /* inventário aberto em cima de corpo/baú: o chão vira uma janela à parte, à esquerda do inventário (a coluna fica só com ficha e mochila) */
+  .sheet[data-mode="inv"].hg #groundbox { position: fixed; right: calc(min(430px, 100%) + 12px); bottom: calc(var(--hudh, 0px) + 12px); width: min(340px, calc(100vw - min(430px, 100%) - 24px));
+    padding: 8px 12px 12px; background: var(--panel); border: 2px solid #7a5a2a; border-radius: 10px; box-shadow: 0 16px 40px #000c; z-index: 23; }
   .sheet[data-mode="inv"] h3 { margin: 4px 0 0; } .sheet[data-mode="inv"] #info { min-height: 0; margin-top: 0; }
   .invtop { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #120d0a; }
   .invtop .mini h2 { font-size: 16px; line-height: 1.15; margin-bottom: 6px; }
@@ -566,9 +569,11 @@
     <div id="bag" aria-label="Mochila em grade"></div>
     <div id="info"></div>
     <div id="mates" class="loot-only" aria-label="Mochilas do resto da equipe"></div>
+    <div id="groundbox">
     <h3 class="loot-only">Chão <span class="keys" id="groundn"></span> <button class="help" type="button" popovertarget="helpground" aria-label="Como pegar e largar itens">i</button></h3>
     <div id="ground" class="loot-only"></div>
     <div class="controls loot-only"><button id="takeall" type="button" hidden>Pegar tudo que couber</button></div>
+    </div>
     <div id="helpeq" popover class="helppop"><p><b>Equipamento</b> (tecla I abre e fecha)</p><p>Clique num item para tirar e guardar na mochila. Arraste para a mochila (fica onde soltar) ou para o Chão (larga).</p><p>Para equipar: arraste da mochila para o slot, ou clique duplo no item. Cada troca gasta 1 turno.</p></div>
     <div id="helpbag" popover class="helppop"><p><b>Mochila</b></p><p>Arraste para organizar. R ou clique direito gira (item quadrado não gira). Clique duplo usa ou equipa. Clique seleciona e mostra as ações.</p><p>Arraste para o Chão ou o mapa para largar. Mover, girar e largar gastam 1 turno.</p></div>
     <div id="helpground" popover class="helppop"><p><b>Chão</b></p><p>O que está no seu quadrado, ou dentro do corpo em que você pisou. Clique num item para pegar, ou arraste para a mochila (fica onde soltar) ou para um slot do Equipamento.</p><p>Ouro entra sozinho. Pegar gasta 1 turno; "Pegar tudo" gasta 1 turno no total.</p></div>
@@ -3478,10 +3483,9 @@ function render() {
     return `<button class="bi${qc(it)}${rot ? ' rot' : ''}" type="button" data-loot="${S.loot.indexOf(l)}" data-rot="${rot}" aria-label="Pegar ${it.name}"
       style="grid-area:${y + 1} / ${x + 1} / span ${h} / span ${w}">${img(it, '', ` style="${size}"`)}${durBar(it, l.it.dur)}${count(l.it)}</button>`; }).join('');
   renderInfo();
-  groundEl.style.width = '';
   if (panel === 'inv') for (let pass = 0; pass < 2; pass++) { // inventário sem rolagem: se não couber (ficha alta + mochila + chão), encolhe os quadrados das duas grades por igual
-    const over = sheet.scrollHeight - sheet.clientHeight, rows = BH + (sheet.classList.contains('hg') ? GH : 0);
-    if (over <= 0) break; const c = Math.max(30, bagEl.offsetWidth / BW - over / rows - 0.5); bagEl.style.width = `${c * BW}px`; groundEl.style.width = `${c * GW}px`; }
+    const over = sheet.scrollHeight - sheet.clientHeight; // o chão fica fora da coluna (janela à parte): só a mochila conta
+    if (over <= 0) break; const c = Math.max(30, bagEl.offsetWidth / BW - over / BH - 0.5); bagEl.style.width = `${c * BW}px`; }
   sheet.style.overflowY = panel === 'inv' && sheet.scrollHeight > sheet.clientHeight ? 'auto' : ''; // nem com quadrados de 30px coube: rola
 }
 
