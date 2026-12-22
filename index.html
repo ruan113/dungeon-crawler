@@ -407,7 +407,7 @@
      Aqui o chão escurece por sombra interna e o sprite fica numa camada acima do chão de todos os quadrados */
   .c.gl:has(> .hero, > img.ally, > img[title]) { filter: none; }
   .c.gl.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e06b3; } .c.gl.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e0680; } .c.gl.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e0647; }
-  #map.dark .c:not(.gl):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #0a0c1299; }
+  #map.dark .c:not(.gl):not(.f):not(.m):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #0a0c1280; } /* :not(.f):not(.m) só para ganhar da regra do escuro acima (especificidade) */
   #map.dark .c:not(.gl) > img.ally, #map.dark .c:not(.gl) > img[title], #map.dark .c:not(.gl) > .hero > img { filter: brightness(.65) saturate(.5); }
   .c > img.ally, .c > img[title] { position: relative; z-index: 2; }
   .c.sk::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; box-shadow: inset 0 0 0 1px #b388ff99; background: #7c4dff22; }
