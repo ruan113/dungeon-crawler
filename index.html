@@ -1683,7 +1683,7 @@ function makeBands(groups, pool, scale, reach, grid, D) {
   for (let i = reach.length; i--;) if (used.has(reach[i])) reach.splice(i, 1);
   return out;
 }
-function follow(e) { // membro de bando fora de combate: fica a até e.gap do líder (morreu o líder, assume)
+function followLead(e) { // membro de bando fora de combate: fica a até e.gap do líder (morreu o líder, assume)
   const L = S.enemies.find(o => o.band === e.band && o.lead && o !== e);
   if (!L) { e.lead = true; return false; }
   if (cheb(e, L) <= e.gap) { if (Math.random() < 0.3) e.dir = L.dir; return true; }
@@ -3453,7 +3453,7 @@ function enemyAct(e) {
       return; }
   } else if (e.alert && !T.undead && !e.boss && ++e.lost > 5) { e.alert = false; log(`${T.name} perdeu você de vista.`); }
   if (e.mad && madTurn(e, T)) return; // ogro furioso: só quer quem o acertou (mesmo sem ter te visto)
-  if (!e.alert) { e.post ? (Math.random() < 0.2 && (e.dir = pick(DIRS))) : (e.band && !e.lead && follow(e)) || (e.patrol ? patrol(e) : wander(e)); return; } // guarda de acampamento: parado, olha em volta
+  if (!e.alert) { e.post ? (Math.random() < 0.2 && (e.dir = pick(DIRS))) : (e.band && !e.lead && followLead(e)) || (e.patrol ? patrol(e) : wander(e)); return; } // guarda de acampamento: parado, olha em volta
   if (S.safe?.[key(p.x, p.y)]) { e.dir = faceTo(e, p); if (++e.lost > 10) { e.alert = false; log(`${T.name} cansou de esperar na porta.`); } return; } // acampamento: ninguém ataca lá dentro
   let d = dist.get(key(e.x, e.y));
   const away = () => { // foge: o passo que mais aumenta a distância até você
