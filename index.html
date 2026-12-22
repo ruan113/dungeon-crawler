@@ -396,18 +396,20 @@
   #map.tomb .c.f { background: #0b0806; box-shadow: none; }
   .c.m { filter: brightness(.4); }
   /* sem luz (coberta ou sem fonte): o que se vê fica escuro e sem cor; quadrado com tocha de parede segue claro */
-  #map.dark .c:not(.lt):not(.f) { filter: brightness(.5) saturate(.4); }
-  #map.dark .c.fd1:not(.lt), #map.dark .c.fd2:not(.lt) { filter: brightness(.3) saturate(.3); }
-  #map.dark .c.m:not(.lt) { filter: brightness(.18) saturate(.3); }
-  /* luz de tocha/fogueira no escuro: cai aos poucos da fonte e puxa para o laranja (sem isso era um bloco claro de borda reta) */
-  #map.dark .c.lt.l1 { filter: brightness(.3) sepia(.6) saturate(.8); } #map.dark .c.lt.l2 { filter: brightness(.5) sepia(.5) saturate(.9); }
-  #map.dark .c.lt.l3 { filter: brightness(.72) sepia(.35); } #map.dark .c.lt.l4 { filter: brightness(1) sepia(.15); }
-  #map.dark .c.lt:has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #1a0e0666; } /* com gente: sem filtro no quadrado (cortaria o sprite) */
-  /* quadrado com gente: filtro no quadrado recortava o sprite (o vizinho cobria a cabeça/ombro que passa da borda) e escurecia o balão.
-     Aqui o chão escurece por sombra interna e o sprite por filtro próprio, numa camada acima do chão de todos os quadrados (dois colados: o de baixo não corta o de cima) */
-  #map.dark .c:not(.lt):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #0a0c1299; }
-  #map.dark .c:not(.lt) > img.ally, #map.dark .c:not(.lt) > img[title], #map.dark .c:not(.lt) > .hero > img { filter: brightness(.65) saturate(.5); }
-  #map.dark .c > img.ally, #map.dark .c > img[title] { position: relative; z-index: 2; }
+  /* sem luz (coberta ou sem fonte): o que se vê fica escuro e sem cor */
+  #map.dark .c:not(.gl):not(.f) { filter: brightness(.5) saturate(.4); }
+  #map.dark .c.fd1:not(.gl), #map.dark .c.fd2:not(.gl) { filter: brightness(.3) saturate(.3); }
+  #map.dark .c.m { filter: brightness(.18) saturate(.3); }
+  /* camadas de luz, iguais para tocha na mão, tocha de parede e fogueira: l4 = colado na fonte ... l1 = borda */
+  .c.gl.l1 { filter: brightness(.3) sepia(.6) saturate(.8); } .c.gl.l2 { filter: brightness(.5) sepia(.5) saturate(.9); }
+  .c.gl.l3 { filter: brightness(.72) sepia(.35); } .c.gl.l4 { filter: brightness(1) sepia(.15); }
+  /* quadrado com gente: filtro no quadrado recortava o sprite (o vizinho cobria o que passa da borda) e escurecia o balão.
+     Aqui o chão escurece por sombra interna e o sprite fica numa camada acima do chão de todos os quadrados */
+  .c.gl:has(> .hero, > img.ally, > img[title]) { filter: none; }
+  .c.gl.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e06b3; } .c.gl.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e0680; } .c.gl.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e0647; }
+  #map.dark .c:not(.gl):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #0a0c1299; }
+  #map.dark .c:not(.gl) > img.ally, #map.dark .c:not(.gl) > img[title], #map.dark .c:not(.gl) > .hero > img { filter: brightness(.65) saturate(.5); }
+  .c > img.ally, .c > img[title] { position: relative; z-index: 2; }
   .c.sk::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; box-shadow: inset 0 0 0 1px #b388ff99; background: #7c4dff22; }
   .c.sk.sk-x::before, .c.sk.on.sk-x::before { background: #ff6a2a66; box-shadow: inset 0 0 0 2px #ffa04a; animation: none; } /* área da explosão: pega todo mundo, aliado também */
   .c.sk.sk-h::before { background: #b388ff44; box-shadow: inset 0 0 0 2px #b388ffcc; }
@@ -1558,10 +1560,10 @@ const activeLight = () => S.dark ? null : lights().sort((a, b) => ITEMS[b.id].li
 const sight = () => Math.max(1, (activeLight() ? ITEMS[activeLight().id].light : DARK_SIGHT) + bonus('sight') - (S.event === 'dark' ? 2 : 0) - (S.gasT > S.turn ? 2 : 0));
 const esight = () => (activeLight() && !ITEMS[activeLight().id].cold) || S.lit?.[key(S.player.x, S.player.y)] ? ESIGHT : ESIGHT_DARK; // luz te denuncia
 function computeLit() { // tochas de parede acesas iluminam até 3 quadrados em volta, sem atravessar parede
-  S.lit = Array(W * H).fill(0); S.litV = 2; // litV: save antigo guardou S.lit só com 0/1 (sem camadas): refaz
+  S.lit = Array(W * H).fill(0); S.litV = 3; // litV: save antigo guardou S.lit só com 0/1 (sem camadas): refaz
   for (const t of [...(S.torches || []), ...(S.camp != null ? [{ k: S.camp, on: true, r: 5 }] : []), ...(S.efires || []).map(k => ({ k, on: true, r: 4 })), ...Object.keys(S.props || {}).filter(k => S.props[k].t === 'crystal').map(k => ({ k: +k, on: true, r: 3 }))]) if (t.on) { const tx = t.k % W, ty = Math.floor(t.k / W), R = t.r || TORCH_R; // fogueira do acampamento ilumina a sala toda
     for (let y = Math.max(0, ty - R); y <= Math.min(H - 1, ty + R); y++) for (let x = Math.max(0, tx - R); x <= Math.min(W - 1, tx + R); x++)
-      { const d = Math.hypot(x - tx, y - ty); if (!S.grid[key(x, y)] && d <= R + 0.3 && los(tx, ty, x, y)) S.lit[key(x, y)] = Math.max(S.lit[key(x, y)], 1 + Math.round(3 * (1 - d / (R + 1)))); } } // 1–4: mais forte perto da fonte
+      { const d = Math.hypot(x - tx, y - ty); if (!S.grid[key(x, y)] && d <= R + 0.3 && los(tx, ty, x, y)) S.lit[key(x, y)] = Math.max(S.lit[key(x, y)], litTier(d, R + 0.3)); } } // 1–4: mais forte perto da fonte (mesma régua da tocha na mão)
 }
 function burn() { // a luz acesa gasta 1 por turno (só a de um da equipe: ver endTurn). Tocha no fim vira cinza; lanterna sem óleo fica apagada até reabastecer
   const o = activeLight(); if (!o || (tal('thrift') && S.turn % 2)) return;
@@ -3741,6 +3743,7 @@ function viewBag(j) { // clique no nome: a grade grande vira a mochila de j
   if (S.combat) { say('Em combate, só a mochila de quem está na vez.'); return render(); }
   unswap(); if (j !== S.cur) { swapBags(S.cur, j); lootSwap = { a: S.cur, b: j }; sel = null; } render();
 }
+const litTier = (d, R) => { const f = d / R; return f <= .4 ? 4 : f <= .65 ? 3 : f <= .85 ? 2 : 1; }; // camada de luz: 4 perto da fonte ... 1 na borda
 const LIGHT_MS = 400; // tempo da luz se espalhar até o alcance todo
 function render() {
   if (panel !== 'loot' && panel !== 'shop' && lootSwap) unswap();
@@ -3789,13 +3792,15 @@ function render() {
   if (lt != null && lt < 1) { clearTimeout(render.lightT); render.lightT = setTimeout(render, 40); } else render.light = null;
   const view = grow(full), visSet = new Set(), far = Math.max(full, LIT_RANGE); render.vShown = view;
   // cada um vê em círculo em volta de si (calculado em volta da Ilda, mesmo fora da câmera)
-  if (!S.lit || S.litV !== 2) computeLit();
+  if (!S.lit || S.litV !== 3) computeLit();
   const torchOn = new Set(S.torches?.filter(t => t.on).map(t => t.k));
-  const lookFrom = () => { const p = S.player, view = grow(sight()), far = Math.max(sight(), LIT_RANGE); // cada um da equipe enxerga do seu lugar
+  const glow = new Map(); // camada da luz que cada um carrega, por quadrado
+  const lookFrom = () => { const p = S.player, view = grow(sight()), far = Math.max(sight(), LIT_RANGE), lit = !!activeLight(); // cada um da equipe enxerga do seu lugar
   for (let y = Math.max(0, p.y - far); y <= Math.min(H - 1, p.y + far); y++)
     for (let x = Math.max(0, p.x - far); x <= Math.min(W - 1, p.x + far); x++)
       if ((Math.abs(x - p.x) <= 1 && Math.abs(y - p.y) <= 1) || (Math.hypot(x - p.x, y - p.y) <= NEAR && los(p.x, p.y, x, y)) || seesP(x, y, view) || (S.lit[key(x, y)] && seesP(x, y, LIT_RANGE))
-          || (torchOn.has(key(x, y)) && seesP(x, y, LIT_RANGE))) { visSet.add(key(x, y)); S.seen[key(x, y)] = 1; } };
+          || (torchOn.has(key(x, y)) && seesP(x, y, LIT_RANGE))) { visSet.add(key(x, y)); S.seen[key(x, y)] = 1;
+        if (lit && seesP(x, y, view)) { const t = litTier(Math.hypot(x - p.x, y - p.y), view); if (t > (glow.get(key(x, y)) || 0)) glow.set(key(x, y), t); } } }; // luz na mão: camadas como a de parede
   S.party.length > 1 ? eachMember(lookFrom) : lookFrom();
   // câmera centrada na Ilda; fora do mapa = escuro. Zoom máximo do dev mostra o mapa inteiro
   // câmera: quantos quadrados cabem na tela (ímpar, para a Ilda ficar no meio); zoom 0 do dev = mapa inteiro encaixado
@@ -3836,8 +3841,9 @@ function render() {
     const body = known && bodyAt.get(k);
     const door = S.doors?.[k], chest = known && chestAt.get(k), shrine = known && shrineAt.get(k), sarc = known && sarcAt.get(k);
     const tr = known && !S.grid[k] && S.terrain?.[k];
-    const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ` lt l${S.lit[k]}` : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '') + (known && S.decor?.[k] && !S.grid[k] ? ` dc-${S.decor[k]}` : '');
-    const dd = Math.hypot(dx, dy), fade = vis && !S.lit[k] && !S.dev && dd > NEAR ? (dd > view - 1.2 ? ' fd2' : dd > view - 2.6 ? ' fd1' : '') : ''; // borda da visão escurece
+    const tier = vis && !S.dev ? Math.max(glow.get(k) || 0, S.lit[k] || 0) : 0; // camada de luz (na mão ou de parede)
+    const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ' lt' : '') + (tier ? ` gl l${tier}` : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '') + (known && S.decor?.[k] && !S.grid[k] ? ` dc-${S.decor[k]}` : '');
+    const dd = Math.hypot(dx, dy), fade = vis && !tier && !S.dev && dd > NEAR ? (dd > view - 1.2 ? ' fd2' : dd > view - 2.6 ? ' fd1' : '') : ''; // borda da visão escurece
     const lg = lungeAt.get(k);
     const fl = fxAt.get(k) || [], fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
     let inner = known && torchOn.has(k) ? '<i class="flame"></i>' : '', sv = null; // sv: deslize de quem está aqui
