@@ -394,18 +394,22 @@
   #map.tomb .c { background-color: #3a3a41; }
   #map.tomb .c.w { background-color: #111114; }
   #map.tomb .c.f { background: #0b0806; box-shadow: none; }
-  .c.m { filter: brightness(.18) saturate(.3); } /* memória: o mesmo escuro com ou sem luz (a tocha não clareia o que você não vê) */
-  /* sem luz (coberta ou sem fonte): o que se vê fica escuro e sem cor */
-  #map.dark .c:not(.gl):not(.f):not(.m) { filter: brightness(.5) saturate(.4); } /* sem o :not(.m) a memória ganhava esta regra (mais específica) e ficava mais clara que a borda da visão */
-  #map.dark .c.fd1:not(.gl), #map.dark .c.fd2:not(.gl) { filter: brightness(.3) saturate(.3); }
-  /* camadas de luz, iguais para tocha na mão, tocha de parede e fogueira: l4 = colado na fonte ... l1 = borda */
+  .c.m { filter: brightness(.1) saturate(.3); } /* memória: o mesmo escuro com ou sem luz (a tocha não clareia o que você não vê) */
+  /* regra da luz: o brilho cai com a distância da fonte, em 4 camadas (l4 = colado ... l1 = borda) */
+  /* gl: tocha na mão, de parede, fogueira (quente) · dg: visão no escuro, sem fonte (fria) · mg: cogumelo luminoso, só no que já foi visto (quase nada, só indica) */
   .c.gl.l1 { filter: brightness(.3) sepia(.6) saturate(.8); } .c.gl.l2 { filter: brightness(.5) sepia(.5) saturate(.9); }
   .c.gl.l3 { filter: brightness(.72) sepia(.35); } .c.gl.l4 { filter: brightness(1) sepia(.15); }
+  .c.dg.l1 { filter: brightness(.16) saturate(.3); } .c.dg.l2 { filter: brightness(.26) saturate(.35); }
+  .c.dg.l3 { filter: brightness(.38) saturate(.4); } .c.dg.l4 { filter: brightness(.52) saturate(.45); }
+  .c.mg.l1 { filter: brightness(.14) saturate(.5); } .c.mg.l2 { filter: brightness(.19) saturate(.6); } .c.mg.l3 { filter: brightness(.24) saturate(.7); } .c.mg.l4 { filter: brightness(.3) saturate(.8); }
+  /* visível no escuro sem camada (raro: colega sem luz longe): escuro chapado */
+  #map.dark .c:not(.gl):not(.dg):not(.f):not(.m) { filter: brightness(.3) saturate(.3); }
   /* quadrado com gente: filtro no quadrado recortava o sprite (o vizinho cobria o que passa da borda) e escurecia o balão.
-     Aqui o chão escurece por sombra interna e o sprite fica numa camada acima do chão de todos os quadrados */
-  .c.gl:has(> .hero, > img.ally, > img[title]) { filter: none; }
+     Aqui o chão escurece por sombra interna (mesmo brilho da camada) e o sprite fica numa camada acima do chão de todos os quadrados */
+  .c.gl:has(> .hero, > img.ally, > img[title]), .c.dg:has(> .hero, > img.ally, > img[title]) { filter: none; }
   .c.gl.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e06b3; } .c.gl.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e0680; } .c.gl.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #1a0e0647; }
-  #map.dark .c:not(.gl):not(.f):not(.m):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #0a0c1280; } /* :not(.f):not(.m) só para ganhar da regra do escuro acima (especificidade) */
+  .c.dg.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060ad6; } .c.dg.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060abd; } .c.dg.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060a9e; } .c.dg.l4:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060a7a; }
+  #map.dark .c:not(.gl):not(.dg):not(.f):not(.m):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #05060ab3; }
   #map.dark .c:not(.gl) > img.ally, #map.dark .c:not(.gl) > img[title], #map.dark .c:not(.gl) > .hero > img { filter: brightness(.65) saturate(.5); }
   .c > img.ally, .c > img[title] { position: relative; z-index: 2; }
   .c.sk::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; box-shadow: inset 0 0 0 1px #b388ff99; background: #7c4dff22; }
@@ -3793,13 +3797,14 @@ function render() {
   // cada um vê em círculo em volta de si (calculado em volta da Ilda, mesmo fora da câmera)
   if (!S.lit || S.litV !== 4) computeLit();
   const torchOn = new Set(S.torches?.filter(t => t.on).map(t => t.k));
-  const glow = new Map(); // camada da luz que cada um carrega, por quadrado
+  const glow = new Map(), dim = new Map(); // camada da luz que cada um carrega (glow) ou da visão no escuro (dim), por quadrado
   const lookFrom = () => { const p = S.player, view = grow(sight()), far = Math.max(sight(), LIT_RANGE), lit = !!activeLight(); // cada um da equipe enxerga do seu lugar
   for (let y = Math.max(0, p.y - far); y <= Math.min(H - 1, p.y + far); y++)
     for (let x = Math.max(0, p.x - far); x <= Math.min(W - 1, p.x + far); x++)
       if ((Math.abs(x - p.x) <= 1 && Math.abs(y - p.y) <= 1) || (Math.hypot(x - p.x, y - p.y) <= NEAR && los(p.x, p.y, x, y)) || seesP(x, y, view) || (S.lit[key(x, y)] && seesP(x, y, LIT_RANGE))
           || (torchOn.has(key(x, y)) && seesP(x, y, LIT_RANGE))) { visSet.add(key(x, y)); S.seen[key(x, y)] = 1;
-        if (lit && seesP(x, y, view)) { const t = litTier(Math.hypot(x - p.x, y - p.y), view); if (t > (glow.get(key(x, y)) || 0)) glow.set(key(x, y), t); } } }; // luz na mão: camadas como a de parede
+        const L = lit ? glow : dim, t = litTier(Math.hypot(x - p.x, y - p.y), view); // luz na mão: camadas como a de parede · sem luz: as mesmas camadas, frias
+        if (Math.hypot(x - p.x, y - p.y) <= view + 0.01 && t > (L.get(key(x, y)) || 0)) L.set(key(x, y), t); } };
   S.party.length > 1 ? eachMember(lookFrom) : lookFrom();
   // câmera centrada na Ilda; fora do mapa = escuro. Zoom máximo do dev mostra o mapa inteiro
   // câmera: quantos quadrados cabem na tela (ímpar, para a Ilda ficar no meio); zoom 0 do dev = mapa inteiro encaixado
@@ -3840,9 +3845,10 @@ function render() {
     const body = known && bodyAt.get(k);
     const door = S.doors?.[k], chest = known && chestAt.get(k), shrine = known && shrineAt.get(k), sarc = known && sarcAt.get(k);
     const tr = known && !S.grid[k] && S.terrain?.[k];
-    const tier = vis && !S.dev ? Math.max(glow.get(k) || 0, S.lit[k] || 0) : 0; // camada de luz (na mão ou de parede)
-    const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ' lt' : '') + (tier ? ` gl l${tier}` : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '') + (known && S.decor?.[k] && !S.grid[k] ? ` dc-${S.decor[k]}` : '');
-    const dd = Math.hypot(dx, dy), fade = vis && !tier && !S.dev && dd > NEAR ? (dd > view - 1.2 ? ' fd2' : dd > view - 2.6 ? ' fd1' : '') : ''; // borda da visão escurece
+    const tier = vis && !S.dev ? Math.max(glow.get(k) || 0, S.lit[k] || 0) : 0, dk = vis && !tier && !S.dev ? dim.get(k) || 0 : 0; // camada de luz (na mão ou de parede) · ou da visão no escuro
+    const mt = !vis && known && !S.dev && AMB?.grid === S.grid ? AMB.glow?.get(k) || 0 : 0; // brilho de cogumelo no que já foi visto
+    const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ' lt' : '') + (tier ? ` gl l${tier}` : dk ? ` dg l${dk}` : mt ? ` mg l${mt}` : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '') + (known && S.decor?.[k] && !S.grid[k] ? ` dc-${S.decor[k]}` : '');
+    const dd = Math.hypot(dx, dy), fade = vis && !tier && !dk && !S.dev && dd > NEAR ? (dd > view - 1.2 ? ' fd2' : dd > view - 2.6 ? ' fd1' : '') : ''; // borda da visão escurece
     const lg = lungeAt.get(k);
     const fl = fxAt.get(k) || [], fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
     let inner = known && torchOn.has(k) ? '<i class="flame"></i>' : '', sv = null; // sv: deslize de quem está aqui
@@ -4645,12 +4651,18 @@ function ambGen() {
     shrooms: floor.filter(k => [1, -1, W].some(d => S.grid[k + d])).shuffled().slice(0, b.shrooms ?? 0).map(k => ({ k, ox: .2 + rnd() * .6, hue: pick(['#5ff2d6', '#b388ff', '#9cff6a']), ph: rnd() * 6 })),
     mice: floor.filter(k => !S.terrain?.[k]).shuffled().slice(0, b.mice ?? 0).map(k => ({ x: k % W, y: Math.floor(k / W), tx: k % W, ty: Math.floor(k / W), wait: rnd() * 3000, dir: 1 })),
     ripples: floor.filter(k => S.terrain?.[k] === 'water').map(k => ({ k, per: 2500 + rnd() * 4000, ph: rnd() * 6000 })),
+    glow: null,
     fog: b.fog ? Array.from({ length: 10 }, () => ({ x: rnd() * W, y: rnd() * H, r: 4 + rnd() * 5, v: (rnd() - .5) * .0004 })) : null };
 }
+function shroomGlow() { // cogumelo luminoso: luz fraca em volta (raio da visão no escuro, sem atravessar parede), só no desenho
+  const g = new Map(), R = DARK_SIGHT; for (const m of AMB.shrooms) { const mx = m.k % W, my = Math.floor(m.k / W);
+    for (let y = my - 3; y <= my + 3; y++) for (let x = mx - 3; x <= mx + 3; x++) { const k = key(x, y), d = Math.hypot(x - mx, y - my);
+      if (x < 0 || y < 0 || x >= W || y >= H || d > R || !los(mx, my, x, y)) continue; const t = litTier(d, R); if (t > (g.get(k) || 0)) g.set(k, t); } }
+  AMB.glow = g; }
 function ambPuff(x, y) { if (AMB) (AMB.puffs ??= []).push({ x, y, t0: performance.now() }); }
 function ambSpiders(x, y) { if (!AMB) return; const t = performance.now(); for (let i = rand(3, 5); i--;) { const a = Math.random() * 6.28; AMB.spiders.push({ x: x + .5, y: y + .5, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6, t0: t }); } }
 function ambFrame(t, dt) {
-  if (!S || !render.cam || S.grid !== AMB?.grid) { if (S?.grid && S.grid !== AMB?.grid) ambGen(); if (!render.cam) return; }
+  if (!S || !render.cam || S.grid !== AMB?.grid) { if (S?.grid && S.grid !== AMB?.grid) { ambGen(); shroomGlow(); render(); } if (!render.cam) return; }
   const b = BIOMES[S.biome]?.amb || {}, cr = ambEl.getBoundingClientRect(), mr = mapEl.getBoundingClientRect(), dpr = devicePixelRatio || 1;
   if (ambEl.width !== Math.round(cr.width * dpr) || ambEl.height !== Math.round(cr.height * dpr)) { ambEl.width = Math.round(cr.width * dpr); ambEl.height = Math.round(cr.height * dpr); }
   const g = ambEl.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cr.width, cr.height); g.imageSmoothingEnabled = false;
