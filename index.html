@@ -1347,7 +1347,7 @@ const TEAMS = () => Object.keys(CLASSES).map(id => ({ name: CLASSES[id].name, me
 const mem = i => i === S.cur ? S : S.party[i]; // membro i (o ativo é o próprio S)
 function load(i) { const m = S.party[i]; MEMBER.forEach(f => S[f] = m[f]); S.bag ??= []; if (S.skills) S.skills = S.skills.map(id => id && (TALENTS[id] || isIt(id)) ? id : undefined); S.cur = i; }
 const isIt = id => typeof id === 'string' && id.startsWith('it:'); // atalho de item na barra: 'it:<id>' (usa da própria mochila)
-function become(i) { if (i === S.cur || !S.party[i]) return; const a = S.party[S.cur]; MEMBER.forEach(f => a[f] = S[f]); load(i); }
+function become(i) { if (i === S.cur || !S.party[i]) return; const a = S.party[S.cur]; MEMBER.forEach(f => a[f] = S[f]); load(i); const p = S.player; if (p.fx != null && (Math.round(p.fx) !== p.x || Math.round(p.fy) !== p.y)) { p.fx = p.x; p.fy = p.y; } } // posição fina velha (de quando liderou, até noutro andar) jogava a câmera longe
 function eachMember(fn) { const c = S.cur; S.party.forEach((_, i) => { become(i); fn(i); }); become(c); }
 const asMember = (i, fn) => { const c = S.cur; become(i); try { return fn(); } finally { become(c); } }; // roda fn com o membro i no lugar do ativo (mochila, equipamento)
 const bagOf = i => i === S.cur ? S.bag : S.party[i].bag || []; // cada um tem a sua mochila
