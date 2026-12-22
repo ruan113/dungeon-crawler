@@ -400,8 +400,8 @@
   #map.dark .c.fd1:not(.lt), #map.dark .c.fd2:not(.lt) { filter: brightness(.3) saturate(.3); }
   #map.dark .c.m:not(.lt) { filter: brightness(.18) saturate(.3); }
   /* luz de tocha/fogueira no escuro: cai aos poucos da fonte e puxa para o laranja (sem isso era um bloco claro de borda reta) */
-  #map.dark .c.lt.l1 { filter: brightness(.42) sepia(.5) saturate(.8); } #map.dark .c.lt.l2 { filter: brightness(.58) sepia(.45) saturate(.9); }
-  #map.dark .c.lt.l3 { filter: brightness(.75) sepia(.35); } #map.dark .c.lt.l4 { filter: brightness(.9) sepia(.25); }
+  #map.dark .c.lt.l1 { filter: brightness(.3) sepia(.6) saturate(.8); } #map.dark .c.lt.l2 { filter: brightness(.5) sepia(.5) saturate(.9); }
+  #map.dark .c.lt.l3 { filter: brightness(.72) sepia(.35); } #map.dark .c.lt.l4 { filter: brightness(1) sepia(.15); }
   #map.dark .c.lt:has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #1a0e0666; } /* com gente: sem filtro no quadrado (cortaria o sprite) */
   /* quadrado com gente: filtro no quadrado recortava o sprite (o vizinho cobria a cabeça/ombro que passa da borda) e escurecia o balão.
      Aqui o chão escurece por sombra interna e o sprite por filtro próprio, numa camada acima do chão de todos os quadrados (dois colados: o de baixo não corta o de cima) */
@@ -1558,7 +1558,7 @@ const activeLight = () => S.dark ? null : lights().sort((a, b) => ITEMS[b.id].li
 const sight = () => Math.max(1, (activeLight() ? ITEMS[activeLight().id].light : DARK_SIGHT) + bonus('sight') - (S.event === 'dark' ? 2 : 0) - (S.gasT > S.turn ? 2 : 0));
 const esight = () => (activeLight() && !ITEMS[activeLight().id].cold) || S.lit?.[key(S.player.x, S.player.y)] ? ESIGHT : ESIGHT_DARK; // luz te denuncia
 function computeLit() { // tochas de parede acesas iluminam até 3 quadrados em volta, sem atravessar parede
-  S.lit = Array(W * H).fill(0);
+  S.lit = Array(W * H).fill(0); S.litV = 2; // litV: save antigo guardou S.lit só com 0/1 (sem camadas): refaz
   for (const t of [...(S.torches || []), ...(S.camp != null ? [{ k: S.camp, on: true, r: 5 }] : []), ...(S.efires || []).map(k => ({ k, on: true, r: 4 })), ...Object.keys(S.props || {}).filter(k => S.props[k].t === 'crystal').map(k => ({ k: +k, on: true, r: 3 }))]) if (t.on) { const tx = t.k % W, ty = Math.floor(t.k / W), R = t.r || TORCH_R; // fogueira do acampamento ilumina a sala toda
     for (let y = Math.max(0, ty - R); y <= Math.min(H - 1, ty + R); y++) for (let x = Math.max(0, tx - R); x <= Math.min(W - 1, tx + R); x++)
       { const d = Math.hypot(x - tx, y - ty); if (!S.grid[key(x, y)] && d <= R + 0.3 && los(tx, ty, x, y)) S.lit[key(x, y)] = Math.max(S.lit[key(x, y)], 1 + Math.round(3 * (1 - d / (R + 1)))); } } // 1–4: mais forte perto da fonte
@@ -3789,7 +3789,7 @@ function render() {
   if (lt != null && lt < 1) { clearTimeout(render.lightT); render.lightT = setTimeout(render, 40); } else render.light = null;
   const view = grow(full), visSet = new Set(), far = Math.max(full, LIT_RANGE); render.vShown = view;
   // cada um vê em círculo em volta de si (calculado em volta da Ilda, mesmo fora da câmera)
-  if (!S.lit) computeLit();
+  if (!S.lit || S.litV !== 2) computeLit();
   const torchOn = new Set(S.torches?.filter(t => t.on).map(t => t.k));
   const lookFrom = () => { const p = S.player, view = grow(sight()), far = Math.max(sight(), LIT_RANGE); // cada um da equipe enxerga do seu lugar
   for (let y = Math.max(0, p.y - far); y <= Math.min(H - 1, p.y + far); y++)
