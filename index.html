@@ -394,12 +394,10 @@
   #map.tomb .c { background-color: #3a3a41; }
   #map.tomb .c.w { background-color: #111114; }
   #map.tomb .c.f { background: #0b0806; box-shadow: none; }
-  .c.m { filter: brightness(.4); }
-  /* sem luz (coberta ou sem fonte): o que se vê fica escuro e sem cor; quadrado com tocha de parede segue claro */
+  .c.m { filter: brightness(.18) saturate(.3); } /* memória: o mesmo escuro com ou sem luz (a tocha não clareia o que você não vê) */
   /* sem luz (coberta ou sem fonte): o que se vê fica escuro e sem cor */
   #map.dark .c:not(.gl):not(.f):not(.m) { filter: brightness(.5) saturate(.4); } /* sem o :not(.m) a memória ganhava esta regra (mais específica) e ficava mais clara que a borda da visão */
   #map.dark .c.fd1:not(.gl), #map.dark .c.fd2:not(.gl) { filter: brightness(.3) saturate(.3); }
-  #map.dark .c.m { filter: brightness(.18) saturate(.3); }
   /* camadas de luz, iguais para tocha na mão, tocha de parede e fogueira: l4 = colado na fonte ... l1 = borda */
   .c.gl.l1 { filter: brightness(.3) sepia(.6) saturate(.8); } .c.gl.l2 { filter: brightness(.5) sepia(.5) saturate(.9); }
   .c.gl.l3 { filter: brightness(.72) sepia(.35); } .c.gl.l4 { filter: brightness(1) sepia(.15); }
