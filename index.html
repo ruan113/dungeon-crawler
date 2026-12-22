@@ -379,6 +379,7 @@
   #map { display: grid; grid-template-columns: repeat(var(--cols, 21), var(--cell, 48px)); gap: 0; width: max-content; flex: none; background: #000; user-select: none; }
   .view.hurt { box-shadow: inset 0 0 60px var(--blood); }
   .c { position: relative; width: var(--cell); height: var(--cell); background: #2e251f; }
+  .c[data-sl] { z-index: 1; } /* quem desliza passa por cima do chão dos quadrados vizinhos (que vêm depois no DOM e cobriam o sprite) */
   .c.w { background-color: #5b4a3b; }
   .c.f { background: #0b0806; box-shadow: none; }
   /* tumba: pedra cinza, blocos regulares */
@@ -3729,6 +3730,10 @@ addEventListener('pointermove', ev => {
     const host = sk.closest('dialog') || document.body; if (tipEl.parentNode !== host) host.append(tipEl);
     if (tipEl.dataset.for !== k) { tipEl.innerHTML = talHTML(tid, +sk.dataset.n || 1, own, sk.dataset.g || S.g); tipEl.dataset.for = k; }
     return placeTip(ev); }
+  const st = ev.pointerType === 'mouse' && ev.target.closest?.('[data-st]'); // status (veneno, fogo, teia…) na lista da equipe
+  if (st) { const k = 's:' + st.dataset.st; if (tipEl.parentNode !== document.body) document.body.append(tipEl);
+    if (tipEl.dataset.for !== k) { const [h, ...r] = st.dataset.st.split(': '); tipEl.innerHTML = `<div class="tq"><div class="th"><strong>${h}</strong></div>${r.length ? `<div class="tb">${r.join(': ')}</div>` : ''}</div>`; tipEl.dataset.for = k; }
+    return placeTip(ev); }
   const t = ev.pointerType === 'mouse' && !drag?.moved && ev.target.closest?.('.bi,[data-eq],[data-cat],[data-loot],[data-peek],[data-meq],[data-buy]');
   const o = t && (t.dataset.buy ? S.merchant?.stock[+t.dataset.buy] : t.dataset.meq ? S.merc?.eq[t.dataset.meq] : t.dataset.peek ? S.eq[t.dataset.peek] : t.dataset.loot ? S.loot[+t.dataset.loot]?.it : t.dataset.cat ? devItem(t.dataset.cat) : t.dataset.uid ? bagItem(+t.dataset.uid) : S.eq[t.dataset.eq]);
   if (!o) { tipEl.hidden = true; return; }
@@ -4054,7 +4059,7 @@ function statuses(i) {
 function renderQueue() { // combate: quem age agora, os próximos e a rodada seguinte · explorando: a equipe (clique troca o líder)
   const looks = render.looks || [], face = i => (i === S.cur ? HERO.imgs : looks[i])?.f; // retrato do rosto, nas cores do sprite
   const hp = (a, b) => `<i><b style="width:${100 * Math.max(0, a) / b}%"></b></i>`;
-  const one = (i, cls = '') => { const m = mem(i), sts = statuses(i); return `<button type="button" class="${cls}${m.player.hp <= m.player.max * 0.3 ? ' low' : ''}" data-qm="${i}"${!S.combat && S.party.length > 1 ? ' draggable="true"' : ''} title="${m.name}, ${CLASSES[m.cls || 'vigia'].name}"><span>${m.name} <span class="nv">Nv ${m.lvl || 1}</span>${hp(m.player.hp, m.player.max)}<span class="hpn">${Math.max(0, m.player.hp)}/${m.player.max} HP</span>${sts.length ? `<span class="sts">${sts.map(([ic, c, t]) => `<em class="${c}" title="${t}">${ic}</em>`).join('')}</span>` : ''}</span><img src="${face(i)}" alt=""></button>`; };
+  const one = (i, cls = '') => { const m = mem(i), sts = statuses(i); return `<button type="button" class="${cls}${m.player.hp <= m.player.max * 0.3 ? ' low' : ''}" data-qm="${i}"${!S.combat && S.party.length > 1 ? ' draggable="true"' : ''} title="${m.name}, ${CLASSES[m.cls || 'vigia'].name}"><span>${m.name} <span class="nv">Nv ${m.lvl || 1}</span>${hp(m.player.hp, m.player.max)}<span class="hpn">${Math.max(0, m.player.hp)}/${m.player.max} HP</span>${sts.length ? `<span class="sts">${sts.map(([ic, c, t]) => `<em class="${c}" title="" data-st="${ic} ${t}">${ic}</em>`).join('')}</span>` : ''}</span><img src="${face(i)}" alt=""></button>`; };
   const foe = (e, cls = '') => `<button type="button" class="foe ${cls}" data-qe="${S.enemies.indexOf(e)}" title="${TYPES[e.t].name}"><span>${e.elite || TYPES[e.t].name} <span class="nv ${lvTier(e)}">Nv ${foeLvl(e)}</span>${hp(e.hp, e.max)}</span><img src="${TYPES[e.t].img}" alt=""></button>`;
   let h = '';
   if (panel === 'inv') h = S.party.length > 1 ? '<span class="lbl">Inventário de</span>' + S.party.map((_, i) => one(i, i === S.cur ? 'now' : S.combat ? 'later' : '')).join('') : ''; // inventário: escolhe de quem
