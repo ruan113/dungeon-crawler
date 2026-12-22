@@ -399,6 +399,10 @@
   #map.dark .c:not(.lt):not(.f) { filter: brightness(.5) saturate(.4); }
   #map.dark .c.fd1:not(.lt), #map.dark .c.fd2:not(.lt) { filter: brightness(.3) saturate(.3); }
   #map.dark .c.m:not(.lt) { filter: brightness(.18) saturate(.3); }
+  /* luz de tocha/fogueira no escuro: cai aos poucos da fonte e puxa para o laranja (sem isso era um bloco claro de borda reta) */
+  #map.dark .c.lt.l1 { filter: brightness(.42) sepia(.5) saturate(.8); } #map.dark .c.lt.l2 { filter: brightness(.58) sepia(.45) saturate(.9); }
+  #map.dark .c.lt.l3 { filter: brightness(.75) sepia(.35); } #map.dark .c.lt.l4 { filter: brightness(.9) sepia(.25); }
+  #map.dark .c.lt:has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #1a0e0666; } /* com gente: sem filtro no quadrado (cortaria o sprite) */
   /* quadrado com gente: filtro no quadrado recortava o sprite (o vizinho cobria a cabeça/ombro que passa da borda) e escurecia o balão.
      Aqui o chão escurece por sombra interna e o sprite por filtro próprio, numa camada acima do chão de todos os quadrados (dois colados: o de baixo não corta o de cima) */
   #map.dark .c:not(.lt):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #0a0c1299; }
@@ -1557,7 +1561,7 @@ function computeLit() { // tochas de parede acesas iluminam até 3 quadrados em 
   S.lit = Array(W * H).fill(0);
   for (const t of [...(S.torches || []), ...(S.camp != null ? [{ k: S.camp, on: true, r: 5 }] : []), ...(S.efires || []).map(k => ({ k, on: true, r: 4 })), ...Object.keys(S.props || {}).filter(k => S.props[k].t === 'crystal').map(k => ({ k: +k, on: true, r: 3 }))]) if (t.on) { const tx = t.k % W, ty = Math.floor(t.k / W), R = t.r || TORCH_R; // fogueira do acampamento ilumina a sala toda
     for (let y = Math.max(0, ty - R); y <= Math.min(H - 1, ty + R); y++) for (let x = Math.max(0, tx - R); x <= Math.min(W - 1, tx + R); x++)
-      if (!S.grid[key(x, y)] && Math.hypot(x - tx, y - ty) <= R + 0.3 && los(tx, ty, x, y)) S.lit[key(x, y)] = 1; }
+      { const d = Math.hypot(x - tx, y - ty); if (!S.grid[key(x, y)] && d <= R + 0.3 && los(tx, ty, x, y)) S.lit[key(x, y)] = Math.max(S.lit[key(x, y)], 1 + Math.round(3 * (1 - d / (R + 1)))); } } // 1–4: mais forte perto da fonte
 }
 function burn() { // a luz acesa gasta 1 por turno (só a de um da equipe: ver endTurn). Tocha no fim vira cinza; lanterna sem óleo fica apagada até reabastecer
   const o = activeLight(); if (!o || (tal('thrift') && S.turn % 2)) return;
@@ -3832,7 +3836,7 @@ function render() {
     const body = known && bodyAt.get(k);
     const door = S.doors?.[k], chest = known && chestAt.get(k), shrine = known && shrineAt.get(k), sarc = known && sarcAt.get(k);
     const tr = known && !S.grid[k] && S.terrain?.[k];
-    const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ' lt' : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '') + (known && S.decor?.[k] && !S.grid[k] ? ` dc-${S.decor[k]}` : '');
+    const cls = (tr ? `t-${tr} ` : '') + 'c' + (door ? ' dr' : S.grid[k] ? (y < H - 1 && !S.grid[k + W] ? ' w wf' : ' w') : '') + (vis ? '' : !known ? ' f' : S.dev ? ' dv' : ' m') + (adj ? ' r' : '') + (moves.has(k) ? ' mv' : '') + (f && vis ? ' z' : '') + (f && known && f[0] === p.dir[0] && f[1] === p.dir[1] ? ` zf${f[2] === shot.range ? ' ze' : ''}` : '') + (cones.has(k) ? ' ev' : '') + (skArea.has(k) && known ? ` ${skCls} sk-${skArea.get(k)}` : '') + (vis && S.lit[k] ? ` lt l${S.lit[k]}` : '') + (known && S.stains?.[k] && !S.grid[k] ? ` st-${S.stains[k]}` : '') + (known && S.secret?.k === k && S.grid[k] ? ' crk' : '') + (tele.has(k) && known ? ' tg' : '') + (known ? tileCls(k) : '') + (known && S.decor?.[k] && !S.grid[k] ? ` dc-${S.decor[k]}` : '');
     const dd = Math.hypot(dx, dy), fade = vis && !S.lit[k] && !S.dev && dd > NEAR ? (dd > view - 1.2 ? ' fd2' : dd > view - 2.6 ? ' fd1' : '') : ''; // borda da visão escurece
     const lg = lungeAt.get(k);
     const fl = fxAt.get(k) || [], fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
