@@ -221,6 +221,10 @@
   .crew button { display: grid; justify-items: center; gap: 4px; padding: 8px 6px; font-size: 12px; } .crew button b { font-size: 14px; color: var(--ink); }
   .team li .ti { font-size: 24px; } .team li em { color: var(--dim); font-size: 12px; }
   .talmore { min-height: 0; padding: 2px 8px; margin-top: 2px; font-size: 12px; align-self: start; }
+  .invtop .lvl { margin: -4px 0 6px; font-size: 12px; color: var(--dim); } .invtop .lvl b { color: var(--torch); }
+  .invtop .chips.key { margin-top: 8px; } .invtop .chips.key b { color: var(--torch); }
+  .tstats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; font-size: 13px; }
+  .tstats li { display: flex; justify-content: space-between; border-bottom: 1px solid #2a2018; padding: 2px 0; color: var(--dim); } .tstats b { color: var(--ink); }
   .tview { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } #tvbody h3 { margin: 12px 0 6px; color: var(--torch); }
   .tview li { display: grid; grid-template-columns: 32px 1fr; gap: 8px; align-items: start; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px; background: #1a1410; }
   .tview .ti { font-size: 20px; text-align: center; } .tview span { display: grid; } .tview em { font-size: 12px; color: var(--torch); font-style: normal; } .tview small { color: var(--dim); }
@@ -2320,11 +2324,12 @@ function chooseTalent(id) {
   openTalents(); render();
 }
 const myTals = () => Object.entries(S.talents || {}).filter(([id]) => TALENTS[id]).sort(([a], [b]) => !!TALENTS[b].act - !!TALENTS[a].act); // habilidades primeiro
-function openTalView() { // ficha: todas as habilidades e passivas do membro ativo
+var statRows = []; // var: render pode rodar antes desta linha (sem TDZ)
+function openTalView() { // Detalhes da ficha: todos os números do membro ativo, habilidades e passivas
   const row = ([id, n]) => { const t = TALENTS[id]; return `<li><span class="ti">${t.ic}</span><span><strong>${talName(id, S.g)}${n > 1 ? ` ×${n}` : ''}</strong>${t.act ? `<em>recarga ${t.act} turnos</em>` : ''}<small>${t.desc}</small></span></li>`; };
   const sec = (h, l) => l.length ? `<h3>${h}</h3><ul class="tview">${l.map(row).join('')}</ul>` : '';
-  $('tvt').textContent = `${S.name || 'Ilda'} · talentos`;
-  $('tvbody').innerHTML = sec('Habilidades', myTals().filter(([id]) => TALENTS[id].act)) + sec('Passivas', myTals().filter(([id]) => !TALENTS[id].act));
+  $('tvt').textContent = `${HERO.name} · detalhes`;
+  $('tvbody').innerHTML = `<h3>Números</h3><ul class="tstats">${statRows.map(([k, v]) => `<li>${k}<b>${v}</b></li>`).join('')}</ul>` + sec('Habilidades', myTals().filter(([id]) => TALENTS[id].act)) + sec('Passivas', myTals().filter(([id]) => !TALENTS[id].act));
   $('talview').showModal();
 }
 function addAttr(a) { // +1 num atributo: definitivo (desfazer só no respec do mercador)
@@ -3418,12 +3423,15 @@ function render() {
   }
 
   // atributos secundários: lista simples fora da ficha
-  $('stats').innerHTML = [...ATTRS.map(([a, , nm]) => [nm, attr(a)]), ...(S.apts > 0 ? [['Pontos de atributo', S.apts]] : []), ...(loadSteps() ? [['Peso do metal', `−${loadSteps()} passo${loadSteps() > 1 ? 's' : ''} em combate`]] : []), ['HP', `${hp}/${p.max}`], ['Ataque', `${a}–${b}`], ['Defesa', defense()], ['Chance de crítico', `${critChance()}%`], ['Esquiva', `${dodgeChance()}%`], ['Aparar', `${parryChance()}%`], ...(mpow() ? [['Poder mágico', `+${mpow()}`]] : []),
-    ['Dano crítico', `×${CRIT_MULT}`], ['Alcance', ranged()?.[0].range || 1], ['Visão', `${view} quadrados`], ['Barulho ao andar', noise() ? `${noise()} quadrados` : 'silencioso'], ['Ataque surpresa', `×${weapon()?.sneak ? weapon().sneak + (noise() ? 0 : 1) : CRIT_MULT}`], ['Ouro', S.gold]]
-    .map(([k, v]) => `<li>${k}: <b>${v}</b></li>`).join('');
+  statRows = [...ATTRS.map(([a, , nm]) => [nm, attr(a)]), ...(S.apts > 0 ? [['Pontos de atributo', S.apts]] : []), ...(loadSteps() ? [['Peso do metal', `−${loadSteps()} passo${loadSteps() > 1 ? 's' : ''} em combate`]] : []), ['HP', `${hp}/${p.max}`], ['Ataque', `${a}–${b}`], ['Defesa', defense()], ['Chance de crítico', `${critChance()}%`], ['Esquiva', `${dodgeChance()}%`], ['Aparar', `${parryChance()}%`], ...(mpow() ? [['Poder mágico', `+${mpow()}`]] : []),
+    ['Dano crítico', `×${CRIT_MULT}`], ['Alcance', ranged()?.[0].range || 1], ['Visão', `${view} quadrados`], ['Barulho ao andar', noise() ? `${noise()} quadrados` : 'silencioso'], ['Ataque surpresa', `×${weapon()?.sneak ? weapon().sneak + (noise() ? 0 : 1) : CRIT_MULT}`], ['Ouro', S.gold]];
+  $('stats').innerHTML = statRows.map(([k, v]) => `<li>${k}: <b>${v}</b></li>`).join('');
   if (!panel) return; // ficha fechada: mochila, boneco e chão só são montados quando aparecem (openPanel chama render)
-  $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><div class="chips">${ATTRS.map(([a, ab, nm, fx]) => `<span title="${nm}: ${fx}">${ab} <b>${attr(a)}</b></span>`).join('')}<span>HP <b>${hp}/${p.max}</b></span>
-    <span>Ataque <b>${a}–${b}</b></span><span>Defesa <b>${defense()}</b></span><span title="Esquiva: evita qualquer ataque">Esquiva <b>${dodgeChance()}%</b></span><span title="Aparar: evita golpe corpo a corpo (gasta a arma ou o escudo)">Aparar <b>${parryChance()}%</b></span><span>Crítico <b>${critChance()}%</b></span>${mpow() ? `<span title="Dano extra em todas as magias (varinha + grimório)">Poder mágico <b>+${mpow()}</b></span>` : ''}</div><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div>${myTals().length ? `<div class="tals">${myTals().slice(0, 3).map(([id, n]) => `<span data-tal="${id}" data-n="${n}" data-own="1">${TALENTS[id].ic} ${talName(id, S.g)}${n > 1 ? ` ×${n}` : ''}</span>`).join('')}${myTals().length > 3 ? `<button type="button" class="talmore" id="talmore">+${myTals().length - 3} · ver todos</button>` : ''}</div>` : ''}</div>`;
+  // ficha enxuta: o que decide a luta (atributos, dano, defesa, vida); o resto (esquiva, crítico, visão, talentos...) fica em Detalhes
+  $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><p class="lvl">Nível ${S.lvl || 1}${S.apts > 0 ? ` · <b>${S.apts} pts</b>` : ''}</p>
+    <div class="chips">${ATTRS.map(([a, ab, nm, fx]) => `<span title="${nm}: ${fx}">${nm} <b>${attr(a)}</b></span>`).join('')}</div>
+    <div class="chips key"><span>${mpow() && weapon()?.bolt ? 'Magia' : 'Dano'} <b>${mpow() && weapon()?.bolt ? `+${mpow()}` : `${a}–${b}`}</b></span><span>Defesa <b>${defense()}</b></span><span>Vida <b>${hp}/${p.max}</b></span></div>
+    <button type="button" class="talmore" id="talmore">Detalhes</button><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div></div>`;
   $('doll').classList.toggle('hk', S.pack === 'travel');
   $('doll').innerHTML = Object.entries(SLOT_NAMES).filter(([s]) => s !== 'hook' || S.pack === 'travel').map(([s, label]) => {
     const o = S.eq[s], area = `style="grid-area:${s}"`;
