@@ -607,7 +607,7 @@
       <li>Cada um da equipe vê em círculo em volta de si, até onde a luz alcança, sem atravessar paredes. A setinha laranja mostra para onde cada um olha (é a direção das habilidades).</li>
       <li>Olhar em volta não gasta turno: clique direito no mapa (a Ilda vira para aquele lado), Ctrl + seta ou esbarrar numa parede.</li>
       <li>Inimigos também têm cone de visão (6 quadrados) e patrulham até te ver. A setinha branca mostra para onde olham. <strong style="color:#ff4a2e">!</strong> vermelho = te viu e vai atrás. Quem te vê às vezes grita alguma coisa num balão. Sem marca = não te viu: o ataque é crítico garantido.</li>
-      <li>Atributos: cada membro tem Força, Agilidade, Vitalidade e Intelecto. Cada nível dá 5 pontos para distribuir (e 1 de talento). FOR: +1 de dano corpo a corpo a cada 5; malha pede FOR 15, placas 25, espada longa 12, besta e escudo de ferro 15, espadão 20 (sem força, não equipa). AGI: +1% de esquiva e de crítico a cada 2, +1 de dano à distância a cada 5. VIT: +1 de HP máximo. INT: +1 de dano nas magias a cada 5. Os bônus contam a partir do que a classe já traz. Peso: malha completa tira 1 passo em combate, placas completas tiram 2.</li>
+      <li>Atributos: cada membro tem Força, Agilidade, Vitalidade e Intelecto. Cada nível dá 5 pontos para distribuir (e 1 de talento). FOR: +1 de dano corpo a corpo a cada 5; malha pede FOR 15, placas 25, espada longa 12, besta e escudo de ferro 15, espadão 20 (sem força, não equipa). AGI: +1% de esquiva e de crítico a cada 2, +1 de dano à distância a cada 5. VIT: +1 de HP máximo. INT: +1 de dano nas magias a cada 5. Os bônus contam a partir do que a classe já traz. Errou a distribuição? O mercador redistribui todos os pontos de um membro por 20 de ouro × nível. Peso: malha completa tira 1 passo em combate, placas completas tiram 2.</li>
       <li>Defesa corta uma parte do golpe, nunca ele todo: DEF 5 tira um terço, DEF 10 a metade, DEF 20 dois terços. Os inimigos batem +1 a cada andar que você desce. Armaduras em 4 materiais. Pano: DEF mínima, silencioso, +2% de esquiva e +1 de dano nas magias por peça (só serve a quem lança magia). Couro: DEF baixa, gasta rápido, silencioso. Malha: DEF média, barulho médio (coifa, calça e botas 1, cota 2). Placas: DEF alta, dura mais, muito barulho (elmo, grevas e botas 2, couraça 3). Escudo de ferro faz 1. A onda laranja ao redor da Ilda mostra até onde o som vai. Inimigo que ouve vira para o som (<strong style="color:#ffd54f">?</strong> amarelo) e pode te ver.</li>
       <li>Estilo da arma: adaga, arco e besta são furtivas: o ataque surpresa com elas causa ×4 (adaga) ou ×3 (arco e besta), em vez de ×2. Com roupa silenciosa (barulho 0), o multiplicador furtivo ganha +1: adaga ×5. Espadas e espadão batem o dano normal: sem bônus de estilo.</li>
       <li>Depois, cada inimigo responde: ataca se estiver colado em você, senão anda na sua direção (em combate, rato e goblin até 4 quadrados, orc e esqueleto guerreiro 3, arqueiros e xamã 2, esqueleto blindado 1; lodo, ogro e mímico só nos turnos pares) e, se colar, já ataca.</li>
@@ -682,6 +682,7 @@
   <div class="shophead"><img id="mimg" alt=""><div><h2 id="shopt">Odo, o mascate</h2><p id="gold"></p></div><button id="close" type="button">Fechar</button></div>
   <p id="shopmsg" class="keys">Compro o que você tiver na mochila pela metade do preço.</p>
   <h3 id="fixh">Consertar</h3><div class="list" id="fix"></div>
+  <h3>Redistribuir atributos</h3><div class="list" id="respec"></div>
   <h3>Comprar</h3><div class="list" id="buy"></div>
 </dialog>
 
@@ -3129,10 +3130,18 @@ function renderShop() {
   $('fix').innerHTML = (fx.length > 1 ? `<button class="it" type="button" data-fixall="1"${S.gold < all ? ' disabled' : ''}><span>Consertar tudo<small>${all} de ouro · ${fx.length} itens</small></span></button>` : '')
     + fx.map(({ i, o }, n) => itemBtn(o, `data-fix="${n}"`, `${S.party.length > 1 ? `${mem(i).name} · ` : ''}${o.dur}/${itemOf(o).dur} · conserta por ${fixCost(o)} de ouro`, S.gold < fixCost(o) ? ' disabled' : '')).join('')
     || '<p class="keys">Nada gasto. Volte quando apanhar mais.</p>';
+  $('respec').innerHTML = S.party.map((_, i) => { const m = mem(i), lv = m.lvl || 1, c = respecCost(lv);
+    return `<button class="it" type="button" data-respec="${i}"${lv < 2 || S.gold < c ? ' disabled' : ''}><span>${m.name}<small>nível ${lv} · ${lv < 2 ? 'nada para redistribuir' : `devolve ${5 * (lv - 1)} pontos por ${c} de ouro`}</small></span></button>`; }).join('');
   $('buy').innerHTML = S.merchant.stock.map((o, i) => { const it = itemOf(o), q = qLabel(it);
     return itemBtn(o, `data-buy="${i}"`, `${o.show ? '<b style="color:#ffd54f">Vitrine</b> · ' : ''}${buyPrice(o)} de ouro · ${o.left ? `<b>${o.left} em estoque</b> · ` : ''}${q ? `<b style="color:${qColor(it)}">${q}</b> · ` : ''}${it.grid ? 'melhoria permanente' : o.id === 'mapscr' ? 'usa na hora' : it.sz.join('×')} · ${o.id === 'mapscr' ? 'revela o mapa deste nível agora (não serve para os próximos)' : desc(it)}`,
       S.gold < buyPrice(o) || (it.grid && !isUpgrade(o.id)) ? ' disabled' : ''); }).join('')
     || '<p class="keys">Esgotado.</p>';
+}
+const respecCost = lv => 20 * lv;
+function respec(i) { // mercador: zera os atributos do membro i para os da classe e devolve todos os pontos; o que ele não aguenta mais volta para a mochila
+  const m = mem(i), lv = m.lvl || 1, c = respecCost(lv); if (lv < 2 || S.gold < c) return;
+  S.gold -= c; asMember(i, () => { S.attr = { ...CLASSES[heroCls()].attr }; S.apts = 5 * (lv - 1); recalc(); }); fitGear(); sfx('coin');
+  log(`${m.name} redistribui os atributos: ${5 * (lv - 1)} pontos para gastar${i === S.cur ? '' : ' (abre quando ele for o ativo: clique nele na lista do inventário)'}.`, 'good'); renderShop(); render();
 }
 function sellItem(i, b) { // vende da mochila do membro i (arrastar para a loja ou o botão Vender do item)
   const g = sellPrice(b); asMember(i, () => removeFromBag(b)); S.gold += g; sfx('coin');
@@ -3484,6 +3493,7 @@ function handOver(from, b, to) { // passa um item de uma mochila para outra (lug
   asMember(from, () => S.bag.push(b)); say(`Não cabe na mochila de ${mem(to).name}.`); render();
 }
 const mateAt = over => { const t = over?.closest('[data-mbag]'); return t ? +t.dataset.mbag : null; };
+$('respec').addEventListener('click', ev => { const b = ev.target.closest('[data-respec]'); if (b && !b.disabled) respec(+b.dataset.respec); });
 $('buy').addEventListener('pointerdown', ev => { // arrastar da loja para uma mochila: compra ao soltar
   const el = ev.target.closest('[data-buy]'); if (!el || el.disabled || ev.button !== 0 || S.over) return;
   const i = +el.dataset.buy; startDrag(ev, el, { id: S.merchant.stock[i].id, rot: 0 }); Object.assign(drag, { buy: i, el: null });
