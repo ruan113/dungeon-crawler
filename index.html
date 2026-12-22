@@ -2657,7 +2657,7 @@ function dots() {
 }
 function endTurn(idle = false, tick = false) { // idle = explorando sem andar (luz não gasta) · tick = turno do relógio, não ação sua
   freshTurn(); armed = null;
-  for (const id in S.cd || {}) if (S.cd[id] > 0) S.cd[id]--;
+  if (!tick || S.turn % 5 === 0) for (const id in S.cd || {}) if (S.cd[id] > 0) S.cd[id]--; // explorando, o relógio (300ms) só conta recarga a cada 5 ticks: senão 10 turnos viravam 3s entre uma luta e outra
   if (S.combat && !S.over) { S.done = true; // combate: cada um da equipe tem a sua vez; acabou a equipe, vão os inimigos
     dots(); if (S.player.hp <= 0) die(S.dotBy); // morreu no fim da própria vez: sai da equipe, a rodada segue
     if (S.over) return render();
