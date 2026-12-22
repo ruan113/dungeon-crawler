@@ -176,6 +176,9 @@
   #attrs { display: grid; gap: 6px; margin-top: 12px; } #attrs:empty { display: none; }
   .attr { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px; background: #1a1410; }
   .attr > b { font: 600 16px 'Pixelify Sans', monospace; color: var(--torch); text-align: center; } .attr span { display: grid; } .attr em { font-size: 12px; color: var(--dim); font-style: normal; }
+  .altwho { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .altwho button { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; text-align: left; }
+  .altwho img { width: 40px; height: 40px; image-rendering: pixelated; }
+  .altwho [aria-pressed="true"] { border-color: var(--torch); box-shadow: 0 0 0 1px var(--torch); }
   .talopts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
   .talc { position: relative; display: grid; gap: 6px; align-content: start; justify-items: center; text-align: center; padding: 14px 10px; min-height: 180px;
           background: radial-gradient(circle at 50% 20%, #3a2c1e, #15100c); border: 2px solid #7a5a2a; border-radius: 8px; color: var(--ink); font-size: 13px; line-height: 1.4; }
@@ -705,6 +708,7 @@
 </dialog>
 <dialog id="altar" aria-labelledby="altt">
   <h2 id="altt">Altar antigo</h2><p class="keys">Funciona uma vez. A oferta em ouro cresce a cada andar. Clique ou aperte 1, 2 ou 3 (Esc sai sem usar).</p>
+  <div id="altwho" class="altwho"></div>
   <div id="altopts" class="talopts"></div>
 </dialog>
 <dialog id="death" aria-labelledby="dtt">
@@ -2765,31 +2769,32 @@ function mimicBite(c) { // era um mímico: morde e vira inimigo; o que ele guard
 }
 const altEl = $('altar');
 const offering = () => 10 + 5 * (S.depth || 1); // altar: oferta em ouro (andar 1: 15 · 10: 60 · 20: 110)
-let altC = null; // altar: opção escolhida, esperando quem recebe (equipe com 2+)
-function openAltar(pick = null) {
-  altC = pick; $('altopts').previousElementSibling.textContent = pick ? 'Quem recebe? Clique no colega ou aperte o número dele (Esc sai sem usar).' : `Você tem ${S.gold.toLocaleString('pt-BR')} de ouro. Funciona uma vez; a oferta cresce a cada andar. Clique ou aperte 1, 2 ou 3 (Esc sai sem usar).`;
-  if (pick) { const looks = render.looks || [], ALT = { heal: 'Cura total', bless: 'Bênção', weak: 'Orar sem oferta' };
-    $('altopts').innerHTML = S.party.map((_, i) => { const m = mem(i), src = (i === S.cur ? HERO.imgs : looks[i])?.f;
-      return `<button type="button" class="talc" data-who="${i}"><kbd>${i + 1}</kbd>${src ? `<img src="${src}" alt="" style="width:48px;height:48px;image-rendering:pixelated">` : ''}<strong>${m.name}</strong><span>${Math.max(0, m.player.hp)}/${m.player.max} HP${m.blessT > S.turn ? ' · já abençoado' : ''}</span><em>${ALT[pick]}</em></button>`; }).join('');
-    return; }
-  const c = offering(), no = S.gold < c ? ' disabled' : '';
-  $('altopts').innerHTML = `<button type="button" class="talc" data-alt="heal"${no}><kbd>1</kbd><span class="ti">❤</span><strong>Cura total</strong><span>Volta a vida toda agora.</span><em>oferta: ${c} de ouro${no ? ` · faltam ${c - S.gold}` : ''}</em></button>
-    <button type="button" class="talc" data-alt="bless"${no}><kbd>2</kbd><span class="ti">✦</span><strong>Bênção</strong><span>+1 ataque, +1 defesa e +1 visão por 50 turnos.</span><em>oferta: ${c} de ouro${no ? ` · faltam ${c - S.gold}` : ''}</em></button>
-    <button type="button" class="talc" data-alt="weak"><kbd>3</kbd><span class="ti">🕯</span><strong>Orar sem oferta</strong><span>Bênção fraca: cura 25% da vida.</span><em>de graça</em></button>`;
-  altEl.showModal();
+let altWho = 0; // altar: quem recebe (equipe com 2+: escolhe na lista do próprio altar)
+function openAltar() {
+  if (!altEl.open) altWho = S.cur;
+  const c = offering(), no = S.gold < c ? ' disabled' : '', looks = render.looks || [], who = mem(altWho);
+  altEl.querySelector('.keys').textContent = `Você tem ${S.gold.toLocaleString('pt-BR')} de ouro. Funciona uma vez; a oferta cresce a cada andar.${S.party.length > 1 ? ' Escolha quem recebe (clique ou ← →) e' : ''} clique ou aperte 1, 2 ou 3 (Esc sai sem usar).`;
+  $('altwho').hidden = S.party.length < 2;
+  $('altwho').innerHTML = S.party.map((_, i) => { const m = mem(i), src = (i === S.cur ? HERO.imgs : looks[i])?.f;
+    return `<button type="button" data-who="${i}" aria-pressed="${i === altWho}">${src ? `<img src="${src}" alt="">` : ''}<strong>${m.name}</strong></button>`; }).join('');
+  $('altopts').innerHTML = `<button type="button" class="talc" data-alt="heal"${no}><kbd>1</kbd><span class="ti">❤</span><strong>Cura total</strong><span>${who.name} volta com a vida toda agora.</span><em>oferta: ${c} de ouro${no ? ` · faltam ${c - S.gold}` : ''}</em></button>
+    <button type="button" class="talc" data-alt="bless"${no}><kbd>2</kbd><span class="ti">✦</span><strong>Bênção</strong><span>${who.name}: +1 ataque, +1 defesa e +1 visão por 50 turnos.</span><em>oferta: ${c} de ouro${no ? ` · faltam ${c - S.gold}` : ''}</em></button>
+    <button type="button" class="talc" data-alt="weak"><kbd>3</kbd><span class="ti">🕯</span><strong>Orar sem oferta</strong><span>Bênção fraca: ${who.name} cura 25% da vida.</span><em>de graça</em></button>`;
+  if (!altEl.open) altEl.showModal();
 }
-const altPick = c => S.party.length > 1 ? openAltar(c) : pray(c, S.cur); // equipe: escolhe quem recebe
+const altPick = c => pray(c, altWho);
 function pray(c, i) {
   const sh = shrineHere(); if (!sh) return altEl.close();
   if (c !== 'weak') { if (S.gold < offering()) return; S.gold -= offering(); sfx('coin'); }
-  sh.used = true; altC = null; altEl.close(); sfx('drink');
+  sh.used = true; altEl.close(); sfx('drink');
   asMember(i, () => {
     if (c === 'heal') { S.player.hp = S.player.max; log(`Uma luz quente fecha as feridas de ${S.name}. Vida cheia.`, 'good'); }
     else if (c === 'weak') { const h = Math.ceil(S.player.max / 4); S.player.hp = Math.min(S.player.max, S.player.hp + h); log(`Sem oferta, o altar responde fraco: ${S.name} +${h} HP.`); }
     else { S.blessT = S.turn + 50; log(`O altar abençoa ${S.name}: +1 ataque, defesa e visão por 50 turnos.`, 'good'); recalc(); } });
   endTurn();
 }
-$('altopts').addEventListener('click', ev => { const b = ev.target.closest('[data-alt],[data-who]'); if (!b || b.disabled) return; b.dataset.who ? pray(altC, +b.dataset.who) : altPick(b.dataset.alt); });
+$('altopts').addEventListener('click', ev => { const b = ev.target.closest('[data-alt]'); if (b && !b.disabled) altPick(b.dataset.alt); });
+$('altwho').addEventListener('click', ev => { const b = ev.target.closest('[data-who]'); if (b) { altWho = +b.dataset.who; openAltar(); } });
 // ---- contrato de mercenário: 3 andares · sinal de 40% ao contratar · o resto no acerto de contas, que é sempre ao descer ----
 const TERM = 3, dealEl = $('deal');
 const rateOf = (m, share = 0) => Math.round((4 + 3 * (m.lvl || 1)) * costMult() * (1 + share)); // por andar: nível 1 = 7 · nível 5 = 19 (andar 1, +8%/andar) · renovação soma a contribuição
@@ -3990,7 +3995,7 @@ addEventListener('keydown', ev => {
   if ($('pass').open) { if (k === ' ' || k === 'enter') { ev.preventDefault(); $('pass').close(); act(0, 0); } return; } // Espaço de novo = Sim · Esc fecha sozinho
   if (clsEl.open) { if (/^[1-9]$/.test(k) && ev.target.tagName !== 'INPUT') chooseTeam(+k - 1); if (k === 'enter') { ev.preventDefault(); startParty(); } return; }
   if (talEl.open) return;
-  if (altEl.open) { if (altC) { if (+k >= 1 && +k <= S.party.length) pray(altC, +k - 1); } else if (k >= '1' && k <= '3') { const c = ['heal', 'bless', 'weak'][+k - 1]; if (c === 'weak' || S.gold >= offering()) altPick(c); } return; }
+  if (altEl.open) { const n = S.party.length; if (k === 'arrowleft' || k === 'arrowright') { altWho = (altWho + (k === 'arrowright' ? 1 : n - 1)) % n; openAltar(); } else if (k >= '1' && k <= '3') { const c = ['heal', 'bless', 'weak'][+k - 1]; if (c === 'weak' || S.gold >= offering()) altPick(c); } return; }
   if (dealEl.open) { const b = $('dealopts').querySelectorAll('[data-deal]')[+k - 1]; if (b && !b.disabled) deal(b.dataset.deal); return; }
   if (mercEl.open) { if (k === '1') hireMerc(); if (k === '2') $('mrcopts').querySelector('[data-mo="no"]').click(); return; }
   if (shopEl.open && (k === 'e' || k === 'escape')) { ev.preventDefault(); return shopEl.close(); } // E ou Esc fecha a loja (sem modal: Esc não fecha sozinho)
