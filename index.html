@@ -377,6 +377,9 @@
   @keyframes low { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
   #hpbar.low { animation: lowbar .8s steps(2, jump-none) infinite; }
   @keyframes lowbar { 50% { border-color: #ff6b5a; } }
+  #fight { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; font: 700 12px/1.2 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #e8d9b8; background: #2a1f17; border: 1px solid #5a4632; border-radius: 999px; cursor: pointer; }
+  #fight:hover { border-color: #c9a227; color: #fff; } #fight[aria-pressed="true"] { background: #4a1712; border-color: #e5533d; color: #ffd9d2; }
+  #fight kbd { font-size: 10px; opacity: .7; }
   #hpbar { position: relative; width: 100%; max-width: 420px; box-sizing: border-box; height: 20px; background: #1a0d0b; border: 2px solid #000; border-radius: 4px; box-shadow: 0 0 0 1px #4a3a2c; overflow: hidden; }
   #hpbar i { display: block; height: 100%; background: linear-gradient(180deg, #ff6b5a, var(--blood) 45%, #8e1f16); transition: width .2s; }
   #hpbar span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 13px/1 Inter, sans-serif; color: #fff; text-shadow: 0 1px 2px #000; }
@@ -572,12 +575,12 @@
         <button id="diarybtn" class="mb" type="button" title="Diário da Ilda e recordes">📖</button></div>
       </div>
       <div class="hc">
+        <button id="fight" type="button" title="Trocar entre aventura (tempo real) e batalha (grade, passos e ação por turno) · C"><span id="fightl"></span><kbd>C</kbd></button>
         <div id="hpbar" aria-hidden="true"><i></i><span id="hp"></span></div>
         <div id="xpbar"><i></i></div>
         <div class="slots">
           <button id="quaff" class="sl" type="button" title="Beber poção (Q)"><span id="quaffimg"></span><b id="quaffn"></b><kbd>Q</kbd></button>
           <button id="give" class="sl" type="button" title="Dar poção (H): clique num colega colado em você (no mapa ou na lista da equipe). Gasta a ação do turno: depois não dá para atacar nem defender"><span class="ic" id="giveimg"></span><b class="gv">🤲</b><kbd>H</kbd></button>
-          <button id="fight" class="sl" type="button" title="Modo combate (C): grade, passos e ação por turno"><span class="ic">⚔</span><kbd>C</kbd></button>
           <button id="wait" class="sl" type="button" title="Espaço: explorando, entra em combate · em combate sem ameaça, sai · com inimigo atrás de você, encerra o turno"><span class="ic">⌛</span><kbd>Espaço</kbd></button>
           <button id="tick" class="sl" type="button" title="Avançar turno (.): em combate sem ameaça, deixa os inimigos se mexerem" hidden><span class="ic">⏭</span><kbd>.</kbd></button>
           <button id="descend" class="sl act" type="button" title="Ação (E)"><span id="actlbl"></span><kbd>E</kbd></button>
@@ -3927,7 +3930,7 @@ function render() {
   else if ((S.dueQ?.length || S.askQ) && !S.combat && !S.over && !busy && !talEl.open && !clsEl.open && !dealEl.open && !shopEl.open && !mercEl.open && !altEl.open) openDeal(); // acerto ao chegar no andar · pedido de aumento fora de combate
   $('depth').textContent = `Nível ${S.depth}${S.daily ? ' · do dia' : ''}${S.event ? ` · ${EVENTS[S.event][1]}` : ''}`; $('depth').title = S.event ? EVENTS[S.event][0] : '';
   $('turn').textContent = S.combat ? (busy ? `Combate · turno ${S.turn} · vez dos inimigos` : `Combate · turno ${S.turn} · ${S.name} · ${S.mv ?? 0} passos · ${S.atkN ?? 0} ataque${S.guard ? ' · defendendo' : ''}`) : 'Explorando';
-  $('fight').setAttribute('aria-pressed', !!S.combat);
+  $('fight').setAttribute('aria-pressed', !!S.combat); $('fightl').textContent = S.combat ? '⚔ Batalha' : '🧭 Aventura'; // modo atual; clique troca
   $('tick').hidden = !S.combat || alertNear(); // combate sem ameaça: botão para deixar o tempo andar
   const kn = S.bag.filter(b => b.id === 'knives').reduce((n, b) => n + b.n, 0);
   $('throwimg').innerHTML = img(itemOf({ id: 'knives' })); $('thrown').textContent = kn || ''; $('throw').classList.toggle('off', !kn || (!!S.combat && !(S.atkN > 0))); $('throw').classList.toggle('armed', armed === 'throw');
