@@ -1574,8 +1574,9 @@ function refill(b) {
 }
 function toggleMute() { S.mute = !S.mute; render(); }
 function toggleLight() {
-  if (!lights().length) { log('Você não carrega nenhuma luz acesa.'); return render(); }
-  S.dark = !S.dark; log(S.dark ? 'Você cobre a luz. No escuro, inimigos só te veem bem de perto.' : 'Você descobre a luz.'); render();
+  if (!S.party.some((_, i) => asMember(i, () => lights().length))) { log('Ninguém da equipe carrega luz acesa.'); return render(); }
+  const v = !S.dark; eachMember(() => { S.dark = v; }); // a equipe toda cobre/descobre junto
+  log(v ? 'A equipe cobre as luzes. No escuro, inimigos só veem vocês bem de perto.' : 'A equipe descobre as luzes.'); render();
 }
 const CRIT_BASE = 5, CRIT_MULT = 2; // % de chance base e multiplicador do crítico
 const critChance = () => CRIT_BASE + bonus('crit') + Math.floor(gain('agi') / 2);
