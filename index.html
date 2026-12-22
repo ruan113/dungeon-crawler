@@ -3728,6 +3728,7 @@ function viewBag(j) { // clique no nome: a grade grande vira a mochila de j
   if (S.combat) { say('Em combate, só a mochila de quem está na vez.'); return render(); }
   unswap(); if (j !== S.cur) { swapBags(S.cur, j); lootSwap = { a: S.cur, b: j }; sel = null; } render();
 }
+const LIGHT_MS = 700; // tempo da luz se espalhar até o alcance todo
 function render() {
   if (panel !== 'loot' && panel !== 'shop' && lootSwap) unswap();
   if (shopEl.open && panel !== 'shop') shopEl.close(); // × do painel de mochilas fecha a loja junto
@@ -3767,11 +3768,17 @@ function render() {
     for (let y = Math.max(0, e.y - ESIGHT); y <= Math.min(H - 1, e.y + ESIGHT); y++)
       for (let x = Math.max(0, e.x - ESIGHT); x <= Math.min(W - 1, e.x + ESIGHT); x++)
         if (sees(e.x, e.y, e.dir, x, y, esight())) cones.add(key(x, y));
-  const view = sight(), visSet = new Set(), far = Math.max(view, LIT_RANGE);
+  // luz acendendo (L, tocha nova, trocou de líder com luz): o raio cresce do que era até o máximo em LIGHT_MS · só no desenho, o jogo já enxerga tudo
+  const full = sight(), tNow = performance.now();
+  if (full - (render.vFull ?? full) >= 2) render.light = { t0: tNow, from: render.vShown ?? render.vFull };
+  render.vFull = full;
+  const lt = render.light && Math.min(1, (tNow - render.light.t0) / LIGHT_MS), grow = v => lt == null || lt >= 1 ? v : Math.min(v, render.light.from + (v - render.light.from) * (1 - (1 - lt) ** 2));
+  if (lt != null && lt < 1) { clearTimeout(render.lightT); render.lightT = setTimeout(render, 40); } else render.light = null;
+  const view = grow(full), visSet = new Set(), far = Math.max(full, LIT_RANGE); render.vShown = view;
   // cada um vê em círculo em volta de si (calculado em volta da Ilda, mesmo fora da câmera)
   if (!S.lit) computeLit();
   const torchOn = new Set(S.torches?.filter(t => t.on).map(t => t.k));
-  const lookFrom = () => { const p = S.player, view = sight(), far = Math.max(view, LIT_RANGE); // cada um da equipe enxerga do seu lugar
+  const lookFrom = () => { const p = S.player, view = grow(sight()), far = Math.max(sight(), LIT_RANGE); // cada um da equipe enxerga do seu lugar
   for (let y = Math.max(0, p.y - far); y <= Math.min(H - 1, p.y + far); y++)
     for (let x = Math.max(0, p.x - far); x <= Math.min(W - 1, p.x + far); x++)
       if ((Math.abs(x - p.x) <= 1 && Math.abs(y - p.y) <= 1) || (Math.hypot(x - p.x, y - p.y) <= NEAR && los(p.x, p.y, x, y)) || seesP(x, y, view) || (S.lit[key(x, y)] && seesP(x, y, LIT_RANGE))
