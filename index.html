@@ -54,8 +54,7 @@
              font: 700 15px/1 'Pixelify Sans', monospace; color: #ffd54f; text-shadow: 0 0 4px #ffb34766; }
   .goldbox img { width: 14px; height: 14px; image-rendering: pixelated; }
   .invtop .tals { flex-direction: column; margin-top: 8px; }
-  .invtop #eqpanel { height: 100%; } .invtop #doll { height: 100%; grid-template-rows: repeat(4, minmax(50px, 1fr)); gap: 4px; } /* slots esticam até a altura da coluna de atributos */
-  .invtop #doll.hk { grid-template-rows: repeat(5, minmax(50px, 1fr)); }
+  .invtop #eqpanel { height: 100%; } .invtop #doll { height: 100%; grid-template-rows: repeat(5, minmax(46px, 1fr)); gap: 4px; } /* slots esticam até a altura da coluna de atributos */
   .invtop .slot span { font-size: 11px; }
   .sheet .ph { display: flex; align-items: center; margin: 0 0 4px; font: 600 18px/1.2 'Pixelify Sans', monospace; color: var(--torch); }
   #pclose { margin-left: auto; min-height: 28px; width: 28px; padding: 0; font-size: 18px; line-height: 1; }
@@ -71,9 +70,10 @@
   .helppop p { margin: 0 0 6px; } .helppop p:last-child { margin: 0; }
   .sheet h3.loot, .sheet h3.loot .keys { color: var(--torch); }
   .mini h2 { margin: 0 0 2px; font-size: 22px; }
-  #doll { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, 58px); gap: 6px;
-          grid-template-areas: "neck head hero" "main torso off" "main legs off" "ring1 feet ring2"; }
-  #doll.hk { grid-template-areas: "neck head hero" "main torso off" "main legs off" "ring1 feet ring2" ". hook ."; }
+  /* personagem de corpo inteiro no meio: armadura à esquerda, joias à direita, armas e pés embaixo; mochila (e o gancho da de viagem) na última linha */
+  #doll { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: repeat(5, 58px); gap: 6px;
+          grid-template-areas: "head hero neck" "torso hero ring1" "legs hero ring2" "main feet off" ". pack hook"; }
+  #doll .slot.portrait { background: radial-gradient(ellipse at 50% 60%, #2a1f17, #120d0a 70%); } #doll .slot.portrait img { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
   .slot { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 0; padding: 4px; border: 2px solid var(--line);
           border-radius: 6px; background: #15100c; }
   .slot img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; image-rendering: pixelated; }
@@ -3443,13 +3443,14 @@ function render() {
     <div class="keyst">${[mpow() && weapon()?.bolt ? ['✨', 'Magia', `+${mpow()}`] : ['⚔', 'Dano', `${a}–${b}`], ['🛡', 'Defesa', defense()], ['❤', 'Vida', p.max]]
       .map(([ic, k, v]) => `<span><i aria-hidden="true">${ic}</i><em>${k}</em><b>${v}</b></span>`).join('')}</div>
     <button type="button" class="talmore" id="talmore">Detalhes</button><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div></div>`;
-  $('doll').classList.toggle('hk', S.pack === 'travel');
   $('doll').innerHTML = Object.entries(SLOT_NAMES).filter(([s]) => s !== 'hook' || S.pack === 'travel').map(([s, label]) => {
     const o = S.eq[s], area = `style="grid-area:${s}"`;
     if (o) { const it = itemOf(o); return `<button class="slot${qc(it)}${it.broken ? ' broke' : ''}" type="button" data-slot="${s}" data-eq="${s}" ${area} aria-label="${it.name}">${img(it)}${durBar(it, o.dur)}</button>`; }
     if (s === 'off' && w?.two) return `<div class="slot ghosted" data-slot="off" ${area} title="Ocupada pela arma de duas mãos">${img(w)}</div>`;
     return `<div class="slot" data-slot="${s}" ${area}><span>${label}</span></div>`;
-  }).join('') + `<div class="slot portrait" style="grid-area:hero"><img src="${HERO.img}" alt=""></div>`;
+  }).join('') + `<div class="slot portrait" style="grid-area:hero"><img src="${HERO.img}" alt=""></div>`
+    + (S.pack ? `<div class="slot" style="grid-area:pack" title="${ITEMS[S.pack].name}: mochila ${ITEMS[S.pack].grid.join('×')}${S.pack === 'travel' ? ' com gancho para lanterna (ao lado)' : ''}. Troca ao comprar uma maior.">${img(itemOf({ id: S.pack }))}</div>`
+      : `<div class="slot" style="grid-area:pack" title="Só os bolsos da calça (${POCKETS.join('×')}). Bolsas maiores no mercador."><span>Mochila</span></div>`);
   const [BW, BH] = bagSize();
   $('bagn').textContent = (S.party.length > 1 ? `${mem(bagOwner(S.cur)).name} · ` : '') + (S.pack ? ITEMS[S.pack].name : 'Bolsos da calça'); // dono e nome da bolsa
   // saque: as mochilas do resto da equipe aparecem embaixo; arraste para elas para guardar com outro membro
