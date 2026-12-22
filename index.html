@@ -54,8 +54,8 @@
              font: 700 15px/1 'Pixelify Sans', monospace; color: #ffd54f; text-shadow: 0 0 4px #ffb34766; }
   .goldbox img { width: 14px; height: 14px; image-rendering: pixelated; }
   .invtop .tals { flex-direction: column; margin-top: 8px; }
-  .invtop #doll { grid-template-rows: repeat(4, 50px); gap: 4px; }
-  .invtop #doll.hk { grid-template-rows: repeat(5, 50px); }
+  .invtop #eqpanel { height: 100%; } .invtop #doll { height: 100%; grid-template-rows: repeat(4, minmax(50px, 1fr)); gap: 4px; } /* slots esticam até a altura da coluna de atributos */
+  .invtop #doll.hk { grid-template-rows: repeat(5, minmax(50px, 1fr)); }
   .invtop .slot span { font-size: 11px; }
   .sheet .ph { display: flex; align-items: center; margin: 0 0 4px; font: 600 18px/1.2 'Pixelify Sans', monospace; color: var(--torch); }
   #pclose { margin-left: auto; min-height: 28px; width: 28px; padding: 0; font-size: 18px; line-height: 1; }
