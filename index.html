@@ -123,6 +123,7 @@
   img.unique { filter: drop-shadow(0 0 3px #ff8a3d) drop-shadow(0 0 1px #fff3b0); }
   #tip .cmp { margin: 6px 0; padding-top: 6px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
   #tip .cmp b { color: var(--ink); font-weight: 600; }
+  #tip li.no, #tip .no { color: #e5533d; font-weight: 700; } /* o que impede de vestir */
   #tip .cmp li.up { color: #9ccc65; } #tip .cmp li.down { color: #e5533d; }
   #tip .tag { margin-bottom: 4px; font: 700 11px/1 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
   .stats { margin: 0; padding-left: 20px; columns: 2 200px; font-size: 14px; color: var(--dim); }
@@ -3671,13 +3672,14 @@ function tipHTML(o, where) {
     worn = (it.slot === 'ring' ? ['ring1', 'ring2'] : [it.slot]).filter(sl => S.eq[sl]);
     const shield = it.two && S.eq.off && itemOf(S.eq.off);
     const lines = (worn.length ? cmpLines(it, itemOf(S.eq[worn[0]])) : '') + (shield ? `<li class="down">Duas mãos: tira ${shield.name} (−${shield.def || 0} DEF)</li>` : '');
-    cmp = `<div class="cmp">${worn.length ? `<div class="tk">Trocando pelo equipado${worn.length > 1 ? ' (1º anel)' : ''}:</div>` : 'Slot livre: equipa direto'}${lines ? `<ul>${lines}</ul>` : worn.length ? '<ul><li>Mesmos atributos</li></ul>' : ''}</div>`;
+    cmp = !strOk(it) ? `<div class="cmp"><div class="no">Não dá para vestir: ${S.name || 'Ilda'} tem FOR ${attr('for')}, precisa de ${needStr(it)}</div></div>` // sem força: nem compara
+      : `<div class="cmp">${worn.length ? `<div class="tk">Trocando pelo equipado${worn.length > 1 ? ' (1º anel)' : ''}:</div>` : 'Slot livre: equipa direto'}${lines ? `<ul>${lines}</ul>` : worn.length ? '<ul><li>Mesmos atributos</li></ul>' : ''}</div>`;
   }
   const hint = where === 'worn' ? '' : where === 'peek' ? 'Abra o Equipamento para tirar' : where === 'ground' ? 'Clique: guardar na bolsa (equipa se o slot estiver vago e a bolsa for sua)' : where === 'cat' ? 'Clique: dar este item' : where === 'eq' ? 'Clique: tirar e guardar na mochila'
              : it.heal ? 'Clique duplo: beber (gasta o turno)' : it.use === 'throw' ? 'Clique duplo: arremessar para onde a Ilda olha' : it.use === 'read' ? 'Clique duplo: ler' : it.refill ? 'Clique duplo: reabastecer a luz' : 'Clique duplo ou arraste até o slot: equipar';
   return `<div class="tq${qc(it)}"><div class="th">${where === 'worn' ? '<div class="tag">Equipado</div>' : ''}<strong>${it.name}</strong><div class="tk">${[q, kind].filter(Boolean).join(' · ')}</div></div>
     <div class="tb"><div class="tk">Ocupa ${it.sz.join('×')} quadrados</div>
-    <ul>${desc(it).split(' · ').map(l => `<li>${l}</li>`).join('')}</ul>${cmp}<div class="tk">${hint}</div></div>
+    <ul>${desc(it).split(' · ').map(l => `<li${l.startsWith('pede FOR') && !strOk(it) ? ' class="no"' : ''}>${l}</li>`).join('')}</ul>${cmp}<div class="tk">${hint}</div></div>
     <div class="tf"><span>${it.amt ? `Vale ${it.amt} de ouro` : `Vende por: ${sellPrice(o)} de ouro`}</span>${it.dur
       ? `<span>Durabilidade: <b style="color:${durColor(o.dur / it.dur)}">${o.dur}/${it.dur}</b></span>` : ''}</div></div>`
     + worn.map(sl => tipHTML(S.eq[sl], 'worn')).join('');
