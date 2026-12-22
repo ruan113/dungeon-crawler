@@ -752,9 +752,9 @@ const W = 60, H = 40, SIGHT = 7, POCKETS = [3, 3]; // mapa 60x40 (a câmera most
 const ZOOMS = [84, 64, 50, 34, 22, 0], ZNORMAL = 2;
 const zoomIdx = () => Math.min(S.zoom ?? 0, S.dev ? ZOOMS.length - 1 : ZNORMAL);
 function zoom(d) { S.zoom = Math.max(0, Math.min(zoomIdx() + d, S.dev ? ZOOMS.length - 1 : ZNORMAL)); render(); }
-// luz: quanto a Ilda enxerga vem da fonte que carrega. Sem luz, só 2 quadrados. Tocha de parede ilumina 3 em volta,
+// luz: quanto a Ilda enxerga vem da fonte que carrega. Sem luz, só 2 quadrados (2,5: círculo 5×5 redondo, sem as quinas). Tocha de parede ilumina 3 em volta,
 // e o que está iluminado você vê de longe (até 14) se estiver no círculo de visão. No escuro e sem luz, inimigos só te veem a 3
-const DARK_SIGHT = 2, PCONE = 0.1, NEAR = 1.5, LIT_RANGE = 14, TORCH_R = 3, ESIGHT_DARK = 3;
+const DARK_SIGHT = 2.5, PCONE = 0.1, NEAR = 1.5, LIT_RANGE = 14, TORCH_R = 3, ESIGHT_DARK = 3;
 const SAFE_START = 12; // raio sem inimigo em volta da entrada de cada nível
 const ESIGHT = 6, CHASE = 14, CONE = 0.5; // visão do inimigo, distância máx. de perseguição, cos(60°) = cone de 120°
 const $ = id => document.getElementById(id);
