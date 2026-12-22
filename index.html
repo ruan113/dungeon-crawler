@@ -641,7 +641,7 @@
     <ol class="steps">
       <li>Controles: botão direito no mapa, explorando, anda até lá (num inimigo: vai até ele e ataca). I abre inventário e equipamento. E é a ação do lugar: em cima de corpo ou item abre o saque (mochila + chão); na escada desce. + e − (ou a rodinha do mouse) mudam o zoom. Esc fecha a janela. A masmorra vai em trechos de 5 níveis: o primeiro (1–5) é sempre caverna; depois cada trecho sorteia um bioma (tumba de salas e corredores a partir do 6), e o chefe do bioma guarda a escada no último nível do trecho.</li>
       <li>Luz: você enxerga até onde sua luz alcança. Lanterna 8 (óleo 400 turnos), Lampião 10 (600), Tocha 7 (queima em 150 e vira cinza). A equipe gasta uma luz só: a do primeiro da fila com luz acesa; as dos outros ficam acesas sem gastar. Quando ela acaba, a reposição (tocha ou óleo) sai da mochila de quem tiver. Sem luz, só 3. Cada um da equipe enxerga em círculo em volta de si, e a borda da visão escurece aos poucos. A luz vai na mão secundária (no lugar do escudo) ou, com a Mochila de viagem, lanterna e lampião vão no Gancho. Frasco de óleo reabastece (clique duplo). Quando a tocha vira cinza ou a lanterna seca, troca sozinha por outra tocha ou gasta um frasco de óleo da mochila. L cobre a luz: no escuro os inimigos só te veem a 3 quadrados, com luz a 6. Tochas de parede iluminam em volta: o que está iluminado você vê de longe. E de frente para uma tocha de parede: pega a tocha (o lugar fica escuro).</li>
-      <li>Experiência: matar dá XP (metade da vida do inimigo). Todo inimigo tem nível (o do andar; elite +2, chefe +3), no canto do quadrado: vermelho = acima do seu (até o dobro de XP), branco = perto do seu (XP normal), cinza = 2 ou mais abaixo (metade, e quase nada se for bem abaixo). Cada nível de personagem abre 3 talentos sorteados; escolha 1. Talentos ativos (Investida, Golpe giratório) ocupam os slots 1–4 da barra e têm recarga em turnos. Eventos: a partir do nível 2, às vezes o andar vem com um modificador (escuro, ratos, tesouro, silêncio, ossos), anunciado na barra.</li>
+      <li>Experiência: matar dá XP (metade da vida do inimigo). Todo inimigo tem nível (o do andar; elite +2, chefe +3). Inimigos andam em bando, colados ou espaçados atrás de um líder (bando grande mistura níveis, o líder é o mais forte; um viu você, todos vêm), ou sozinhos: os fortes (ogro, golem, afogado, sapo, aranha caçadora) vêm 1–2 níveis acima; o desgarrado de bando é medroso e foge cedo, no canto do quadrado: vermelho = acima do seu (até o dobro de XP), branco = perto do seu (XP normal), cinza = 2 ou mais abaixo (metade, e quase nada se for bem abaixo). Cada nível de personagem abre 3 talentos sorteados; escolha 1. Talentos ativos (Investida, Golpe giratório) ocupam os slots 1–4 da barra e têm recarga em turnos. Eventos: a partir do nível 2, às vezes o andar vem com um modificador (escuro, ratos, tesouro, silêncio, ossos), anunciado na barra.</li>
       <li>Classes (escolha ao começar), todas com tocha na mão e outra na mochila: Guerreiro (20 HP, espada curta; talentos Investida e Golpe giratório), Ladino (16 HP, adaga, couro, já com Lâmina na sombra; Ataque envenenado e Bomba de fumaça) e Mago (15 HP, varinha, Raio arcano no slot 1 que ignora armadura; Bola de fogo e Lança de gelo que congela).</li>
       <li>Varinha: arma de uma mão da maga. De perto bate fraco (1–2), mas pelo Atacar (F) solta um raio mágico em qualquer inimigo no círculo do alcance, sem gastar munição e ignorando armadura. Grimório: vai na mão secundária, no lugar da luz ou do escudo. Não bate: dá dano extra em todas as magias (e o raro recarrega mais rápido). Varinha e grimório somam esse poder.</li>
       <li>Maga clicando num inimigo: usa a primeira magia de ataque pronta nos atalhos (1–4) que alcance; com todas recarregando, o raio da varinha; fora de alcance, anda só até o primeiro quadrado de onde acerta (o caminho aparece no mouse) e ataca; sem varinha, bate com a mão.</li>
@@ -896,7 +896,7 @@ const TYPES = {
     px: ['..........', '.nnnnnnnn.', 'nppppppppn', 'nrppppprpn', 'wwwwwwwwww', 'w.w.w.w.ww', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'],
     pxU: ['..........', '.nnnnnnnn.', 'nppppppppn', 'nppppppppn', 'mmmmLLmmmm', 'nppppLpppn', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'],
     pxR: ['..........', '.nnnnnnnn.', 'nppppppppn', 'npppppprpn', 'wwwwwwwwww', 'w.w.w.w.ww', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'] },
-  ogre: { name: 'Ogro', hp: 22, atk: [4, 7], slow: true, size: 'big', gear: ['great'],
+  ogre: { name: 'Ogro', hp: 22, atk: [4, 7], slow: true, solo: true, size: 'big', gear: ['great'],
     hear: ['Hrrm?', 'OGRO OUVIU.'], shout: ['OGRO ESMAGA!', 'COMIDA PEQUENA! OGRO COMÊ!', 'HRRRAAAAH!', 'Tu... virá... PASTA!'],
     lore: 'Da caverna, a partir do nível 4. Enorme e lento (age a cada 2 turnos), com muita vida e pancada pesada.',
     px: ['.OOOOOOOO.', 'OOOOOOOOOO', 'OOeOOOOeOO', 'OOOOOOOOOO', 'OOtwwwwtOO', 'OOOOOOOOOO', 'aaaaaaaaaa', 'OppppppppO', '.ppp..ppp.', '.OOO..OOO.'],
@@ -1089,7 +1089,7 @@ Object.assign(TYPES, {
     pxR: ['...mmmmmm.', '..mMmmmmMm', '..mmmmrmmr', '..mmmmmmmm', '.mmommmmMm', '.mmmmommmm', '.mMmmmmmom', '..mmm.mmm.', '..mmM.Mmm.', '.mmmm.mmmm'] },
 });
 // esgoto: sapo-boca puxa com a língua
-TYPES.frog = { name: 'Sapo-boca', hp: 10, mv: 2, atk: [2, 3], tongue: 3, tint: { g: '#5b7a2e', G: '#3e5a1e', y: '#d8d070' },
+TYPES.frog = { name: 'Sapo-boca', hp: 10, solo: true, mv: 2, atk: [2, 3], tongue: 3, tint: { g: '#5b7a2e', G: '#3e5a1e', y: '#d8d070' },
   hear: ['*croac?*'], shout: ['*CROOOAC*', '*a papada infla*'],
   lore: 'Do esgoto. Em linha reta a até 3 quadrados, estica a língua, te puxa para colado nele e morde (de 4 em 4 turnos).',
   px: ['..........', '..........', '.gg....gg.', 'geeg..geeg', 'gggggggggg', 'gGGGGGGGGg', 'gggyyyyggg', '.gggggggg.', 'gg.gggg.gg', 'g........g'],
@@ -1105,7 +1105,7 @@ TYPES.warlord = { name: 'Senhor da guerra', hp: 42, atk: [4, 7], tatk: [6, 9], d
   pxR: ['.m.mmmmmm.', '.mmmmmmmmm', '..oooooooo', '..oooooroo', '..oooooooo', '...ooooooL', '.aaaaaaaaa', '.aaammaaao', '..aa.aa...', '.mmm.mmm..'] };
 // ninho: aranhas · gruta: lobo e wyrm · forja: diabrete, golem de magma e Mestre-forja · templo: afogado e Sacerdote abissal
 Object.assign(TYPES, {
-  spider: { name: 'Aranha caçadora', hp: 9, mv: 3, atk: [2, 4], poison: 0.3, leap: 3, tint: { d: '#2a2226', D: '#4a3a40' },
+  spider: { name: 'Aranha caçadora', hp: 9, solo: true, mv: 3, atk: [2, 4], poison: 0.3, leap: 3, tint: { d: '#2a2226', D: '#4a3a40' },
     hear: ['*tic tic tic*'], shout: ['*sibila*', '*oito olhos brilham*'], lore: 'Do ninho. A até 3 quadrados em linha reta, salta e morde no mesmo turno (de 4 em 4). Mordida pode envenenar.',
     px: ['..........', 'd..dddd..d', '.d.dddd.d.', '..dDDDDd..', 'ddddrrdddd', '..dDDDDd..', '.ddddddd..', 'd.dddddd.d', '.d......d.', 'd........d'],
     pxU: ['..........', 'd..dddd..d', '.d.dddd.d.', '..dDDDDd..', 'dddddddddd', '..dDDDDd..', '.ddddddd..', 'd.dddddd.d', '.d......d.', 'd........d'],
@@ -1136,7 +1136,7 @@ Object.assign(TYPES, {
     px: ['..........', '.a......a.', '.aa.aa.aa.', '..aaaaaa..', '..aLaaLa..', 'AA.aaaa.AA', 'AAAaaaaAAA', '...aaaa...', '...a..a...', '..aa..aa..'],
     pxU: ['..........', '.a......a.', '.aa.aa.aa.', '..aaaaaa..', '..aaaaaa..', 'AA.aaaa.AA', 'AAAaaaaAAA', '...aaaa...', '...a..a...', '..aa..aa..'],
     pxR: ['..........', '..a.....a.', '..aa.aa.a.', '...aaaaaa.', '...aaaaLa.', '.AA.aaaa..', '.AAAaaaa..', '....aaaa..', '....a..a..', '...aa..aa.'] },
-  magma: { name: 'Golem de magma', hp: 14, atk: [3, 5], slow: true, burst: true, size: 'big', tint: { m: '#3a2a26', o: '#ff8a3d', L: '#ffcc33' },
+  magma: { name: 'Golem de magma', hp: 14, solo: true, atk: [3, 5], slow: true, burst: true, size: 'big', tint: { m: '#3a2a26', o: '#ff8a3d', L: '#ffcc33' },
     hear: ['*borbulha*'], shout: ['*a rocha racha e brilha*'], lore: 'Da forja. Lento. Ao morrer, explode (3×3, dano 5–8): mate de longe ou saia de perto.',
     px: ['..mmmmmm..', '.mmommomm.', '.mLmmmmLm.', '.mmmoommm.', 'mmommmmomm', 'mmmmoommmm', 'momommmomm', '.mmm..mmm.', '.mom..mom.', 'mmmm..mmmm'],
     pxU: ['..mmmmmm..', '.mmommomm.', '.mmmmmmmm.', '.mmmoommm.', 'mmommmmomm', 'mmmmoommmm', 'momommmomm', '.mmm..mmm.', '.mom..mom.', 'mmmm..mmmm'],
@@ -1147,7 +1147,7 @@ Object.assign(TYPES, {
     px: ['..mmmmmm..', '.mmmmmmmm.', '.moommoom.', '.mmmmmmmm.', 'aaaaaaaaaa', 'aaLaaaaLaa', 'aaaaaaaaaa', '.aa....aa.', '.mm....mm.', 'mmm....mmm'],
     pxU: ['..mmmmmm..', '.mmmmmmmm.', '.mmmmmmmm.', '.mmmmmmmm.', 'aaaaaaaaaa', 'aaaaaaaaaa', 'aaaaaaaaaa', '.aa....aa.', '.mm....mm.', 'mmm....mmm'],
     pxR: ['...mmmmmm.', '..mmmmmmmm', '..mmmmoomm', '..mmmmmmmm', '.aaaaaaaaa', '.aaaaaaaLa', '.aaaaaaaaa', '..aa...aa.', '..mm...mm.', '.mmm...mmm'] },
-  drowned: { name: 'Afogado', hp: 12, mv: 2, atk: [3, 5], undead: true, over: ['deep'], lurk: true, tint: { s: '#7a9a90', z: '#4a6a60', c: '#2a3a40' },
+  drowned: { name: 'Afogado', hp: 12, solo: true, mv: 2, atk: [3, 5], undead: true, over: ['deep'], lurk: true, tint: { s: '#7a9a90', z: '#4a6a60', c: '#2a3a40' },
     hear: ['*glub*'], shout: ['*água escorre da boca*', '*um gemido molhado*'], lore: 'Do templo. Morto-vivo que anda pela água funda e fica invisível nela até estar colado em você.',
     px: ['..cccccc..', '.csssssc..', '.sesssess.', '.ssszssss.', '..ssssss..', 'cccccccccc', 's.cccccc.s', '..cccccc..', '..cc..cc..', '..ss..ss..'],
     pxU: ['..cccccc..', '.cccccccc.', '.cccccccc.', '.ssssssss.', '..ssssss..', 'cccccccccc', 's.cccccc.s', '..cccccc..', '..cc..cc..', '..ss..ss..'],
@@ -1524,7 +1524,7 @@ function spread() { // começo do combate: quem está empilhado vai para o quadr
 }
 const bestPot = D => D >= ITEMS.bigpot.min ? 'bigpot' : D >= ITEMS.midpot.min ? 'midpot' : 'potion'; // recompensa: a maior poção que o andar permite (min de cada uma)
 const XP_NEED = l => 15 * l; // xp para passar do nível de personagem l para o l + 1
-const foeLvl = e => (S.depth || 1) + (e.elite ? 2 : 0) + (e.boss ? 3 : 0); // nível do inimigo: o do andar (os atributos já sobem com ele)
+const foeLvl = e => (S.depth || 1) + (e.lv || 0) + (e.elite ? 2 : 0) + (e.boss ? 3 : 0); // nível do inimigo: o do andar (os atributos já sobem com ele)
 const xpMult = d => Math.max(0.1, Math.min(3, 1 + 0.25 * d)); // d = nível do inimigo − o de quem ganha: cada nível de diferença vale ±25% (de ×0,1 a ×3)
 const lvTier = e => { const d = foeLvl(e) - (S.lvl || 1); return d >= 1 ? 'hi' : d >= -1 ? '' : 'lo'; }; // cor do nível: acima, perto, abaixo
 const bonus = f => Object.values(S.eq).reduce((sum, o) => sum + (o && itemOf(o)[f] || 0), 0) + (S.blessT > S.turn ? ({ atkb: 1, sight: 1, def: 1 })[f] || 0 : 0) // bênção do altar
@@ -1662,6 +1662,35 @@ function cuts(k, solid = solidAt) {
   for (let i = 1; i <= 8; i++) { const j = (s + i) % 8;
     if (open[j]) { inRun = true; if (j % 2) side = true; } else { if (inRun && side) runs++; inRun = side = false; } }
   return runs > 1;
+}
+// inimigos do andar em bandos: cada sorteio vira um grupo que anda junto (colado ou espaçado) ou um solitário
+// solitário: tipo forte (solo) vem 1–2 níveis acima; desgarrado de bando é medroso e foge cedo
+// bando maior = níveis mais espalhados; o líder é o mais forte, os outros seguem ele
+function makeBands(groups, pool, scale, reach, grid, D) {
+  const used = new Set(), out = [], loose = pool.filter(t => !TYPES[t].solo && !TYPES[t].slow);
+  const mk = (t, k, o = {}) => { const lv = Math.max(1 - D, o.lv || 0), hp = Math.round(TYPES[t].hp * scale * (1 + 0.15 * lv));
+    return { t, hp, max: hp, x: k % W, y: Math.floor(k / W), dir: pick(DIRS), alert: false, lost: 0, ...o, lv }; };
+  for (let b = 1; b <= groups && reach.length; b++) {
+    const k = reach.pop(), t = pick(pool); used.add(k);
+    if (TYPES[t].solo) { out.push(mk(t, k, { lv: rand(1, 2) })); continue; }
+    if (Math.random() < 0.2) { out.push(mk(t, k, { lv: -rand(0, 1), shy: true })); continue; }
+    const n = Math.min(6, rand(2, 3 + Math.floor(D / 4))), s = n >= 4 ? 2 : 1, gap = Math.random() < 0.6 ? 1 : 3;
+    const near = [...flood(grid, k % W, Math.floor(k / W))].filter(([q, d]) => d >= (gap > 1 ? 2 : 1) && d <= gap + 1 && !used.has(q)).map(([q]) => q).shuffled();
+    out.push(mk(t, k, { band: b, lead: true, gap, lv: rand(0, s) }));
+    const kin = loose.filter(o => !TYPES[o].undead === !TYPES[t].undead && (TYPES[o].size === 'small') === (TYPES[t].size === 'small')); // mistura só parente: morto com morto, bicho miúdo com miúdo
+    near.slice(0, n - 1).forEach(q => { used.add(q); out.push(mk(TYPES[t].slow || !kin.length || Math.random() < 0.6 ? t : pick(kin), q, { band: b, gap, lv: rand(-s, s - 1) })); });
+  }
+  for (let i = reach.length; i--;) if (used.has(reach[i])) reach.splice(i, 1);
+  return out;
+}
+function follow(e) { // membro de bando fora de combate: fica a até e.gap do líder (morreu o líder, assume)
+  const L = S.enemies.find(o => o.band === e.band && o.lead && o !== e);
+  if (!L) { e.lead = true; return false; }
+  if (cheb(e, L) <= e.gap) { if (Math.random() < 0.3) e.dir = L.dir; return true; }
+  const d = flood(passG(e), L.x, L.y), here = d.get(key(e.x, e.y));
+  const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y, e) && d.get(key(x, y)) < here);
+  if (st) { e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; }
+  return true;
 }
 function flood(grid, sx, sy) { // BFS: distância em ações de cada quadrado de chão
   const dist = new Map([[key(sx, sy), 0]]), q = [[sx, sy]];
@@ -2083,10 +2112,7 @@ function genLevel() {
   Object.assign(S, {
     grid, biome, event, doors, chests, secret, safe: {}, camp: null, efires: [], shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, seen: Array(W * H).fill(0), stairs, corpses: [], merchant, merc: null,
     loot: reach.splice(0, rand(3, 6)).map(k => ({ x: k % W, y: Math.floor(k / W), gold: (rand(2, 6) + 2 * D) * (event === 'gold' ? 2 : 1) })), // ouro solto: pega ao pisar
-    enemies: reach.splice(0, Math.round((2 + D) * 3.5 * (bossT ? 0.5 : 1))).map(k => { // mapa grande: ~3,5× mais inimigos que o antigo
-      const t = pick(pool), hp = Math.round(TYPES[t].hp * scale);
-      return { t, hp, max: hp, x: k % W, y: Math.floor(k / W), dir: pick(DIRS), alert: false, lost: 0 };
-    }),
+    enemies: makeBands(Math.round(Math.min(10, (2 + D) * 0.9) * (bossT ? 0.5 : 1)), pool, scale, reach, grid, D), // bandos e solitários, não gente espalhada
   });
   S.loot.push(...keyLoot);
   const merc = S.party.length < 4 && Math.random() < (D === 1 ? 0.85 : 0.45); // mercenário na fogueira: quase certo no nível 1 (o primeiro companheiro)
@@ -2100,7 +2126,7 @@ function genLevel() {
   }
   const extra = (t, n) => reach.splice(0, n).forEach(k => { const hp = Math.round(TYPES[t].hp * scale); S.enemies.push({ t, hp, max: hp, x: k % W, y: Math.floor(k / W), dir: pick(DIRS), alert: false, lost: 0 }); });
   // patrulhas: alguns vivos (não lodo) andam entre dois pontos longe um do outro, sempre pelo mesmo caminho
-  S.enemies.filter(e => !TYPES[e.t].slow && !TYPES[e.t].healer && !e.sleep && e.camp == null).shuffled().slice(0, rand(2, 4)).forEach(e => {
+  S.enemies.filter(e => !TYPES[e.t].slow && !TYPES[e.t].healer && !e.sleep && e.camp == null && (!e.band || e.lead)).shuffled().slice(0, rand(2, 4)).forEach(e => {
     const d = flood(grid, e.x, e.y), far = [...d].filter(([k, n]) => n >= 10 && n <= 25 && !doors[k]);
     if (far.length) e.patrol = [key(e.x, e.y), pick(far)[0]], e.leg = 1; });
   if (event === 'rats') extra('rat', 10);
@@ -3396,7 +3422,7 @@ function enemyTurn(e) { const x0 = e.x, y0 = e.y, hp0 = S.player.hp; enemyAct(e)
 const passG = e => { const o = TYPES[e.t].over, id = `${S.turn}:${S.depth}:${o || ''}`; if (passG.id !== id) { passG.id = id; passG.g = S.grid.map((w, k) => w || (impAt(k) && !o?.includes(S.terrain[k]))); } return passG.g; };
 function enemyAct(e) {
   aim(e);
-  const T0 = TYPES[e.t], p = S.player, dist = flood(passG(e), p.x, p.y), bonusAtk = S.depth - 1 + (e.t !== 'warlord' && S.enemies.some(o => o.t === 'warlord' && cheb(o, e) <= 4) ? 1 : 0) + (T0.pack && S.enemies.some(o => o !== e && o.t === e.t && cheb(o, p) <= 1) ? 1 : 0), ES = esight(); // perto do Senhor da guerra: +1
+  const T0 = TYPES[e.t], p = S.player, dist = flood(passG(e), p.x, p.y), bonusAtk = S.depth - 1 + (e.lv || 0) + (e.t !== 'warlord' && S.enemies.some(o => o.t === 'warlord' && cheb(o, e) <= 4) ? 1 : 0) + (T0.pack && S.enemies.some(o => o !== e && o.t === e.t && cheb(o, p) <= 1) ? 1 : 0), ES = esight(); // perto do Senhor da guerra: +1
   const T = TYPES[e.t];
   if (e.poison > 0) { e.poison--; credit(e, 2, e.last); e.hp -= 2; pop(e.x, e.y, 2, 'ps'); if (e.hp <= 0) { kill(e); return; } } // veneno: 2 por turno
   if (e.cut > 0) { const d = e.cutD || 1; if (!--e.cut) e.cutD = 0; bleed(e, e.hp); credit(e, d, e.last); e.hp -= d; pop(e.x, e.y, d, 'sg'); stain(e.x, e.y, e.t); if (e.hp <= 0) { kill(e); return; } } // sangramento: deixa rastro de sangue
@@ -3422,10 +3448,11 @@ function enemyAct(e) {
       const line = maybeSay(T.shout, e);
       e.alert = true; e.dir = faceTo(e, p); log(`${T.name} te viu${line ? `: "${line}"` : '!'}`, 'hit');
       if (e.camp != null) { const up = S.enemies.filter(o => o.camp === e.camp && o.sleep); up.forEach(o => Object.assign(o, { sleep: false, alert: true, dir: faceTo(o, p) })); if (up.length) log(`O acampamento acorda: ${up.length} levantam da fogueira!`, 'hit'); }
+      if (e.band) S.enemies.filter(o => o.band === e.band && !o.alert && !o.sleep).forEach(o => Object.assign(o, { alert: true, dir: faceTo(o, p) })); // bando: um viu, todos vêm
       return; }
   } else if (e.alert && !T.undead && !e.boss && ++e.lost > 5) { e.alert = false; log(`${T.name} perdeu você de vista.`); }
   if (e.mad && madTurn(e, T)) return; // ogro furioso: só quer quem o acertou (mesmo sem ter te visto)
-  if (!e.alert) { e.post ? (Math.random() < 0.2 && (e.dir = pick(DIRS))) : e.patrol ? patrol(e) : wander(e); return; } // guarda de acampamento: parado, olha em volta
+  if (!e.alert) { e.post ? (Math.random() < 0.2 && (e.dir = pick(DIRS))) : (e.band && !e.lead && follow(e)) || (e.patrol ? patrol(e) : wander(e)); return; } // guarda de acampamento: parado, olha em volta
   if (S.safe?.[key(p.x, p.y)]) { e.dir = faceTo(e, p); if (++e.lost > 10) { e.alert = false; log(`${T.name} cansou de esperar na porta.`); } return; } // acampamento: ninguém ataca lá dentro
   let d = dist.get(key(e.x, e.y));
   const away = () => { // foge: o passo que mais aumenta a distância até você
@@ -3471,7 +3498,7 @@ function enemyAct(e) {
   if (T.sapper && see && d <= 3 && S.turn >= (e.bombAt || 0)) { // kobold: larga bomba acesa onde está e foge
     (S.bombs ??= []).push({ k: key(e.x, e.y), t: 2 }); e.bombAt = S.turn + 7; say(pick(['Bum! Bum!', 'Ksss! Pavio!', 'Hehehe, fogo!']), e, false);
     log(`${T.name} acende um pavio e larga uma bomba (explode em 2 turnos)!`, 'hit'); away(); away(); return; }
-  if (T.coward && e.hp <= e.max * 0.35) { // covarde: com pouca vida grita por ajuda e foge (encurralado, briga)
+  if ((T.coward && e.hp <= e.max * 0.35) || (e.shy && e.hp <= e.max * 0.7)) { // desgarrado: foge já com 70% // covarde: com pouca vida grita por ajuda e foge (encurralado, briga)
     if (!e.fled) { e.fled = true; callHelp(e); }
     e.cornered = !away() && d <= 1; if (!e.cornered) return; } // fugindo não segura o combate (inFight); só briga colado e sem saída: num beco longe fica parado (não avança e foge de novo a cada turno, entrando e saindo do combate)
   if (T.healer) { if (heal(e)) return; const fled = d <= 3 && away(); e.cornered = !fled && d <= 1; if (fled || (d > 1 && d <= 5)) return; } // cornered: colado e sem para onde recuar, vai bater
