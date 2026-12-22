@@ -142,19 +142,20 @@
   h3 { margin: 16px 0 8px; font-size: 15px; color: var(--dim); }
 
   /* barra colada no mapa, mesma largura (width 0 + min-width 100%: quem manda na largura é o mapa) */
-  #hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; flex: none; box-sizing: border-box; padding: 8px 16px; z-index: 6;
+  #hud { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 10px; flex: none; box-sizing: border-box; padding: 8px 16px; z-index: 6;
          background: linear-gradient(180deg, #2a211b, #15100c); border-top: 3px solid #4a3a2c; box-shadow: 0 -8px 30px #000a; }
   #hud .hl { justify-self: start; } #hud .hr { justify-self: end; }
-  #hud .hl { flex-direction: column; align-items: stretch; }
-  #hud .hl > div { display: flex; gap: 6px; }
-  #hud .hl > div .mb { flex: 1; justify-content: center; }
+  /* menus da esquerda: grade de 4 colunas; Inventário e Talentos ocupam 2 cada, os 4 ícones embaixo 1 cada (tudo alinhado) */
+  #hud .hl { display: grid; grid-template-columns: repeat(4, minmax(38px, 1fr)); gap: 6px; width: max-content; } #hud .hl > div { display: contents; } #hud .hl .mb { white-space: nowrap; }
+  #hud .hl .mb { justify-content: center; position: relative; } #hud #eqbtn, #hud #talbtn { grid-column: span 2; }
+  #hud .hl .mb kbd { margin-left: 2px; }
   #hud .hr { flex-wrap: nowrap; gap: 10px; }
   #hud .zoom { flex-direction: column; }
   #hud .zoom .mb { min-height: 30px; padding: 0 9px; }
   #hud .hr .stats { display: grid; justify-items: end; gap: 2px; font-size: 13px; }
   /* fora do modo dev a página é só o jogo: título, registro, atributos e regras aparecem com o Dev ligado */
   body:not(.dev) header, body:not(.dev) .below, body:not(.dev) .concept { display: none; }
-  #hud .hl, #hud .hr { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  #hud .hr { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   #hud .hr { justify-content: flex-end; gap: 6px 14px; font-weight: 600; font-size: 14px; color: var(--dim); }
   #hud .hc { display: grid; gap: 6px; justify-items: center; }
   #hud .mb { min-height: 34px; padding: 0 10px; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
@@ -232,7 +233,7 @@
   .invtop .lvl { margin: -4px 0 6px; font-size: 12px; color: var(--dim); } .invtop .lvl b { color: var(--torch); }
   .invtop #talmore { align-self: stretch; justify-content: center; text-align: center; margin: auto 0 6px; min-height: 28px; } .invtop #talmore + .goldbox { margin-top: 0; } /* Detalhes: largura do ouro, colado em cima dele */
   .aplus { min-height: 0; width: 18px; height: 18px; padding: 0; margin-left: 6px; font: 700 13px/1 monospace; color: #000; background: var(--torch); border: 0; border-radius: 3px; vertical-align: middle; }
-  #talbtn[data-pts]::after { content: attr(data-pts); margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: var(--torch); color: #000; font: 700 11px/1.4 monospace; } /* pontos esperando */
+  #talbtn[data-pts]::after { content: attr(data-pts); position: absolute; top: -7px; right: -7px; min-width: 18px; padding: 1px 5px; box-sizing: border-box; border-radius: 9px; background: var(--torch); color: #000; font: 700 11px/16px monospace; text-align: center; box-shadow: 0 0 0 2px #15100c; } /* pontos esperando: bolinha no canto */
   .keyst { display: grid; gap: 4px; margin: 8px 0 6px; } /* os 3 números que decidem a luta: ícone grande, rótulo pequeno, valor forte */
   .keyst span { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid #3a2d23; border-radius: 4px; background: #1a1410; }
   .keyst i { font-style: normal; font-size: 16px; text-align: center; } .keyst em { font-style: normal; font-size: 12px; color: var(--dim); } .keyst b { font: 700 15px 'Pixelify Sans', monospace; color: var(--torch); }
@@ -528,8 +529,8 @@
     <!-- barra de ação: vida, atalhos e menus, colada embaixo do mapa -->
     <div id="hud">
       <div class="hl">
-        <div><button id="eqbtn" class="mb" type="button" aria-pressed="false" title="Inventário (I ou Tab)">Inventário<kbd>I</kbd></button>
-        <button id="talbtn" class="mb" type="button" title="Atributos e talentos (P)">Talentos<kbd>P</kbd></button></div>
+        <div><button id="eqbtn" class="mb" type="button" aria-pressed="false" title="Inventário (I ou Tab)">🎒 Inventário<kbd>I</kbd></button>
+        <button id="talbtn" class="mb" type="button" title="Atributos e talentos (P)">⭐ Talentos<kbd>P</kbd></button></div>
         <div><button id="devbtn" class="mb" type="button" aria-pressed="false" title="Modo dev (')">Dev</button>
         <button id="mute" class="mb" type="button" title="Som (M)">🔊</button>
         <button id="restart" class="mb" type="button" title="Recomeçar">↺</button>
