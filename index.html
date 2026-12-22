@@ -390,7 +390,7 @@
   .c.f { background: #0b0806; box-shadow: none; }
   /* tumba: pedra cinza, blocos regulares */
   /* parede com chão embaixo mostra a face (fileiras de blocos); o resto é o topo escuro do muro */
-  #map .c:not(.f) { background-image: var(--ov, none), var(--mvh, none), var(--ck, none), var(--gd, none), var(--st, none), var(--dc, none), var(--tx, none); background-size: 100% 100%; image-rendering: pixelated; } /* --tx = textura (tileCls); por cima: manchas, rachadura, destaques */
+  #map .c:not(.f) { background-image: var(--ov, none), var(--mvh, none), var(--ck, none), var(--gd, none), var(--st, none), var(--trn, none), var(--dc, none), var(--tx, none); background-size: 100% 100%; image-rendering: pixelated; } /* --tx = textura (tileCls); por cima: manchas, rachadura, destaques */
   #map.tomb .c { background-color: #3a3a41; }
   #map.tomb .c.w { background-color: #111114; }
   #map.tomb .c.f { background: #0b0806; box-shadow: none; }
@@ -1087,6 +1087,13 @@ Object.assign(TYPES, {
     pxU: ['..mmmmmm..', '.mMmmmmMm.', '.mmmmmmmm.', '.mmmmmmmm.', 'mmMmmmmMmm', 'mmmmMmmmmm', 'mMmmmmmMmm', '.mmm..mmm.', '.mmM..Mmm.', 'mmmm..mmmm'],
     pxR: ['...mmmmmm.', '..mMmmmmMm', '..mmmmrmmr', '..mmmmmmmm', '.mmommmmMm', '.mmmmommmm', '.mMmmmmmom', '..mmm.mmm.', '..mmM.Mmm.', '.mmmm.mmmm'] },
 });
+// esgoto: sapo-boca puxa com a língua
+TYPES.frog = { name: 'Sapo-boca', hp: 10, mv: 2, atk: [2, 3], tongue: 3, tint: { g: '#5b7a2e', G: '#3e5a1e', y: '#d8d070' },
+  hear: ['*croac?*'], shout: ['*CROOOAC*', '*a papada infla*'],
+  lore: 'Do esgoto. Em linha reta a até 3 quadrados, estica a língua, te puxa para colado nele e morde (de 4 em 4 turnos).',
+  px: ['..........', '..........', '.gg....gg.', 'geeg..geeg', 'gggggggggg', 'gGGGGGGGGg', 'gggyyyyggg', '.gggggggg.', 'gg.gggg.gg', 'g........g'],
+  pxU: ['..........', '..........', '.gg....gg.', 'gggg..gggg', 'gggggggggg', 'gggggggggg', 'gggggggggg', '.gggggggg.', 'gg.gggg.gg', 'g........g'],
+  pxR: ['..........', '..........', '...gg..gg.', '..gggggeeg', '.ggggggggg', '.gggggGGGG', '.gggggyyyg', '..ggggggg.', '.gg.gggg.g', '.g.......g'] };
 TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Mãe-Lodo: sai dela a cada golpe forte. Fraco, mas cerca.' };
 for (const t of [HERO, MERCHANT, DWARF, ...Object.values(TYPES)]) t.img = sprite(t.px, t.tint);
 for (const t of Object.values(TYPES)) t.imgs = { d: t.img, u: sprite(t.pxU, t.tint), r: sprite(t.pxR, t.tint) };
@@ -1141,6 +1148,12 @@ const DECOR = (() => {
   document.head.append(Object.assign(document.createElement('style'), { textContent: Object.entries(out).map(([n, u]) => `.dc-${n}{--dc:url(${u})}`).join('') }));
   return out;
 })();
+// ---- terreno desenhado por cima do chão (classe t-* da célula): cogumelo de esporo ----
+const TERR_IMG = {
+  spore: sprite(['................', '................', '................', '................', '................', '.........ppp....', '........pPpPp...', '..ppp...ppppp...',
+                 '.pPpPp....w.....', '.ppppp....w..pp.', '...w......w.pPpp', '...w.....ww..w..', '..ww.........w..', '............ww..', '................', '................'], { p: '#7a4a8a', P: '#e0d070', w: '#cfc6b0' }),
+};
+document.head.append(Object.assign(document.createElement('style'), { textContent: Object.entries(TERR_IMG).map(([n, u]) => `.t-${n}{--trn:url(${u})}`).join('') }));
 // ---- texturas de chão e parede: 16×16 geradas uma vez, pixel a pixel, com variações para não repetir ----
 // cada célula conhecida ganha uma classe tx-* (tileCls) que só define --tx; manchas, mira e destaques ficam por cima (ver #map .c:not(.f))
 const TX = (() => {
@@ -1184,6 +1197,9 @@ const TX = (() => {
     // inundado: água funda com ondas
     draw('water' + v, (x, y) => { const r = hash(x, y, 80 + v);
       return Math.sin((x + v * 5) * .8 + (y >> 2) * 2) > .9 && y % 4 === 1 ? '#335a68' : r < .012 ? '#5e8a9a' : y % 8 < 4 ? '#1b303b' : '#192c36'; });
+    // água funda (esgoto, templo): escura, não dá pé
+    draw('deep' + v, (x, y) => { const r = hash(x, y, 85 + v);
+      return Math.sin((x + v * 5) * .7 + (y >> 2) * 2) > .92 && y % 4 === 2 ? '#22404c' : r < .01 ? '#3e6676' : y % 8 < 4 ? '#0c1a22' : '#0a161d'; });
     // topo de parede (o miolo da rocha ou do bloco)
     draw('rtop' + v, (x, y) => hash(x, y, 90 + v) < .1 ? '#16120f' : '#0d0b09');
     draw('btop' + v, (x, y) => (y % 8 === 7 || x % 8 === (y < 8 ? 7 : 3)) ? '#0e0e11' : hash(x, y, 95 + v) < .12 ? '#1a1a1f' : '#151518');
@@ -1236,6 +1252,7 @@ function tileCls(k) {
     return ` tx-${wood ? 'wface' + v : h < .05 ? 'bniche' : h < .1 ? 'bbanner' : h < .16 ? 'bcrack' : h < .22 ? 'bmoss' : 'bface' + v}`;
   }
   if (S.terrain?.[k] === 'water') return ` tx-water${v}`;
+  if (S.terrain?.[k] === 'deep') return ` tx-deep${v}`;
   const base = cave ? (vnoise(x, y, s + 3, 5) > .58 ? 'stone' : 'dirt') : (vnoise(x, y, s + 4, 6) > .66 ? 'wood' : 'slab');
   return ` tx-${[1, -1, W, -W, W + 1, W - 1, 1 - W, -1 - W].some(d => S.terrain?.[k + d] === 'water') ? 'wet' : ''}${base}${v}`;
 }
@@ -1865,7 +1882,7 @@ function newLevel() {
 // o chefe do bioma guarda a escada no último nível do trecho. bosses: um por vez que o bioma aparece (cicla)
 const BIOMES = {
   // caverna: bichos e o povo goblin/orc que mora na rocha. Nada de morto-vivo
-  cave: { name: 'Caverna', min: 16, bosses: ['chief', 'mother'], gen: () => genCave(), intro: 'Rocha bruta de novo. Mais funda que a de cima.', amb: { mice: 6, bats: 1, drips: 14, shrooms: 10, oldCamps: 2, bones: 5 },
+  cave: { name: 'Caverna', min: 16, bosses: ['chief'], gen: () => genCave(), intro: 'Rocha bruta de novo. Mais funda que a de cima.', amb: { mice: 6, bats: 1, drips: 14, shrooms: 10, oldCamps: 2, bones: 5 },
     foes: D => ['rat', ...(D <= 3 ? ['rat', 'rat'] : []), 'goblin', 'goblin', 'slime', ...(D > 1 ? ['orc', 'archer', 'shaman'] : []),
                 ...(D > 2 ? ['orc', 'archer'] : []), ...(D > 3 ? ['orc', 'ogre'] : []), ...(D > 10 ? ['ogre', 'orc', 'shaman'] : [])], // ogro: no máx. 2 de ~18 fichas
     camp: D => ['goblin', 'goblin', 'archer', 'orc', ...(D > 2 ? ['orc', 'shaman'] : []), ...(D > 5 ? ['ogre'] : [])] }, // acampamento: bando de goblins e orcs
@@ -1874,6 +1891,11 @@ const BIOMES = {
     foes: D => ['skel', 'skel', 'skel', 'skelarch', 'skelarch', 'skelarm', ...(D > 7 ? ['skelarm', 'skelarch'] : []), ...(D > 11 ? ['skelarm'] : []),
                 'rat', 'rat', 'slime', 'goblin', 'archer'],
     camp: D => ['goblin', 'goblin', 'archer', 'shaman', ...(D > 7 ? ['orc'] : [])] }, // morto não acampa: são saqueadores de túmulo
+  // esgoto: caverna alagada, canais de água funda, cogumelos de esporo; lodos, ratos e sapos. A Mãe-Lodo mora aqui
+  sewer: { name: 'Esgoto fungoso', min: 6, bosses: ['mother'], gen: () => genCave(), intro: 'Água parada até o tornozelo, fungo nas paredes. Que fedor.',
+    amb: { mice: 10, drips: 18, shrooms: 16, fog: .14, oldCamps: 1, bones: 3 }, terrain: o => sewerTerrain(o),
+    foes: D => ['slime', 'slime', 'slime', 'rat', 'rat', 'rat', 'frog', 'frog', 'goblin', ...(D > 7 ? ['frog', 'slime', 'archer'] : [])],
+    camp: D => ['goblin', 'goblin', 'archer', 'shaman'] },
   // mina: galerias retas e salas pequenas, trilhos com vagonete, bolsões de gás; kobolds sapadores e goblins mineiros
   mine: { name: 'Mina dos anões', min: 6, bosses: ['foreman'], gen: () => genTomb({ n: 24, w: [3, 7], h: [3, 5], links: 5 }), beams: .45, torches: [5, 8], barrels: [5, 8], smith: .8,
     intro: 'Trilhos e escoras de madeira. Uma mina abandonada... e cheiro de enxofre.', amb: { mice: 9, bats: 1, drips: 10, oldCamps: 2, bones: 5 }, terrain: o => mineTerrain(o),
@@ -2080,12 +2102,31 @@ function explode(x, y, what = 'O barril explode!') {
   for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) { const k = key(i, j); if (S.grid[k]) continue;
     S.stains[k] = 'f';
     if (terr(i, j) !== 'water') (S.fires ??= {})[k] = 2; // água não pega fogo, mas a explosão machuca igual
-    if (terr(i, j) === 'grass' || terr(i, j) === 'web') delete S.terrain[k];
+    if (terr(i, j) === 'grass' || terr(i, j) === 'web' || terr(i, j) === 'spore') delete S.terrain[k];
     const e = enemyAt(i, j); if (e) magic(e, rand(5, 8) * (TYPES[e.t].blast ? 2 : 1), 'cr');
     if (i === p.x && j === p.y && !S.god && !S.over) { const d = rand(3, 6); p.hp -= d; pop(i, j, `-${d}`, 'me'); log(`A explosão te pega (-${d}).`, 'hit');
       if (p.hp <= 0) die(what === 'O barril explode!' ? 'um barril de pólvora' : 'uma bomba de kobold'); }
     if (S.barrels[k]) explode(i, j); if (S.gas?.[k]) gasBoom(S.gas[k]); }
 }
+// terreno que não se pisa (água funda, lava): a mancha só fica se todo chão que dava para alcançar continuar alcançável
+function safeBlob(t, start, size, ok) {
+  const pass = () => S.grid.map((w, k) => (w && !S.doors[k] && S.secret?.k !== k) || impAt(k)), sx = S.stairs % W, sy = Math.floor(S.stairs / W);
+  const before = flood(pass(), sx, sy), added = [], q = [start];
+  for (let n = 0; q.length && n < size;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] === t || !ok(k)) continue; added.push([k, S.terrain[k]]); S.terrain[k] = t; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .7 && q.push(k + d)); }
+  const after = flood(pass(), sx, sy);
+  if ([...before.keys()].some(k => !after.has(k) && !impAt(k))) { added.forEach(([k, o]) => o ? S.terrain[k] = o : delete S.terrain[k]); return false; }
+  return true; }
+function sewerTerrain({ floor, taken }) {
+  const free = k => !taken(k) && !S.barrels[k] && !propAt(k) && k !== S.stairs && !S.decor[k];
+  for (let i = rand(3, 5); i--;) { const q = [pick(floor)]; for (let n = 0, m = rand(10, 22); q.length && n < m;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] || k === S.stairs) continue; S.terrain[k] = 'water'; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .7 && q.push(k + d)); } } // muita água rasa
+  for (let i = 0, ok = 0; i < 30 && ok < rand(3, 5); i++) if (safeBlob('deep', pick(floor), rand(6, 14), free)) ok++; // canais de água funda
+  floor.filter(k => free(k) && !S.terrain[k]).shuffled().slice(0, rand(8, 14)).forEach(k => S.terrain[k] = 'spore');
+}
+// cogumelo de esporo: quem pisa solta uma nuvem 3×3 de veneno (3 turnos). Fogo queima o cogumelo antes
+function sporePuff(k) { const x = k % W, y = Math.floor(k / W), p = S.player; delete S.terrain[k];
+  for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) { const e = enemyAt(i, j); if (e && !TYPES[e.t].undead) e.poison = Math.max(e.poison || 0, 3);
+    if (i === p.x && j === p.y && !S.god) { S.poisonT = 3; log(`${S.name} respira os esporos: envenenado (${DOT} por turno, 3 turnos).`, 'hit'); } }
+  ambPuff(x, y); log('O cogumelo estoura numa nuvem de esporos!', 'hit'); }
 // ---- objetos grandes no chão: ocupam o quadrado. verb = o que o clique/esbarrão faz (rótulo do mouse) ----
 const PROPS = {
   cart: { name: 'Vagonete', verb: 'Empurrar', title: 'Vagonete: empurre ao longo do trilho; dispara até bater e atropela quem estiver no caminho',
@@ -2339,6 +2380,7 @@ function enterTile() { // pisou num quadrado novo (andando por turno ou livre): 
   dbg(`${S.name} pisa em ${S.player.x},${S.player.y}`);
   const p = S.player; pickup();
   const t = terr(p.x, p.y), n = Math.max(noise(), t === 'water' ? 2 : 0); // água rasa: chapinha
+  if (t === 'spore') sporePuff(key(p.x, p.y));
   if (t === 'web') { S.webbed = 1; ambSpiders(p.x, p.y); log('Você ficou preso na teia! (próximo movimento só solta)', 'hit'); }
   if (n) { clank = { r: loud(n), turn: S.turn + 1, t0: performance.now() }; sfx('clank'); }
 }
@@ -3178,6 +3220,7 @@ function burnFloor() { // fogo no chão: 2 de dano por turno em quem estiver em 
   for (const b of S.bombs || []) if (--b.t <= 0) explode(b.k % W, Math.floor(b.k / W), 'A bomba do kobold explode!');
   if (S.bombs) S.bombs = S.bombs.filter(b => b.t > 0);
   for (const k in S.fires || {}) if (S.gas?.[k]) gasBoom(S.gas[k]);
+  for (const e of S.enemies) if (terr(e.x, e.y) === 'spore') sporePuff(key(e.x, e.y));
   if (S.gas) gasNear();
   for (const k in S.fires || {}) {
     const x = k % W, y = Math.floor(k / W), e = enemyAt(x, y);
@@ -3200,9 +3243,11 @@ function aim(e) { // quem da equipe o inimigo persegue: o mais perto que ele enx
 function enemyTurn(e) { const x0 = e.x, y0 = e.y, hp0 = S.player.hp; enemyAct(e); // dev: registra o que cada inimigo fez
   const moved = x0 !== e.x || y0 !== e.y, dmg = hp0 - S.player.hp, dead = !S.enemies.includes(e); if (!moved && dmg <= 0 && !dead) return; // parado sem fazer nada: não polui
   dbg(`${e.elite || TYPES[e.t].name}${moved ? ` anda ${x0},${y0} → ${e.x},${e.y}` : ''}${dmg > 0 ? ` · tira ${dmg} HP` : ''}${dead ? ' · morreu' : ''}`); }
+// mapa de passagem do inimigo: parede, e lava/água funda para quem não voa nem nada (TYPES.over)
+const passG = e => { const o = TYPES[e.t].over, id = `${S.turn}:${S.depth}:${o || ''}`; if (passG.id !== id) { passG.id = id; passG.g = S.grid.map((w, k) => w || (impAt(k) && !o?.includes(S.terrain[k]))); } return passG.g; };
 function enemyAct(e) {
   aim(e);
-  const p = S.player, dist = flood(S.grid, p.x, p.y), bonusAtk = S.depth - 1, ES = esight();
+  const p = S.player, dist = flood(passG(e), p.x, p.y), bonusAtk = S.depth - 1, ES = esight();
   const T = TYPES[e.t];
   if (e.poison > 0) { e.poison--; credit(e, 2, e.last); e.hp -= 2; pop(e.x, e.y, 2, 'ps'); if (e.hp <= 0) { kill(e); return; } } // veneno: 2 por turno
   if (e.cut > 0) { const d = e.cutD || 1; if (!--e.cut) e.cutD = 0; bleed(e, e.hp); credit(e, d, e.last); e.hp -= d; pop(e.x, e.y, d, 'sg'); stain(e.x, e.y, e.t); if (e.hp <= 0) { kill(e); return; } } // sangramento: deixa rastro de sangue
@@ -3234,7 +3279,7 @@ function enemyAct(e) {
   if (S.safe?.[key(p.x, p.y)]) { e.dir = faceTo(e, p); if (++e.lost > 10) { e.alert = false; log(`${T.name} cansou de esperar na porta.`); } return; } // acampamento: ninguém ataca lá dentro
   let d = dist.get(key(e.x, e.y));
   const away = () => { // foge: o passo que mais aumenta a distância até você
-    const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).filter(([x, y]) => !blocked(x, y) && (dist.get(key(x, y)) ?? 0) > d)
+    const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).filter(([x, y]) => !blocked(x, y, e) && (dist.get(key(x, y)) ?? 0) > d)
       .sort((a, b) => dist.get(key(b[0], b[1])) - dist.get(key(a[0], a[1])))[0];
     if (st) { e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; } return !!st; };
   const hit = (atk, verb, shot = false) => { // dano em você: gasta escudo e uma peça de armadura
@@ -3260,6 +3305,10 @@ function enemyAct(e) {
     if (p.hp <= 0) die(`um ${T.name}`);
   };
   if (e.boss && bossTurn(e, T, d, dist, hit, away)) { if (S.over) return; return; }
+  if (T.tongue && see && d > 1 && S.turn >= (e.lickAt || 0) && (e.x === p.x || e.y === p.y) && Math.abs(e.x - p.x) + Math.abs(e.y - p.y) <= T.tongue && clearShot(e, p, T.tongue)) { // sapo: puxa com a língua
+    const tx = e.x + Math.sign(p.x - e.x), ty = e.y + Math.sign(p.y - e.y);
+    if (!blocked(tx, ty) && !impAt(key(tx, ty))) { e.lickAt = S.turn + 4; e.dir = faceTo(e, p); proj(e, p, 'ar'); p.x = tx; p.y = ty; p.fx = null;
+      log(`${T.name} estica a língua e te puxa!`, 'hit'); hit(T.atk, 'te morde'); return; } }
   if (T.sapper && see && d <= 3 && S.turn >= (e.bombAt || 0)) { // kobold: larga bomba acesa onde está e foge
     (S.bombs ??= []).push({ k: key(e.x, e.y), t: 2 }); e.bombAt = S.turn + 7; say(pick(['Bum! Bum!', 'Ksss! Pavio!', 'Hehehe, fogo!']), e, false);
     log(`${T.name} acende um pavio e larga uma bomba (explode em 2 turnos)!`, 'hit'); away(); away(); return; }
@@ -3281,7 +3330,7 @@ function enemyAct(e) {
     const trail = [{ x: e.x, y: e.y }];
     for (let i = 0; i < (S.combat ? T.mv || 1 : 1); i++) { const c = here();
       if (c === 1 || (T.range && (c <= 3 || (i && clearShot(e, p, T.range))))) break; // arqueiro não encosta: para a 3 ou quando tem linha de tiro
-      const step = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y) && dist.get(key(x, y)) < c);
+      const step = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y, e) && dist.get(key(x, y)) < c);
       if (!step) break; e.dir = [step[0] - e.x, step[1] - e.y]; [e.x, e.y] = step; trail.push({ x: e.x, y: e.y }); }
     if (trail.length > 2) trails.set(e, trail.slice(0, -1)); // deslize passa por cada quadrado (não corta parede)
     if (trail.length > 1 && here() === 1) { hit(T.atk, 'avança e acerta você'); if (S.over) return; }
@@ -3321,7 +3370,7 @@ function bossTurn(e, T, d, dist, hit, away) { // golpe anunciado: marca os quadr
   if (e.t === 'foreman' && ready && near) return tele([1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(q => key(e.x, e.y) + q).filter(q => !S.grid[q]), 'esmurra o chão e te acerta', 'esmurra o chão: as pedras pulam.');
   if (e.t === 'mother') return false; // anda e bate como lodo: o truque dela é dividir
   if (d === 1) hit(T.atk, 'acerta você');
-  else if (d <= CHASE) { const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y) && dist.get(key(x, y)) < d); if (st) { e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; } }
+  else if (d <= CHASE) { const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y, e) && dist.get(key(x, y)) < d); if (st) { e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; } }
   return true;
 }
 function inTheWay(e, p, range) { // primeiro inimigo entre o atirador e você (sem parede no caminho)
@@ -3350,7 +3399,7 @@ function patrol(e) { // vai e volta entre dois pontos, sempre pelo caminho mais 
   let t = e.patrol[e.leg];
   if (key(e.x, e.y) === t) { e.leg ^= 1; t = e.patrol[e.leg]; }
   const d = flood(S.grid, t % W, Math.floor(t / W)), here = d.get(key(e.x, e.y));
-  const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y) && d.get(key(x, y)) < here);
+  const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y, e) && d.get(key(x, y)) < here);
   if (st) { e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; }
 }
 function madTurn(e, T) { // ogro furioso persegue e esmaga quem o acertou; esquece depois de 12 turnos
@@ -3363,7 +3412,7 @@ function madTurn(e, T) { // ogro furioso persegue e esmaga quem o acertou; esque
     return true;
   }
   const d = flood(S.grid, t.x, t.y), here = d.get(key(e.x, e.y));
-  const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y) && d.get(key(x, y)) < here);
+  const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y, e) && d.get(key(x, y)) < here);
   if (st) { e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; }
   return true;
 }
@@ -3380,7 +3429,7 @@ function wander(e) { // patrulha: às vezes vira, às vezes anda para onde olha
   if (r < 0.25) e.dir = pick(DIRS);
   else if (r < 0.6) {
     const nx = e.x + e.dir[0], ny = e.y + e.dir[1];
-    if (blocked(nx, ny)) e.dir = pick(DIRS); else { e.x = nx; e.y = ny; }
+    if (blocked(nx, ny, e)) e.dir = pick(DIRS); else { e.x = nx; e.y = ny; }
   }
 }
 
@@ -4048,7 +4097,7 @@ let miniWas = []; // minimapa: cor de cada pixel já pintado ('' = vazio); só r
 function drawMini() { // minimapa: só o que já foi visto, 1 pixel por quadrado (CSS amplia)
   const cv = $('mini'); cv.hidden = !!S.nomini; if (S.nomini) return;
   const g = cv.getContext('2d'), want = Array(W * H).fill('');
-  for (let k = 0; k < W * H; k++) if (S.seen[k] || S.dev) want[k] = S.doors?.[k] ? MINI.door : S.grid[k] ? MINI.wall : S.terrain?.[k] === 'water' ? MINI.water : MINI.floor;
+  for (let k = 0; k < W * H; k++) if (S.seen[k] || S.dev) want[k] = S.doors?.[k] ? MINI.door : S.grid[k] ? MINI.wall : S.terrain?.[k] === 'water' || S.terrain?.[k] === 'deep' ? MINI.water : MINI.floor;
   const dot = (k, c) => { if (S.seen[k] || S.dev) want[k] = c; };
   if (!bossAlive()) dot(S.stairs, MINI.stairs); S.chests?.forEach(c => dot(key(c.x, c.y), MINI.chest)); if (S.merchant) dot(key(S.merchant.x, S.merchant.y), MINI.merchant);
   render.wp?.line.slice(1).forEach(k => { want[k] = MINI.path; }); // caminho do botão direito, igual ao do mapa
@@ -4366,6 +4415,7 @@ function ambGen() {
     ripples: floor.filter(k => S.terrain?.[k] === 'water').map(k => ({ k, per: 2500 + rnd() * 4000, ph: rnd() * 6000 })),
     fog: b.fog ? Array.from({ length: 10 }, () => ({ x: rnd() * W, y: rnd() * H, r: 4 + rnd() * 5, v: (rnd() - .5) * .0004 })) : null };
 }
+function ambPuff(x, y) { if (AMB) (AMB.puffs ??= []).push({ x, y, t0: performance.now() }); }
 function ambSpiders(x, y) { if (!AMB) return; const t = performance.now(); for (let i = rand(3, 5); i--;) { const a = Math.random() * 6.28; AMB.spiders.push({ x: x + .5, y: y + .5, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6, t0: t }); } }
 function ambFrame(t, dt) {
   if (!S || !render.cam || S.grid !== AMB?.grid) { if (S?.grid && S.grid !== AMB?.grid) ambGen(); if (!render.cam) return; }
@@ -4401,6 +4451,11 @@ function ambFrame(t, dt) {
   AMB.spiders = AMB.spiders.filter(a => t - a.t0 < 1300);
   for (const a of AMB.spiders) { const s2 = (t - a.t0) / 1000, x = X(a.x + a.vx * s2), y = Y(a.y + a.vy * s2), l = Math.sin(t / 30) > 0 ? u : 0;
     g.globalAlpha = 1 - (t - a.t0) / 1300; px(x - u, y - u, 2 * u, 2 * u, '#141014'); px(x - 2 * u, y - l, u, u, '#141014'); px(x + u, y - u + l, u, u, '#141014'); g.globalAlpha = 1; }
+  // nuvem de esporos: bolinhas roxas que se espalham e somem
+  AMB.puffs = (AMB.puffs || []).filter(a => t - a.t0 < 1400);
+  for (const a of AMB.puffs) { const f = (t - a.t0) / 1400; g.globalAlpha = (1 - f) * .8;
+    for (let i = 0; i < 14; i++) { const an = i * 2.4, r = (.3 + f * 1.3) * (0.5 + (i % 3) * .25); px(X(a.x + .5 + Math.cos(an) * r) - u, Y(a.y + .5 + Math.sin(an) * r) - u, 2 * u, 2 * u, i % 2 ? '#b08ad0' : '#d8c86a'); }
+    g.globalAlpha = 1; }
   // morcegos: de vez em quando um bando cruza a tela
   if (b.bats && t > AMB.batAt) { AMB.batAt = t + 15000 + Math.random() * 35000; const ltr = Math.random() < .5, y = cr.height * (.15 + Math.random() * .5);
     for (let i = rand(1, 4); i--;) AMB.bats.push({ t0: t + i * 180, ltr, y: y + (Math.random() - .5) * 60, ph: Math.random() * 6, sp: .35 + Math.random() * .15 }); }
