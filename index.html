@@ -220,6 +220,10 @@
   .crew .sexes button[aria-checked="true"] { border-color: var(--torch); color: var(--ink); }
   .crew button { display: grid; justify-items: center; gap: 4px; padding: 8px 6px; font-size: 12px; } .crew button b { font-size: 14px; color: var(--ink); }
   .team li .ti { font-size: 24px; } .team li em { color: var(--dim); font-size: 12px; }
+  .talmore { min-height: 0; padding: 2px 8px; margin-top: 2px; font-size: 12px; align-self: start; }
+  .tview { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } #tvbody h3 { margin: 12px 0 6px; color: var(--torch); }
+  .tview li { display: grid; grid-template-columns: 32px 1fr; gap: 8px; align-items: start; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px; background: #1a1410; }
+  .tview .ti { font-size: 20px; text-align: center; } .tview span { display: grid; } .tview em { font-size: 12px; color: var(--torch); font-style: normal; } .tview small { color: var(--dim); }
   .tals { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; font-size: 12px; color: var(--dim); }
   .t-water.c { background-color: #1f3a4a; }
   .t-water.c.m { background-color: #18262e; }
@@ -677,6 +681,10 @@
   <h2 id="talt">Subiu de nível!</h2><p class="keys">Cada nível dá 5 pontos de atributo e 1 de talento. Investir num ramo abre as linhas de baixo (2 pontos no ramo por linha).</p>
   <div id="attrs"></div>
   <div id="talopts" class="talopts"></div>
+</dialog>
+<dialog id="talview" aria-labelledby="tvt">
+  <div class="shophead"><h2 id="tvt">Talentos</h2><button type="button" style="margin-left: auto" onclick="this.closest('dialog').close()">Fechar</button></div>
+  <div id="tvbody"></div>
 </dialog>
 <dialog id="shop" aria-labelledby="shopt">
   <div class="shophead"><img id="mimg" alt=""><div><h2 id="shopt">Odo, o mascate</h2><p id="gold"></p></div><button id="close" type="button">Fechar</button></div>
@@ -2293,6 +2301,14 @@ function chooseTalent(id) {
   recalc(); log(`Talento: ${TALENTS[id].name}${talMax(id) > 1 ? ` (${tal(id)}/${talMax(id)})` : ''}.`, 'good');
   openTalents(); render();
 }
+const myTals = () => Object.entries(S.talents || {}).filter(([id]) => TALENTS[id]).sort(([a], [b]) => !!TALENTS[b].act - !!TALENTS[a].act); // habilidades primeiro
+function openTalView() { // ficha: todas as habilidades e passivas do membro ativo
+  const row = ([id, n]) => { const t = TALENTS[id]; return `<li><span class="ti">${t.ic}</span><span><strong>${talName(id, S.g)}${n > 1 ? ` ×${n}` : ''}</strong>${t.act ? `<em>recarga ${t.act} turnos</em>` : ''}<small>${t.desc}</small></span></li>`; };
+  const sec = (h, l) => l.length ? `<h3>${h}</h3><ul class="tview">${l.map(row).join('')}</ul>` : '';
+  $('tvt').textContent = `${S.name || 'Ilda'} · talentos`;
+  $('tvbody').innerHTML = sec('Habilidades', myTals().filter(([id]) => TALENTS[id].act)) + sec('Passivas', myTals().filter(([id]) => !TALENTS[id].act));
+  $('talview').showModal();
+}
 function addAttr(a) { // +1 num atributo: definitivo (desfazer só no respec do mercador)
   if (!(S.apts > 0) || !ATTRS.some(([k]) => k === a)) return;
   (S.attr ??= { ...CLASSES[heroCls()].attr })[a]++; S.apts--; if (a === 'vit') S.player.hp++;
@@ -3389,7 +3405,7 @@ function render() {
     .map(([k, v]) => `<li>${k}: <b>${v}</b></li>`).join('');
   if (!panel) return; // ficha fechada: mochila, boneco e chão só são montados quando aparecem (openPanel chama render)
   $('hero').innerHTML = `<div class="mini"><h2>${HERO.name}</h2><div class="chips">${ATTRS.map(([a, ab, nm, fx]) => `<span title="${nm}: ${fx}">${ab} <b>${attr(a)}</b></span>`).join('')}<span>HP <b>${hp}/${p.max}</b></span>
-    <span>Ataque <b>${a}–${b}</b></span><span>Defesa <b>${defense()}</b></span><span title="Esquiva: evita qualquer ataque">Esquiva <b>${dodgeChance()}%</b></span><span title="Aparar: evita golpe corpo a corpo (gasta a arma ou o escudo)">Aparar <b>${parryChance()}%</b></span><span>Crítico <b>${critChance()}%</b></span>${mpow() ? `<span title="Dano extra em todas as magias (varinha + grimório)">Poder mágico <b>+${mpow()}</b></span>` : ''}</div><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div>${Object.keys(S.talents || {}).length ? `<div class="tals">${Object.entries(S.talents).filter(([id]) => TALENTS[id]).map(([id, n]) => `<span data-tal="${id}" data-n="${n}" data-own="1">${TALENTS[id].ic} ${talName(id, S.g)}${n > 1 ? ` ×${n}` : ''}</span>`).join('')}</div>` : ''}</div>`;
+    <span>Ataque <b>${a}–${b}</b></span><span>Defesa <b>${defense()}</b></span><span title="Esquiva: evita qualquer ataque">Esquiva <b>${dodgeChance()}%</b></span><span title="Aparar: evita golpe corpo a corpo (gasta a arma ou o escudo)">Aparar <b>${parryChance()}%</b></span><span>Crítico <b>${critChance()}%</b></span>${mpow() ? `<span title="Dano extra em todas as magias (varinha + grimório)">Poder mágico <b>+${mpow()}</b></span>` : ''}</div><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div>${myTals().length ? `<div class="tals">${myTals().slice(0, 3).map(([id, n]) => `<span data-tal="${id}" data-n="${n}" data-own="1">${TALENTS[id].ic} ${talName(id, S.g)}${n > 1 ? ` ×${n}` : ''}</span>`).join('')}${myTals().length > 3 ? `<button type="button" class="talmore" id="talmore">+${myTals().length - 3} · ver todos</button>` : ''}</div>` : ''}</div>`;
   $('doll').classList.toggle('hk', S.pack === 'travel');
   $('doll').innerHTML = Object.entries(SLOT_NAMES).filter(([s]) => s !== 'hook' || S.pack === 'travel').map(([s, label]) => {
     const o = S.eq[s], area = `style="grid-area:${s}"`;
@@ -3493,6 +3509,7 @@ function handOver(from, b, to) { // passa um item de uma mochila para outra (lug
   asMember(from, () => S.bag.push(b)); say(`Não cabe na mochila de ${mem(to).name}.`); render();
 }
 const mateAt = over => { const t = over?.closest('[data-mbag]'); return t ? +t.dataset.mbag : null; };
+$('hero').addEventListener('click', ev => { if (ev.target.closest('#talmore')) openTalView(); });
 $('respec').addEventListener('click', ev => { const b = ev.target.closest('[data-respec]'); if (b && !b.disabled) respec(+b.dataset.respec); });
 $('buy').addEventListener('pointerdown', ev => { // arrastar da loja para uma mochila: compra ao soltar
   const el = ev.target.closest('[data-buy]'); if (!el || el.disabled || ev.button !== 0 || S.over) return;
@@ -3877,6 +3894,7 @@ const KEYS = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrow
 addEventListener('keydown', ev => {
   const k = ev.key.toLowerCase(), m = KEYS[k];
   if (auto) { auto = null; if (k === 'x') return; } // qualquer tecla interrompe o andar sozinho
+  if ($('talview').open) return; // lista de talentos aberta: Esc fecha sozinho (modal), o resto não mexe no jogo
   if ($('sellq').open) { if (k === 'enter' || k === ' ') { ev.preventDefault(); $('sellyes').click(); } return; } // Esc fecha sozinho (modal)
   if ($('pass').open) { if (k === ' ' || k === 'enter') { ev.preventDefault(); $('pass').close(); act(0, 0); } return; } // Espaço de novo = Sim · Esc fecha sozinho
   if (clsEl.open) { if (/^[1-9]$/.test(k) && ev.target.tagName !== 'INPUT') chooseTeam(+k - 1); if (k === 'enter') { ev.preventDefault(); startParty(); } return; }
