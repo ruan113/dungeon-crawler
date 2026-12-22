@@ -596,6 +596,7 @@
         <button id="dheal" type="button">Curar todos (HP, veneno, recargas)</button>
         <button id="dapts" type="button">+5 pontos de atributo</button>
         <button id="dmerc" type="button">Mercenário ao lado</button>
+        <button id="dhire" type="button">Contratar mercenário (grátis)</button>
       </div>
       <h4>Mapa</h4>
       <div class="controls">
@@ -3908,6 +3909,8 @@ $('dheal').addEventListener('click', () => { eachMember(() => { recalc(); S.play
 $('dapts').addEventListener('click', () => { S.apts = (S.apts || 0) + 5; render(); });
 $('dmerc').addEventListener('click', () => { const k = devNext(); if (k == null) return log('Dev: sem espaço em volta.');
   S.merc = makeMerc(S.depth, at(k), key(S.player.x, S.player.y)); log(`Dev: ${S.merc.name} (${clsName(S.merc.cls, S.merc.g)}, nível ${S.merc.lvl}) ao lado. Clique nele para conversar.`); render(); });
+$('dhire').addEventListener('click', () => { if (S.party.length >= 4) return log('Dev: equipe cheia (4).'); const k = devNext(); if (k == null) return log('Dev: sem espaço em volta.');
+  S.merc = makeMerc(S.depth, at(k), key(S.player.x, S.player.y)); S.gold += hireCost(S.merc); hireMerc(); }); // paga o sinal com ouro do dev
 $('dshop').addEventListener('click', () => { // gera mapas do mesmo nível (a partir do 2) até vir um mercador, e o traz para o seu lado
   revive(); if (S.depth < 2) S.depth = 2; for (let i = 0; i < 40 && !S.merchant; i++) newLevel();
   const k = S.merchant && devNext(); if (k == null) return log('Dev: não achei mercador.'); Object.assign(S.merchant, at(k)); log(`Dev: ${S.merchant.smith ? 'ferreiro' : 'mascate'} ao lado.`); render(); });
