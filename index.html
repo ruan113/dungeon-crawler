@@ -395,6 +395,10 @@
   #map.tomb .c.w { background-color: #111114; }
   #map.tomb .c.f { background: #0b0806; box-shadow: none; }
   .c.m { filter: brightness(.4); }
+  /* sem luz (coberta ou sem fonte): o que se vê fica escuro e sem cor; quadrado com tocha de parede segue claro */
+  #map.dark .c:not(.lt):not(.f) { filter: brightness(.5) saturate(.4); }
+  #map.dark .c.fd1:not(.lt), #map.dark .c.fd2:not(.lt) { filter: brightness(.3) saturate(.3); }
+  #map.dark .c.m:not(.lt) { filter: brightness(.18) saturate(.3); }
   .c.sk::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; box-shadow: inset 0 0 0 1px #b388ff99; background: #7c4dff22; }
   .c.sk.sk-x::before, .c.sk.on.sk-x::before { background: #ff6a2a66; box-shadow: inset 0 0 0 2px #ffa04a; animation: none; } /* área da explosão: pega todo mundo, aliado também */
   .c.sk.sk-h::before { background: #b388ff44; box-shadow: inset 0 0 0 2px #b388ffcc; }
@@ -3792,6 +3796,7 @@ function render() {
   const cam = S.combat && S.cam || p, x0 = whole ? 0 : cam.x - (cols >> 1), y0 = whole ? 0 : cam.y - (rows >> 1); // combate: câmera livre (arrastar, fila)
   mapEl.style.setProperty('--cell', `${cell}px`);
   mapEl.classList.toggle('tomb', BIOMES[S.biome]?.look === 'tomb');
+  mapEl.classList.toggle('dark', !activeLight() && !S.dev);
   viewCols = cols; mapEl.style.setProperty('--cols', cols); mapEl.style.setProperty('--rows', rows);
   const hk = hoverK, hf = hk != null && visSet.has(hk) && (S.terrain?.[hk] !== 'grass' || Math.hypot(hk % W - p.x, Math.floor(hk / W) - p.y) < 1.5) && enemyAt(hk % W, Math.floor(hk / W)); // inimigo visível sob o mouse
   render.hf = hf;
