@@ -2288,18 +2288,24 @@ const bubble = (who, x) => talk.has(who) ? `<span class="say${x < 3 + CAM_PAD ? 
 function quaff() { // Q: bebe da própria mochila, nunca da de outro (no saque com a mochila de um colega em cima, destroca antes)
   const v = lootSwap?.b; unswap(); drink(); if (v != null && panel === 'loot' && !S.combat && !S.over) viewBag(v);
 }
+function potionFrom(p = S.player) { // [membro, poção]: a própria primeiro; fora de combate, qualquer mochila da equipe
+  const b = bestPotion(p); if (b) return [S.cur, b]; if (S.combat) return null;
+  for (let j = 0; j < S.party.length; j++) if (j !== S.cur) { const o = asMember(j, () => bestPotion(p)); if (o) return [j, o]; }
+  return null;
+}
 function drink(b) {
   if (S.over || busy) return;
   sfx('drink');
   const p0 = S.player;
   if (!b && p0.hp >= p0.max) return say('Minha vida está cheia!');
-  b ||= bestPotion();
-  if (!b) return say('Eu não tenho mais poções!');
-  const it = ITEMS[b.id], p = S.player, before = p.hp;
+  const [j, o] = b ? [S.cur, b] : potionFrom() || [];
+  if (!o) return say(S.combat || S.party.length < 2 ? 'Eu não tenho mais poções!' : 'Ninguém da equipe tem poção!');
+  const it = ITEMS[o.id], p = S.player, before = p.hp;
   p.hp = Math.min(p.max, p.hp + Math.ceil(p.max * it.heal / 100 * (tal('herbal') ? 1.5 : 1)));
-  removeFromBag(b);
-  log(`Você bebe ${it.name} (+${p.hp - before} HP).`, 'good');
+  const from = j === S.cur ? null : mem(j).name; if (from) asMember(j, () => removeFromBag(o)); else removeFromBag(o);
+  log(`${S.name} bebe ${it.name}${from ? ` de ${from}` : ''} (+${p.hp - before} HP).`, 'good');
   endTurn();
+  if (from) say(`Peguei ${it.name} da mochila de ${from}.`); // depois do turno: o aviso de vida baixa não cobre a fala
 }
 
 // dar poção: arma o botão; o clique num colega colado (mapa ou lista) entrega. Gasta a ação do turno, como um ataque
@@ -2710,7 +2716,7 @@ function newRound() { // nova rodada: todo mundo da equipe tem passos e ação d
 
 // a Ilda avisa quando a vida cai abaixo de 50% e de 30% (uma vez por faixa; curou acima, avisa de novo)
 function warnHp() {
-  const p = S.player, pct = 100 * p.hp / p.max, lvl = S.over ? 0 : pct <= 30 ? 2 : pct <= 50 ? 1 : 0, pot = bestPotion();
+  const p = S.player, pct = 100 * p.hp / p.max, lvl = S.over ? 0 : pct <= 30 ? 2 : pct <= 50 ? 1 : 0, pot = potionFrom()?.[1];
   if (lvl > (S.warn || 0)) say(lvl === 2 ? (pot ? `Só ${p.hp} de vida! Preciso beber uma poção (Q)!` : `Só ${p.hp} de vida e nenhuma poção... melhor fugir!`)
                                          : `Estou ficando ferida: ${p.hp}/${p.max} de vida.`, 'me', false);
   S.warn = lvl;
@@ -3278,10 +3284,10 @@ function render() {
   const act = actionE();
   const actName = act === 'shrine' ? 'Orar' : act === 'loot' ? (chestHere() && !chestHere().open ? (chestHere().kind === 'iron' && !chestHere().unlocked && !partyItem('key') ? 'Arrombar' : 'Abrir') : 'Saquear') : act === 'stairs' ? 'Descer' : act === 'door' ? 'Abrir' : act === 'npc' ? 'Falar' : act === 'torch' ? 'Pegar tocha' : '—';
   $('descend').disabled = !act && panel !== 'loot'; $('actlbl').textContent = panel === 'loot' ? 'Fechar' : actName;
-  const own = lootSwap ? mem(lootSwap.b).bag : S.bag, pot = own === S.bag ? bestPotion() : own.find(o => ITEMS[o.id].heal), pots = own.filter(o => ITEMS[o.id].heal).length; // conta só a mochila de quem bebe
+  const own = lootSwap ? mem(lootSwap.b).bag : S.bag, pot = own === S.bag ? potionFrom()?.[1] : own.find(o => ITEMS[o.id].heal), pots = own === S.bag && !S.combat ? S.party.reduce((n, _, i) => n + bagOf(i).filter(o => ITEMS[o.id].heal).length, 0) : own.filter(o => ITEMS[o.id].heal).length; // fora de combate conta a equipe toda; em combate, só a mochila de quem bebe
   $('quaffimg').innerHTML = pot ? img(itemOf(pot)) : ''; $('quaffn').textContent = pots || '';
   $('giveimg').innerHTML = pot ? img(itemOf(pot)) : ''; $('give').hidden = S.party.length < 2;
-  $('give').classList.toggle('off', !pots || lootSwap != null || (!!S.combat && !(S.atkN > 0))); $('give').classList.toggle('armed', armed === 'give');
+  $('give').classList.toggle('off', !own.some(o => ITEMS[o.id].heal) || lootSwap != null || (!!S.combat && !(S.atkN > 0))); $('give').classList.toggle('armed', armed === 'give');
   const am = rangedW()?.[1]; // só flecha (faca é o Arremesso, Shift)
   $('ammoimg').innerHTML = am ? img(itemOf(am)) : ''; $('ammon').textContent = am ? S.bag.filter(b => b.id === am.id).reduce((n, b) => n + b.n, 0) : '';
   $('ammo').classList.toggle('off', !am);
