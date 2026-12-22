@@ -95,10 +95,14 @@ Para o pool não ficar só com os biomas novos no fundo: Caverna e Tumba voltam 
 
 ## Ordem de implementação recomendada
 
-1. ~~Regra dos trechos com Caverna e Tumba~~ ✅
-2. **Mina dos anões**: reaproveita barril (gás) e o gerador da tumba. Vagonete é a parte nova.
-3. **Esgoto fungoso**: reaproveita água e veneno; move a Mãe-Lodo.
-4. **Fortaleza orc**: quase só inimigos existentes; tambor é simples.
-5. Os do 11+ e 16+, um por vez, cada um com seus inimigos novos.
+Tudo implementado ✅: regra dos trechos, Mina, Esgoto, Fortaleza, Ninho, Gruta, Forja e Templo, cada um com seu chefe. As variantes "profundas" de Caverna e Tumba ficaram simples: a Caverna volta ao sorteio a partir do 16 (e a Tumba segue no sorteio), sem terreno extra de outro bioma.
+
+Mudanças em relação ao texto acima:
+- Mina: kobold larga a bomba no próprio quadrado e foge (explode em 2 turnos). O Capataz tem DEF 5; explosão e vagonete dão dano dobrado nele.
+- Esgoto: o cogumelo de esporo é terreno (pisou, estoura), não objeto.
+- Gruta: cristal é fonte de luz (raio 3), não reflete a tocha.
+- Forja: o Mestre-forja abre uma trilha de **fogo** (não lava, para não fechar caminho). Calor ao lado da lava: 1 de dano a cada 3 turnos parado.
+- Templo: o Sacerdote é um chefe novo (não o Guardião); a onda dele alaga o chão em volta.
+- Mapa vivo (só enfeite): ratinhos, morcegos, gotas, cogumelos que brilham, neblina, aranhinhas da teia, fogueiras apagadas, camas improvisadas, ossadas, trilhos quebrados e vagonetes tombados.
 
 Decidido: chefe no último nível de cada trecho, trecho de 5 níveis; trecho 1 com o Dentuço no 5; Tumba fora dos níveis 3–4.
