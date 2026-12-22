@@ -2499,7 +2499,7 @@ function startParty(names) { // names: recomeço com quem caiu (sem a tela de no
   const p = S.player;
   const nm = i => (names?.[i] ?? $('clspick').querySelector(`[data-n="${i}"]`)?.value ?? '').replace(/[<>&"'`]/g, '').trim() || (pickFaces[i]?.g ? DEF_NAME[pickFaces[i].g] : NAMES[i]); // nome vai para innerHTML: sem < > & aspas
   S.party = picked.map((id, i) => newMember({ name: nm(i), cls: id, face: pickFaces[i], x: p.x, y: p.y, dir: p.dir }));
-  load(0); eachMember(() => { CLASSES[S.cls].bag().forEach(o => addToBag(o) || S.loot.push({ x: p.x, y: p.y, it: o })); // cada um com a sua mochila; o que não cabe fica no chão
+  load(0); eachMember(() => { signOn(); CLASSES[S.cls].bag().forEach(o => addToBag(o) || S.loot.push({ x: p.x, y: p.y, it: o })); // cada um com a sua mochila; o que não cabe fica no chão
     recalc(); S.player.hp = S.player.max; }); heroKey = null;
   if (S.daily || META.heir) newLevel(); // mapa do dia / baú da herança
   log(`${S.party.map(m => `${m.name}, ${clsName(m.cls, m.g)}`).join(' · ')}: ${S.party.length > 1 ? 'descem' : 'desce'} à masmorra${S.daily ? ' do dia' : ''}.`, 'good');
@@ -2800,9 +2800,11 @@ function newContract(m, rate, loyal = 60) { const total = rate * TERM, me = S.co
 function shareOf(m) { // parte dele na equipe desde o começo do contrato: metade pelo dano causado, metade pelo recebido
   const c = m.contract, me = S.contrib?.[m.name] || { d: 0, t: 0 }, tot = S.contribTot || { d: 0, t: 0 }, td = tot.d - c.td0, tt = tot.t - c.tt0;
   const d = td > 0 ? (me.d - c.d0) / td : 0, t = tt > 0 ? (me.t - c.t0) / tt : 0; return { d, t, all: (d + t) / 2 }; }
+const signOn = () => { if (S.contract) return; S.hired = true; S.contract = newContract({ name: S.name, lvl: S.lvl || 1 }, rateOf({ lvl: S.lvl || 1 })); }; // membro ativo sem contrato (equipe inicial, save antigo): mercenário como os outros, sinal já pago
 const hiredIdx = name => S.party.findIndex((_, i) => mem(i).name === name && mem(i).hired && mem(i).contract);
 const loyalAll = (n, why) => S.party.forEach((_, i) => { const c = mem(i).hired && mem(i).contract; if (c) c.loyal = Math.max(0, Math.min(100, c.loyal + n)); });
 function leave(i) { // vai embora com o equipamento; a mochila fica no chão
+  if (S.party.length <= 1) { log(`${mem(i).name} foi embora: não sobrou ninguém na equipe.`, 'hit'); return die('abandono: a equipe se desfez'); } // o último a sair encerra a partida
   asMember(i, () => S.bag.forEach(o => S.loot.push({ x: S.player.x, y: S.player.y, it: inst(o) })));
   if (i === S.cur) { S.party.splice(i, 1); load(0); } else { const a = S.party[S.cur]; S.party.splice(i, 1); S.cur = S.party.indexOf(a); }
   heroKey = null;
@@ -4176,7 +4178,7 @@ requestAnimationFrame(frame);
 
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => S);
-const start = d => { if (d?.v === 2 && d.grid?.length === W * H && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; S.corpses ??= []; S.party ??= [{}]; S.cur ??= 0; S.name ??= NAMES[0]; if (!META.best && d.meta) META = d.meta; eachMember(() => { S.attr ??= { ...CLASSES[heroCls()].attr }; S.apts ??= 5 * ((S.lvl || 1) - 1); }); fitGear(); render(); } else reset(); };
+const start = d => { if (d?.v === 2 && d.grid?.length === W * H && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; S.corpses ??= []; S.party ??= [{}]; S.cur ??= 0; S.name ??= NAMES[0]; if (!META.best && d.meta) META = d.meta; eachMember(() => { S.attr ??= { ...CLASSES[heroCls()].attr }; S.apts ??= 5 * ((S.lvl || 1) - 1); signOn(); }); fitGear(); render(); } else reset(); };
 const SAVE_KEY = 'ilda-save'; // partida em andamento: grava ao sair/recarregar a página e a cada 5 s; morreu, apaga
 const saveRun = () => { try { if (!S || S.over) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} };
 addEventListener('pagehide', saveRun); setInterval(saveRun, 5000);
