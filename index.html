@@ -397,7 +397,7 @@
   .c.m { filter: brightness(.4); }
   /* sem luz (coberta ou sem fonte): o que se vê fica escuro e sem cor; quadrado com tocha de parede segue claro */
   /* sem luz (coberta ou sem fonte): o que se vê fica escuro e sem cor */
-  #map.dark .c:not(.gl):not(.f) { filter: brightness(.5) saturate(.4); }
+  #map.dark .c:not(.gl):not(.f):not(.m) { filter: brightness(.5) saturate(.4); } /* sem o :not(.m) a memória ganhava esta regra (mais específica) e ficava mais clara que a borda da visão */
   #map.dark .c.fd1:not(.gl), #map.dark .c.fd2:not(.gl) { filter: brightness(.3) saturate(.3); }
   #map.dark .c.m { filter: brightness(.18) saturate(.3); }
   /* camadas de luz, iguais para tocha na mão, tocha de parede e fogueira: l4 = colado na fonte ... l1 = borda */
