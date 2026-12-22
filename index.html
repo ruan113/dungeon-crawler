@@ -604,7 +604,7 @@
       <li>Cada um da equipe vê em círculo em volta de si, até onde a luz alcança, sem atravessar paredes. A setinha laranja mostra para onde cada um olha (é a direção das habilidades).</li>
       <li>Olhar em volta não gasta turno: clique direito no mapa (a Ilda vira para aquele lado), Ctrl + seta ou esbarrar numa parede.</li>
       <li>Inimigos também têm cone de visão (6 quadrados) e patrulham até te ver. A setinha branca mostra para onde olham. <strong style="color:#ff4a2e">!</strong> vermelho = te viu e vai atrás. Quem te vê às vezes grita alguma coisa num balão. Sem marca = não te viu: o ataque é crítico garantido.</li>
-      <li>Armaduras em 3 materiais. Couro: DEF baixa, gasta rápido, silencioso. Malha: DEF média, barulho médio (coifa, calça e botas 1, cota 2). Placas: DEF alta, dura mais, muito barulho (elmo, grevas e botas 2, couraça 3). Escudo de ferro faz 1. A onda laranja ao redor da Ilda mostra até onde o som vai. Inimigo que ouve vira para o som (<strong style="color:#ffd54f">?</strong> amarelo) e pode te ver.</li>
+      <li>Defesa corta uma parte do golpe, nunca ele todo: DEF 5 tira um terço, DEF 10 a metade, DEF 20 dois terços. Os inimigos batem +1 a cada andar que você desce. Armaduras em 3 materiais. Couro: DEF baixa, gasta rápido, silencioso. Malha: DEF média, barulho médio (coifa, calça e botas 1, cota 2). Placas: DEF alta, dura mais, muito barulho (elmo, grevas e botas 2, couraça 3). Escudo de ferro faz 1. A onda laranja ao redor da Ilda mostra até onde o som vai. Inimigo que ouve vira para o som (<strong style="color:#ffd54f">?</strong> amarelo) e pode te ver.</li>
       <li>Estilo da arma: adaga, arco e besta são furtivas: o ataque surpresa com elas causa ×4 (adaga) ou ×3 (arco e besta), em vez de ×2. Com roupa silenciosa (barulho 0), o multiplicador furtivo ganha +1: adaga ×5. Espadas e espadão batem o dano normal: sem bônus de estilo.</li>
       <li>Depois, cada inimigo responde: ataca se estiver colado em você, senão anda na sua direção (em combate, rato e goblin até 4 quadrados, orc e esqueleto guerreiro 3, arqueiros e xamã 2, esqueleto blindado 1; lodo, ogro e mímico só nos turnos pares) e, se colar, já ataca.</li>
       <li>Corpo a corpo acerta os 8 quadrados em volta (diagonal também). Arco, besta e varinha acertam qualquer inimigo num círculo do alcance da arma, sem parede no meio (o círculo laranja mostra o alcance). Cada tiro gasta 1 flecha da mochila: sem flecha, o arco não atira.</li>
@@ -1325,6 +1325,7 @@ const ranged = () => { const w = weapon(), find = id => S.bag.find(b => b.id ===
 const playerAtk = () => (weapon()?.atk || [1, 1]).map(v => v + bonus('atkb')); // sem arma: soco de 1
 const mpow = () => bonus('mpow'); // varinha + grimório: dano extra nas magias
 const defense = () => bonus('def');
+const armorCut = raw => Math.max(1, Math.round(raw * 10 / (10 + defense()))); // defesa corta uma fração do golpe (DEF 10 = metade), nunca zera: DEF fixa subtraída deixava qualquer um intocável
 const lights = () => ['off', 'hook'].map(s => S.eq[s]).filter(o => o && ITEMS[o.id].light && o.fuel > 0);
 const activeLight = () => S.dark ? null : lights().sort((a, b) => ITEMS[b.id].light - ITEMS[a.id].light)[0] || null;
 const sight = () => Math.max(1, (activeLight() ? ITEMS[activeLight().id].light : DARK_SIGHT) + bonus('sight') - (S.event === 'dark' ? 2 : 0) - (S.gasT > S.turn ? 2 : 0));
@@ -2893,7 +2894,7 @@ function enemyTurn(e) { const x0 = e.x, y0 = e.y, hp0 = S.player.hp; enemyAct(e)
   dbg(`${e.elite || TYPES[e.t].name}${moved ? ` anda ${x0},${y0} → ${e.x},${e.y}` : ''}${dmg > 0 ? ` · tira ${dmg} HP` : ''}${dead ? ' · morreu' : ''}`); }
 function enemyAct(e) {
   aim(e);
-  const p = S.player, dist = flood(S.grid, p.x, p.y), bonusAtk = Math.floor((S.depth - 1) / 2), ES = esight();
+  const p = S.player, dist = flood(S.grid, p.x, p.y), bonusAtk = S.depth - 1, ES = esight();
   const T = TYPES[e.t];
   if (e.poison > 0) { e.poison--; credit(e, 2, e.last); e.hp -= 2; pop(e.x, e.y, 2, 'ps'); if (e.hp <= 0) { kill(e); return; } } // veneno: 2 por turno
   if (e.cut > 0) { const d = e.cutD || 1; if (!--e.cut) e.cutD = 0; bleed(e, e.hp); credit(e, d, e.last); e.hp -= d; pop(e.x, e.y, d, 'sg'); stain(e.x, e.y, e.t); if (e.hp <= 0) { kill(e); return; } } // sangramento: deixa rastro de sangue
@@ -2927,12 +2928,12 @@ function enemyAct(e) {
       .sort((a, b) => dist.get(key(b[0], b[1])) - dist.get(key(a[0], a[1])))[0];
     if (st) { e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; } return !!st; };
   const hit = (atk, verb, shot = false) => { // dano em você: gasta escudo e uma peça de armadura
-    e.dir = faceTo(e, p); const would = Math.max(1, (atk[0] + atk[1]) / 2 + bonusAtk + (e.elite ? 2 : 0) - defense());
+    e.dir = faceTo(e, p); const would = armorCut((atk[0] + atk[1]) / 2 + bonusAtk + (e.elite ? 2 : 0));
     if (Math.random() * 100 < dodgeChance()) { track(S.name, 't', would); pop(p.x, p.y, 'esquiva', 'ev'); log(`Você se esquiva ${shot ? 'da flecha' : 'do golpe'} de ${T.name}.`, 'good'); return; }
     if (!shot && Math.random() * 100 < parryChance()) { // aparar gasta quem aparou: escudo se ele apara, senão a arma
       track(S.name, 't', would); pop(p.x, p.y, 'aparou', 'pa'); log(`Você apara o golpe de ${T.name}.`, 'good'); sfx('clank');
       wear(S.eq.off && itemOf(S.eq.off).parry ? 'off' : 'main'); return; }
-    let dmg = Math.max(1, rand(...atk) + bonusAtk + (e.elite ? 2 : 0) - defense());
+    let dmg = armorCut(rand(...atk) + bonusAtk + (e.elite ? 2 : 0));
     if (S.guard) dmg = Math.max(1, Math.ceil(dmg / 2)); // defendendo: metade
     if (!S.god) p.hp -= dmg; track(S.name, 't', dmg);
     pop(p.x, p.y, `-${dmg}`, 'me'); stain(p.x, p.y, 'me'); sfx('hurt'); hitFx(p, e, false, shot ? 'pf' : 'cl');
