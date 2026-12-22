@@ -576,7 +576,7 @@
     <div class="controls loot-only"><button id="takeall" type="button" hidden>Pegar tudo que couber</button></div>
     </div>
     <div id="helpeq" popover class="helppop"><p><b>Equipamento</b> (tecla I abre e fecha)</p><p>Clique num item para tirar e guardar na mochila. Arraste para a mochila (fica onde soltar) ou para o Chão (larga).</p><p>Para equipar: arraste da mochila para o slot, ou clique duplo no item. Cada troca gasta 1 turno.</p></div>
-    <div id="helpbag" popover class="helppop"><p><b>Mochila</b></p><p>Arraste para organizar. R ou clique direito gira (item quadrado não gira). Clique duplo usa ou equipa. Clique seleciona e mostra as ações.</p><p>Arraste para o Chão ou o mapa para largar. Mover, girar e largar gastam 1 turno.</p></div>
+    <div id="helpbag" popover class="helppop"><p><b>Mochila</b></p><p>Arraste para organizar. R gira (item quadrado não gira). Clique direito equipa ou usa (poção, pergaminho). Clique duplo usa ou equipa. Clique seleciona e mostra as ações.</p><p>Arraste para o Chão ou o mapa para largar. Mover, girar e largar gastam 1 turno.</p></div>
     <div id="helpground" popover class="helppop"><p><b>Chão</b></p><p>O que está no seu quadrado, ou dentro do corpo em que você pisou. Clique num item para pegar, ou arraste para a mochila (fica onde soltar) ou para um slot do Equipamento.</p><p>Ouro entra sozinho. Pegar gasta 1 turno; "Pegar tudo" gasta 1 turno no total.</p></div>
   </aside>
    </div>
@@ -3671,10 +3671,19 @@ addEventListener('contextmenu', ev => {
   if (cell) { ev.preventDefault(); const k = cellK(cell); if (k == null || k === key(S.player.x, S.player.y)) return;
     if (!S.combat && !busy && !S.over) return walkTo(k); // explorando: anda até lá
     turn(...faceTo(S.player, at(k))); return; } // combate: só olha para lá
-  const el = ev.target.closest?.('.bi[data-uid]');
+  // itens: botão direito equipa (do chão ou da mochila) ou usa (poção, pergaminho, óleo); no slot, tira. Munição e explosivo do chão vão para a mochila
+  const gl = ev.target.closest?.('#ground [data-loot]');
+  if (gl) { ev.preventDefault(); const l = S.loot[+gl.dataset.loot]; if (!l || S.over) return;
+    const u = ITEMS[l.it.id], lamp = ['off', 'hook'].some(sl => S.eq[sl] && ITEMS[S.eq[sl].id].hook);
+    if ((u.heal || u.use === 'read' || (u.refill && lamp)) && !lootSwap) { S.loot = S.loot.filter(o => o !== l); return use(inst(l.it)); } // poção, pergaminho, óleo: usa direto do chão
+    if (!u.slot) return take(l) ? spend() : render(); // o resto (munição, explosivo...) vai para a mochila
+    const was = S.loot; S.loot = S.loot.filter(o => o !== l); if (!equip(inst(l.it))) { S.loot = was; render(); } return; }
+  const es = ev.target.closest?.('#doll [data-eq]');
+  if (es) { ev.preventDefault(); if (!S.over) unequip(es.dataset.eq); return; }
+  const el = ev.target.closest?.('#bag .bi[data-uid]');
   if (!el || S.over) return;
   ev.preventDefault();
-  rotateInPlace(bagItem(+el.dataset.uid));
+  const b = bagItem(+el.dataset.uid); if (b) ITEMS[b.id].slot && !lootSwap ? equip(b) : use(b);
 });
 bagEl.addEventListener('dblclick', ev => {
   const el = ev.target.closest('.bi');
