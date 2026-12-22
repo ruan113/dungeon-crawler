@@ -604,7 +604,7 @@
       <li>Cada um da equipe vê em círculo em volta de si, até onde a luz alcança, sem atravessar paredes. A setinha laranja mostra para onde cada um olha (é a direção das habilidades).</li>
       <li>Olhar em volta não gasta turno: clique direito no mapa (a Ilda vira para aquele lado), Ctrl + seta ou esbarrar numa parede.</li>
       <li>Inimigos também têm cone de visão (6 quadrados) e patrulham até te ver. A setinha branca mostra para onde olham. <strong style="color:#ff4a2e">!</strong> vermelho = te viu e vai atrás. Quem te vê às vezes grita alguma coisa num balão. Sem marca = não te viu: o ataque é crítico garantido.</li>
-      <li>Defesa corta uma parte do golpe, nunca ele todo: DEF 5 tira um terço, DEF 10 a metade, DEF 20 dois terços. Os inimigos batem +1 a cada andar que você desce. Armaduras em 3 materiais. Couro: DEF baixa, gasta rápido, silencioso. Malha: DEF média, barulho médio (coifa, calça e botas 1, cota 2). Placas: DEF alta, dura mais, muito barulho (elmo, grevas e botas 2, couraça 3). Escudo de ferro faz 1. A onda laranja ao redor da Ilda mostra até onde o som vai. Inimigo que ouve vira para o som (<strong style="color:#ffd54f">?</strong> amarelo) e pode te ver.</li>
+      <li>Defesa corta uma parte do golpe, nunca ele todo: DEF 5 tira um terço, DEF 10 a metade, DEF 20 dois terços. Os inimigos batem +1 a cada andar que você desce. Armaduras em 4 materiais. Pano: DEF mínima, silencioso, +2% de esquiva e +1 de dano nas magias por peça (só serve a quem lança magia). Couro: DEF baixa, gasta rápido, silencioso. Malha: DEF média, barulho médio (coifa, calça e botas 1, cota 2). Placas: DEF alta, dura mais, muito barulho (elmo, grevas e botas 2, couraça 3). Escudo de ferro faz 1. A onda laranja ao redor da Ilda mostra até onde o som vai. Inimigo que ouve vira para o som (<strong style="color:#ffd54f">?</strong> amarelo) e pode te ver.</li>
       <li>Estilo da arma: adaga, arco e besta são furtivas: o ataque surpresa com elas causa ×4 (adaga) ou ×3 (arco e besta), em vez de ×2. Com roupa silenciosa (barulho 0), o multiplicador furtivo ganha +1: adaga ×5. Espadas e espadão batem o dano normal: sem bônus de estilo.</li>
       <li>Depois, cada inimigo responde: ataca se estiver colado em você, senão anda na sua direção (em combate, rato e goblin até 4 quadrados, orc e esqueleto guerreiro 3, arqueiros e xamã 2, esqueleto blindado 1; lodo, ogro e mímico só nos turnos pares) e, se colar, já ataca.</li>
       <li>Corpo a corpo acerta os 8 quadrados em volta (diagonal também). Arco, besta e varinha acertam qualquer inimigo num círculo do alcance da arma, sem parede no meio (o círculo laranja mostra o alcance). Cada tiro gasta 1 flecha da mochila: sem flecha, o arco não atira.</li>
@@ -910,6 +910,11 @@ const ITEMS = {
   buckler: { name: 'Broquel', kind: 'shield', sz: [2, 2], parry: 15, slot: 'off', def: 1, dur: 25, price: 15, tint: { m: '#a1887f' } },
   shield:  { name: 'Escudo de ferro', kind: 'shield', sz: [2, 2], parry: 10, slot: 'off', def: 2, noise: 1, dur: 40, price: 35, min: 3, tint: { b: '#5f6a72' } },
   // armaduras em 3 materiais: couro (fraca, silenciosa) · malha (média, algum barulho) · placas (forte, muito barulho)
+  // pano: DEF baixa, silencioso, sem peso; ajuda quem lança magia (mpow) e quem esquiva
+  chood:   { name: 'Capuz de pano', kind: 'helm', sz: [2, 2], slot: 'head', mat: 'pano', def: 1, dodge: 2, mpow: 1, dur: 20, price: 12, tint: { m: '#5c4a8a' } },
+  robe:    { name: 'Túnica de pano', kind: 'armor', sz: [2, 3], slot: 'torso', mat: 'pano', def: 1, dodge: 2, mpow: 1, dur: 20, price: 18, tint: { m: '#5c4a8a' } },
+  cpants:  { name: 'Calça de pano', kind: 'pants', sz: [2, 2], slot: 'legs', mat: 'pano', def: 1, dodge: 2, mpow: 1, dur: 20, price: 12, tint: { p: '#4a3d70' } },
+  slipper: { name: 'Sapatilhas de pano', kind: 'boots', sz: [2, 2], slot: 'feet', mat: 'pano', def: 1, dodge: 2, mpow: 1, dur: 20, price: 12, tint: { b: '#4a3d70' } },
   hood:    { name: 'Capuz de couro', kind: 'helm', sz: [2, 2], slot: 'head', mat: 'couro', def: 1, dur: 25, price: 10, tint: { m: '#8b5a2b' } },
   coif:    { name: 'Coifa de malha', kind: 'helm', sz: [2, 2], slot: 'head', mat: 'malha', def: 2, noise: 1, dur: 40, price: 25, min: 2, tint: { m: '#9ea7ad' }, tex: 'chain' },
   helm:    { name: 'Elmo de placas', kind: 'helm', sz: [2, 2], slot: 'head', mat: 'placas', def: 3, noise: 2, dur: 60, price: 45, min: 3, tint: { m: '#c9d1d6' }, tex: 'plate' },
@@ -1137,7 +1142,7 @@ const desc = it => [it.broken && 'QUEBRADO: sem efeito até um ferreiro conserta
                     it.def && `DEF +${it.def}`, it.atkb && `ATQ +${it.atkb}`, it.hp && `HP máx +${it.hp}`,
                     it.sight && `visão +${it.sight}`, it.crit && `crítico +${it.crit}%`, it.grid && `mochila ${it.grid.join('×')}`, it.heal && `cura ${it.heal}% da vida`, it.light && `luz: enxerga ${it.light} quadrados`, it.hook && 'cabe no gancho da Mochila de viagem', it.refill && `reabastece lanterna/lampião (+${it.refill} turnos)`, (it.ammo ? USE_DESC[it.ammo === 'fire' ? 'farrows' : 'parrows'] : USE_DESC[it.kind === 'bomb' && it.tint ? 'smokeb' : it.kind]) || (it.kind === 'scroll' && USE_DESC[it.name]),
                     it.sneak && `furtiva: ataque surpresa ×${it.sneak}`, it.dodge && `esquiva ${it.dodge > 0 ? '+' : ''}${it.dodge}%`, it.parry && `aparar +${it.parry}%`, it.venom && `${it.venom}% de envenenar no golpe`, it.leech && `cura ${it.leech} HP por golpe`, it.cold && 'luz fria: não denuncia você aos inimigos', it.save && 'salva da morte 1 vez e quebra',
-                    it.noise < 0 ? `abafa ${-it.noise} de barulho` : it.noise ? `barulho ${it.noise}` : it.dur && it.slot !== 'main' && !it.mpow && 'silencioso'].filter(Boolean).join(' · ');
+                    it.noise < 0 ? `abafa ${-it.noise} de barulho` : it.noise ? `barulho ${it.noise}` : it.dur && it.slot !== 'main' && (it.mat || !it.mpow) && 'silencioso'].filter(Boolean).join(' · ');
 // ---- qualidade: cada item é uma instância {id, q, by, dur} ----
 // crude = tosco, feito por monstro (só arma, escudo e armadura) · normal = comum · fine = raro · epic = muito raro
 const isJewel = it => it.slot === 'ring' || it.slot === 'neck';
@@ -1241,8 +1246,8 @@ const CLASSES = {
              kit: () => ({ main: make('sword'), off: make('torch') }), bag: () => [make('potion'), { ...make('knives'), n: 3 }, make('torch')] },
   ladina:  { name: 'Ladino', ic: '🗡', hp: 16, dodge: 15, mv: 4, desc: 'Furtivo. Adaga, gibão de couro, 5 facas e uma tocha. Já começa com Lâmina na sombra. A adaga envenena (efeito da arma). Leva uma bomba de fumaça: arraste para a barra (1–4) para arremessar. Talento de classe: Corte profundo (faz sangrar).',
              kit: () => ({ main: { ...make('dagger'), ax: ['venom'] }, torso: make('vest'), off: make('torch') }), bag: () => [make('potion'), make('knives'), make('torch'), make('smokeb')], talents: { shadow: 1 } },
-  mistica: { name: 'Mago', ic: '✨', hp: 15, dodge: 10, mv: 4, desc: 'Magia. Pouca vida, varinha (raio sem munição) e tocha. Começa com Raio arcano (slot 1, ignora armadura). Grimório na outra mão aumenta as magias. Talentos: Bola de fogo (área: pega aliado também) e Lança de gelo.',
-             kit: () => ({ main: make('wand'), off: make('torch') }), bag: () => [make('potion'), make('potion'), make('torch')], talents: { bolt: 1 } },
+  mistica: { name: 'Mago', ic: '✨', hp: 15, dodge: 10, mv: 4, desc: 'Magia. Pouca vida, varinha (raio sem munição), túnica de pano e tocha. Começa com Raio arcano (slot 1, ignora armadura). Grimório na outra mão aumenta as magias. Talentos: Bola de fogo (área: pega aliado também) e Lança de gelo.',
+             kit: () => ({ main: make('wand'), torso: make('robe'), off: make('torch') }), bag: () => [make('potion'), make('potion'), make('torch')], talents: { bolt: 1 } },
 };
 const tal = id => S.talents?.[id] || 0;
 // árvore de talentos por classe: 3 ramos, 4 linhas. Cada nível dá 1 ponto; a linha r abre com 2×r pontos gastos naquele ramo
