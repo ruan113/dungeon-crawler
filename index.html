@@ -4429,7 +4429,7 @@ $('guard').addEventListener('click', guard);
 $('quaff').addEventListener('click', quaff); $('give').addEventListener('click', armGive);
 $('restart').addEventListener('click', reset);
 // ---- modo dev ----
-const toggleDev = () => { S.dev = !S.dev; render(); };
+const toggleDev = () => { S.dev = !S.dev; render(); if (!S.dev) scrollTo(0, 0); }; // saindo do dev: a página rolada no mapa grande ficava rolada e comia o topo
 $('devbtn').addEventListener('click', toggleDev);
 const revive = () => { if (S.over) { S.over = false; S.player.hp = S.player.max; } };
 $('regen').addEventListener('click', () => { revive(); newLevel(); });
