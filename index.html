@@ -767,9 +767,9 @@ const W = 60, H = 40, SIGHT = 7, POCKETS = [3, 3]; // mapa 60x40 (a câmera most
 const ZOOMS = [84, 64, 50, 34, 22, 0], ZNORMAL = 2;
 const zoomIdx = () => Math.min(S.zoom ?? 0, S.dev ? ZOOMS.length - 1 : ZNORMAL);
 function zoom(d) { S.zoom = Math.max(0, Math.min(zoomIdx() + d, S.dev ? ZOOMS.length - 1 : ZNORMAL)); render(); }
-// luz: quanto a Ilda enxerga vem da fonte que carrega. Sem luz, só 2 quadrados (2,5: círculo 5×5 redondo, sem as quinas). Tocha de parede ilumina 3 em volta,
+// luz: quanto a Ilda enxerga vem da fonte que carrega. Sem luz, só 2 quadrados (2,5: círculo 5×5 redondo, sem as quinas). Tocha de parede ilumina em volta o mesmo que a tocha na mão,
 // e o que está iluminado você vê de longe (até 14) se estiver no círculo de visão. No escuro e sem luz, inimigos só te veem a 3
-const DARK_SIGHT = 2.5, PCONE = 0.1, NEAR = 1.5, LIT_RANGE = 14, TORCH_R = 3, ESIGHT_DARK = 3;
+const DARK_SIGHT = 2.5, PCONE = 0.1, NEAR = 1.5, LIT_RANGE = 14, ESIGHT_DARK = 3;
 const SAFE_START = 12; // raio sem inimigo em volta da entrada de cada nível
 const ESIGHT = 6, CHASE = 14, CONE = 0.5; // visão do inimigo, distância máx. de perseguição, cos(60°) = cone de 120°
 const $ = id => document.getElementById(id);
@@ -1559,9 +1559,9 @@ const lights = () => ['off', 'hook'].map(s => S.eq[s]).filter(o => o && ITEMS[o.
 const activeLight = () => S.dark ? null : lights().sort((a, b) => ITEMS[b.id].light - ITEMS[a.id].light)[0] || null;
 const sight = () => Math.max(1, (activeLight() ? ITEMS[activeLight().id].light : DARK_SIGHT) + bonus('sight') - (S.event === 'dark' ? 2 : 0) - (S.gasT > S.turn ? 2 : 0));
 const esight = () => (activeLight() && !ITEMS[activeLight().id].cold) || S.lit?.[key(S.player.x, S.player.y)] ? ESIGHT : ESIGHT_DARK; // luz te denuncia
-function computeLit() { // tochas de parede acesas iluminam até 3 quadrados em volta, sem atravessar parede
-  S.lit = Array(W * H).fill(0); S.litV = 3; // litV: save antigo guardou S.lit só com 0/1 (sem camadas): refaz
-  for (const t of [...(S.torches || []), ...(S.camp != null ? [{ k: S.camp, on: true, r: 5 }] : []), ...(S.efires || []).map(k => ({ k, on: true, r: 4 })), ...Object.keys(S.props || {}).filter(k => S.props[k].t === 'crystal').map(k => ({ k: +k, on: true, r: 3 }))]) if (t.on) { const tx = t.k % W, ty = Math.floor(t.k / W), R = t.r || TORCH_R; // fogueira do acampamento ilumina a sala toda
+function computeLit() { // tochas de parede acesas iluminam em volta o mesmo que a tocha na mão, sem atravessar parede
+  S.lit = Array(W * H).fill(0); S.litV = 4; // litV: save antigo guardou S.lit só com 0/1 (sem camadas): refaz
+  for (const t of [...(S.torches || []), ...(S.camp != null ? [{ k: S.camp, on: true, r: 5 }] : []), ...(S.efires || []).map(k => ({ k, on: true, r: 4 })), ...Object.keys(S.props || {}).filter(k => S.props[k].t === 'crystal').map(k => ({ k: +k, on: true, r: 3 }))]) if (t.on) { const tx = t.k % W, ty = Math.floor(t.k / W), R = t.r || ITEMS.torch.light; // fogueira do acampamento ilumina a sala toda
     for (let y = Math.max(0, ty - R); y <= Math.min(H - 1, ty + R); y++) for (let x = Math.max(0, tx - R); x <= Math.min(W - 1, tx + R); x++)
       { const d = Math.hypot(x - tx, y - ty); if (!S.grid[key(x, y)] && d <= R + 0.3 && los(tx, ty, x, y)) S.lit[key(x, y)] = Math.max(S.lit[key(x, y)], litTier(d, R + 0.3)); } } // 1–4: mais forte perto da fonte (mesma régua da tocha na mão)
 }
@@ -3792,7 +3792,7 @@ function render() {
   if (lt != null && lt < 1) { clearTimeout(render.lightT); render.lightT = setTimeout(render, 40); } else render.light = null;
   const view = grow(full), visSet = new Set(), far = Math.max(full, LIT_RANGE); render.vShown = view;
   // cada um vê em círculo em volta de si (calculado em volta da Ilda, mesmo fora da câmera)
-  if (!S.lit || S.litV !== 3) computeLit();
+  if (!S.lit || S.litV !== 4) computeLit();
   const torchOn = new Set(S.torches?.filter(t => t.on).map(t => t.k));
   const glow = new Map(); // camada da luz que cada um carrega, por quadrado
   const lookFrom = () => { const p = S.player, view = grow(sight()), far = Math.max(sight(), LIT_RANGE), lit = !!activeLight(); // cada um da equipe enxerga do seu lugar
