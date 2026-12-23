@@ -2529,7 +2529,7 @@ function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: 
   // ladino completo: arma furtiva + roupa silenciosa (barulho 0) = +1 no multiplicador
   const sneak = surprise && w?.sneak && w.sneak + (noise() ? 0 : 1), mult = Math.min(e.boss ? 2 : 99, (sneak || (crit ? CRIT_MULT : 1)) + (surprise ? tal('shadow') : 0)); // chefe: surpresa no máximo ×2
   const dmg = Math.max(w ? 1 : 0, Math.round(rand(...(thrown ? w.atk.map(v => v + bonus('atkb') + Math.floor(gain('agi') / 5)) : playerAtk())) * mult * boost) - (T.def || 0)); // armadura do inimigo · soco não passa da armadura
-  bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg);
+  bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg); if (dmg) brawl(e);
   pop(e.x, e.y, crit ? `${dmg}!` : dmg, crit ? 'cr' : ''); stain(e.x, e.y, e.t); sfx(crit ? 'crit' : 'hit');
   hitFx(e, S.player, crit, thrown || w?.range ? 'pf' : w ? 'bd' : 'bl'); if (crit) hitstop(e.boss ? 3 : 2);
   if (Math.abs(e.x - S.player.x) + Math.abs(e.y - S.player.y) === 1) lunge(S.player, e);
@@ -2542,13 +2542,23 @@ function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: 
   if (!thrown && !w?.range && tal('serrate') && e.hp > 0 && hasBlood(e) && Math.random() < 0.2) cut(e, 3, 1); // Lâmina serrilhada
   if (e.hp <= 0) kill(e);
 }
+// barulho de briga: golpe ou magia que acerta (de qualquer lado), em combate, é ouvido a BRAWL_R quadrados (atravessa parede).
+// Quem estava acordado sem te ver vira e vem; quem dorme acorda metade das vezes
+const BRAWL_R = 6;
+function brawl(at) {
+  if (!S.combat) return; const p = S.player, heard = [];
+  for (const o of S.enemies) { if (o.alert || Math.hypot(o.x - at.x, o.y - at.y) > BRAWL_R) continue;
+    if (o.sleep) { if (Math.random() < 0.5) { Object.assign(o, { sleep: false, alert: true, lost: 0, dir: faceTo(o, p) }); heard.push(o); } }
+    else { Object.assign(o, { alert: true, lost: 0, dir: faceTo(o, p), heard: S.turn }); heard.push(o); } }
+  if (heard.length) log(heard.length === 1 ? `${heard[0].elite || TYPES[heard[0].t].name} ouviu a briga e vem ver!` : `${heard.length} inimigos ouviram a briga e vêm ver!`, 'hit');
+}
 // participação: quanto dano cada membro deu no inimigo (o que passa da vida não conta) · veneno e sangramento vão para quem bateu por último
 const credit = (e, d, who = S.name) => { if (!who) return; const n = Math.max(0, Math.min(d, e.hp)); (e.by ??= {})[who] = (e.by[who] || 0) + n; e.last = who; track(who, 'd', n); };
 // contribuição de cada um (para o salário): d = dano causado, t = dano recebido (golpe esquivado/aparado conta pelo que viria)
 const track = (who, f, n) => { if (!who || !(n > 0)) return; ((S.contrib ??= {})[who] ??= { d: 0, t: 0 })[f] += n; (S.contribTot ??= { d: 0, t: 0 })[f] += n; };
 function kill(e) { const T = TYPES[e.t]; S.kills = (S.kills || 0) + 1; S.enemies = S.enemies.filter(o => o !== e); if (T.burst) setTimeout(() => { if (!S.over) { explode(e.x, e.y, 'O Golem de magma explode!'); render(); } }, 0); log(`${T.name} (nível ${foeLvl(e)}) morreu!`, 'good'); drop(e); sfx('die'); feat(e); if (e.boss) loyalAll(5); gainXp(Math.ceil(T.hp / 2 * (1 + foeLvl(e)) / 2), foeLvl(e), e.by); } // xp cresce com o nível do inimigo (nível 1: ×1, nível 7: ×4): acompanha o XP_NEED, que sobe 15 por nível
 // magia: dano direto, ignora a DEF do inimigo
-function magic(e, dmg, c = 'mg') { bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg); pop(e.x, e.y, dmg, c); hitFx(e, S.player, false, c === 'cr' ? 'bl' : 'mg'); Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); if (e.hp <= 0) kill(e); }
+function magic(e, dmg, c = 'mg') { bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg); brawl(e); pop(e.x, e.y, dmg, c); hitFx(e, S.player, false, c === 'cr' ? 'bl' : 'mg'); Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); if (e.hp <= 0) kill(e); }
 const line = n => { const p = S.player, [dx, dy] = p.dir, out = [];
   for (let i = 1, x = p.x, y = p.y; i <= n; i++) { x += dx; y += dy; if (S.grid[key(x, y)] || npcAt(x, y)) break; out.push({ x, y, e: enemyAt(x, y), b: barrelAt(x, y) }); if (barrelAt(x, y)) break; }
   return out; };
@@ -3505,7 +3515,7 @@ function enemyAct(e) {
       wear(S.eq.off && itemOf(S.eq.off).parry ? 'off' : 'main'); return; }
     let dmg = armorCut(rand(...atk) + bonusAtk + (e.elite ? 2 : 0));
     if (S.guard) dmg = Math.max(1, Math.ceil(dmg / 2)); // defendendo: metade
-    if (!S.god) p.hp -= dmg; track(S.name, 't', dmg);
+    if (!S.god) p.hp -= dmg; track(S.name, 't', dmg); brawl(p);
     pop(p.x, p.y, `-${dmg}`, 'me'); stain(p.x, p.y, 'me'); sfx('hurt'); hitFx(p, e, false, shot ? 'pf' : 'cl');
     if (dmg >= p.max / 4) shake(3); else if (dmg >= 4) shake(2); // tremor do tamanho do estrago
     if (Math.abs(e.x - p.x) + Math.abs(e.y - p.y) === 1) lunge(e, p);
