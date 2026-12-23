@@ -188,7 +188,6 @@
   .tbr { display: grid; gap: 8px; } .tbr h3 { margin: 0; text-align: center; font: 600 16px 'Pixelify Sans', monospace; color: var(--torch); } .tbr h3 em { color: var(--dim); font-size: 12px; font-style: normal; }
   .trow { display: flex; gap: 6px; } .trow + .trow { position: relative; } .trow + .trow::before { content: ''; position: absolute; left: 50%; top: -8px; height: 8px; border-left: 2px solid #7a5a2a; }
   .tnode { flex: 1; min-height: 0; padding: 8px 6px; gap: 3px; font-size: 11px; } .tnode .ti { font-size: 22px; } .tnode strong { font-size: 13px; }
-  .tnode > span:not(.ti) { display: none; } .tnode:hover > span:not(.ti), .tnode:focus-visible > span:not(.ti) { display: block; }
   .tnode.own { border-color: #ffd54f; background: radial-gradient(circle at 50% 20%, #5a4420, #1b140c); }
   /* habilidade (vai para a barra 1–4): borda azul arcana, faixa no topo e cantos chanfrados, para não confundir com passiva */
   .tnode.act { border-color: #4f78c4; border-style: double; border-width: 4px; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); padding-top: 18px; }
@@ -2794,7 +2793,7 @@ function openTalents() { // P: atributos e árvore do membro ativo. Os pontos ga
   $('attrs').innerHTML = ATTRS.map(([a, ab, nm, fx]) => `<div class="attr"><b>${ab}</b><span><strong>${nm} ${attr(a)}</strong><em>${fx}</em></span><button type="button" data-a="${a}" aria-label="+1 de ${nm}"${S.apts > 0 ? '' : ' disabled'}>+1</button></div>`).join('');
   $('talopts').innerHTML = tree.map(b => { const n = branchPts(b);
     return `<section class="tbr"><h3>${b.ic} ${b.name} <em>${n} pts</em></h3>${b.rows.map((row, r) => `<div class="trow">${row.map(id => { const t = TALENTS[id], k = tal(id), mx = talMax(id), lock = n < 2 * r;
-      return `<button type="button" class="talc tnode${t.act ? ' act' : ''}${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}" data-tal="${id}"${S.pick > 0 && canTake(b, r, id) ? '' : ' disabled'}><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em><span>${t.desc}</span>${lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
+      return `<button type="button" class="talc tnode${t.act ? ' act' : ''}${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}" data-tal="${id}"${S.pick > 0 && canTake(b, r, id) ? '' : ' disabled'}><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em>${lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
   if (!talEl.open) talEl.showModal();
 }
 function chooseTalent(id) {
