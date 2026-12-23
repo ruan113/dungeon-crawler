@@ -2790,7 +2790,7 @@ function openTalents() { // P: árvore do membro ativo (atributos ficam no inven
   $('talt').textContent = `${S.name || 'Ilda'} · ${pts(S.pick, 'talento') || 'sem pontos para gastar'}`;
   $('talopts').innerHTML = tree.map(b => { const n = branchPts(b);
     return `<section class="tbr"><h3>${b.ic} ${b.name} <em>${n} pts</em></h3>${b.rows.map((row, r) => `<div class="trow">${row.map(id => { const t = TALENTS[id], k = tal(id), mx = talMax(id), lock = n < 2 * r;
-      return `<button type="button" class="talc tnode${t.act ? ' act' : ''}${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}" data-tal="${id}"${(S.pick > 0 && canTake(b, r, id)) || offBar(id) ? '' : ' disabled'}><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em>${offBar(id) ? '<em>fora da barra: clique para pôr</em>' : lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
+      return `<button type="button" class="talc tnode${t.act ? ' act' : ''}${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}" data-tal="${id}"${(S.pick > 0 && canTake(b, r, id)) || offBar(id) ? '' : ' disabled'}><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em>${offBar(id) ? '<em>fora da barra: clique ou arraste para pôr</em>' : lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
   if (!talEl.open) talEl.showModal();
 }
 function chooseTalent(id) {
@@ -2969,7 +2969,7 @@ function startParty(names) { // names: recomeço com quem caiu (sem a tela de no
 }
 $('clsgo').addEventListener('click', () => startParty());
 $('clsopts').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) chooseTeam(+b.dataset.t); });
-$('talopts').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) chooseTalent(b.dataset.t); });
+$('talopts').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b && !skDrag) chooseTalent(b.dataset.t); });
 let armed = null; // slot da habilidade armada: os quadrados dela acendem; confirma apertando de novo ou clicando na área, Esc cancela
 const knifeW = () => { const k = S.bag.find(b => b.id === 'knives'); return k && [{ ...itemOf(k), range: itemOf(k).range + tal('eagle') }, k]; }; // faca de arremesso: [arma, pilha]
 function armThrow() { // Arremesso: acende quem está no círculo da faca; clique num deles. De novo cancela
@@ -3085,18 +3085,26 @@ function useSkill(i, tgt) { // habilidade ativa do slot i (0–3); magia: tgt = 
 }
 document.querySelector('.slots').addEventListener('click', ev => { const b = ev.target.closest('[data-sk]'); if (b && !skDrag) armSkill(+b.dataset.sk); });
 // arrastar um atalho: solto noutro slot troca os dois; solto fora da barra tira (habilidade volta pela árvore de talentos)
+// da árvore de talentos (habilidade aprendida) para a barra: a janela é modal, então o slot é achado pela posição, não pelo elemento sob o mouse
 let skDrag = null;
+const slotAt = (x, y) => [...document.querySelectorAll('[data-sk]')].find(el => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
 document.querySelector('.slots').addEventListener('pointerdown', ev => { const b = ev.button === 0 && ev.target.closest('[data-sk]'), j = b && +b.dataset.sk;
   if (b && S.skills?.[j] && !S.over && !busy) skDrag = { j, sx: ev.clientX, sy: ev.clientY, from: b }; });
+$('talopts').addEventListener('pointerdown', ev => { const b = ev.button === 0 && ev.target.closest('[data-t]'), id = b?.dataset.t;
+  if (b && TALENTS[id].act && tal(id) > 0) skDrag = { id, sx: ev.clientX, sy: ev.clientY, from: b }; });
 addEventListener('pointermove', ev => { const d = skDrag; if (!d) return;
   if (!d.el) { if (Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 6) return;
-    d.el = d.from.querySelector('.ic').cloneNode(true); d.el.style.cssText = 'position:fixed;z-index:99;pointer-events:none;width:40px;height:40px;opacity:.85;translate:-50% -50%'; document.body.append(d.el); d.from.style.opacity = .4; }
+    d.el = d.from.querySelector(d.id ? '.ti' : '.ic').cloneNode(true); d.el.style.cssText = 'position:fixed;z-index:99;pointer-events:none;width:40px;height:40px;display:grid;place-items:center;font-size:26px;opacity:.85;translate:-50% -50%';
+    (d.id ? talEl : document.body).append(d.el); d.from.style.opacity = .4; }
   d.el.style.left = ev.clientX + 'px'; d.el.style.top = ev.clientY + 'px'; });
-addEventListener('pointerup', ev => { const d = skDrag; if (!d) return; setTimeout(() => skDrag = null); // o click que vem logo depois não arma
+addEventListener('pointerup', ev => { const d = skDrag; if (!d) return; setTimeout(() => skDrag = null); // o click que vem logo depois não arma nem escolhe talento
   if (!d.el) return skDrag = null; d.el.remove(); d.from.style.opacity = '';
-  const to = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-sk]'), id = S.skills[d.j];
-  if (to) { const k = +to.dataset.sk; [S.skills[d.j], S.skills[k]] = [S.skills[k], id]; armed = null; }
-  else if (!ev.target.closest?.('.slots')) { S.skills[d.j] = undefined; armed = null; if (TALENTS[id]) say(`${TALENTS[id].name} saiu da barra. Para pôr de volta: Talentos (P), clique nela.`); }
+  const to = slotAt(ev.clientX, ev.clientY), k = to && +to.dataset.sk;
+  if (d.id) { if (!to) return; S.skills ??= []; const old = S.skills.indexOf(d.id); // da árvore: vai para o slot; se já estava noutro, os dois trocam
+    if (old >= 0) S.skills[old] = S.skills[k]; S.skills[k] = d.id; armed = null; openTalents(); return render(); }
+  const id = S.skills[d.j];
+  if (to) { [S.skills[d.j], S.skills[k]] = [S.skills[k], id]; armed = null; }
+  else if (!ev.target.closest?.('.slots')) { S.skills[d.j] = undefined; armed = null; if (TALENTS[id]) say(`${TALENTS[id].name} saiu da barra. Para pôr de volta: Talentos (P), arraste ou clique nela.`); }
   render(); });
 // mira das habilidades: passar o mouse no slot mostra exatamente onde ela pega; sem mouse, a de linha pronta aparece fraquinha à frente
 let hoverSk = null;
