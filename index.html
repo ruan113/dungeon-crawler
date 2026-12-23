@@ -1536,8 +1536,9 @@ function settle(me, why) { // quem chegou a 0 cai; volta para me. false = me cai
   for (let j; !S.over && (j = S.party.findIndex((_, i) => mem(i).player.hp <= 0)) >= 0;) { become(j); die(why); }
   if (S.over || !S.party.includes(me)) return false; back(me); return true; }
 const allyAt = (x, y) => S.party ? S.party.findIndex((_, i) => i !== S.cur && mem(i).player.x === x && mem(i).player.y === y) : -1;
-const inFight = e => e.alert && !e.sleep && !(e.fled && !e.cornered && e.hp <= e.max * 0.35 && !seenFoes.includes(e)) && S.party.some((_, i) => { const q = mem(i).player; return Math.hypot(e.x - q.x, e.y - q.y) <= CHASE; }); // covarde fugindo (sem estar encurralado nem curado) só solta o combate depois que some da vista
-const alertNear = () => S.enemies.some(e => inFight(e) && !(TYPES[e.t].healer && !e.cornered && !seenFoes.includes(e))); // xamã mantendo distância solta o combate quando some da vista; encurralado (aí briga) sempre conta
+const inSight = e => !!render.vis?.has(key(e.x, e.y)); // a equipe vê o inimigo (pela visão de cada um, não pelo que cabe na tela: no combate a câmera anda e soltava o combate)
+const inFight = e => e.alert && !e.sleep && !(e.fled && !e.cornered && e.hp <= e.max * 0.35 && !inSight(e)) && S.party.some((_, i) => { const q = mem(i).player; return Math.hypot(e.x - q.x, e.y - q.y) <= CHASE; }); // covarde fugindo (sem estar encurralado nem curado) só solta o combate depois que some da vista
+const alertNear = () => S.enemies.some(e => inFight(e) && !(TYPES[e.t].healer && !e.cornered && !inSight(e))); // xamã mantendo distância solta o combate quando some da vista; encurralado (aí briga) sempre conta
 function fall(cause) { // um da equipe caiu: o equipamento fica no chão, o resto segue
   const p = S.player; log(`${S.name} caiu, morto por ${cause}.`, 'hit'); stain(p.x, p.y, 'me'); sfx('die');
   Object.values(S.eq).forEach(o => o && S.loot.push({ x: p.x, y: p.y, it: o }));
