@@ -1466,7 +1466,7 @@ const TALENTS = {
   // ativas de classe (cls): só aparecem no sorteio da classe certa · start = vem com a classe, não sorteia
   dash:    { name: 'Investida', ic: '💨', desc: 'Ativa: escolha um alvo a até 3 quadrados em volta (sem parede no meio): corre até colar e golpeia com +50% de dano. Num quadrado vazio, só corre.', act: 12, cls: 'vigia', dmg: 'golpe da arma +50%', range: 3 },
   whirl:   { name: 'Golpe giratório', ic: '🌀', desc: 'Ativa: golpeia todos os inimigos colados em você (os 8 em volta, diagonal também).', act: 10, cls: 'vigia', dmg: 'golpe da arma em cada um', area: '8 quadrados em volta' },
-  bolt:    { name: 'Raio arcano', ic: '⚡', desc: 'Ativa: escolha um inimigo a até 5 quadrados em volta (sem parede no meio): 3–6 de dano. Ignora armadura.', act: 3, cls: 'mistica', start: true, dmg: [3, 6], range: 5 },
+  bolt:    { name: 'Raio arcano', ic: '⚡', desc: 'Ativa: escolha um inimigo a até 5 quadrados em volta (sem parede no meio): 3–6 de dano. Ignora armadura. Cada ponto a mais no talento: +2 de dano.', act: 3, cls: 'mistica', start: true, ranks: 3, dmg: [3, 6], range: 5 },
   fire:    { name: 'Bola de fogo', ic: '🔥', desc: 'Ativa: escolha um quadrado a até 5 em volta (sem parede no meio): explode numa esfera de raio 2, 3–5 de dano em todos ali, aliados também. Barulho alto.', act: 12, cls: 'mistica', dmg: [3, 5], range: 5, area: 'esfera de raio 2 (pega aliados)' },
   gash:    { name: 'Corte profundo', ic: '🩸', desc: 'Ativa: golpeia um inimigo colado (os 8 em volta) e abre um corte fundo: sangra 2 por turno por 4 turnos. Esqueletos e lodos não sangram (só levam o golpe).', act: 8, cls: 'ladina', dmg: 'golpe da arma + sangramento 2×4', area: 'inimigo colado' },
   ice:     { name: 'Lança de gelo', ic: '❄', desc: 'Ativa: escolha um inimigo a até 5 quadrados em volta: 2–4 de dano e congela por 2 turnos.', act: 10, cls: 'mistica', dmg: [2, 4], range: 5, area: 'congela 2 turnos' },
@@ -1489,14 +1489,16 @@ const TREES = {
   ladina:  [{ name: 'Sombra', ic: '🌑', rows: [['quiet'], ['evade'], ['keen', 'thrift'], ['quick']] },
             { name: 'Lâmina', ic: '🗡', rows: [['brawl'], ['lucky', 'serrate'], ['gash'], ['eagle']] },
             { name: 'Sobrevivência', ic: '🌿', rows: [['tough'], ['hide', 'carrion'], ['herbal'], ['guard']] }],
-  mistica: [{ name: 'Fogo', ic: '🔥', rows: [['arcane'], ['lucky'], ['fire'], ['focus']] },
+  mistica: [{ name: 'Fogo', ic: '🔥', rows: [['bolt', 'arcane'], ['lucky'], ['fire'], ['focus']] },
             { name: 'Gelo', ic: '❄', rows: [['keen'], ['evade', 'quiet'], ['ice'], ['thrift']] },
             { name: 'Vida', ic: '🌿', rows: [['tough'], ['hide', 'herbal'], ['carrion'], ['quick']] }],
 };
-const talMax = id => TALENTS[id].act ? 1 : TALENTS[id].stack ? 3 : 1; // passiva de atributo: até 3 · o resto: 1
+const talMax = id => TALENTS[id].ranks || (TALENTS[id].act ? 1 : TALENTS[id].stack ? 3 : 1); // ranks: ativa que melhora com pontos · passiva de atributo: até 3 · o resto: 1
+const offBar = id => TALENTS[id].act && tal(id) > 0 && !S.skills?.includes(id);
+const boltUp = () => 2 * Math.max(0, tal('bolt') - 1); // Raio arcano: +2 de dano por ponto além do primeiro
 const branchPts = b => b.rows.flat().reduce((n, id) => n + tal(id), 0);
 const skillFull = () => (S.skills || []).filter(id => id && TALENTS[id]).length >= 4; // barra 1–4 cheia de habilidades
-const canTake = (b, r, id) => branchPts(b) >= 2 * r && tal(id) < talMax(id) && !(TALENTS[id].act && skillFull());
+const canTake = (b, r, id) => branchPts(b) >= 2 * r && tal(id) < talMax(id) && !(TALENTS[id].act && !tal(id) && skillFull());
 const heroCls = () => S.cls || 'vigia';
 // atributos de cada membro: 5 pontos por nível, distribuídos pelo jogador. Os efeitos contam a partir do que a classe já traz (gain), então o começo não muda
 const ATTRS = [['for', 'FOR', 'Força', '+1 de dano corpo a corpo a cada 5 pontos. Malha (15), placas (25) e armas pesadas pedem força'],
@@ -2788,14 +2790,16 @@ function openTalents() { // P: árvore do membro ativo (atributos ficam no inven
   $('talt').textContent = `${S.name || 'Ilda'} · ${pts(S.pick, 'talento') || 'sem pontos para gastar'}`;
   $('talopts').innerHTML = tree.map(b => { const n = branchPts(b);
     return `<section class="tbr"><h3>${b.ic} ${b.name} <em>${n} pts</em></h3>${b.rows.map((row, r) => `<div class="trow">${row.map(id => { const t = TALENTS[id], k = tal(id), mx = talMax(id), lock = n < 2 * r;
-      return `<button type="button" class="talc tnode${t.act ? ' act' : ''}${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}" data-tal="${id}"${S.pick > 0 && canTake(b, r, id) ? '' : ' disabled'}><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em>${lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
+      return `<button type="button" class="talc tnode${t.act ? ' act' : ''}${k ? ' own' : ''}${lock ? ' lock' : ''}" data-t="${id}" data-tal="${id}"${(S.pick > 0 && canTake(b, r, id)) || offBar(id) ? '' : ' disabled'}><span class="ti">${t.ic}</span><strong>${talName(id, S.g)}</strong><em>${k}/${mx}${t.act ? ` · ativa · recarga ${t.act}` : ''}</em>${offBar(id) ? '<em>fora da barra: clique para pôr</em>' : lock ? `<em>abre com ${2 * r} pts em ${b.name}</em>` : t.act && !k && skillFull() ? '<em>barra de habilidades cheia</em>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`; }).join('');
   if (!talEl.open) talEl.showModal();
 }
 function chooseTalent(id) {
+  if (TALENTS[id].act && tal(id) && !S.skills?.includes(id)) { const f = [0, 1, 2, 3].find(j => !S.skills?.[j]); // habilidade que saiu da barra: o clique põe de volta (sem gastar ponto)
+    if (f == null) return say('A barra está cheia: tire um atalho primeiro.'); (S.skills ??= [])[f] = id; log(`${TALENTS[id].name} de volta na barra (${f + 1}).`); return openTalents(), render(); }
   if (!(S.pick > 0)) return;
   if (!TREES[heroCls()].some(b => b.rows.some((row, r) => row.includes(id) && canTake(b, r, id)))) return;
   (S.talents ??= {})[id] = tal(id) + 1; S.pick--;
-  if (TALENTS[id].act) { S.skills ??= []; const f = [0, 1, 2, 3].find(j => !S.skills[j]); if (f != null) S.skills[f] = id; else S.skills.push(id); } // primeiro slot vazio
+  if (TALENTS[id].act && tal(id) === 1) { S.skills ??= []; const f = [0, 1, 2, 3].find(j => !S.skills[j]); if (f != null) S.skills[f] = id; else S.skills.push(id); } // primeiro slot vazio
   if (id === 'tough') S.player.hp += 4;
   recalc(); log(`Talento: ${TALENTS[id].name}${talMax(id) > 1 ? ` (${tal(id)}/${talMax(id)})` : ''}.`, 'good');
   openTalents(); render();
@@ -3056,8 +3060,8 @@ function useSkill(i, tgt) { // habilidade ativa do slot i (0–3); magia: tgt = 
     log('Golpe giratório!', 'good'); around.forEach(e => strike(e)); kegs.forEach(boomAt); shake();
   } else if (id === 'bolt') {
     const t = spellTarget(tgt); if (!t) return say('Ninguém ao alcance.'); p.dir = faceTo(p, t); sfx('shoot');
-    lagged(proj(p, t, 'mg'), () => { if (boomAt(t)) log('Raio arcano no barril!', 'good'); else if (t.e) { log(`Raio arcano em ${TYPES[t.e.t].name}!`, 'good'); magic(t.e, rand(...TALENTS.bolt.dmg) + mpow()); }
-    else { hurtMember(t.a, rand(...TALENTS.bolt.dmg) + mpow(), 'O raio arcano'); settle(S.party[S.cur], 'um raio arcano'); } });
+    lagged(proj(p, t, 'mg'), () => { if (boomAt(t)) log('Raio arcano no barril!', 'good'); else if (t.e) { log(`Raio arcano em ${TYPES[t.e.t].name}!`, 'good'); magic(t.e, rand(...TALENTS.bolt.dmg) + mpow() + boltUp()); }
+    else { hurtMember(t.a, rand(...TALENTS.bolt.dmg) + mpow() + boltUp(), 'O raio arcano'); settle(S.party[S.cur], 'um raio arcano'); } });
   } else if (id === 'fire') {
     const hit = tgt && inSpell(tgt) ? tgt : spellTarget(); if (!hit) return say('Escolha onde lançar.'); p.dir = faceTo(p, hit);
     log('Bola de fogo!', 'good'); clank = { r: loud(5), turn: S.turn + 1, t0: performance.now() };
@@ -3080,7 +3084,7 @@ function useSkill(i, tgt) { // habilidade ativa do slot i (0–3); magia: tgt = 
   (S.cd ??= {})[id] = Math.max(1, TALENTS[id].act - bonus('cdr')) + 1; endTurn(); // +1: o próprio turno já desconta
 }
 document.querySelector('.slots').addEventListener('click', ev => { const b = ev.target.closest('[data-sk]'); if (b && !skDrag) armSkill(+b.dataset.sk); });
-// arrastar um atalho: solto noutro slot troca os dois; solto fora da barra tira o item (habilidade não sai: não teria como voltar)
+// arrastar um atalho: solto noutro slot troca os dois; solto fora da barra tira (habilidade volta pela árvore de talentos)
 let skDrag = null;
 document.querySelector('.slots').addEventListener('pointerdown', ev => { const b = ev.button === 0 && ev.target.closest('[data-sk]'), j = b && +b.dataset.sk;
   if (b && S.skills?.[j] && !S.over && !busy) skDrag = { j, sx: ev.clientX, sy: ev.clientY, from: b }; });
@@ -3092,8 +3096,7 @@ addEventListener('pointerup', ev => { const d = skDrag; if (!d) return; setTimeo
   if (!d.el) return skDrag = null; d.el.remove(); d.from.style.opacity = '';
   const to = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-sk]'), id = S.skills[d.j];
   if (to) { const k = +to.dataset.sk; [S.skills[d.j], S.skills[k]] = [S.skills[k], id]; armed = null; }
-  else if (!ev.target.closest?.('.slots') && isIt(id)) { S.skills[d.j] = undefined; if (armed === id) armed = null; }
-  else if (!ev.target.closest?.('.slots')) say('Habilidade não sai da barra: arraste para outro atalho para trocar de lugar.');
+  else if (!ev.target.closest?.('.slots')) { S.skills[d.j] = undefined; armed = null; if (TALENTS[id]) say(`${TALENTS[id].name} saiu da barra. Para pôr de volta: Talentos (P), clique nela.`); }
   render(); });
 // mira das habilidades: passar o mouse no slot mostra exatamente onde ela pega; sem mouse, a de linha pronta aparece fraquinha à frente
 let hoverSk = null;
@@ -4273,8 +4276,8 @@ const num = v => Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',');
 const cmpLines = (a, b) => CMP.map(([label, f, low]) => { const d = f(a) - f(b);
   return d ? `<li class="${(low ? d < 0 : d > 0) ? 'up' : 'down'}">${d > 0 ? '+' : '−'}${num(Math.abs(d))} ${label}</li>` : ''; }).join('');
 function talHTML(id, n, own, g) { // dica de habilidade/talento: o que faz, dano, alcance, recarga e (na sua barra) quanto falta
-  const t = TALENTS[id], cd = own && S.cd?.[id] || 0, mp = own && t.cls === 'mistica' ? mpow() : 0;
-  const rows = [t.dmg && ['Dano', Array.isArray(t.dmg) ? `${t.dmg[0] + mp}–${t.dmg[1] + mp}${mp ? ` (com +${mp} de poder mágico)` : ''}` : t.dmg],
+  const t = TALENTS[id], cd = own && S.cd?.[id] || 0, mp = own && t.cls === 'mistica' ? mpow() + (id === 'bolt' ? boltUp() : 0) : 0;
+  const rows = [t.dmg && ['Dano', Array.isArray(t.dmg) ? `${t.dmg[0] + mp}–${t.dmg[1] + mp}${mp ? ` (com +${mp} de ${own && id === 'bolt' && boltUp() ? 'poder mágico e pontos no talento' : 'poder mágico'})` : ''}` : t.dmg],
     t.range && ['Alcance', `${t.range} quadrados`], t.area && ['Efeito', t.area], t.act && ['Recarga', `${t.act} turnos`],
     own && t.act && ['Agora', cd ? `<span class="wait">${cd > 1 ? `faltam ${cd} turnos` : 'falta 1 turno'}</span>` : '<span class="ready">pronta</span>']].filter(Boolean);
   return `<div class="tq tal"><div class="th"><strong>${t.ic} ${talName(id, g)}${n > 1 ? ` ×${n}` : ''}</strong><div class="tk">${t.act ? 'Habilidade ativa' : 'Talento passivo'}${t.cls ? ` · ${clsName(t.cls, g)}` : ''}</div></div>
