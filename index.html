@@ -291,8 +291,8 @@
                      60% { translate: calc(-1.5px * var(--a, 2)) calc(-.5px * var(--a, 2)); } 80% { translate: calc(1px * var(--a, 2)) calc(.5px * var(--a, 2)); } }
   #map.stop * { animation-play-state: paused !important; } /* pausa do crítico: tudo congela por um instante */
   /* quem apanhou: pisca branco e recua para longe de quem bateu (--kx/--ky); --d = atraso até o golpe chegar */
-  .c.hit > img:first-child, .c.hit .hero > img { animation: kb .22s ease-out, flash .12s steps(1); animation-delay: var(--d, 0s); }
-  .c.hit.hc > img:first-child, .c.hit.hc .hero > img { animation-duration: .32s, .2s; --kp: 40%; }
+  .c.hit > img:first-of-type, .c.hit .hero > img { animation: kb .22s ease-out, flash .12s steps(1); animation-delay: var(--d, 0s); }
+  .c.hit.hc > img:first-of-type, .c.hit.hc .hero > img { animation-duration: .32s, .2s; --kp: 40%; }
   @keyframes kb { 30% { translate: calc(var(--kx) * var(--kp, 18%)) calc(var(--ky) * var(--kp, 18%)); } }
   @keyframes flash { 0% { filter: brightness(0) invert(1); } 100% { filter: none; } }
   /* risco do golpe: lâmina (bd), garra (cl), impacto (bl), magia (mg), tiro (pf) */
@@ -315,7 +315,7 @@
   .c img.lowhp { animation: lowhp 1s ease-in-out infinite; }
   @keyframes lowhp { 50% { filter: drop-shadow(0 0 3px #ff2a1a) drop-shadow(0 0 1px #ff2a1a) brightness(1.2); } }
   .c .hb.lo i { background: #ff6b5a; }
-  .c.lg > img:first-child, .c.lg .hero > img { animation: lunge .22s ease-out; }
+  .c.lg > img:first-of-type, .c.lg .hero > img { animation: lunge .22s ease-out; }
   @keyframes lunge { 40% { translate: calc(var(--lx) * 35%) calc(var(--ly) * 35%); } }
   /* manchas que ficam no chão: sangue, gosma de lodo, pó de osso */
   .c.st-b { --st: radial-gradient(circle at 30% 62%, #6a1a12 0 9%, transparent 10%), radial-gradient(circle at 64% 40%, #6a1a12 0 6%, transparent 7%), radial-gradient(circle at 55% 78%, #5a140e 0 5%, transparent 6%); }
@@ -426,6 +426,7 @@
   .c.dg.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060ad6; } .c.dg.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060abd; } .c.dg.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060a9e; } .c.dg.l4:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060a7a; }
   #map.dark .c:not(.gl):not(.dg):not(.f):not(.m):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #05060ab3; }
   #map.dark .c:not(.gl) > img.ally, #map.dark .c:not(.gl) > img[title], #map.dark .c:not(.gl) > .hero > img { filter: brightness(.65) saturate(.5); }
+  .c > .under { position: absolute; inset: 0; pointer-events: none; } #map.dark .c > .under { filter: brightness(.45) saturate(.5); } /* chão debaixo de quem está em cima */
   .c > img.ally, .c > img[title] { position: relative; z-index: 2; }
   .c.sk::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; box-shadow: inset 0 0 0 1px #b388ff99; background: #7c4dff22; }
   .c.sk.sk-x::before, .c.sk.on.sk-x::before { background: #ff6a2a66; box-shadow: inset 0 0 0 2px #ffa04a; animation: none; } /* área da explosão: pega todo mundo, aliado também */
@@ -2718,7 +2719,7 @@ function slideIn(list, cell) { // Web Animations com composite add: soma às ani
     const sw = [{ rotate: '0deg' }]; // andando: bambaleia ±15° (meio balanço por quadrado, lado alternando como na Ilda)
     sl.pts.forEach((_, i) => { const [dx, dy] = sl.pts[i + 1] || [0, 0], s = (dx + dy + sl.par) % 2 ? 15 : -15; sw.push({ rotate: `${s}deg` }, { rotate: '0deg' }); });
     // eixo do balanço no pé: no estilo, não no keyframe (com composite add a origem somava e o sprite espelhado pulava 1 quadrado)
-    c.querySelectorAll(':scope > img:first-child, :scope > .hero > img').forEach(el => { el.style.transformOrigin = '50% 90%';
+    c.querySelectorAll(':scope > img:first-of-type, :scope > .hero > img').forEach(el => { el.style.transformOrigin = '50% 90%';
       el.animate(sw, { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' }).onfinish = () => el.style.transformOrigin = ''; }); });
 }
 const bubble = (who, x) => talk.has(who) ? `<span class="say${x < 3 + CAM_PAD ? ' sl' : x > viewCols - 4 - CAM_PAD ? ' sr' : ''}" role="status" style="bottom:calc(100% + ${8 + 30 * stacked++}px);${since(talk.get(who).t0)}">${talk.get(who).text}</span>` : '';
@@ -3869,29 +3870,33 @@ function render() {
     const lg = lungeAt.get(k);
     const fl = fxAt.get(k) || [], fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
     let inner = known && torchOn.has(k) ? '<i class="flame"></i>' : '', sv = null; // sv: deslize de quem está aqui
+    const groundOf = () => { // o que fica no chão do quadrado (escada, porta, fogueira, altar, sarcófago, baú, corpo, objeto, bomba, barril, item)
+      if (k === S.stairs && known && !bossAlive()) return `<img src="${STAIRS}" alt="Escada">`;
+      if (door && known) return `<img src="${door === 'open' ? DOOR_OPEN : door === 'locked' ? DOOR_LOCK : DOOR}" alt="${door === 'open' ? 'Porta aberta' : door === 'locked' ? 'Porta trancada' : 'Porta'}">`;
+      if (known && fireAt(k)) return `<img src="${CAMPFIRE}" alt="Fogueira" title="${S.camp === k ? 'Fogueira: ali dentro ninguém te ataca' : 'Fogueira de um acampamento inimigo'}" class="campf">`;
+      if (shrine) return `<img src="${ALTAR[shrine.used ? 1 : 0]}" alt="Altar" title="${shrine.used ? 'Altar (já usado)' : 'Altar: E para orar (cura total ou bênção)'}">`;
+      if (sarc && !loot) return `<img src="${SARC[sarc.open ? 1 : 0]}" alt="Sarcófago">`;
+      if (chest) return `<img src="${CHEST[chest.kind][chest.open ? 1 : 0]}" alt="${CHEST_NAME[chest.kind]}"${chest.mimic ? ' class="tilt"' : ''}>` + (chest.open && loot ? '<i class="lm"></i>' : '');
+      if (body) return (TYPES[body.t].undead ? `<img src="${BONES}" alt="Ossos de ${TYPES[body.t].name}">` : `<img src="${TYPES[body.t].img}" alt="Corpo de ${TYPES[body.t].name}" class="corpse">`) + (loot ? '<i class="lm"></i>' : '');
+      if (known && propAt(k)) { const o = PROPS[propAt(k).t]; return `<img src="${o.img}" alt="${o.name}" title="${o.title}">`; }
+      if (known && S.bombs?.some(b => b.k === k)) return `<img src="${BOMB_IMG}" alt="Bomba acesa" title="Bomba acesa: explode em ${S.bombs.find(b => b.k === k).t} turno(s), 3×3" class="campf">`;
+      if (known && S.barrels?.[k]) return `<img src="${BARREL}" alt="Barril" title="Barril de pólvora: explode 3×3 com habilidade de dano em combate">`;
+      if (loot) return loot.gold ? `<img src="${COINS}" alt="Ouro">` : loot.page != null ? `<img src="${PAGE_IMG}" alt="Página do diário" title="Página do diário: pisa para pegar">` : img(itemOf(loot.it));
+      return ''; };
+    const under = () => { const g = groundOf(); return g ? `<span class="under">${g}</span>` : ''; }; // por baixo de quem está em cima: nada some
     if (!dx && !dy) { const [src, flip] = S.over ? [HERO.img, 'dead'] : facing(HERO, p.dir); sv = slideOf(p);
-      inner = `<span class="hero"><img src="${src}" alt="Ilda" class="${flip}${!S.over && p.hp <= p.max * 0.3 ? ' lowhp' : ''}"><span class="fc me ${DN[p.dir]}"></span></span>${S.combat && !S.over ? `<b class="hb${p.hp <= p.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, p.hp) / p.max}%"></i></b>` : ''}`
+      inner = under() + `<span class="hero"><img src="${src}" alt="Ilda" class="${flip}${!S.over && p.hp <= p.max * 0.3 ? ' lowhp' : ''}"><span class="fc me ${DN[p.dir]}"></span></span>${S.combat && !S.over ? `<b class="hb${p.hp <= p.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, p.hp) / p.max}%"></i></b>` : ''}`
             + (act && !S.over && !panel ? `<span class="ehint"><kbd>E</kbd> ${actName}</span>` : '') // dica acima da Ilda: o que o E faz aqui
             + bubble(talk.has(S.party[S.cur]) ? S.party[S.cur] : 'me', x - x0) + (coin && performance.now() - coin.t0 < 1400 ? `<span class="gain" style="${since(coin.t0)}">+${coin.amt}${`<img src="${COIN}" alt="">`}</span>` : '') + (S.dev && clank?.turn === S.turn ? `<span class="noise" style="--r:${clank.r};${since(clank.t0)}"></span><span class="clank" style="${since(clank.t0)}">${clank.r >= 4 ? 'CLANK!' : 'clink'}</span>` : ''); }
     else if (allyAt(x, y) >= 0) { const ai = allyAt(x, y), m = mem(ai), [src, flip] = facing({ imgs: looks[ai] }, m.player.dir); sv = slideOf(m.player);
-      inner = `<img src="${src}" alt="${m.name}" title="${m.name}, ${clsName(m.cls || 'vigia', m.g)} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}${m.player.hp <= m.player.max * 0.3 ? ' lowhp' : ''}"><span class="fc ${DN[m.player.dir]}"></span>${bubble(S.party[ai], x - x0)}${S.combat ? `<b class="hb${m.player.hp <= m.player.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>` : ''}`; }
+      inner = under() + `<img src="${src}" alt="${m.name}" title="${m.name}, ${clsName(m.cls || 'vigia', m.g)} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}${m.player.hp <= m.player.max * 0.3 ? ' lowhp' : ''}"><span class="fc ${DN[m.player.dir]}"></span>${bubble(S.party[ai], x - x0)}${S.combat ? `<b class="hb${m.player.hp <= m.player.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>` : ''}`; }
     else if (e) { const T = TYPES[e.t], [src, flip] = facing(T, e.dir); sv = slideOf(e);
-      inner = `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · nível ${foeLvl(e)} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.poison ? ' pz' : ''}${e.cut ? ' sg' : ''}">`
+      inner = under() + `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · nível ${foeLvl(e)} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.poison ? ' pz' : ''}${e.cut ? ' sg' : ''}">`
             + `<span class="fc ${DN[e.dir]}"></span><u class="lv ${lvTier(e)}">${foeLvl(e)}</u>${e.sleep ? '<em class="zz">z</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn ? '<em class="hq">?</em>' : ''}<b>${ghost(e)}<i style="width:${100 * Math.max(0, e.hp) / e.max}%"></i></b>${bubble(e, x - x0)}`; }
     else if (known && isMerc(x, y)) { const [src, flip] = facing({ imgs: mercImgs }, S.merc.dir), c = CLASSES[S.merc.cls];
-      inner = `<img src="${src}" alt="${S.merc.name}, mercenário" title="${S.merc.name}, ${c.name} de nível ${S.merc.lvl} · mercenário: esbarre para conversar" class="${flip} sit">${bubble(S.merc, x - x0)}`; }
+      inner = under() + `<img src="${src}" alt="${S.merc.name}, mercenário" title="${S.merc.name}, ${c.name} de nível ${S.merc.lvl} · mercenário: esbarre para conversar" class="${flip} sit">${bubble(S.merc, x - x0)}`; }
     else if (known && isMerchant(x, y)) inner = S.merchant.smith ? `<img src="${DWARF.img}" alt="Ferreiro anão" title="Brom, o ferreiro anão: esbarre para negociar e consertar">` : `<img src="${MERCHANT.img}" alt="Mercador" title="Mercador: esbarre para negociar">`;
-    else if (k === S.stairs && known && !bossAlive()) inner = `<img src="${STAIRS}" alt="Escada">`;
-    else if (door && known) inner = `<img src="${door === 'open' ? DOOR_OPEN : door === 'locked' ? DOOR_LOCK : DOOR}" alt="${door === 'open' ? 'Porta aberta' : door === 'locked' ? 'Porta trancada' : 'Porta'}">`;
-    else if (known && fireAt(k)) inner = `<img src="${CAMPFIRE}" alt="Fogueira" title="${S.camp === k ? 'Fogueira: ali dentro ninguém te ataca' : 'Fogueira de um acampamento inimigo'}" class="campf">`;
-    else if (shrine) inner = `<img src="${ALTAR[shrine.used ? 1 : 0]}" alt="Altar" title="${shrine.used ? 'Altar (já usado)' : 'Altar: E para orar (cura total ou bênção)'}">`;
-    else if (sarc && !loot) inner = `<img src="${SARC[sarc.open ? 1 : 0]}" alt="Sarcófago">`;
-    else if (chest) inner = `<img src="${CHEST[chest.kind][chest.open ? 1 : 0]}" alt="${CHEST_NAME[chest.kind]}"${chest.mimic ? ' class="tilt"' : ''}>` + (chest.open && loot ? '<i class="lm"></i>' : '');
-    else if (body) inner = (TYPES[body.t].undead ? `<img src="${BONES}" alt="Ossos de ${TYPES[body.t].name}">` : `<img src="${TYPES[body.t].img}" alt="Corpo de ${TYPES[body.t].name}" class="corpse">`) + (loot ? '<i class="lm"></i>' : '');
-    else if (known && propAt(k)) { const o = PROPS[propAt(k).t]; inner = `<img src="${o.img}" alt="${o.name}" title="${o.title}">`; }
-    else if (known && S.bombs?.some(b => b.k === k)) inner = `<img src="${BOMB_IMG}" alt="Bomba acesa" title="Bomba acesa: explode em ${S.bombs.find(b => b.k === k).t} turno(s), 3×3" class="campf">`;
-    else if (known && S.barrels?.[k]) inner = `<img src="${BARREL}" alt="Barril" title="Barril de pólvora: explode 3×3 com habilidade de dano em combate">`;
-    else if (loot) inner = loot.gold ? `<img src="${COINS}" alt="Ouro">` : loot.page != null ? `<img src="${PAGE_IMG}" alt="Página do diário" title="Página do diário: pisa para pegar">` : img(itemOf(loot.it));
+    else inner = groundOf();
     const data = (adj ? ` data-d="${dx},${dy}"` : '') + (e && f && !adj ? ' data-s="1"' : '') + (shot && f?.[2] === shot.range ? ` data-n="${shot.range}"` : '');
     if (tr === 'grass' || tr === 'web') inner += `<i class="tr ${tr}${tr === 'grass' ? ' g' + (x * 7 + y * 13) % 3 : ''}"></i>`;
     if (known && S.fires?.[k]) inner += '<i class="burn"></i>';
