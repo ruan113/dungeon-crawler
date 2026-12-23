@@ -2529,7 +2529,7 @@ function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: 
   // ladino completo: arma furtiva + roupa silenciosa (barulho 0) = +1 no multiplicador
   const sneak = surprise && w?.sneak && w.sneak + (noise() ? 0 : 1), mult = Math.min(e.boss ? 2 : 99, (sneak || (crit ? CRIT_MULT : 1)) + (surprise ? tal('shadow') : 0)); // chefe: surpresa no máximo ×2
   const dmg = Math.max(w ? 1 : 0, Math.round(rand(...(thrown ? w.atk.map(v => v + bonus('atkb') + Math.floor(gain('agi') / 5)) : playerAtk())) * mult * boost) - (T.def || 0)); // armadura do inimigo · soco não passa da armadura
-  bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg); if (dmg) brawl(e);
+  bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg); if (dmg && !thrown && !w?.range) brawl(e); // flecha e faca: silenciosas
   pop(e.x, e.y, crit ? `${dmg}!` : dmg, crit ? 'cr' : ''); stain(e.x, e.y, e.t); sfx(crit ? 'crit' : 'hit');
   hitFx(e, S.player, crit, thrown || w?.range ? 'pf' : w ? 'bd' : 'bl'); if (crit) hitstop(e.boss ? 3 : 2);
   if (Math.abs(e.x - S.player.x) + Math.abs(e.y - S.player.y) === 1) lunge(S.player, e);
@@ -2542,7 +2542,7 @@ function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: 
   if (!thrown && !w?.range && tal('serrate') && e.hp > 0 && hasBlood(e) && Math.random() < 0.2) cut(e, 3, 1); // Lâmina serrilhada
   if (e.hp <= 0) kill(e);
 }
-// barulho de briga: golpe ou magia que acerta (de qualquer lado), em combate, é ouvido a BRAWL_R quadrados (atravessa parede).
+// barulho de briga: golpe ou magia que acerta (de qualquer lado; flecha e faca não), em combate, é ouvido a BRAWL_R quadrados (atravessa parede).
 // Quem estava acordado sem te ver vira e vem; quem dorme acorda metade das vezes
 const BRAWL_R = 6;
 function brawl(at) {
@@ -3515,7 +3515,7 @@ function enemyAct(e) {
       wear(S.eq.off && itemOf(S.eq.off).parry ? 'off' : 'main'); return; }
     let dmg = armorCut(rand(...atk) + bonusAtk + (e.elite ? 2 : 0));
     if (S.guard) dmg = Math.max(1, Math.ceil(dmg / 2)); // defendendo: metade
-    if (!S.god) p.hp -= dmg; track(S.name, 't', dmg); brawl(p);
+    if (!S.god) p.hp -= dmg; track(S.name, 't', dmg); if (!shot) brawl(p); // flecha inimiga: silenciosa
     pop(p.x, p.y, `-${dmg}`, 'me'); stain(p.x, p.y, 'me'); sfx('hurt'); hitFx(p, e, false, shot ? 'pf' : 'cl');
     if (dmg >= p.max / 4) shake(3); else if (dmg >= 4) shake(2); // tremor do tamanho do estrago
     if (Math.abs(e.x - p.x) + Math.abs(e.y - p.y) === 1) lunge(e, p);
