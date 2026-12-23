@@ -3086,7 +3086,22 @@ function useSkill(i, tgt) { // habilidade ativa do slot i (0–3); magia: tgt = 
   if (SPELLS[id]) wearMagic();
   (S.cd ??= {})[id] = Math.max(1, TALENTS[id].act - bonus('cdr')) + 1; endTurn(); // +1: o próprio turno já desconta
 }
-document.querySelector('.slots').addEventListener('click', ev => { const b = ev.target.closest('[data-sk]'); if (b) armSkill(+b.dataset.sk); });
+document.querySelector('.slots').addEventListener('click', ev => { const b = ev.target.closest('[data-sk]'); if (b && !skDrag) armSkill(+b.dataset.sk); });
+// arrastar um atalho: solto noutro slot troca os dois; solto fora da barra tira o item (habilidade não sai: não teria como voltar)
+let skDrag = null;
+document.querySelector('.slots').addEventListener('pointerdown', ev => { const b = ev.button === 0 && ev.target.closest('[data-sk]'), j = b && +b.dataset.sk;
+  if (b && S.skills?.[j] && !S.over && !busy) skDrag = { j, sx: ev.clientX, sy: ev.clientY, from: b }; });
+addEventListener('pointermove', ev => { const d = skDrag; if (!d) return;
+  if (!d.el) { if (Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 6) return;
+    d.el = d.from.querySelector('.ic').cloneNode(true); d.el.style.cssText = 'position:fixed;z-index:99;pointer-events:none;width:40px;height:40px;opacity:.85;translate:-50% -50%'; document.body.append(d.el); d.from.style.opacity = .4; }
+  d.el.style.left = ev.clientX + 'px'; d.el.style.top = ev.clientY + 'px'; });
+addEventListener('pointerup', ev => { const d = skDrag; if (!d) return; setTimeout(() => skDrag = null); // o click que vem logo depois não arma
+  if (!d.el) return skDrag = null; d.el.remove(); d.from.style.opacity = '';
+  const to = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-sk]'), id = S.skills[d.j];
+  if (to) { const k = +to.dataset.sk; [S.skills[d.j], S.skills[k]] = [S.skills[k], id]; armed = null; }
+  else if (!ev.target.closest?.('.slots') && isIt(id)) { S.skills[d.j] = undefined; if (armed === id) armed = null; }
+  else if (!ev.target.closest?.('.slots')) say('Habilidade não sai da barra: arraste para outro atalho para trocar de lugar.');
+  render(); });
 // mira das habilidades: passar o mouse no slot mostra exatamente onde ela pega; sem mouse, a de linha pronta aparece fraquinha à frente
 let hoverSk = null;
 document.querySelector('.slots').addEventListener('pointerover', ev => { const b = ev.target.closest('[data-sk]'); const id = b && S.skills?.[+b.dataset.sk]; if (id !== hoverSk) { hoverSk = id || null; render(); } });
