@@ -1197,7 +1197,8 @@ for (const t of Object.values(TYPES)) t.imgs = { d: t.img, u: sprite(t.pxU, t.ti
 dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
 const facing = (t, dir) => dir[1] < 0 ? [t.imgs.u, ''] : dir[1] > 0 ? [t.imgs.d, ''] : [t.imgs.r, dir[0] < 0 ? 'flip' : ''];
-const STAIRS = sprite(['..........', '..........', 'TT........', 'ddTT......', 'ddddTT....', 'ddddddTT..', 'ddddddddTT', 'dddddddddd', 'dddddddddd', '..........']);
+// escada de descida: borda de pedra e degraus que escurecem até o breu lá embaixo
+const STAIRS = sprite(['.HHHHHHHHHHHHHH.', 'HFFFFFFFFFFFFFFH', 'HF1AAAAAAAAAA1FH', 'HF1AAAaAAAAAA1FH', 'HF2aaaaaaaaaa2FH', 'HF2BBBBBBBbBB2FH', 'HF2BBBBBBBBBB2FH', 'HF3bbbbbbbbbb3FH', 'HF3CCCCCCCCCC3FH', 'HF3CCcCCCCCCC3FH', 'HF4cccccccccc4FH', 'HF4DDDDDDDDDD4FH', 'HF4dddddddddd4FH', 'HF5KKKKKKKKKK5FH', 'HF5KKKKKKKKKK5FH', '.FFFFFFFFFFFFFF.'], { H: '#8d7d6c', F: '#5e5146', 1: '#4a3f36', 2: '#3d332b', 3: '#30281f', 4: '#231d17', 5: '#15110d', A: '#c2a780', a: '#6e5a44', B: '#94795a', b: '#4c3e30', C: '#6a5641', c: '#33291f', D: '#41352a', d: '#1f1913', K: '#0b0806' });
 const COINS = sprite(KIND.coins);
 // porta de tábuas com faixas de ferro (trancada: cadeado dourado) · aberta: só a folha encostada no batente
 const DOOR_ROWS = ['.pppppppp.', 'pnnpnnpnnp', 'pnnpnnpnnp', 'mmmmmmmmmm', 'pnnpnnpnnp', 'pnnpnnpLnp', 'pnnpnnpnnp', 'mmmmmmmmmm', 'pnnpnnpnnp', 'pnnpnnpnnp'];
