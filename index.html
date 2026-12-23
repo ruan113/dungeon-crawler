@@ -356,6 +356,8 @@
   #queue .now { border-color: var(--torch); box-shadow: 0 0 8px #ffb34766; } #queue .now img { width: 52px; height: 52px; } #queue button.now { grid-template-columns: auto 52px; }
   .c u.lv { position: absolute; right: 2px; top: 2px; z-index: 2; padding: 1px 3px; font: 600 10px/1 'Pixelify Sans', monospace; color: #e8dcc8; text-decoration: none; background: #000b; border-radius: 3px; pointer-events: none; }
   .c u.lv.hi, #queue .nv.hi { color: #ff6b5a; } .c u.lv.lo, #queue .nv.lo { color: #7d7466; }
+  #queue .wear { position: absolute; right: calc(100% + 6px); top: 50%; translate: 0 -50%; width: 28px; height: 44px; } /* boneco do desgaste: amarelo quase quebrando, vermelho quebrado */
+  #queue .wear * { fill: #ffffff26; stroke: #ffffff59; stroke-width: .6; } #queue .wear .lo { fill: #e8c33a; stroke: #fff3; } #queue .wear .br { fill: #e5332a; stroke: #fff3; animation: lowq 1s ease-in-out infinite; }
   #queue button { position: relative; } #queue .nv { color: #a89880; font-weight: 500; } #queue .hpn { display: block; font: 500 10px/1.2 Inter, sans-serif; color: #c9b8a0; }
   #queue .sts { display: flex; justify-content: flex-end; gap: 2px; margin-top: 2px; } /* debuffs (vermelho), alertas (laranja), bônus (verde): passe o mouse para ver o que é */
   #queue .sts em { font: normal 11px/16px sans-serif; width: 16px; height: 16px; text-align: center; border-radius: 3px; background: #3a1512; border: 1px solid #e5533d; cursor: help; }
@@ -4587,6 +4589,13 @@ function toggleCombat() { // C: entra no modo por turno quando quiser; sair só 
   else endCombat();
   render();
 }
+// boneco ao lado do retrato: cada peça com durabilidade pinta a sua parte (amarelo = quase quebrando, vermelho = quebrado); tudo inteiro, não aparece
+const DOLL = { head: '<circle cx="13" cy="5" r="4"/>', torso: '<rect x="8" y="10" width="10" height="12" rx="2"/>', legs: '<rect x="8.5" y="23" width="9" height="9" rx="1"/>', feet: '<rect x="7" y="33" width="12" height="5" rx="1"/>',
+  main: '<rect x="20" y="6" width="3" height="20" rx="1"/>', off: '<rect x="1" y="11" width="6" height="11" rx="2"/>' };
+function wearDoll(i) {
+  const eq = mem(i).eq || {}, st = sl => { const o = eq[sl], d = o && itemOf(o).dur; return !d ? '' : o.dur <= 0 ? 'br' : o.dur <= d / 4 ? 'lo' : ''; };
+  if (!Object.keys(DOLL).some(st)) return '';
+  return `<svg class="wear" viewBox="0 0 26 40" aria-hidden="true">${Object.entries(DOLL).map(([sl, sh]) => sh.replace('/>', ` class="${st(sl)}"/>`)).join('')}</svg>`; }
 // efeitos no membro i para a lista da equipe: [ícone, classe (vermelho = ruim, laranja = alerta, verde = bom), o que é]
 function statuses(i) {
   const m = mem(i), out = [], gear = Object.values(m.eq || {}).filter(o => o && itemOf(o).dur), nm = l => l.map(o => ITEMS[o.id].name).join(', ');
@@ -4606,7 +4615,7 @@ function statuses(i) {
 function renderQueue() { // combate: quem age agora, os próximos e a rodada seguinte · explorando: a equipe (clique troca o líder)
   const looks = render.looks || [], face = i => (i === S.cur ? HERO.imgs : looks[i])?.f; // retrato do rosto, nas cores do sprite
   const hp = (a, b) => `<i><b style="width:${100 * Math.max(0, a) / b}%"></b></i>`;
-  const one = (i, cls = '') => { const m = mem(i), sts = statuses(i); return `<button type="button" class="${cls}${m.player.hp <= m.player.max * 0.3 ? ' low' : ''}" data-qm="${i}"${!S.combat && S.party.length > 1 ? ' draggable="true"' : ''} title="${m.name}, ${CLASSES[m.cls || 'vigia'].name}"><span>${m.name} <span class="nv">Nv ${m.lvl || 1}</span>${hp(m.player.hp, m.player.max)}<span class="hpn">${Math.max(0, m.player.hp)}/${m.player.max} HP</span>${sts.length ? `<span class="sts">${sts.map(([ic, c, t]) => `<em class="${c}" title="" data-st="${ic} ${t}">${ic}</em>`).join('')}</span>` : ''}</span><img src="${face(i)}" alt=""></button>`; };
+  const one = (i, cls = '') => { const m = mem(i), sts = statuses(i); return `<button type="button" class="${cls}${m.player.hp <= m.player.max * 0.3 ? ' low' : ''}" data-qm="${i}"${!S.combat && S.party.length > 1 ? ' draggable="true"' : ''} title="${m.name}, ${CLASSES[m.cls || 'vigia'].name}"><span>${m.name} <span class="nv">Nv ${m.lvl || 1}</span>${hp(m.player.hp, m.player.max)}<span class="hpn">${Math.max(0, m.player.hp)}/${m.player.max} HP</span>${sts.length ? `<span class="sts">${sts.map(([ic, c, t]) => `<em class="${c}" title="" data-st="${ic} ${t}">${ic}</em>`).join('')}</span>` : ''}</span><img src="${face(i)}" alt="">${wearDoll(i)}</button>`; };
   const foe = (e, cls = '') => `<button type="button" class="foe ${cls}" data-qe="${S.enemies.indexOf(e)}" title="${TYPES[e.t].name}"><span>${e.elite || TYPES[e.t].name} <span class="nv ${lvTier(e)}">Nv ${foeLvl(e)}</span>${hp(e.hp, e.max)}</span><img src="${TYPES[e.t].img}" alt=""></button>`;
   let h = '';
   if (panel === 'inv') h = S.party.length > 1 ? '<span class="lbl">Inventário de</span>' + S.party.map((_, i) => one(i, i === S.cur ? 'now' : S.combat ? 'later' : '')).join('') : ''; // inventário: escolhe de quem
