@@ -690,7 +690,7 @@
       <li>No seu turno, em combate, cada um tem até 4 passos e uma ação: atacar (F) ou defender (G, metade do dano até a próxima rodada). Andar não gasta a ação, e a ação não gasta os passos que sobram. Andou tudo e já agiu: a vez passa sozinha. Espaço encerra antes. Habilidades, poções e mexer no inventário gastam o turno inteiro (comprar e vender não).</li>
       <li>Cada um da equipe vê em círculo em volta de si, até onde a luz alcança, sem atravessar paredes. A setinha laranja mostra para onde cada um olha (é a direção das habilidades).</li>
       <li>Olhar em volta não gasta turno: clique direito no mapa (a Ilda vira para aquele lado), Ctrl + seta ou esbarrar numa parede.</li>
-      <li>Inimigos também têm cone de visão (6 quadrados) e patrulham até te ver. A setinha branca mostra para onde olham. <strong style="color:#ff4a2e">!</strong> vermelho = te viu e vai atrás. Quem te vê às vezes grita alguma coisa num balão. Sem marca = não te viu: o ataque é crítico garantido.</li>
+      <li>Inimigos também têm cone de visão (6 quadrados) e patrulham até te ver. A setinha branca mostra para onde olham: atacar pelas costas dá +25% de chance de crítico. <strong style="color:#ff4a2e">!</strong> vermelho = te viu e vai atrás. Quem te vê às vezes grita alguma coisa num balão. Sem marca = não te viu: o ataque é crítico garantido.</li>
       <li>Atributos: cada membro tem Força, Agilidade, Vitalidade e Intelecto. Cada nível dá 5 pontos para distribuir (e 1 de talento). FOR: +1 de dano corpo a corpo a cada 5; malha pede FOR 15, placas 25, espada longa 12, besta e escudo de ferro 15, espadão 20 (sem força, não equipa). AGI: +1% de esquiva e de crítico a cada 2, +1 de dano à distância a cada 5. VIT: +1 de HP máximo. INT: +1 de dano nas magias a cada 5. Os bônus contam a partir do que a classe já traz. Errou a distribuição? O mercador redistribui todos os pontos de um membro por 20 de ouro × nível. Peso: malha completa tira 1 passo em combate, placas completas tiram 2.</li>
       <li>Defesa corta uma parte do golpe, nunca ele todo: DEF 5 tira um terço, DEF 10 a metade, DEF 20 dois terços. Os inimigos batem +1 a cada andar que você desce. Armaduras em 4 materiais. Pano: DEF mínima, silencioso, +2% de esquiva e +1 de dano nas magias por peça (só serve a quem lança magia). Couro: DEF baixa, gasta rápido, silencioso. Malha: DEF média, barulho médio (coifa, calça e botas 1, cota 2). Placas: DEF alta, dura mais, muito barulho (elmo, grevas e botas 2, couraça 3). Escudo de ferro faz 1. A onda laranja ao redor da Ilda mostra até onde o som vai. Inimigo que ouve vira para o som (<strong style="color:#ffd54f">?</strong> amarelo) e pode te ver.</li>
       <li>Estilo da arma: adaga, arco e besta são furtivas: o ataque surpresa com elas causa ×4 (adaga) ou ×3 (arco e besta), em vez de ×2. Com roupa silenciosa (barulho 0), o multiplicador furtivo ganha +1: adaga ×5. Espadas e espadão batem o dano normal: sem bônus de estilo.</li>
@@ -2522,10 +2522,12 @@ function sfx(n) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
 }
+const BACK_CRIT = 25; // % a mais de crítico atacando pelas costas
 function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: usa o dano dela e não gasta a arma da mão
   // inimigo que não te viu: crítico garantido (você escolhe onde acertar)
   // arma furtiva na surpresa: multiplicador próprio (adaga ×4, arcos ×3)
-  const T = TYPES[e.t], surprise = !e.alert, crit = surprise || Math.random() * 100 < critChance();
+  // pelas costas (você na metade de trás de para onde ele olha): +BACK_CRIT% de chance de crítico
+  const T = TYPES[e.t], surprise = !e.alert, back = (S.player.x - e.x) * e.dir[0] + (S.player.y - e.y) * e.dir[1] < 0, crit = surprise || Math.random() * 100 < critChance() + (back ? BACK_CRIT : 0);
   // ladino completo: arma furtiva + roupa silenciosa (barulho 0) = +1 no multiplicador
   const sneak = surprise && w?.sneak && w.sneak + (noise() ? 0 : 1), mult = Math.min(e.boss ? 2 : 99, (sneak || (crit ? CRIT_MULT : 1)) + (surprise ? tal('shadow') : 0)); // chefe: surpresa no máximo ×2
   const dmg = Math.max(w ? 1 : 0, Math.round(rand(...(thrown ? w.atk.map(v => v + bonus('atkb') + Math.floor(gain('agi') / 5)) : playerAtk())) * mult * boost) - (T.def || 0)); // armadura do inimigo · soco não passa da armadura
@@ -2535,7 +2537,7 @@ function strike(e, w = weapon(), thrown = false, boost = 1) { // thrown = faca: 
   if (Math.abs(e.x - S.player.x) + Math.abs(e.y - S.player.y) === 1) lunge(S.player, e);
   if (!thrown) wear('main'); // cada golpe gasta a arma
   if (!dmg) { log(`Seu soco não passa da armadura de ${T.name}.`, 'hit'); say('Ai, minha mão!', 'me', false); } else
-  log(surprise ? `Ataque surpresa${sneak ? ` furtivo (×${sneak})` : ''}! Crítico garantido em ${T.name} (-${dmg})` : crit ? `Crítico! Você acerta ${T.name} (-${dmg})` : `Você acerta ${T.name} (-${dmg})`, crit ? 'good' : '');
+  log(surprise ? `Ataque surpresa${sneak ? ` furtivo (×${sneak})` : ''}! Crítico garantido em ${T.name} (-${dmg})` : crit ? `Crítico${back ? ' pelas costas' : ''}! Você acerta ${T.name} (-${dmg})` : `Você acerta ${T.name} (-${dmg})`, crit ? 'good' : '');
   Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); // apanhou: vira e persegue
   if (!thrown && w?.leech && S.player.hp < S.player.max) S.player.hp = Math.min(S.player.max, S.player.hp + w.leech); // afixo da Sede / Lâmina Sedenta
   if (!thrown && w?.venom && e.hp > 0 && Math.random() * 100 < w.venom) { e.poison = 3; log(`${T.name} foi envenenado!`, 'good'); }
