@@ -409,6 +409,7 @@
   @keyframes flickL { 0% { --fh: 1; } 30% { --fh: .97; } 55% { --fh: 1.02; } 80% { --fh: .98; } 100% { --fh: 1; } }
   #map { animation: flick 2.3s linear infinite, flickW 1.9s linear infinite; } #map.lamp { animation: flickL 3.1s ease-in-out infinite, flickW 1.9s linear infinite; }
   @media (prefers-reduced-motion: reduce) { #map, #map.lamp { animation: none; } }
+  #map.devm, #map.devm.lamp { animation: none; } /* dev: sem camadas de luz, e a oscilação recalculava o estilo dos ~2400 quadrados a cada quadro (34 fps no zoom máximo) */
   .c.gl.l1 { filter: brightness(calc(.3 * var(--fh))) sepia(.6) saturate(.8); } .c.gl.gw.l1 { filter: brightness(calc(.3 * var(--fw))) sepia(.6) saturate(.8); }
   .c.gl.l2 { filter: brightness(calc(.5 * var(--fh))) sepia(.5) saturate(.9); } .c.gl.gw.l2 { filter: brightness(calc(.5 * var(--fw))) sepia(.5) saturate(.9); }
   .c.gl.l3 { filter: brightness(calc(.72 * var(--fh))) sepia(.35); } .c.gl.gw.l3 { filter: brightness(calc(.72 * var(--fw))) sepia(.35); }
@@ -3843,7 +3844,7 @@ function render() {
   const cam = S.combat && S.cam || p, x0 = whole ? 0 : cam.x - (cols >> 1), y0 = whole ? 0 : cam.y - (rows >> 1); // combate: câmera livre (arrastar, fila)
   mapEl.style.setProperty('--cell', `${cell}px`);
   mapEl.classList.toggle('tomb', BIOMES[S.biome]?.look === 'tomb');
-  mapEl.classList.toggle('dark', !activeLight() && !S.dev);
+  mapEl.classList.toggle('dark', !activeLight() && !S.dev); mapEl.classList.toggle('devm', !!S.dev);
   mapEl.classList.toggle('lamp', !!activeLight() && !!ITEMS[activeLight().id].hook); // lanterna/lampião: chama mais firme que a tocha
   viewCols = cols; mapEl.style.setProperty('--cols', cols); mapEl.style.setProperty('--rows', rows);
   const hk = hoverK, hf = hk != null && visSet.has(hk) && (S.terrain?.[hk] !== 'grass' || Math.hypot(hk % W - p.x, Math.floor(hk / W) - p.y) < 1.5) && enemyAt(hk % W, Math.floor(hk / W)); // inimigo visível sob o mouse
