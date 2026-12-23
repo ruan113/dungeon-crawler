@@ -142,7 +142,7 @@
   h3 { margin: 16px 0 8px; font-size: 15px; color: var(--dim); }
 
   /* barra colada no mapa, mesma largura (width 0 + min-width 100%: quem manda na largura é o mapa) */
-  #hud { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 10px; flex: none; box-sizing: border-box; padding: 8px 16px; z-index: 6;
+  #hud { position: relative; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 10px; flex: none; box-sizing: border-box; padding: 8px 16px; z-index: 6;
          background: linear-gradient(180deg, #2a211b, #15100c); border-top: 3px solid #4a3a2c; box-shadow: 0 -8px 30px #000a; }
   #hud .hl { justify-self: start; } #hud .hr { justify-self: end; }
   /* menus da esquerda: grade de 4 colunas; Inventário e Talentos ocupam 2 cada, os 4 ícones embaixo 1 cada (tudo alinhado) */
@@ -377,9 +377,10 @@
   @keyframes low { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
   #hpbar.low { animation: lowbar .8s steps(2, jump-none) infinite; }
   @keyframes lowbar { 50% { border-color: #ff6b5a; } }
-  #fight { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; font: 700 12px/1.2 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #e8d9b8; background: #2a1f17; border: 1px solid #5a4632; border-radius: 999px; cursor: pointer; }
+  /* em cima da linha entre o mapa e o HUD, no meio */
+  #fight { position: absolute; top: -1.5px; left: 50%; translate: -50% -50%; z-index: 7; min-height: 0; display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; font: 700 10px/1.2 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #e8d9b8; background: #2a1f17; border: 1px solid #5a4632; border-radius: 999px; cursor: pointer; }
   #fight:hover { border-color: #c9a227; color: #fff; } #fight[aria-pressed="true"] { background: #4a1712; border-color: #e5533d; color: #ffd9d2; }
-  #fight kbd { font-size: 10px; opacity: .7; }
+  #fight kbd { font-size: 9px; padding: 0 3px; line-height: 1.3; opacity: .7; }
   #hpbar { position: relative; width: 100%; max-width: 420px; box-sizing: border-box; height: 20px; background: #1a0d0b; border: 2px solid #000; border-radius: 4px; box-shadow: 0 0 0 1px #4a3a2c; overflow: hidden; }
   #hpbar i { display: block; height: 100%; background: linear-gradient(180deg, #ff6b5a, var(--blood) 45%, #8e1f16); transition: width .2s; }
   #hpbar span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 13px/1 Inter, sans-serif; color: #fff; text-shadow: 0 1px 2px #000; }
