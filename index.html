@@ -4713,9 +4713,10 @@ let AMB = null;
 function ambGen() {
   const b = BIOMES[S.biome]?.amb || {}, ok = k => !S.grid[k] && !S.doors?.[k] && k !== S.stairs;
   const floor = S.grid.map((w, k) => ok(k) ? k : -1).filter(k => k >= 0), under = floor.filter(k => S.grid[k - W]).shuffled(), rnd = Math.random;
+  const used = new Set([...(S.chests || []), ...(S.sarcs || []), ...(S.shrines || []), S.merchant, S.merc].filter(Boolean).map(o => o.k ?? key(o.x, o.y))); // cogumelo não nasce em cima de baú, sarcófago, altar, mercador
   AMB = { grid: S.grid, spiders: [], bats: [], batAt: performance.now() + 4000 + rnd() * 15000,
     drips: under.slice(0, b.drips ?? 0).map(k => ({ k, per: 1800 + rnd() * 3500, ph: rnd() * 5000 })),
-    shrooms: floor.filter(k => [1, -1, W].some(d => S.grid[k + d])).shuffled().slice(0, b.shrooms ?? 0).map(k => ({ k, ox: .2 + rnd() * .6, hue: pick(['#5ff2d6', '#b388ff', '#9cff6a']), ph: rnd() * 6 })),
+    shrooms: floor.filter(k => !used.has(k) && !impAt(k) && !propAt(k) && !fireAt(k) && !S.barrels?.[k] && [1, -1, W].some(d => S.grid[k + d])).shuffled().slice(0, b.shrooms ?? 0).map(k => ({ k, ox: .2 + rnd() * .6, hue: pick(['#5ff2d6', '#b388ff', '#9cff6a']), ph: rnd() * 6 })),
     mice: floor.filter(k => !S.terrain?.[k]).shuffled().slice(0, b.mice ?? 0).map(k => ({ x: k % W, y: Math.floor(k / W), tx: k % W, ty: Math.floor(k / W), wait: rnd() * 3000, dir: 1 })),
     ripples: floor.filter(k => S.terrain?.[k] === 'water').map(k => ({ k, per: 2500 + rnd() * 4000, ph: rnd() * 6000 })),
     glow: null,
