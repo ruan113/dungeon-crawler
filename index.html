@@ -24,7 +24,7 @@
   .below { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 16px 24px; box-sizing: border-box; }
   .play { grid-area: play; } .below { grid-area: below; }
   /* tela do jogo: mapa grande + barra embaixo; a ficha só aparece quando chamada (I inventário, E saque), por cima do mapa */
-  .stage { position: relative; width: 100vw; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .stage { position: relative; width: 100%; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
   .view { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; }
   .sheet { position: absolute; top: 12px; right: 12px; z-index: 22; width: min(440px, calc(100% - 24px)); max-height: calc(100% - 110px); overflow: auto;
            background: var(--panel); border: 2px solid #7a5a2a; border-radius: 10px; padding: 10px 14px 14px; box-shadow: 0 16px 40px #000c; }
@@ -43,8 +43,21 @@
   .sheet[data-mode="inv"].hg h3.loot-only { display: block; } .sheet[data-mode="inv"].hg div.controls.loot-only { display: flex; margin-top: 4px; }
   .sheet[data-mode="inv"].hg #ground { display: grid; }
   /* inventário aberto em cima de corpo/baú: o chão vira uma janela à parte, à esquerda do inventário (a coluna fica só com ficha e mochila) */
-  .sheet[data-mode="inv"].hg #groundbox { position: fixed; right: calc(min(430px, 100%) + 12px); bottom: calc(var(--hudh, 0px) + 12px); width: min(340px, calc(100vw - min(430px, 100%) - 24px));
-    padding: 8px 12px 12px; background: var(--panel); border: 2px solid #7a5a2a; border-radius: 10px; box-shadow: 0 16px 40px #000c; z-index: 23; }
+  /* nada se sobrepõe: da direita para a esquerda, inventário (430) · lista da equipe (--quew) · estas janelas (--sidew) · minimapa, arena e mensagens (250) */
+  .stage { --sidew: clamp(260px, calc(100vw - 720px - var(--quew, 0px)), 340px); }
+  .stage:has(.sheet[data-mode="inv"].hg) #feed, body.dev .stage:has(.sheet[data-mode="inv"].gv) #feed { max-width: calc(100vw - 490px - var(--quew, 0px) - var(--sidew)); }
+  .stage:has(.sheet:not([hidden])) #dbg { display: none; } /* painel aberto: as mensagens já saem no canto esquerdo */
+  .stage:has(.sheet[data-mode="inv"].hg) #bossbar, body.dev .stage:has(.sheet[data-mode="inv"].gv) #bossbar { visibility: hidden; }
+  @media (max-width: 1140px) { .stage:has(.sheet[data-mode="inv"].hg) :is(#mini, #arhud), body.dev .stage:has(.sheet[data-mode="inv"].gv) :is(#mini, #arhud) { visibility: hidden; } }
+  .sheet[data-mode="inv"] #sidebox { position: fixed; top: 12px; right: calc(442px + var(--quew, 0px)); bottom: calc(var(--hudh, 0px) + 12px); width: var(--sidew);
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; pointer-events: none; z-index: 23; }
+  .sheet[data-mode="inv"].hg #groundbox, body.dev .sheet[data-mode="inv"].gv #givebox { box-sizing: border-box; padding: 8px 12px 12px; background: var(--panel); border: 2px solid #7a5a2a; border-radius: 10px; box-shadow: 0 16px 40px #000c; pointer-events: auto; }
+  #givebox { display: none; } body.dev .sheet[data-mode="inv"].gv #givebox { display: flex; flex-direction: column; gap: 8px; flex: 0 1 520px; min-height: 0; margin-bottom: auto; border-color: #8f7aa8; }
+  .sheet[data-mode="inv"].hg #groundbox { flex: none; max-height: 100%; overflow: auto; } body.dev .sheet[data-mode="inv"].hg.gv #groundbox { max-height: 38%; } /* chão cheio rola em vez de esmagar a lista de itens */
+  body:not(.dev) #giveopen { display: none; }
+  #giveopen { margin-left: auto; min-height: 28px; padding: 0 10px; font: 600 13px/1 Inter, sans-serif; } #giveopen + #pclose { margin-left: 8px; } body:not(.dev) #giveopen + #pclose, .sheet:not([data-mode="inv"]) #giveopen + #pclose { margin-left: auto; }
+  #givebox h3 { display: flex; align-items: center; margin: 0; } #giveclose { margin-left: auto; min-height: 28px; width: 28px; padding: 0; font-size: 18px; line-height: 1; }
+  .gvq { display: flex; gap: 6px; } .gvq input, .gvq select { font: inherit; font-size: 14px; padding: 5px 8px; min-width: 0; color: var(--ink); background: #2a1f17; border: 2px solid var(--line); border-radius: 6px; } .gvq input { flex: 1; }
   .sheet[data-mode="inv"] h3 { margin: 4px 0 0; } .sheet[data-mode="inv"] #info { min-height: 0; margin-top: 0; }
   .invtop { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #120d0a; }
   .invtop .mini h2 { font-size: 16px; line-height: 1.15; margin-bottom: 6px; }
@@ -159,7 +172,7 @@
   #hud .hr { justify-content: flex-end; gap: 6px 14px; font-weight: 600; font-size: 14px; color: var(--dim); }
   #hud .hc { display: grid; gap: 6px; justify-items: center; }
   #hud .mb { min-height: 34px; padding: 0 10px; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
-  #hud kbd, .sl kbd { font: 700 10px/1 Inter, sans-serif; color: var(--dim); border: 1px solid #5a4632; border-radius: 3px; padding: 2px 4px; background: #0b0806; }
+  #hud kbd, .sl kbd, #dev kbd { font: 700 10px/1 Inter, sans-serif; color: var(--dim); border: 1px solid #5a4632; border-radius: 3px; padding: 2px 4px; background: #0b0806; }
   .zoom { display: inline-flex; gap: 4px; }
   .slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
   .sl { position: relative; width: 50px; height: 50px; min-height: 0; padding: 0; display: grid; place-items: center; border: 2px solid #5a4632; border-radius: 6px;
@@ -455,14 +468,14 @@
           text-shadow: 0 0 2px #000, 0 0 2px #000; pointer-events: none; }
   #dev { margin-top: 12px; padding: 10px 12px; border: 2px dashed #8f7aa8; border-radius: 8px; background: #1d1622; }
   #dev h4 { margin: 12px 0 0; font: 600 13px/1.5 ui-monospace, monospace; color: #cbb8e0; }
-  /* catálogo do dev: categorias na lateral, lista com sprite, nome e categoria */
-  .forge { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 6px; margin-top: 8px; }
-  #cats { display: grid; align-content: start; gap: 4px; }
+  /* catálogo do dev (ao lado do inventário): categorias em cima, lista com sprite, nome e categoria */
+  #cats { display: flex; flex-wrap: wrap; gap: 4px; }
   #cats button { width: 40px; height: 40px; padding: 4px; border: 2px solid #4a3a5a; border-radius: 6px; background: #241c2c; cursor: pointer;
                  font: 700 11px/1 Inter, sans-serif; color: #cbb8e0; }
   #cats button[aria-pressed="true"] { border-color: var(--torch); background: #3a2c18; }
+  @media (max-height: 760px) { #cats { flex-wrap: nowrap; gap: 2px; } #cats button { flex: 1; min-width: 0; min-height: 0; height: 30px; padding: 2px; border-width: 1px; font-size: 9px; } #cats button:first-child { flex: none; } } /* tela baixa: uma linha só, sobra altura para a lista */
   #cats img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
-  #catalog { max-height: 300px; overflow: auto; border: 2px solid #000; border-radius: 6px; background: #120d0a; }
+  #catalog { flex: 1; min-height: 0; overflow: auto; border: 2px solid #000; border-radius: 6px; background: #120d0a; }
   #catalog button { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%;
                     padding: 3px 10px 3px 6px; border: 0; border-left: 4px solid transparent; border-bottom: 1px solid #241b14;
                     background: none; color: var(--ink); font: 14px/1.3 Inter, sans-serif; text-align: left; cursor: pointer; }
@@ -549,6 +562,26 @@
   dialog { width: min(620px, 94vw); max-height: 88vh; background: var(--panel); color: var(--ink); border: 2px solid #7a5a2a;
            border-radius: 10px; padding: 16px; }
   dialog::backdrop { background: #000b; }
+  /* arena: painel sobre o mapa e tela de montar a luta */
+  #arhud { position: absolute; left: 10px; top: 140px; z-index: 6; width: 220px; display: grid; gap: 4px; padding: 8px; background: #000a; border: 1px solid #7b2d26; border-radius: 6px; }
+  #arhud[hidden] { display: none; } #arhud p { margin: 0 0 2px; font: 600 14px/1.2 'Pixelify Sans', monospace; color: var(--torch); }
+  #arhud button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 8px; min-height: 40px; padding: 5px 8px; text-align: left; background: #1a120ccc; border: 1px solid #4a3a2c; border-radius: 6px; color: #e8dcc0; font: 600 13px/1.25 Inter, sans-serif; cursor: pointer; }
+  #arhud button:hover, #arhud button:focus-visible, #arhud button.won { border-color: var(--torch); } #arhud button.won { box-shadow: 0 0 10px #ffb34766; }
+  #arhud small { grid-column: 1; font: 400 11px/1.25 Inter, sans-serif; color: #a89880; } #arhud kbd { grid-area: 1 / 2 / 3; }
+  #armod { width: min(980px, 96vw); } #armod h2, #armod h3 { margin: 0 0 8px; }
+  .arcols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; } @media (max-width: 720px) { .arcols { grid-template-columns: 1fr; } }
+  #armod button, #armod select, #armod input { min-height: 36px; font: 600 13px/1.2 Inter, sans-serif; color: var(--ink); background: #2a1f17; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; } #armod button { cursor: pointer; }
+  #armod button:hover:not(:disabled), #armod button:focus-visible, #armod button[aria-pressed="true"] { border-color: var(--torch); } #armod button[aria-pressed="true"] { background: #4a3318; } #armod button:disabled { opacity: .5; cursor: default; }
+  #artabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  #arcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; align-content: start; grid-auto-rows: max-content; height: min(340px, 40vh); overflow: auto; }
+  #arcards button { display: grid; height: auto; min-height: 108px; justify-items: center; align-content: start; gap: 4px; padding: 8px 4px; text-align: center; cursor: grab; } #arcards small { font-weight: 400; color: var(--dim); }
+  #armod img { width: 56px; height: 56px; image-rendering: pixelated; pointer-events: none; } #armod .el img { filter: drop-shadow(0 0 4px #ffb347); }
+  #arinfo { display: grid; grid-template-columns: 80px 1fr; gap: 12px; align-items: center; height: 104px; margin-top: 10px; padding: 8px; overflow: auto; background: #15100c; border-radius: 6px; } #arinfo img { width: 80px; height: 80px; } #arinfo p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
+  #argroup { display: grid; align-content: start; gap: 6px; height: min(236px, 30vh); padding: 8px; overflow: auto; border: 2px dashed var(--line); border-radius: 8px; } #argroup.over { border-color: var(--torch); background: #ffb34714; }
+  #argroup > p { place-self: center; margin: 60px 12px; text-align: center; color: var(--dim); }
+  #argroup > div { display: grid; grid-template-columns: 40px 1fr repeat(3, auto); align-items: center; gap: 6px; font-weight: 600; font-size: 14px; } #argroup img { width: 40px; height: 40px; } #argroup button { width: 32px; min-height: 32px; padding: 0; }
+  .aropts { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 12px 0; font-size: 14px; } .seg { display: flex; gap: 4px; } .seg button { flex: 1; padding: 4px 6px !important; }
+  .arend { display: grid; grid-template-columns: auto 1fr; gap: 8px; } #armod #argo:not(:disabled) { background: var(--torch); color: #1a120c; font-size: 16px; }
   #talents::backdrop { mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) var(--hx, 0) var(--hy, 0) / var(--hw, 0) var(--hh, 0) no-repeat; mask-composite: exclude; } /* talentos: os atalhos 1–4 ficam sem escurecer (dá para arrastar habilidade até eles) */
   label.daily { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--torch); cursor: pointer; }
   #drec table { border-collapse: collapse; margin: 6px 0 10px; } #drec td { padding: 2px 12px 2px 0; } #drec .nr { color: #9ccc65; font-weight: 700; }
@@ -568,7 +601,7 @@
 <main>
   <section class="play" aria-label="Jogo">
    <div class="stage">
-    <div class="view" id="view"><div id="map" role="grid" aria-label="Masmorra"></div><div id="feed" aria-live="polite"></div><div id="dbg"></div><canvas id="mini" width="60" height="40" title="Minimapa (N esconde)"></canvas><div id="bossbar" hidden><span></span><b><i></i></b></div><div id="queue"></div></div>
+    <div class="view" id="view"><div id="map" role="grid" aria-label="Masmorra"></div><div id="feed" aria-live="polite"></div><div id="dbg"></div><div id="arhud" role="toolbar" aria-label="Arena" hidden></div><canvas id="mini" width="60" height="40" title="Minimapa (N esconde)"></canvas><div id="bossbar" hidden><span></span><b><i></i></b></div><div id="queue"></div></div>
     <!-- barra de ação: vida, atalhos e menus, colada embaixo do mapa -->
     <div id="hud">
       <div class="hl">
@@ -604,7 +637,7 @@
     </div>
 
   <aside class="sheet" aria-label="Personagem" hidden>
-    <h3 class="ph"><span id="ptitle"></span><button class="help inv-only" type="button" popovertarget="helpeq" aria-label="Como funciona o equipamento">i</button><button id="pclose" type="button" aria-label="Fechar">×</button></h3>
+    <h3 class="ph"><span id="ptitle"></span><button class="help inv-only" type="button" popovertarget="helpeq" aria-label="Como funciona o equipamento">i</button><button id="giveopen" class="inv-only" type="button" aria-pressed="false" aria-controls="givebox" title="Dev: abre a lista de todos os itens ao lado">Dar item</button><button id="pclose" type="button" aria-label="Fechar">×</button></h3>
     <div class="invtop inv-only"><!-- atributos à esquerda, boneco à direita: tudo numa tela, sem rolar -->
       <div id="hero"></div>
       <div id="eqpanel"><div id="doll"></div></div>
@@ -613,10 +646,24 @@
     <div id="bag" aria-label="Mochila em grade"></div>
     <div id="info"></div>
     <div id="mates" class="loot-only" aria-label="Mochilas do resto da equipe"></div>
+    <div id="sidebox"><!-- janelas à esquerda do inventário: dar item (dev) em cima, chão embaixo -->
+    <div id="givebox" role="region" aria-label="Dar item">
+      <h3>Dar item<button id="giveclose" type="button" aria-label="Fechar dar item">×</button></h3>
+      <div class="gvq">
+        <input id="catq" type="search" placeholder="Buscar item" aria-label="Buscar item">
+        <select id="giveq" aria-label="Qualidade">
+          <option value="normal">Comum</option><option value="crude">Tosco</option>
+          <option value="fine">Raro</option><option value="epic">Muito raro</option>
+        </select>
+      </div>
+      <div id="cats" role="toolbar" aria-label="Categorias"></div>
+      <div id="catalog"></div>
+    </div>
     <div id="groundbox">
     <h3 class="loot-only">Chão <span class="keys" id="groundn"></span> <button class="help" type="button" popovertarget="helpground" aria-label="Como pegar e largar itens">i</button></h3>
     <div id="ground" class="loot-only"></div>
     <div class="controls loot-only"><button id="takeall" type="button" hidden>Pegar tudo que couber</button></div>
+    </div>
     </div>
     <div id="helpeq" popover class="helppop"><p><b>Equipamento</b> (tecla I abre e fecha)</p><p>Clique num item para tirar e guardar na mochila. Arraste para a mochila (fica onde soltar) ou para o Chão (larga).</p><p>Para equipar: arraste da mochila para o slot, ou clique duplo no item. Cada troca gasta 1 turno.</p></div>
     <div id="helpbag" popover class="helppop"><p><b>Mochila</b></p><p>Arraste para organizar. R gira (item quadrado não gira). Clique direito equipa ou usa (poção, pergaminho). Clique duplo usa ou equipa. Clique seleciona e mostra as ações.</p><p>Arraste para o Chão ou o mapa para largar. Mover, girar e largar gastam 1 turno.</p></div>
@@ -630,7 +677,7 @@
       <p id="devinfo"></p>
       <div class="controls">
         <button id="regen" type="button">Novo mapa (mesmo nível)</button>
-        <button id="down" type="button">Descer nível</button>
+        <button id="down" type="button" title="Descer nível (J, só com o Dev ligado)">Descer nível <kbd>J</kbd></button>
         <button id="lvlup" type="button">Subir nível de personagem</button>
         <button id="god" type="button" aria-pressed="false">Invencível</button>
         <button id="rich" type="button">+100 de ouro</button>
@@ -651,12 +698,10 @@
       <p class="keys">Shift + botão direito no mapa ou no minimapa: teleporta.</p>
       <h4>Arena de teste</h4>
       <div class="controls">
-        <select id="arlay" aria-label="Formato da arena"><option value="open">Salão aberto</option><option value="pillars">Salão com pilares</option><option value="corridor">Duas salas e um corredor</option></select>
-        <label>nível <input id="ardepth" class="num" type="number" min="1" max="50" value="1"></label>
         <button id="aron" type="button">Entrar na arena</button>
         <button id="aroff" type="button">Voltar para a partida</button>
       </div>
-      <p class="keys">Sua partida fica guardada: vida, itens, ouro e mortes da arena não valem fora dela. Entrar de novo refaz a arena com a equipe como chegou.</p>
+      <p class="keys">Sua partida fica guardada: vida, itens, ouro e mortes da arena não valem fora dela.</p>
       <h4>Criar inimigo</h4>
       <div class="controls">
         <select id="dfoe" aria-label="Tipo de inimigo"></select>
@@ -666,15 +711,6 @@
         <label><input id="delite" type="checkbox"> elite</label>
         <button id="dspawn" type="button">Criar</button>
       </div>
-      <h4>Dar item</h4>
-      <div class="controls">
-        <input id="catq" type="search" placeholder="Buscar item pelo nome" aria-label="Buscar item">
-        <select id="giveq" aria-label="Qualidade">
-          <option value="normal">Comum</option><option value="crude">Tosco</option>
-          <option value="fine">Raro</option><option value="epic">Muito raro</option>
-        </select>
-      </div>
-      <div class="forge"><div id="cats" role="toolbar" aria-label="Categorias"></div><div id="catalog"></div></div>
     </div>
     <h3>Atributos</h3>
     <ul id="stats" class="stats"></ul>
@@ -749,6 +785,27 @@
   <div class="mrc"><img id="mrcimg" alt="">
     <div class="mrctalk"><h2 id="mrct"></h2><p id="mrcsay"></p><div id="mrcopts" class="mrcopts"></div></div>
     <aside id="mrcsheet" class="mrcsheet" aria-label="Ficha do mercenário"></aside></div>
+</dialog>
+<dialog id="armod" aria-labelledby="armt">
+  <h2 id="armt">Montar a luta</h2>
+  <div class="arcols">
+    <section aria-label="Inimigos disponíveis">
+      <div id="artabs" role="toolbar" aria-label="Categorias"></div>
+      <div id="arcards"></div>
+      <div id="arinfo" aria-live="polite"></div>
+    </section>
+    <section aria-label="Sua luta">
+      <h3>Na luta <span class="keys" id="arcount"></span></h3>
+      <div id="argroup"></div>
+      <div class="aropts">
+        <span>Posição</span><div class="seg" data-ar="spread"><button type="button" data-v="">Agrupados</button><button type="button" data-v="1">Espalhados</button></div>
+        <span>Comportamento</span><div class="seg" data-ar="mood"></div>
+        <label for="arlay">Arena</label><select id="arlay"><option value="open">Salão aberto</option><option value="pillars">Salão com pilares</option><option value="corridor">Duas salas e um corredor</option></select>
+        <label for="ardepth">Nível</label><input id="ardepth" type="number" min="1" max="50">
+      </div>
+      <div class="arend"><button id="arclear" type="button">Limpar</button><button id="argo" type="button">Lutar</button></div>
+    </section>
+  </div>
 </dialog>
 <dialog id="deal" aria-labelledby="dealt">
   <h2 id="dealt"></h2><p id="dealmsg"></p>
@@ -1567,7 +1624,7 @@ function settle(me, why) { // quem chegou a 0 cai; volta para me. false = me cai
   if (S.over || !S.party.includes(me)) return false; back(me); return true; }
 const allyAt = (x, y) => S.party ? S.party.findIndex((_, i) => i !== S.cur && mem(i).player.x === x && mem(i).player.y === y) : -1;
 const inSight = e => !!render.vis?.has(key(e.x, e.y)); // a equipe vê o inimigo (pela visão de cada um, não pelo que cabe na tela: no combate a câmera anda e soltava o combate)
-const inFight = e => e.alert && !e.sleep && !(e.fled && !e.cornered && e.hp <= e.max * 0.35 && !inSight(e)) && S.party.some((_, i) => { const q = mem(i).player; return Math.hypot(e.x - q.x, e.y - q.y) <= CHASE; }); // covarde fugindo (sem estar encurralado nem curado) só solta o combate depois que some da vista
+const inFight = e => e.alert && !e.sleep && !(e.fled && !e.cornered && e.hp <= e.max * 0.35 && !inSight(e)) && S.party.some((_, i) => { const q = mem(i).player; return hunts() || Math.hypot(e.x - q.x, e.y - q.y) <= CHASE; }); // covarde fugindo (sem estar encurralado nem curado) só solta o combate depois que some da vista
 const alertNear = () => S.enemies.some(e => inFight(e) && !(TYPES[e.t].healer && !e.cornered && !inSight(e))); // xamã mantendo distância solta o combate quando some da vista; encurralado (aí briga) sempre conta
 function fall(cause) { // um da equipe caiu: o equipamento fica no chão, o resto segue
   const p = S.player; log(`${S.name} caiu, morto por ${cause}.`, 'hit'); stain(p.x, p.y, 'me'); sfx('die');
@@ -2085,34 +2142,56 @@ function cross() {
   const k = S.back ?? S.stairs, at0 = { ...at(k), dir: [0, 1] };
   eachMember(() => Object.assign(S.player, at0)); S.trail = []; S.wasStairs = true; render();
 }
-// ---- arena de teste (dev): mapa vazio para montar lutas. S.arena = { back, lay }: back é a partida de verdade (JSON), que volta intacta ao sair ----
-function enterArena({ lay = 'open', depth = 1 } = {}) { // já na arena: refaz, com a equipe como chegou
-  if (busy) return say('Espere a vez dos inimigos acabar.');
+// ---- arena de teste (dev): mapa vazio para montar lutas. S.arena.back é a partida de verdade (JSON), que volta intacta ao sair ----
+// arCfg = a luta montada (fica guardada entre visitas): group [{ t, elite, n }], espalhados ou não, comportamento, formato e nível
+const AR_MAX = 12, AR_MOODS = { hunt: ['Agressivo', 'Vêm atrás de você e não desistem'], idle: ['Distraído', 'Ainda não te viram'], dummy: ['Parado', 'Não reagem: saco de pancada'] };
+const AR_LAYS = ['open', 'pillars', 'corridor'], AR_KEY = 'ilda-arena';
+const arCfg = { lay: 'open', depth: 1, spread: false, mood: 'hunt', group: [] };
+try { const c = JSON.parse(localStorage.getItem(AR_KEY)); if (c) { if (AR_LAYS.includes(c.lay)) arCfg.lay = c.lay; if (AR_MOODS[c.mood]) arCfg.mood = c.mood; arCfg.spread = !!c.spread; arCfg.depth = Math.max(1, Math.min(50, c.depth | 0));
+  let left = AR_MAX; for (const g of c.group || []) { const n = Math.min(left, g.n | 0); if (TYPES[g.t] && n > 0) { arCfg.group.push({ t: g.t, elite: !!g.elite, n }); left -= n; } } } } catch {}
+const saveAr = () => { try { localStorage.setItem(AR_KEY, JSON.stringify(arCfg)); } catch {} };
+const hunts = () => !!S.arena && arCfg.mood === 'hunt'; // arena, agressivo: perseguem de qualquer distância
+const calm = fn => { if (!busy) return fn(); S.over = true; setTimeout(() => calm(fn), 60); }; // vez dos inimigos em curso: encerra e só então troca de mapa
+function enterArena(cfg = {}) { // já na arena: refaz a luta, com a equipe como chegou
   if (S.over && !S.arena) return log('Dev: comece uma partida antes de entrar na arena.');
-  const { dev, zoom, god, arena } = S, back = arena?.back ?? JSON.stringify(S);
-  S = { ...JSON.parse(back), dev, zoom, god, depth, arena: { back, lay } }; genArena();
+  Object.assign(arCfg, cfg); saveAr();
+  calm(() => { const { dev, zoom, god, arena } = S; S.over = false; // o calm marca over: não pode ir para a partida guardada
+    const back = arena?.back ?? JSON.stringify(S); S = { ...JSON.parse(back), dev, zoom, god, depth: arCfg.depth, arena: { back } }; genArena(); });
 }
 function leaveArena() {
-  if (!S.arena) return; if (busy) return say('Espere a vez dos inimigos acabar.');
-  const { dev, zoom } = S; S = { ...JSON.parse(S.arena.back), dev, zoom }; setSize(S.w, S.h); auto = armed = heroKey = null; log('Dev: de volta à partida.'); render();
+  if (!S.arena) return;
+  calm(() => { const { dev, zoom } = S; S = { ...JSON.parse(S.arena.back), dev, zoom }; setSize(S.w, S.h); auto = armed = heroKey = null; log('De volta à partida.'); render(); });
+}
+function arMood(m) { arCfg.mood = m; saveAr(); if (!S.arena) return; // vale na hora, para quem já está na arena
+  S.enemies.forEach(e => { if (m === 'hunt') Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); else e.alert = false; });
+  if (m === 'hunt' && !S.combat && !busy && !S.over && alertNear()) startCombat(false); render(); }
+function arenaFoes() { // põe a luta montada no mapa: agrupados = um bando só; espalhados = longe uns dos outros
+  const p = S.player, list = arCfg.group.flatMap(g => Array(g.n).fill(g)), awake = arCfg.mood === 'hunt'; if (!list.length) return;
+  const cells = [...flood(S.grid, p.x, p.y)].filter(([k, d]) => d >= 5 && k !== S.stairs), spots = [], gap = k => Math.min(...[key(p.x, p.y), ...spots].map(q => Math.hypot(k % W - q % W, Math.floor(k / W) - Math.floor(q / W))));
+  if (arCfg.spread) while (spots.length < list.length) spots.push(Array.from({ length: 12 }, () => pick(cells)[0]).sort((a, b) => gap(b) - gap(a))[0]); // o melhor de 12 sorteios
+  else { const from = arCfg.lay === 'corridor' ? 15 : 8, c = pick(cells.filter(([, d]) => d >= from && d <= from + 1))[0], ok = new Set(cells.map(([k]) => k));
+    spots.push(...[...flood(S.grid, c % W, Math.floor(c / W)).keys()].filter(k => ok.has(k)).slice(0, list.length)); }
+  list.forEach((g, i) => addFoe(g.t, spots[i], g.elite, awake));
+  if (awake && alertNear()) startCombat(false);
 }
 function genArena() {
   setSize(); // sempre 60×40: a partida pode estar num mapa de outro tamanho
-  const { lay } = S.arena, X0 = 16, X1 = 44, Y0 = 12, Y1 = 28, cy = 20, grid = Array(W * H).fill(true);
+  const { lay } = arCfg, X0 = 16, X1 = 44, Y0 = 12, Y1 = 28, cy = 20, grid = Array(W * H).fill(true);
   for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) grid[key(x, y)] = lay === 'pillars' ? x % 4 === 2 && y % 4 === 2 : lay === 'corridor' ? x > 26 && x < 34 && y !== cy : false;
-  const px = X0 + 5, stairs = key(X1, Y1);
+  const px = arCfg.spread && lay !== 'corridor' ? (X0 + X1) / 2 : X0 + 5, stairs = key(X1, Y1); arCfg.depth = S.depth; // espalhados: você no meio
   Object.assign(S, { grid, biome: 'cave', event: null, doors: {}, chests: [], secret: null, safe: {}, camp: null, efires: [], shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, bombs: [], seen: Array(W * H).fill(1), stairs,
     corpses: [], merchant: null, merc: null, loot: [], enemies: [], terrain: {}, props: {}, barrels: {}, decor: {}, gas: {}, gasSeen: {}, tide: [], tideHigh: 0, pal: {}, rails: {}, drumRung: 0, combat: null, cam: null, trail: [], over: false, wasStairs: false, zone: null, gate: null, side: 0, pass: false, back: null, other: null,
     torches: [Y0 - 1].flatMap(y => [20, 27, 33, 40].map(x => ({ k: key(x, y), on: true }))) });
   auto = armed = heroKey = null; eachMember(() => { Object.assign(S.player, { x: px, y: cy, fx: null, fy: null, dir: [1, 0] }); S.done = S.guard = false; });
-  computeLit(); log(`Arena de teste, nível ${S.depth}. Crie inimigos no painel Dev.`, 'good'); render();
+  computeLit(); log(`Arena de teste, nível ${S.depth}.`, 'good'); arenaFoes(); render();
 }
 // põe n inimigos a dist passos de quem está ativo (ou no quadrado livre mais perto disso); devolve os criados
+const foeHp = (t, elite, D) => Math.round(TYPES[t].hp * (1 + 0.15 * (D - 1)) * (elite ? 2 : 1));
+function addFoe(t, k, elite, awake) { const hp = foeHp(t, elite, S.depth), e = { t, hp, max: hp, ...at(k), dir: awake ? faceTo(at(k), S.player) : pick(DIRS), alert: awake, lost: 0, ...(TYPES[t].boss ? { boss: true } : {}), ...(elite ? { elite: pick(ELITE_NAMES) } : {}) };
+  S.enemies.push(e); return e; }
 function devSpawn(t, { n = 1, dist = 1, elite = false, awake = true } = {}) {
-  const p = S.player, hp = Math.round(TYPES[t].hp * (1 + 0.15 * (S.depth - 1)) * (elite ? 2 : 1));
-  const free = [...flood(S.grid, p.x, p.y)].filter(([k, d]) => d && !blocked(k % W, Math.floor(k / W))).shuffled().sort((a, b) => Math.abs(a[1] - dist) - Math.abs(b[1] - dist));
-  const out = free.slice(0, n).map(([k]) => ({ t, hp, max: hp, ...at(k), dir: awake ? faceTo(at(k), p) : pick(DIRS), alert: awake, lost: 0, ...(TYPES[t].boss ? { boss: true } : {}), ...(elite ? { elite: pick(ELITE_NAMES) } : {}) }));
-  S.enemies.push(...out); return out;
+  const p = S.player, free = [...flood(S.grid, p.x, p.y)].filter(([k, d]) => d && !blocked(k % W, Math.floor(k / W))).shuffled().sort((a, b) => Math.abs(a[1] - dist) - Math.abs(b[1] - dist));
+  return free.slice(0, n).map(([k]) => addFoe(t, k, elite, awake));
 }
 // biomas por trecho de 5 níveis: o 1º (1–5) é sempre caverna; depois sorteia entre os liberados (min), sem repetir o anterior.
 // o chefe do bioma guarda a escada no último nível do trecho. bosses: um por vez que o bioma aparece (cicla)
@@ -3014,8 +3093,8 @@ const deathEl = $('death'), diaryEl = $('diary');
 function die(cause) { // morte: grava recordes e abre a tela de fim com a escolha da herança
   if (S.over) return;
   if (S.party?.length > 1) return fall(cause); // ainda tem gente de pé
-  if (S.arena) { S.over = true; auto = null; log(`Arena: ${S.name} caiu, por ${cause}. Refazendo a arena.`, 'hit'); // não conta recorde nem herança
-    const a = S.arena; setTimeout(function redo() { if (S.arena !== a) return; if (busy) return setTimeout(redo, 200); enterArena({ lay: a.lay, depth: S.depth }); }, 1500); return; }
+  if (S.arena) { S.over = true; auto = null; log(`Arena: ${S.name} caiu, por ${cause}. A luta recomeça.`, 'hit'); // não conta recorde nem herança
+    const a = S.arena; setTimeout(() => { if (S.arena === a) enterArena(); }, 1500); return; }
   S.over = true; auto = null; (S.fallen ??= []).push({ name: S.name, cls: heroCls(), face: faceOf(S.cur) });
   log(`Você caiu no nível ${S.depth}, turno ${S.turn}, com ${S.gold} de ouro. Morta por ${cause}.`, 'hit');
   const run = { depth: S.depth, gold: S.gold, kills: S.kills || 0, turn: S.turn, cls: heroCls(), cause, daily: S.daily || null };
@@ -3454,7 +3533,7 @@ function pray(c, i) {
 $('altopts').addEventListener('click', ev => { const b = ev.target.closest('[data-alt]'); if (b && !b.disabled) altPick(b.dataset.alt); });
 $('altwho').addEventListener('click', ev => { const b = ev.target.closest('[data-who]'); if (b) { altWho = +b.dataset.who; openAltar(); } });
 // ---- contrato de mercenário: 3 andares · sinal de 40% ao contratar · o resto no acerto de contas, que é sempre ao descer ----
-const TERM = 3, dealEl = $('deal');
+const TERM = 3, dealEl = $('deal'), arEl = $('armod');
 const rateOf = (m, share = 0) => Math.round((4 + 3 * (m.lvl || 1)) * costMult() * (1 + share)); // por andar: nível 1 = 7 · nível 5 = 19 (andar 1, +8%/andar) · renovação soma a contribuição
 const hireCost = m => Math.round(rateOf(m) * TERM * 0.4);
 const loyTier = l => l >= 75 ? ['💚', 'good', 'leal'] : l >= 50 ? ['💛', 'good', 'satisfeito'] : l >= 25 ? ['🧡', 'warn', 'insatisfeito'] : ['💢', 'bad', 'prestes a sair'];
@@ -3534,6 +3613,7 @@ $('descend').addEventListener('click', doE);
 $('mute').addEventListener('click', toggleMute);
 const viewSize = { w: 0, h: 0 }; // tamanho da tela do mapa, lido pelo ResizeObserver (não no render)
 new ResizeObserver(([en]) => { const { width, height } = en.contentRect; if (width === viewSize.w && height === viewSize.h) return; Object.assign(viewSize, { w: width, h: height }); S && render(); }).observe(viewEl);
+new ResizeObserver(() => { const q = $('queue'); document.documentElement.style.setProperty('--quew', q.childElementCount ? `${q.offsetWidth + 46}px` : '0px'); }).observe($('queue')); // 46 = boneco do desgaste + folga: as janelas ao lado do inventário ficam à esquerda da lista
 new ResizeObserver(() => document.documentElement.style.setProperty('--hudh', `${$('hud').offsetHeight}px`)).observe($('hud')); // inventário não cobre a barra
 
 // ---- inventário: mover, girar, largar, pegar, equipar e tirar gastam o turno (os inimigos agem) ----
@@ -3692,6 +3772,7 @@ function enemyAct(e) {
     e.dir = faceTo(e, p); e.heard = S.turn;
     const line = maybeSay(T.hear, e); log(`${T.name} ouviu um barulho${line ? `: "${line}"` : '.'}`, 'hit');
   }
+  if (S.arena && arCfg.mood === 'dummy') return; // arena, parado: só apanha
   const see = sees(e.x, e.y, e.dir, p.x, p.y, ES) && (terr(p.x, p.y) !== 'grass' || Math.hypot(e.x - p.x, e.y - p.y) < 1.5); // na grama alta: só colado
   if (T.lurk && !e.alert && terr(e.x, e.y) === 'deep' && Math.hypot(e.x - p.x, e.y - p.y) > 3) return; // afogado: espera quieto na água funda
   if (see) {
@@ -3702,7 +3783,7 @@ function enemyAct(e) {
       if (e.camp != null) { const up = S.enemies.filter(o => o.camp === e.camp && o.sleep); up.forEach(o => Object.assign(o, { sleep: false, alert: true, dir: faceTo(o, p) })); if (up.length) log(`O acampamento acorda: ${up.length} levantam da fogueira!`, 'hit'); }
       if (e.band) S.enemies.filter(o => o.band === e.band && !o.alert && !o.sleep).forEach(o => Object.assign(o, { alert: true, dir: faceTo(o, p) })); // bando: um viu, todos vêm
       return; }
-  } else if (e.alert && !T.undead && !e.boss && ++e.lost > 5) { e.alert = false; log(`${T.name} perdeu você de vista.`); }
+  } else if (e.alert && !T.undead && !e.boss && !hunts() && ++e.lost > 5) { e.alert = false; log(`${T.name} perdeu você de vista.`); }
   if (e.mad && (tired || madTurn(e, T))) return; // ogro furioso: só quer quem o acertou (mesmo sem ter te visto)
   if (!e.alert) { e.post ? (Math.random() < 0.2 && (e.dir = pick(DIRS))) : (e.band && !e.lead && followLead(e)) || (e.patrol ? patrol(e) : wander(e)); return; } // guarda de acampamento: parado, olha em volta
   if (S.safe?.[key(p.x, p.y)]) { e.dir = faceTo(e, p); if (++e.lost > 10) { e.alert = false; log(`${T.name} cansou de esperar na porta.`); } return; } // acampamento: ninguém ataca lá dentro
@@ -3764,7 +3845,7 @@ function enemyAct(e) {
     log(`A flecha de ${T.name} acerta o Ogro pelas costas! O Ogro fica furioso com ele.`, 'good');
     if (ogre.hp <= 0) { S.enemies = S.enemies.filter(o => o !== ogre); drop(ogre); log('O Ogro cai, cheio de flechas.', 'good'); } }
   else if (d === 1) { if (tired) return; hit(T.atk, 'acerta você'); if (S.over) return; }
-  else if (d !== undefined && d <= CHASE) { // persegue: até mv passos; colou, ataca no mesmo turno · arqueiro para assim que tem linha de tiro
+  else if (d !== undefined && (d <= CHASE || hunts())) { // persegue: até mv passos; colou, ataca no mesmo turno · arqueiro para assim que tem linha de tiro
     const trail = [{ x: e.x, y: e.y }], mine = key(e.x, e.y); // contorna colega, barril e objeto para cercar (só pelo caminho mais curto, quem vinha atrás travava na fila); volta longa demais: espera a vez
     const round = flood(S.grid.map((_, k) => k !== mine && blocked(k % W, Math.floor(k / W), e)), p.x, p.y), way = round.get(mine) <= d + DETOUR ? round : dist;
     for (let i = 0; i < (S.combat ? T.mv || 1 : 1); i++) { const c = here();
@@ -4173,7 +4254,7 @@ function render() {
   $('mute').textContent = S.mute ? '🔇' : '🔊';
   $('devbtn').setAttribute('aria-pressed', !!S.dev); document.body.classList.toggle('dev', !!S.dev);
   $('god').setAttribute('aria-pressed', !!S.god);
-  $('dev').hidden = !S.dev; $('aroff').disabled = !S.arena; $('aron').textContent = S.arena ? 'Refazer a arena' : 'Entrar na arena';
+  $('dev').hidden = !S.dev; $('aroff').disabled = !S.arena; $('aron').textContent = S.arena ? 'Montar a luta' : 'Entrar na arena'; arHud();
   if (S.dev) {
     const dist = flood(S.grid, p.x, p.y), count = {};
     S.enemies.forEach(e => { count[TYPES[e.t].name] = (count[TYPES[e.t].name] || 0) + 1; });
@@ -4287,7 +4368,7 @@ bagEl.addEventListener('pointerdown', ev => {
   const el = ev.target.closest('.bi');
   if (el && ev.button === 0 && !S.over) startDrag(ev, el, bagItem(+el.dataset.uid));
 });
-addEventListener('dragstart', ev => { if (!ev.target.closest?.('#queue [draggable]')) ev.preventDefault(); }); // sem arrasto nativo de imagem (a lista da equipe pode) // sem arrasto nativo de imagem (esticava o sprite)
+addEventListener('dragstart', ev => { if (!ev.target.closest?.('#queue [draggable], #arcards [draggable]')) ev.preventDefault(); }); // sem arrasto nativo de imagem, que esticava o sprite (a lista da equipe e os inimigos da arena podem)
 $('doll').addEventListener('pointerdown', ev => { // arrastar do equipamento: a cópia flutuante só nasce quando o mouse anda
   const el = ev.target.closest('[data-eq]');
   if (!el || ev.button !== 0 || S.over) return;
@@ -4673,7 +4754,9 @@ const toggleDev = () => { S.dev = !S.dev; render(); if (!S.dev) scrollTo(0, 0); 
 $('devbtn').addEventListener('click', toggleDev);
 const revive = () => { if (S.over) { S.over = false; S.player.hp = S.player.max; } };
 $('regen').addEventListener('click', () => { revive(); newLevel(); });
-$('down').addEventListener('click', () => { revive(); S.depth++; newLevel(); });
+const devDown = () => { const dead = S.over; if (busy && dead) return; // já descendo (ou morrendo): ignora
+  calm(() => { if (!dead) S.over = false; revive(); S.depth++; newLevel(); }); }; // na vez dos inimigos: encerra a vez antes de trocar de mapa
+$('down').addEventListener('click', devDown);
 $('lvlup').addEventListener('click', () => { S.lvl ||= 1; gainXp(XP_NEED(S.lvl) - (S.xp || 0)); render(); }); // dev: xp que falta para o próximo nível
 $('god').addEventListener('click', () => { S.god = !S.god; render(); });
 $('rich').addEventListener('click', () => { S.gold += 100; render(); });
@@ -4695,7 +4778,57 @@ $('dfoe').innerHTML = Object.entries(TYPES).map(([t, T]) => `<option value="${t}
 const numOf = id => { const el = $(id); return Math.max(+el.min, Math.min(+el.max, Math.round(+el.value) || +el.min)); };
 $('dspawn').addEventListener('click', () => { const t = $('dfoe').value, l = devSpawn(t, { n: numOf('dnum'), dist: numOf('ddist'), elite: $('delite').checked, awake: $('dawake').checked });
   log(l.length ? `Dev: ${l.length} × ${TYPES[t].name}.` : 'Dev: sem espaço em volta.'); render(); });
-$('aron').addEventListener('click', () => enterArena({ lay: $('arlay').value, depth: numOf('ardepth') }));
+$('aron').addEventListener('click', () => S.over && !S.arena ? log('Dev: comece uma partida antes de entrar na arena.') : openAr());
+// arena: painel sobre o mapa (T refaz, B monta a luta, V comportamento)
+const arName = g => TYPES[g.t].name + (g.elite ? ' (elite)' : ''), arCount = () => arCfg.group.reduce((n, g) => n + g.n, 0);
+function arHud() {
+  const el = $('arhud'); el.hidden = !S.arena; if (!S.arena) return;
+  const names = arCfg.group.map(g => `${arName(g)} ×${g.n}`), [mood, what] = AR_MOODS[arCfg.mood], won = !!names.length && !S.enemies.length && !S.over;
+  const h = `<p>Arena · nível ${S.depth}</p><button type="button" data-arh="redo" class="${won ? 'won' : ''}">Refazer a luta<small>${won ? 'Luta vencida!' : 'Equipe e inimigos como no começo'}</small><kbd>T</kbd></button>
+    <button type="button" data-arh="pick">Trocar inimigos<small>${names.length ? names.slice(0, 3).join(', ') + (names.length > 3 ? ` e mais ${names.length - 3}` : '') : 'Ninguém ainda'}</small><kbd>B</kbd></button>
+    <button type="button" data-arh="mood">${mood}<small>${what}</small><kbd>V</kbd></button><button type="button" data-arh="leave">Sair da arena</button>`;
+  if (arHud.h !== h) el.innerHTML = arHud.h = h; // só quando muda: trocar no meio do clique perdia o clique
+}
+const arDo = { redo: () => enterArena(), pick: () => openAr(), mood: () => { const m = Object.keys(AR_MOODS); arMood(m[(m.indexOf(arCfg.mood) + 1) % m.length]); }, leave: leaveArena };
+$('arhud').addEventListener('click', ev => { const b = ev.target.closest('[data-arh]'); if (!b) return; b.blur(); arDo[b.dataset.arh](); }); // sem foco: Espaço continua sendo do jogo
+// montar a luta: abas por categoria, arrastar (ou clicar) põe na lista
+const arFoe = (t, elite = false) => ({ t, elite }), arTypes = Object.keys(TYPES).filter(t => !TYPES[t].boss), arStrong = t => TYPES[t].solo || TYPES[t].hp >= 9;
+const AR_TABS = [['Capangas', arTypes.filter(t => !arStrong(t)).map(t => arFoe(t))], ['Capangas fortes', arTypes.filter(arStrong).map(t => arFoe(t))],
+  ['Mini-chefes', arTypes.filter(t => TYPES[t].hp >= 5).map(t => arFoe(t, true))], ['Chefes', Object.keys(TYPES).filter(t => TYPES[t].boss).map(t => arFoe(t))]]; // mini-chefe = a versão elite (vida ×2, +2 de dano)
+let arTab = 0, arWas = null; // comportamento ao abrir a tela
+function arShow(g) { const T = TYPES[g.t], up = arCfg.depth - 1 + (g.elite ? 2 : 0), dmg = a => `${a[0] + up}–${a[1] + up}`;
+  $('arinfo').innerHTML = `<img src="${T.img}" alt=""><div><b>${arName(g)}</b> · ${foeHp(g.t, g.elite, arCfg.depth)} HP · dano ${dmg(T.atk)}${T.ratk ? ` · tiro ${dmg(T.ratk)}` : ''}${T.def ? ` · DEF ${T.def}` : ''} · ${T.mv || 1} ${(T.mv || 1) > 1 ? 'passos' : 'passo'}<p>${T.lore || ''}</p></div>`; }
+function drawArCards() {
+  $('artabs').innerHTML = AR_TABS.map(([n], i) => `<button type="button" data-tab="${i}" aria-pressed="${i === arTab}">${n}</button>`).join('');
+  $('arcards').innerHTML = AR_TABS[arTab][1].map((g, i) => `<button type="button" draggable="true" data-card="${i}" class="${g.elite ? 'el' : ''}" aria-label="Pôr ${arName(g)} na luta"><img src="${TYPES[g.t].img}" alt="">${TYPES[g.t].name}<small>${foeHp(g.t, g.elite, arCfg.depth)} HP</small></button>`).join('');
+}
+function drawAr() {
+  const n = arCount(); $('arcount').textContent = `${n}/${AR_MAX}`;
+  $('argroup').innerHTML = arCfg.group.map((g, i) => `<div class="${g.elite ? 'el' : ''}"><img src="${TYPES[g.t].img}" alt=""><span>${arName(g)} ×${g.n}</span><button type="button" data-g="${i}" data-d="-1" aria-label="Menos um ${arName(g)}">−</button><button type="button" data-g="${i}" data-d="1" aria-label="Mais um ${arName(g)}"${n >= AR_MAX ? ' disabled' : ''}>+</button><button type="button" data-g="${i}" data-d="0" aria-label="Tirar ${arName(g)}">×</button></div>`).join('')
+    || '<p>Arraste os inimigos para cá, ou clique neles.</p>';
+  document.querySelectorAll('#armod .seg button').forEach(b => { const f = b.parentNode.dataset.ar; b.setAttribute('aria-pressed', f === 'spread' ? !!b.dataset.v === arCfg.spread : b.dataset.v === arCfg.mood); });
+  $('argo').disabled = $('arclear').disabled = !n; $('argo').textContent = n ? 'Lutar' : 'Escolha um inimigo';
+}
+function openAr() { $('arlay').value = arCfg.lay; $('ardepth').value = arCfg.depth; drawArCards(); arShow(AR_TABS[arTab][1][0]); drawAr(); if (!arEl.open) { arWas = arCfg.mood; arEl.showModal(); } }
+function arAdd(i) { const c = AR_TABS[arTab][1][i]; if (!c || arCount() >= AR_MAX) return; const g = arCfg.group.find(o => o.t === c.t && o.elite === c.elite); g ? g.n++ : arCfg.group.push({ ...c, n: 1 }); drawAr(); }
+document.querySelector('#armod [data-ar="mood"]').innerHTML = Object.entries(AR_MOODS).map(([k, [n, t]]) => `<button type="button" data-v="${k}" title="${t}">${n}</button>`).join('');
+$('artabs').addEventListener('click', ev => { const b = ev.target.closest('[data-tab]'); if (!b) return; arTab = +b.dataset.tab; drawArCards(); arShow(AR_TABS[arTab][1][0]); $('artabs').children[arTab].focus(); });
+$('arcards').addEventListener('click', ev => { const b = ev.target.closest('[data-card]'); if (b) arAdd(+b.dataset.card); });
+for (const t of ['pointerover', 'focusin']) $('arcards').addEventListener(t, ev => { const b = ev.target.closest('[data-card]'); if (b) arShow(AR_TABS[arTab][1][+b.dataset.card]); });
+let arDrag = null; const arBox = $('argroup');
+$('arcards').addEventListener('dragstart', ev => { const b = ev.target.closest?.('[data-card]'); if (!b) return; arDrag = +b.dataset.card; ev.dataTransfer.effectAllowed = 'copy'; ev.dataTransfer.setData('text/plain', ''); ev.dataTransfer.setDragImage(b.querySelector('img'), 28, 28); });
+$('arcards').addEventListener('dragend', () => { arDrag = null; arBox.classList.remove('over'); });
+arBox.addEventListener('dragover', ev => { if (arDrag == null) return; ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; arBox.classList.add('over'); });
+arBox.addEventListener('dragleave', ev => { if (!arBox.contains(ev.relatedTarget)) arBox.classList.remove('over'); });
+arBox.addEventListener('drop', ev => { if (arDrag == null) return; ev.preventDefault(); arBox.classList.remove('over'); arAdd(arDrag); arDrag = null; });
+arBox.addEventListener('click', ev => { const b = ev.target.closest('[data-g]'); if (!b) return; const i = +b.dataset.g, d = +b.dataset.d, g = arCfg.group[i];
+  if (d > 0 && arCount() >= AR_MAX) return; g.n += d; if (!d || g.n < 1) arCfg.group.splice(i, 1); drawAr(); arBox.querySelector(`[data-g="${i}"][data-d="${d}"]:not(:disabled)`)?.focus(); });
+arEl.addEventListener('click', ev => { const b = ev.target.closest('.seg button'); if (!b) return; if (b.parentNode.dataset.ar === 'spread') arCfg.spread = !!b.dataset.v; else arCfg.mood = b.dataset.v; drawAr(); });
+$('arlay').addEventListener('change', ev => { arCfg.lay = ev.target.value; });
+$('ardepth').addEventListener('change', () => { arCfg.depth = $('ardepth').value = numOf('ardepth'); drawArCards(); });
+$('arclear').addEventListener('click', () => { arCfg.group = []; drawAr(); });
+$('argo').addEventListener('click', () => { arWas = arCfg.mood; arEl.close(); enterArena(); });
+arEl.addEventListener('close', () => { saveAr(); if (arWas !== arCfg.mood) arMood(arCfg.mood); else if (S.arena) render(); }); // fechou sem lutar: o comportamento novo vale para quem já está no mapa
 $('aroff').addEventListener('click', leaveArena);
 // dar qualquer item: tosco só em arma/escudo/armadura, raro e muito raro em joia e equipamento; poção e bolsa não têm qualidade
 const devItem = id => { const q = $('giveq').value, base = ITEMS[id];
@@ -4731,6 +4864,9 @@ $('catalog').addEventListener('click', ev => {
 });
 $('eqbtn').addEventListener('click', () => openPanel('inv'));
 $('talbtn').addEventListener('click', () => openTalents());
+// dar item: janela ao lado do inventário (só no dev); fica como você deixou ao reabrir o inventário
+const toggleGive = () => { const on = document.querySelector('.sheet').classList.toggle('gv'); $('giveopen').setAttribute('aria-pressed', on); if (on) $('catq').focus(); };
+$('giveopen').addEventListener('click', toggleGive); $('giveclose').addEventListener('click', toggleGive);
 $('pclose').addEventListener('click', () => { panel = null; render(); });
 $('zin').addEventListener('click', () => zoom(-1));
 $('zout').addEventListener('click', () => zoom(1));
@@ -4739,6 +4875,7 @@ const KEYS = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrow
 addEventListener('keydown', ev => {
   const k = ev.key.toLowerCase(), m = KEYS[k];
   if (auto) { auto = null; if (k === 'x') return; } // qualquer tecla interrompe o andar sozinho
+  if (arEl.open) return; // montando a luta: Esc fecha sozinho (modal)
   if (talEl.open) { if (k === 'p') talEl.close(); return; } // P de novo (ou Esc) fecha
   if ($('talview').open) return; // lista de talentos aberta: Esc fecha sozinho (modal), o resto não mexe no jogo
   if ($('sellq').open) { if (k === 'enter' || k === ' ') { ev.preventDefault(); $('sellyes').click(); } return; } // Esc fecha sozinho (modal)
@@ -4766,6 +4903,8 @@ addEventListener('keydown', ev => {
   else if (k === 'p') openTalents();
   else if (k === 'l') toggleLight();
   else if (k === 'm') toggleMute();
+  else if (S.arena && 'tbv'.includes(k)) arDo[{ t: 'redo', b: 'pick', v: 'mood' }[k]]();
+  else if (S.dev && k === 'j') { if (!ev.repeat) devDown(); }
   else if (k === 'x') startAuto('explore');
   else if (k === 'c') toggleCombat();
   else if (k === 'n') { S.nomini = !S.nomini; render(); }
@@ -4976,7 +5115,7 @@ function frame(t) {
   requestAnimationFrame(frame);
   try { ambFrame(t, Math.min(100, t - (frame.at ?? t))); } catch (err) { console.error(err); } frame.at = t;
   const dt = Math.min(100, t - lastT); lastT = t;
-  if (!S || S.over || busy || blocksWalk() || shopEl.open || clsEl.open || talEl.open || altEl.open || deathEl.open || mercEl.open || dealEl.open) return; // janela aberta: o tempo para
+  if (!S || S.over || busy || arEl.open || blocksWalk() || shopEl.open || clsEl.open || talEl.open || altEl.open || deathEl.open || mercEl.open || dealEl.open) return; // janela aberta: o tempo para
   const p = S.player;
   if (p.fx == null || Math.round(p.fx) !== p.x || Math.round(p.fy) !== p.y) { p.fx = p.x; p.fy = p.y; } // andou por turno, desceu, teleportou: alinha
   if (S.combat === 'auto' && !alertNear()) { endCombat('good'); render(); }
