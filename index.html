@@ -24,7 +24,7 @@
   .below { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 16px 24px; box-sizing: border-box; }
   .play { grid-area: play; } .below { grid-area: below; }
   /* tela do jogo: mapa grande + barra embaixo; a ficha só aparece quando chamada (I inventário, E saque), por cima do mapa */
-  .stage { position: relative; width: 100vw; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .stage { position: relative; width: 100%; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
   .view { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; }
   .sheet { position: absolute; top: 12px; right: 12px; z-index: 22; width: min(440px, calc(100% - 24px)); max-height: calc(100% - 110px); overflow: auto;
            background: var(--panel); border: 2px solid #7a5a2a; border-radius: 10px; padding: 10px 14px 14px; box-shadow: 0 16px 40px #000c; }
@@ -43,8 +43,21 @@
   .sheet[data-mode="inv"].hg h3.loot-only { display: block; } .sheet[data-mode="inv"].hg div.controls.loot-only { display: flex; margin-top: 4px; }
   .sheet[data-mode="inv"].hg #ground { display: grid; }
   /* inventário aberto em cima de corpo/baú: o chão vira uma janela à parte, à esquerda do inventário (a coluna fica só com ficha e mochila) */
-  .sheet[data-mode="inv"].hg #groundbox { position: fixed; right: calc(min(430px, 100%) + 12px); bottom: calc(var(--hudh, 0px) + 12px); width: min(340px, calc(100vw - min(430px, 100%) - 24px));
-    padding: 8px 12px 12px; background: var(--panel); border: 2px solid #7a5a2a; border-radius: 10px; box-shadow: 0 16px 40px #000c; z-index: 23; }
+  /* nada se sobrepõe: da direita para a esquerda, inventário (430) · lista da equipe (--quew) · estas janelas (--sidew) · minimapa, arena e mensagens (250) */
+  .stage { --sidew: clamp(260px, calc(100vw - 720px - var(--quew, 0px)), 340px); }
+  .stage:has(.sheet[data-mode="inv"].hg) #feed, body.dev .stage:has(.sheet[data-mode="inv"].gv) #feed { max-width: calc(100vw - 490px - var(--quew, 0px) - var(--sidew)); }
+  .stage:has(.sheet:not([hidden])) #dbg { display: none; } /* painel aberto: as mensagens já saem no canto esquerdo */
+  .stage:has(.sheet[data-mode="inv"].hg) #bossbar, body.dev .stage:has(.sheet[data-mode="inv"].gv) #bossbar { visibility: hidden; }
+  @media (max-width: 1140px) { .stage:has(.sheet[data-mode="inv"].hg) :is(#mini, #arhud), body.dev .stage:has(.sheet[data-mode="inv"].gv) :is(#mini, #arhud) { visibility: hidden; } }
+  .sheet[data-mode="inv"] #sidebox { position: fixed; top: 12px; right: calc(442px + var(--quew, 0px)); bottom: calc(var(--hudh, 0px) + 12px); width: var(--sidew);
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; pointer-events: none; z-index: 23; }
+  .sheet[data-mode="inv"].hg #groundbox, body.dev .sheet[data-mode="inv"].gv #givebox { box-sizing: border-box; padding: 8px 12px 12px; background: var(--panel); border: 2px solid #7a5a2a; border-radius: 10px; box-shadow: 0 16px 40px #000c; pointer-events: auto; }
+  #givebox { display: none; } body.dev .sheet[data-mode="inv"].gv #givebox { display: flex; flex-direction: column; gap: 8px; flex: 0 1 520px; min-height: 0; margin-bottom: auto; border-color: #8f7aa8; }
+  .sheet[data-mode="inv"].hg #groundbox { flex: none; max-height: 100%; overflow: auto; } body.dev .sheet[data-mode="inv"].hg.gv #groundbox { max-height: 38%; } /* chão cheio rola em vez de esmagar a lista de itens */
+  body:not(.dev) #giveopen { display: none; }
+  #giveopen { margin-left: auto; min-height: 28px; padding: 0 10px; font: 600 13px/1 Inter, sans-serif; } #giveopen + #pclose { margin-left: 8px; } body:not(.dev) #giveopen + #pclose, .sheet:not([data-mode="inv"]) #giveopen + #pclose { margin-left: auto; }
+  #givebox h3 { display: flex; align-items: center; margin: 0; } #giveclose { margin-left: auto; min-height: 28px; width: 28px; padding: 0; font-size: 18px; line-height: 1; }
+  .gvq { display: flex; gap: 6px; } .gvq input, .gvq select { font: inherit; font-size: 14px; padding: 5px 8px; min-width: 0; color: var(--ink); background: #2a1f17; border: 2px solid var(--line); border-radius: 6px; } .gvq input { flex: 1; }
   .sheet[data-mode="inv"] h3 { margin: 4px 0 0; } .sheet[data-mode="inv"] #info { min-height: 0; margin-top: 0; }
   .invtop { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #120d0a; }
   .invtop .mini h2 { font-size: 16px; line-height: 1.15; margin-bottom: 6px; }
@@ -159,7 +172,7 @@
   #hud .hr { justify-content: flex-end; gap: 6px 14px; font-weight: 600; font-size: 14px; color: var(--dim); }
   #hud .hc { display: grid; gap: 6px; justify-items: center; }
   #hud .mb { min-height: 34px; padding: 0 10px; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
-  #hud kbd, .sl kbd { font: 700 10px/1 Inter, sans-serif; color: var(--dim); border: 1px solid #5a4632; border-radius: 3px; padding: 2px 4px; background: #0b0806; }
+  #hud kbd, .sl kbd, #dev kbd { font: 700 10px/1 Inter, sans-serif; color: var(--dim); border: 1px solid #5a4632; border-radius: 3px; padding: 2px 4px; background: #0b0806; }
   .zoom { display: inline-flex; gap: 4px; }
   .slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
   .sl { position: relative; width: 50px; height: 50px; min-height: 0; padding: 0; display: grid; place-items: center; border: 2px solid #5a4632; border-radius: 6px;
@@ -455,14 +468,14 @@
           text-shadow: 0 0 2px #000, 0 0 2px #000; pointer-events: none; }
   #dev { margin-top: 12px; padding: 10px 12px; border: 2px dashed #8f7aa8; border-radius: 8px; background: #1d1622; }
   #dev h4 { margin: 12px 0 0; font: 600 13px/1.5 ui-monospace, monospace; color: #cbb8e0; }
-  /* catálogo do dev: categorias na lateral, lista com sprite, nome e categoria */
-  .forge { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 6px; margin-top: 8px; }
-  #cats { display: grid; align-content: start; gap: 4px; }
+  /* catálogo do dev (ao lado do inventário): categorias em cima, lista com sprite, nome e categoria */
+  #cats { display: flex; flex-wrap: wrap; gap: 4px; }
   #cats button { width: 40px; height: 40px; padding: 4px; border: 2px solid #4a3a5a; border-radius: 6px; background: #241c2c; cursor: pointer;
                  font: 700 11px/1 Inter, sans-serif; color: #cbb8e0; }
   #cats button[aria-pressed="true"] { border-color: var(--torch); background: #3a2c18; }
+  @media (max-height: 760px) { #cats { flex-wrap: nowrap; gap: 2px; } #cats button { flex: 1; min-width: 0; min-height: 0; height: 30px; padding: 2px; border-width: 1px; font-size: 9px; } #cats button:first-child { flex: none; } } /* tela baixa: uma linha só, sobra altura para a lista */
   #cats img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
-  #catalog { max-height: 300px; overflow: auto; border: 2px solid #000; border-radius: 6px; background: #120d0a; }
+  #catalog { flex: 1; min-height: 0; overflow: auto; border: 2px solid #000; border-radius: 6px; background: #120d0a; }
   #catalog button { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%;
                     padding: 3px 10px 3px 6px; border: 0; border-left: 4px solid transparent; border-bottom: 1px solid #241b14;
                     background: none; color: var(--ink); font: 14px/1.3 Inter, sans-serif; text-align: left; cursor: pointer; }
@@ -624,7 +637,7 @@
     </div>
 
   <aside class="sheet" aria-label="Personagem" hidden>
-    <h3 class="ph"><span id="ptitle"></span><button class="help inv-only" type="button" popovertarget="helpeq" aria-label="Como funciona o equipamento">i</button><button id="pclose" type="button" aria-label="Fechar">×</button></h3>
+    <h3 class="ph"><span id="ptitle"></span><button class="help inv-only" type="button" popovertarget="helpeq" aria-label="Como funciona o equipamento">i</button><button id="giveopen" class="inv-only" type="button" aria-pressed="false" aria-controls="givebox" title="Dev: abre a lista de todos os itens ao lado">Dar item</button><button id="pclose" type="button" aria-label="Fechar">×</button></h3>
     <div class="invtop inv-only"><!-- atributos à esquerda, boneco à direita: tudo numa tela, sem rolar -->
       <div id="hero"></div>
       <div id="eqpanel"><div id="doll"></div></div>
@@ -633,10 +646,24 @@
     <div id="bag" aria-label="Mochila em grade"></div>
     <div id="info"></div>
     <div id="mates" class="loot-only" aria-label="Mochilas do resto da equipe"></div>
+    <div id="sidebox"><!-- janelas à esquerda do inventário: dar item (dev) em cima, chão embaixo -->
+    <div id="givebox" role="region" aria-label="Dar item">
+      <h3>Dar item<button id="giveclose" type="button" aria-label="Fechar dar item">×</button></h3>
+      <div class="gvq">
+        <input id="catq" type="search" placeholder="Buscar item" aria-label="Buscar item">
+        <select id="giveq" aria-label="Qualidade">
+          <option value="normal">Comum</option><option value="crude">Tosco</option>
+          <option value="fine">Raro</option><option value="epic">Muito raro</option>
+        </select>
+      </div>
+      <div id="cats" role="toolbar" aria-label="Categorias"></div>
+      <div id="catalog"></div>
+    </div>
     <div id="groundbox">
     <h3 class="loot-only">Chão <span class="keys" id="groundn"></span> <button class="help" type="button" popovertarget="helpground" aria-label="Como pegar e largar itens">i</button></h3>
     <div id="ground" class="loot-only"></div>
     <div class="controls loot-only"><button id="takeall" type="button" hidden>Pegar tudo que couber</button></div>
+    </div>
     </div>
     <div id="helpeq" popover class="helppop"><p><b>Equipamento</b> (tecla I abre e fecha)</p><p>Clique num item para tirar e guardar na mochila. Arraste para a mochila (fica onde soltar) ou para o Chão (larga).</p><p>Para equipar: arraste da mochila para o slot, ou clique duplo no item. Cada troca gasta 1 turno.</p></div>
     <div id="helpbag" popover class="helppop"><p><b>Mochila</b></p><p>Arraste para organizar. R gira (item quadrado não gira). Clique direito equipa ou usa (poção, pergaminho). Clique duplo usa ou equipa. Clique seleciona e mostra as ações.</p><p>Arraste para o Chão ou o mapa para largar. Mover, girar e largar gastam 1 turno.</p></div>
@@ -650,7 +677,7 @@
       <p id="devinfo"></p>
       <div class="controls">
         <button id="regen" type="button">Novo mapa (mesmo nível)</button>
-        <button id="down" type="button">Descer nível</button>
+        <button id="down" type="button" title="Descer nível (J, só com o Dev ligado)">Descer nível <kbd>J</kbd></button>
         <button id="lvlup" type="button">Subir nível de personagem</button>
         <button id="god" type="button" aria-pressed="false">Invencível</button>
         <button id="rich" type="button">+100 de ouro</button>
@@ -684,15 +711,6 @@
         <label><input id="delite" type="checkbox"> elite</label>
         <button id="dspawn" type="button">Criar</button>
       </div>
-      <h4>Dar item</h4>
-      <div class="controls">
-        <input id="catq" type="search" placeholder="Buscar item pelo nome" aria-label="Buscar item">
-        <select id="giveq" aria-label="Qualidade">
-          <option value="normal">Comum</option><option value="crude">Tosco</option>
-          <option value="fine">Raro</option><option value="epic">Muito raro</option>
-        </select>
-      </div>
-      <div class="forge"><div id="cats" role="toolbar" aria-label="Categorias"></div><div id="catalog"></div></div>
     </div>
     <h3>Atributos</h3>
     <ul id="stats" class="stats"></ul>
@@ -3468,6 +3486,7 @@ $('descend').addEventListener('click', doE);
 $('mute').addEventListener('click', toggleMute);
 const viewSize = { w: 0, h: 0 }; // tamanho da tela do mapa, lido pelo ResizeObserver (não no render)
 new ResizeObserver(([en]) => { const { width, height } = en.contentRect; if (width === viewSize.w && height === viewSize.h) return; Object.assign(viewSize, { w: width, h: height }); S && render(); }).observe(viewEl);
+new ResizeObserver(() => { const q = $('queue'); document.documentElement.style.setProperty('--quew', q.childElementCount ? `${q.offsetWidth + 46}px` : '0px'); }).observe($('queue')); // 46 = boneco do desgaste + folga: as janelas ao lado do inventário ficam à esquerda da lista
 new ResizeObserver(() => document.documentElement.style.setProperty('--hudh', `${$('hud').offsetHeight}px`)).observe($('hud')); // inventário não cobre a barra
 
 // ---- inventário: mover, girar, largar, pegar, equipar e tirar gastam o turno (os inimigos agem) ----
@@ -4606,7 +4625,9 @@ const toggleDev = () => { S.dev = !S.dev; render(); if (!S.dev) scrollTo(0, 0); 
 $('devbtn').addEventListener('click', toggleDev);
 const revive = () => { if (S.over) { S.over = false; S.player.hp = S.player.max; } };
 $('regen').addEventListener('click', () => { revive(); newLevel(); });
-$('down').addEventListener('click', () => { revive(); S.depth++; newLevel(); });
+const devDown = () => { const dead = S.over; if (busy && dead) return; // já descendo (ou morrendo): ignora
+  calm(() => { if (!dead) S.over = false; revive(); S.depth++; newLevel(); }); }; // na vez dos inimigos: encerra a vez antes de trocar de mapa
+$('down').addEventListener('click', devDown);
 $('lvlup').addEventListener('click', () => { S.lvl ||= 1; gainXp(XP_NEED(S.lvl) - (S.xp || 0)); render(); }); // dev: xp que falta para o próximo nível
 $('god').addEventListener('click', () => { S.god = !S.god; render(); });
 $('rich').addEventListener('click', () => { S.gold += 100; render(); });
@@ -4714,6 +4735,9 @@ $('catalog').addEventListener('click', ev => {
 });
 $('eqbtn').addEventListener('click', () => openPanel('inv'));
 $('talbtn').addEventListener('click', () => openTalents());
+// dar item: janela ao lado do inventário (só no dev); fica como você deixou ao reabrir o inventário
+const toggleGive = () => { const on = document.querySelector('.sheet').classList.toggle('gv'); $('giveopen').setAttribute('aria-pressed', on); if (on) $('catq').focus(); };
+$('giveopen').addEventListener('click', toggleGive); $('giveclose').addEventListener('click', toggleGive);
 $('pclose').addEventListener('click', () => { panel = null; render(); });
 $('zin').addEventListener('click', () => zoom(-1));
 $('zout').addEventListener('click', () => zoom(1));
@@ -4751,6 +4775,7 @@ addEventListener('keydown', ev => {
   else if (k === 'l') toggleLight();
   else if (k === 'm') toggleMute();
   else if (S.arena && 'tbv'.includes(k)) arDo[{ t: 'redo', b: 'pick', v: 'mood' }[k]]();
+  else if (S.dev && k === 'j') { if (!ev.repeat) devDown(); }
   else if (k === 'x') startAuto('explore');
   else if (k === 'c') toggleCombat();
   else if (k === 'n') { S.nomini = !S.nomini; render(); }
