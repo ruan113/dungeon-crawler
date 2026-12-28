@@ -477,6 +477,8 @@
   #ground { width: 100%; }
   #dev input { flex: 1; min-width: 160px; font: inherit; padding: 6px 8px; color: var(--ink); background: #2a1f17; border: 2px solid var(--line); border-radius: 6px; }
   #dev select { font: inherit; padding: 6px 8px; color: var(--ink); background: #2a1f17; border: 2px solid var(--line); border-radius: 6px; }
+  #dev input[type=checkbox] { flex: none; min-width: 0; }
+  #dev input.num { flex: none; min-width: 0; width: 64px; }
   #dev p { margin: 0; font: 13px/1.5 ui-monospace, monospace; color: #cbb8e0; }
   button[aria-pressed="true"] { border-color: #8f7aa8; background: #3a2c47; }
   #map.grid .c:not(.w) { --gd: linear-gradient(to right, #ffffff2e 1px, transparent 1px), linear-gradient(to bottom, #ffffff2e 1px, transparent 1px); } /* combate: os quadradinhos aparecem */
@@ -647,9 +649,20 @@
         <button id="dkill" type="button">Matar todos os inimigos</button>
       </div>
       <p class="keys">Shift + botão direito no mapa ou no minimapa: teleporta.</p>
-      <h4>Criar inimigo ao lado</h4>
+      <h4>Arena de teste</h4>
+      <div class="controls">
+        <select id="arlay" aria-label="Formato da arena"><option value="open">Salão aberto</option><option value="pillars">Salão com pilares</option><option value="corridor">Duas salas e um corredor</option></select>
+        <label>nível <input id="ardepth" class="num" type="number" min="1" max="50" value="1"></label>
+        <button id="aron" type="button">Entrar na arena</button>
+        <button id="aroff" type="button">Voltar para a partida</button>
+      </div>
+      <p class="keys">Sua partida fica guardada: vida, itens, ouro e mortes da arena não valem fora dela. Entrar de novo refaz a arena com a equipe como chegou.</p>
+      <h4>Criar inimigo</h4>
       <div class="controls">
         <select id="dfoe" aria-label="Tipo de inimigo"></select>
+        <label>quantos <input id="dnum" class="num" type="number" min="1" max="20" value="1"></label>
+        <label>a <input id="ddist" class="num" type="number" min="1" max="30" value="1"> passos</label>
+        <label><input id="dawake" type="checkbox" checked> já te viu</label>
         <label><input id="delite" type="checkbox"> elite</label>
         <button id="dspawn" type="button">Criar</button>
       </div>
@@ -697,7 +710,7 @@
       <li>Atributos: cada membro tem Força, Agilidade, Vitalidade e Intelecto. Cada nível dá 5 pontos para distribuir (e 1 de talento). FOR: +1 de dano corpo a corpo a cada 5; malha pede FOR 15, placas 25, espada longa 12, besta e escudo de ferro 15, espadão 20 (sem força, não equipa). AGI: +1% de esquiva e de crítico a cada 2, +1 de dano à distância a cada 5. VIT: +1 de HP máximo. INT: +1 de dano nas magias a cada 5. Os bônus contam a partir do que a classe já traz. Errou a distribuição? O mercador redistribui todos os pontos de um membro por 20 de ouro × nível. Peso: malha completa tira 1 passo em combate, placas completas tiram 2.</li>
       <li>Defesa corta uma parte do golpe, nunca ele todo: DEF 5 tira um terço, DEF 10 a metade, DEF 20 dois terços. Os inimigos batem +1 a cada andar que você desce. Armaduras em 4 materiais. Pano: DEF mínima, silencioso, +2% de esquiva e +1 de dano nas magias por peça (só serve a quem lança magia). Couro: DEF baixa, gasta rápido, silencioso. Malha: DEF média, barulho médio (coifa, calça e botas 1, cota 2). Placas: DEF alta, dura mais, muito barulho (elmo, grevas e botas 2, couraça 3). Escudo de ferro faz 1. A onda laranja ao redor da Ilda mostra até onde o som vai. Inimigo que ouve vira para o som (<strong style="color:#ffd54f">?</strong> amarelo) e pode te ver.</li>
       <li>Estilo da arma: adaga, arco e besta são furtivas: o ataque surpresa com elas causa ×4 (adaga) ou ×3 (arco e besta), em vez de ×2. Com roupa silenciosa (barulho 0), o multiplicador furtivo ganha +1: adaga ×5. Espadas e espadão batem o dano normal: sem bônus de estilo.</li>
-      <li>Depois, cada inimigo responde: ataca se estiver colado em você, senão anda na sua direção (em combate, rato e goblin até 4 quadrados, orc e esqueleto guerreiro 3, arqueiros e xamã 2, esqueleto blindado 1; lodo, ogro e mímico só nos turnos pares) e, se colar, já ataca.</li>
+      <li>Depois, cada inimigo responde: ataca se estiver colado em você, senão anda na sua direção (em combate, rato e goblin até 4 quadrados, orc e esqueleto guerreiro 3, arqueiros, xamã, lodo, ogro e mímico 2, esqueleto blindado 1) e, se colar, já ataca. Lodo, ogro e mímico são lentos: só batem turno sim, turno não. Em bando, quem vem atrás dá a volta para te cercar.</li>
       <li>Corpo a corpo acerta os 8 quadrados em volta (diagonal também). Arco, besta e varinha acertam qualquer inimigo num círculo do alcance da arma, sem parede no meio (o círculo laranja mostra o alcance). Cada tiro gasta 1 flecha da mochila: sem flecha, o arco não atira.</li>
       <li>Facas de arremesso (1×2, maço de 5): arremesse com Shift (acende quem está ao alcance; clique no alvo) mesmo com espada e escudo na mão. Alcance 4, dano 2–4, furtiva (surpresa ×3). A faca ou flecha que acerta tem 10% de chance de ficar cravada e voltar no corpo do inimigo quando ele morre; a que erra se perde. Com arco e flechas, o tiro usa o arco; sem flechas, a faca. O número no canto mostra quantas sobram.</li>
       <li>Você começa só com os bolsos da calça: 3×3. Bolsas aumentam o espaço e ficam presas ao personagem para sempre (não se tira, larga nem vende): Bolsa de couro 4×4 e Mochila de viagem 8×4, o máximo. Compre no mercador ou ache com inimigos.</li>
@@ -791,6 +804,7 @@ function zoom(d) { S.zoom = Math.max(0, Math.min(zoomIdx() + d, S.dev ? ZOOMS.le
 // e o que está iluminado você vê de longe (até 14) se estiver no círculo de visão. No escuro e sem luz, inimigos só te veem a 3
 const DARK_SIGHT = 2.5, PCONE = 0.1, NEAR = 1.5, LIT_RANGE = 14, ESIGHT_DARK = 3;
 const SAFE_START = 12; // raio sem inimigo em volta da entrada de cada nível
+const DETOUR = 8; // passos a mais que o inimigo aceita dar para contornar quem está na frente
 const ESIGHT = 6, CHASE = 14, CONE = 0.5; // visão do inimigo, distância máx. de perseguição, cos(60°) = cone de 120°
 const $ = id => document.getElementById(id);
 const viewEl = $('view'), feedEl = $('feed'), mapEl = $('map'), logEl = $('log'), shopEl = $('shop'), bagEl = $('bag'), talEl = $('talents'), clsEl = $('classes'), mercEl = $('merc');
@@ -893,11 +907,11 @@ function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) 
 const TYPES = {
   goblin: { name: 'Goblin', hp: 6, mv: 4, atk: [1, 3], coward: true, gear: ['dagger', 'bow', 'hood', 'pants', 'boots', 'buckler'],
     hear: ['Quê foi isso?', 'Hm? Barulho!', 'Quem tá aí? Aparecê!'],
-    shout: ['Humano! Humano aqui!', 'Hihihi! Mim ver tu!', 'Tu brilhoso! Mim pegá brilhoso!', 'Tu num escondê de goblin!', 'Pega ela! Pega! Pega!', 'Tu achá que goblin num via?!'], lore: 'Frágil, mas vem em bando e cerca rápido (3 quadrados por turno).',
+    shout: ['Humano! Humano aqui!', 'Hihihi! Mim ver tu!', 'Tu brilhoso! Mim pegá brilhoso!', 'Tu num escondê de goblin!', 'Pega ela! Pega! Pega!', 'Tu achá que goblin num via?!'], lore: 'Frágil, mas vem em bando e cerca rápido (4 quadrados por turno).',
     px: ['..........', 'g..gggg..g', 'gg.gggg.gg', '.gggggggg.', '..grggrg..', '..gggggg..', '..gwwwwg..', '..bbbbbb..', '..bb..bb..', '..gg..gg..'],
     pxU: ['..........', 'g..gggg..g', 'gg.gggg.gg', '.gggggggg.', '..gggggg..', '..gggggg..', '..bbbbbb..', '..bbbbbb..', '..bb..bb..', '..gg..gg..'],
     pxR: ['..........', 'g..gggg...', 'gggggggg..', '.ggggrggg.', '..gggggwg.', '...gggg...', '..bbbbbb..', '..bbbbbgg.', '...bb.bb..', '...gg.gg..'] },
-  slime: { name: 'Lodo', hp: 8, atk: [2, 3], slow: true, hear: ['Blub?', '*treme*'], shout: ['Blurp?!', 'Glub glub glub!', '*borbulha com fome*', 'Sluuurp...'], lore: 'Gasta 2 turnos por quadrado: só age nos turnos pares. Bate forte.',
+  slime: { name: 'Lodo', hp: 8, mv: 2, atk: [2, 3], slow: true, hear: ['Blub?', '*treme*'], shout: ['Blurp?!', 'Glub glub glub!', '*borbulha com fome*', 'Sluuurp...'], lore: 'Lento: em combate rasteja 2 quadrados por turno, mas só bate turno sim, turno não. Bate forte.',
     px: ['..........', '..........', '....uu....', '...uuuu...', '..ukuuuuu.', '.uueuueuu.', 'uuuuuuuuuu', 'uuuuuuuuuu', '.uuuuuuuu.', '..........'],
     pxU: ['..........', '..........', '....uu....', '...uuuu...', '..ukuuuuu.', '.uuuuuuuu.', 'uuuuuuuuuu', 'uuuuuuuuuu', '.uuuuuuuu.', '..........'],
     pxR: ['..........', '..........', '.....uu...', '...uuuuu..', '..ukuuuuu.', '.uuuuuueu.', 'uuuuuuuuuu', 'uuuuuuuuuu', '.uuuuuuuu.', '..........'] },
@@ -908,7 +922,7 @@ const TYPES = {
     pxU: ['..mmmmmm..', '.mmmmmmmm.', '.mmmmmmmm.', '.oooooooo.', '.oooooooo.', '..oooooo..', 'aaaaaaaaaa', 'o.aaaaaa.o', '..aa..aa..', '.bbb..bbb.'],
     pxR: ['..mmmmmm..', '.mmmmmmmm.', '.mmoooooo.', '.mooooroo.', '.oooooooo.', '..oooooot.', '.aaaaaaaa.', '.aaaaaaao.', '..aa.aa...', '.bbb.bbb..'] },
   // rato: pequeno e fraco (size small = desenhado menor) · arqueiro: range/ratk = atira em linha reta · ogro: grande, lento, bate muito
-  // mv = passos por turno no combate (anda e ainda ataca, como a equipe) · slow = só age nos turnos pares
+  // mv = passos por turno no combate (anda e ainda ataca, como a equipe) · slow = explorando só age nos turnos pares; em combate anda todo turno, mas só bate nos pares
   rat: { name: 'Rato gigante', hp: 3, mv: 4, atk: [1, 2], poison: 0.3, size: 'small', hear: ['*fareja*', 'Squik?'], shout: ['SQUIIIK!', '*chia e mostra os dentes*', 'Squik squik!'], // mordida: 30% de envenenar
     lore: 'Pequeno e fraco: cai com um ou dois golpes. Mais comum nos primeiros níveis. Rápido: corre 4 quadrados e morde no mesmo turno.',
     px: ['..........', '..........', '..........', '...l..l...', '..llllll..', '..lellel..', '..llrrll..', '...llll...', '..l....l..', '..........'],
@@ -927,12 +941,12 @@ const TYPES = {
     px: ['....k.....', 'g.PPPP...g', 'gPPggggP.g', '.PggggggPn', '..grggrg.n', '..gggggg.n', '.PPPPPPPPn', '.PPPPPPPPn', '..PP..PP.n', '..gg..gg..'],
     pxU: ['....k.....', 'g.PPPP...g', 'gPPPPPPP.g', '.PPPPPPPPn', '..PPPPPP.n', '..PPPPPP.n', '.PPPPPPPPn', '.PPPPPPPPn', '..PP..PP.n', '..gg..gg..'],
     pxR: ['.......k..', '..PPPP..n.', '.PPPggggn.', '.PPgggrgn.', '..Pggggn..', '...gggg...', '.PPPPPPPP.', '.PPPPPPPP.', '...PP.PP..', '...gg.gg..'] },
-  mimic: { name: 'Mímico', hp: 12, atk: [3, 5], slow: true, hear: ['*range*'], shout: ['*CHOMP*', '*a tampa bate*'],
+  mimic: { name: 'Mímico', hp: 12, mv: 2, atk: [3, 5], slow: true, hear: ['*range*'], shout: ['*CHOMP*', '*a tampa bate*'],
     lore: 'Nível 4+. Parece baú, mas está um pouco torto e às vezes a tampa treme. Morde quem tenta abrir. Morto, larga o que um baú de ferro daria.',
     px: ['..........', '.nnnnnnnn.', 'nppppppppn', 'nrppppprpn', 'wwwwwwwwww', 'w.w.w.w.ww', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'],
     pxU: ['..........', '.nnnnnnnn.', 'nppppppppn', 'nppppppppn', 'mmmmLLmmmm', 'nppppLpppn', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'],
     pxR: ['..........', '.nnnnnnnn.', 'nppppppppn', 'npppppprpn', 'wwwwwwwwww', 'w.w.w.w.ww', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'] },
-  ogre: { name: 'Ogro', hp: 22, atk: [4, 7], slow: true, solo: true, size: 'big', gear: ['great'],
+  ogre: { name: 'Ogro', hp: 22, mv: 2, atk: [4, 7], slow: true, solo: true, size: 'big', gear: ['great'],
     hear: ['Hrrm?', 'OGRO OUVIU.'], shout: ['OGRO ESMAGA!', 'COMIDA PEQUENA! OGRO COMÊ!', 'HRRRAAAAH!', 'Tu... virá... PASTA!'],
     lore: 'Da caverna, a partir do nível 4. Enorme e lento (age a cada 2 turnos), com muita vida e pancada pesada.',
     px: ['.OOOOOOOO.', 'OOOOOOOOOO', 'OOeOOOOeOO', 'OOOOOOOOOO', 'OOtwwwwtOO', 'OOOOOOOOOO', 'aaaaaaaaaa', 'OppppppppO', '.ppp..ppp.', '.OOO..OOO.'],
@@ -1172,7 +1186,7 @@ Object.assign(TYPES, {
     px: ['..........', '.a......a.', '.aa.aa.aa.', '..aaaaaa..', '..aLaaLa..', 'AA.aaaa.AA', 'AAAaaaaAAA', '...aaaa...', '...a..a...', '..aa..aa..'],
     pxU: ['..........', '.a......a.', '.aa.aa.aa.', '..aaaaaa..', '..aaaaaa..', 'AA.aaaa.AA', 'AAAaaaaAAA', '...aaaa...', '...a..a...', '..aa..aa..'],
     pxR: ['..........', '..a.....a.', '..aa.aa.a.', '...aaaaaa.', '...aaaaLa.', '.AA.aaaa..', '.AAAaaaa..', '....aaaa..', '....a..a..', '...aa..aa.'] },
-  magma: { name: 'Golem de magma', hp: 14, solo: true, atk: [3, 5], slow: true, burst: true, size: 'big', tint: { m: '#3a2a26', o: '#ff8a3d', L: '#ffcc33' },
+  magma: { name: 'Golem de magma', hp: 14, mv: 2, solo: true, atk: [3, 5], slow: true, burst: true, size: 'big', tint: { m: '#3a2a26', o: '#ff8a3d', L: '#ffcc33' },
     hear: ['*borbulha*'], shout: ['*a rocha racha e brilha*'], lore: 'Da forja. Lento. Ao morrer, explode (3×3, dano 5–8): mate de longe ou saia de perto.',
     px: ['..mmmmmm..', '.mmommomm.', '.mLmmmmLm.', '.mmmoommm.', 'mmommmmomm', 'mmmmoommmm', 'momommmomm', '.mmm..mmm.', '.mom..mom.', 'mmmm..mmmm'],
     pxU: ['..mmmmmm..', '.mmommomm.', '.mmmmmmmm.', '.mmmoommm.', 'mmommmmomm', 'mmmmoommmm', 'momommmomm', '.mmm..mmm.', '.mom..mom.', 'mmmm..mmmm'],
@@ -2018,10 +2032,39 @@ function placeTerrain() {
 const strHash = str => [...str].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
 const today = () => new Date().toISOString().slice(0, 10);
 function newLevel() {
+  if (S.arena) return genArena();
   if (!S.daily) return genLevel();
   const rnd = Math.random; let a = strHash(`${S.daily}:${S.depth}`);
   Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   try { genLevel(); } finally { Math.random = rnd; }
+}
+// ---- arena de teste (dev): mapa vazio para montar lutas. S.arena = { back, lay }: back é a partida de verdade (JSON), que volta intacta ao sair ----
+function enterArena({ lay = 'open', depth = 1 } = {}) { // já na arena: refaz, com a equipe como chegou
+  if (busy) return say('Espere a vez dos inimigos acabar.');
+  if (S.over && !S.arena) return log('Dev: comece uma partida antes de entrar na arena.');
+  const { dev, zoom, god, arena } = S, back = arena?.back ?? JSON.stringify(S);
+  S = { ...JSON.parse(back), dev, zoom, god, depth, arena: { back, lay } }; genArena();
+}
+function leaveArena() {
+  if (!S.arena) return; if (busy) return say('Espere a vez dos inimigos acabar.');
+  const { dev, zoom } = S; S = { ...JSON.parse(S.arena.back), dev, zoom }; auto = armed = heroKey = null; log('Dev: de volta à partida.'); render();
+}
+function genArena() {
+  const { lay } = S.arena, X0 = 16, X1 = 44, Y0 = 12, Y1 = 28, cy = 20, grid = Array(W * H).fill(true);
+  for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) grid[key(x, y)] = lay === 'pillars' ? x % 4 === 2 && y % 4 === 2 : lay === 'corridor' ? x > 26 && x < 34 && y !== cy : false;
+  const px = X0 + 5, stairs = key(X1, Y1);
+  Object.assign(S, { grid, biome: 'cave', event: null, doors: {}, chests: [], secret: null, safe: {}, camp: null, efires: [], shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, bombs: [], seen: Array(W * H).fill(1), stairs,
+    corpses: [], merchant: null, merc: null, loot: [], enemies: [], terrain: {}, props: {}, barrels: {}, decor: {}, gas: {}, gasSeen: {}, tide: [], tideHigh: 0, pal: {}, rails: {}, drumRung: 0, combat: null, cam: null, trail: [], over: false, wasStairs: false,
+    torches: [Y0 - 1].flatMap(y => [20, 27, 33, 40].map(x => ({ k: key(x, y), on: true }))) });
+  auto = armed = heroKey = null; eachMember(() => { Object.assign(S.player, { x: px, y: cy, fx: null, fy: null, dir: [1, 0] }); S.done = S.guard = false; });
+  computeLit(); log(`Arena de teste, nível ${S.depth}. Crie inimigos no painel Dev.`, 'good'); render();
+}
+// põe n inimigos a dist passos de quem está ativo (ou no quadrado livre mais perto disso); devolve os criados
+function devSpawn(t, { n = 1, dist = 1, elite = false, awake = true } = {}) {
+  const p = S.player, hp = Math.round(TYPES[t].hp * (1 + 0.15 * (S.depth - 1)) * (elite ? 2 : 1));
+  const free = [...flood(S.grid, p.x, p.y)].filter(([k, d]) => d && !blocked(k % W, Math.floor(k / W))).shuffled().sort((a, b) => Math.abs(a[1] - dist) - Math.abs(b[1] - dist));
+  const out = free.slice(0, n).map(([k]) => ({ t, hp, max: hp, ...at(k), dir: awake ? faceTo(at(k), p) : pick(DIRS), alert: awake, lost: 0, ...(TYPES[t].boss ? { boss: true } : {}), ...(elite ? { elite: pick(ELITE_NAMES) } : {}) }));
+  S.enemies.push(...out); return out;
 }
 // biomas por trecho de 5 níveis: o 1º (1–5) é sempre caverna; depois sorteia entre os liberados (min), sem repetir o anterior.
 // o chefe do bioma guarda a escada no último nível do trecho. bosses: um por vez que o bioma aparece (cicla)
@@ -2845,6 +2888,8 @@ const deathEl = $('death'), diaryEl = $('diary');
 function die(cause) { // morte: grava recordes e abre a tela de fim com a escolha da herança
   if (S.over) return;
   if (S.party?.length > 1) return fall(cause); // ainda tem gente de pé
+  if (S.arena) { S.over = true; auto = null; log(`Arena: ${S.name} caiu, por ${cause}. Refazendo a arena.`, 'hit'); // não conta recorde nem herança
+    const a = S.arena; setTimeout(function redo() { if (S.arena !== a) return; if (busy) return setTimeout(redo, 200); enterArena({ lay: a.lay, depth: S.depth }); }, 1500); return; }
   S.over = true; auto = null; (S.fallen ??= []).push({ name: S.name, cls: heroCls(), face: faceOf(S.cur) });
   log(`Você caiu no nível ${S.depth}, turno ${S.turn}, com ${S.gold} de ouro. Morta por ${cause}.`, 'hit');
   const run = { depth: S.depth, gold: S.gold, kills: S.kills || 0, turn: S.turn, cls: heroCls(), cause, daily: S.daily || null };
@@ -3499,7 +3544,7 @@ function enemyTurn(e) { const x0 = e.x, y0 = e.y, hp0 = S.player.hp; enemyAct(e)
   const moved = x0 !== e.x || y0 !== e.y, dmg = hp0 - S.player.hp, dead = !S.enemies.includes(e); if (!moved && dmg <= 0 && !dead) return; // parado sem fazer nada: não polui
   dbg(`${e.elite || TYPES[e.t].name}${moved ? ` anda ${x0},${y0} → ${e.x},${e.y}` : ''}${dmg > 0 ? ` · tira ${dmg} HP` : ''}${dead ? ' · morreu' : ''}`); }
 // mapa de passagem do inimigo: parede, e lava/água funda para quem não voa nem nada (TYPES.over)
-const passG = e => { const o = TYPES[e.t].over, id = `${S.turn}:${S.depth}:${o || ''}`; if (passG.id !== id) { passG.id = id; passG.g = S.grid.map((w, k) => w || (impAt(k) && !o?.includes(S.terrain[k]))); } return passG.g; };
+const passG = e => { const o = TYPES[e.t].over, id = `${S.turn}:${S.depth}:${o || ''}`; if (passG.id !== id || passG.of !== S.grid) { passG.id = id; passG.of = S.grid; passG.g = S.grid.map((w, k) => w || (impAt(k) && !o?.includes(S.terrain[k]))); } return passG.g; };
 function enemyAct(e) {
   aim(e);
   const T0 = TYPES[e.t], p = S.player, dist = flood(passG(e), p.x, p.y), bonusAtk = S.depth - 1 + (e.lv || 0) + (e.t !== 'warlord' && S.enemies.some(o => o.t === 'warlord' && cheb(o, e) <= 4) ? 1 : 0) + (T0.pack && S.enemies.some(o => o !== e && o.t === e.t && cheb(o, p) <= 1) ? 1 : 0), ES = esight(); // perto do Senhor da guerra: +1
@@ -3510,7 +3555,7 @@ function enemyAct(e) {
   if (e.fresh) { e.fresh = 0; return; } // acabou de ser chamado
   if (terr(e.x, e.y) === 'web' && !e.webbed) { e.webbed = 1; return; } // teia: perde uma vez e rasga
   if (e.webbed) { e.webbed = 0; delete S.terrain[key(e.x, e.y)]; }
-  if (T.slow && S.turn % 2) return; // lodo: custo 2 por ação
+  const tired = T.slow && S.turn % 2; if (tired && (!S.combat || e.boss)) return; // lento: explorando, custo 2 por ação · em combate anda sempre (meio quadrado por rodada nunca alcançava ninguém) e só bate nos turnos pares
   if (e.sleep) { // dormindo: acorda apanhando, ou com barulho perto (metade das vezes)
     if (e.alert) e.sleep = false;
     else { if (clank?.turn === S.turn && Math.hypot(e.x - p.x, e.y - p.y) <= clank.r && Math.random() < 0.5) { Object.assign(e, { sleep: false, alert: true, dir: faceTo(e, p) }); log(`${e.elite || T.name} acordou com o barulho!`, 'hit'); } return; }
@@ -3531,7 +3576,7 @@ function enemyAct(e) {
       if (e.band) S.enemies.filter(o => o.band === e.band && !o.alert && !o.sleep).forEach(o => Object.assign(o, { alert: true, dir: faceTo(o, p) })); // bando: um viu, todos vêm
       return; }
   } else if (e.alert && !T.undead && !e.boss && ++e.lost > 5) { e.alert = false; log(`${T.name} perdeu você de vista.`); }
-  if (e.mad && madTurn(e, T)) return; // ogro furioso: só quer quem o acertou (mesmo sem ter te visto)
+  if (e.mad && (tired || madTurn(e, T))) return; // ogro furioso: só quer quem o acertou (mesmo sem ter te visto)
   if (!e.alert) { e.post ? (Math.random() < 0.2 && (e.dir = pick(DIRS))) : (e.band && !e.lead && followLead(e)) || (e.patrol ? patrol(e) : wander(e)); return; } // guarda de acampamento: parado, olha em volta
   if (S.safe?.[key(p.x, p.y)]) { e.dir = faceTo(e, p); if (++e.lost > 10) { e.alert = false; log(`${T.name} cansou de esperar na porta.`); } return; } // acampamento: ninguém ataca lá dentro
   let d = dist.get(key(e.x, e.y));
@@ -3591,15 +3636,16 @@ function enemyAct(e) {
     Object.assign(ogre, { mad: e.id ??= ++S.uid, madT: 12, dir: faceTo(ogre, e) }); say('QUEM JOGOU?!', ogre, false);
     log(`A flecha de ${T.name} acerta o Ogro pelas costas! O Ogro fica furioso com ele.`, 'good');
     if (ogre.hp <= 0) { S.enemies = S.enemies.filter(o => o !== ogre); drop(ogre); log('O Ogro cai, cheio de flechas.', 'good'); } }
-  else if (d === 1) { hit(T.atk, 'acerta você'); if (S.over) return; }
+  else if (d === 1) { if (tired) return; hit(T.atk, 'acerta você'); if (S.over) return; }
   else if (d !== undefined && d <= CHASE) { // persegue: até mv passos; colou, ataca no mesmo turno · arqueiro para assim que tem linha de tiro
-    const trail = [{ x: e.x, y: e.y }];
+    const trail = [{ x: e.x, y: e.y }], mine = key(e.x, e.y); // contorna colega, barril e objeto para cercar (só pelo caminho mais curto, quem vinha atrás travava na fila); volta longa demais: espera a vez
+    const round = flood(S.grid.map((_, k) => k !== mine && blocked(k % W, Math.floor(k / W), e)), p.x, p.y), way = round.get(mine) <= d + DETOUR ? round : dist;
     for (let i = 0; i < (S.combat ? T.mv || 1 : 1); i++) { const c = here();
       if (c === 1 || (T.range && (c <= 3 || (i && clearShot(e, p, T.range))))) break; // arqueiro não encosta: para a 3 ou quando tem linha de tiro
-      const step = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y, e) && dist.get(key(x, y)) < c);
+      const step = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => !blocked(x, y, e) && way.get(key(x, y)) < (way.get(key(e.x, e.y)) ?? 0));
       if (!step) break; e.dir = [step[0] - e.x, step[1] - e.y]; [e.x, e.y] = step; trail.push({ x: e.x, y: e.y }); if (slide(e, e.dir)) { trail.push({ x: e.x, y: e.y }); break; } }
     if (trail.length > 2) trails.set(e, trail.slice(0, -1)); // deslize passa por cada quadrado (não corta parede)
-    if (trail.length > 1 && here() === 1) { hit(T.atk, 'avança e acerta você'); if (S.over) return; }
+    if (trail.length > 1 && here() === 1) { if (tired) return; hit(T.atk, 'avança e acerta você'); if (S.over) return; }
     else if (trail.length > 1 && T.range && clearShot(e, p, T.range)) { lagged(proj(e, p, 'ar'), () => hit(T.ratk, 'atira uma flecha em você', true)); if (S.over) return; }
   }
 }
@@ -3998,7 +4044,7 @@ function render() {
   $('mute').textContent = S.mute ? '🔇' : '🔊';
   $('devbtn').setAttribute('aria-pressed', !!S.dev); document.body.classList.toggle('dev', !!S.dev);
   $('god').setAttribute('aria-pressed', !!S.god);
-  $('dev').hidden = !S.dev;
+  $('dev').hidden = !S.dev; $('aroff').disabled = !S.arena; $('aron').textContent = S.arena ? 'Refazer a arena' : 'Entrar na arena';
   if (S.dev) {
     const dist = flood(S.grid, p.x, p.y), count = {};
     S.enemies.forEach(e => { count[TYPES[e.t].name] = (count[TYPES[e.t].name] || 0) + 1; });
@@ -4503,7 +4549,7 @@ $('lvlup').addEventListener('click', () => { S.lvl ||= 1; gainXp(XP_NEED(S.lvl) 
 $('god').addEventListener('click', () => { S.god = !S.god; render(); });
 $('rich').addEventListener('click', () => { S.gold += 100; render(); });
 // dev: atalhos de teste. window.dev expõe o estado para automação (console, Playwright): dev.S, dev.render()
-window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), openAltar: () => openAltar(), genLevel: () => genLevel(), startParty: n => startParty(n), enemyTurn: e => enemyTurn(e), amb: () => AMB, act: (dx, dy) => act(dx, dy), ITEMS, TYPES, CLASSES };
+window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), openAltar: () => openAltar(), genLevel: () => genLevel(), startParty: n => startParty(n), arena: o => enterArena(o), leaveArena, spawn: (t, o) => { const l = devSpawn(t, o); render(); return l; }, startCombat: a => startCombat(a), endTurn: () => endTurn(), get busy() { return busy; }, enemyTurn: e => enemyTurn(e), amb: () => AMB, act: (dx, dy) => act(dx, dy), ITEMS, TYPES, CLASSES };
 const devNext = () => { const k = key(S.player.x, S.player.y); return [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(d => k + d).find(q => !blocked(q % W, Math.floor(q / W))); }; // quadrado livre colado em você
 $('dheal').addEventListener('click', () => { eachMember(() => { recalc(); S.player.hp = S.player.max; S.poisonT = 0; S.burnT = 0; S.cd = {}; }); log('Dev: equipe curada, recargas zeradas.'); render(); });
 $('dapts').addEventListener('click', () => { S.apts = (S.apts || 0) + 5; render(); });
@@ -4517,9 +4563,11 @@ $('dshop').addEventListener('click', () => { // gera mapas do mesmo nível (a pa
 $('dstairs').addEventListener('click', () => { S.player.x = S.stairs % W; S.player.y = Math.floor(S.stairs / W); enterTile(); render(); });
 $('dkill').addEventListener('click', () => { [...S.enemies].forEach(kill); render(); });
 $('dfoe').innerHTML = Object.entries(TYPES).map(([t, T]) => `<option value="${t}">${T.name}${T.boss ? ' (chefe)' : ''}</option>`).join('');
-$('dspawn').addEventListener('click', () => { const t = $('dfoe').value, k = devNext(); if (k == null) return log('Dev: sem espaço em volta.');
-  const el = $('delite').checked, hp = Math.round(TYPES[t].hp * (1 + 0.15 * (S.depth - 1)) * (el ? 2 : 1));
-  S.enemies.push({ t, hp, max: hp, ...at(k), dir: faceTo(at(k), S.player), alert: true, lost: 0, ...(el ? { elite: pick(ELITE_NAMES) } : {}) }); log(`Dev: ${TYPES[t].name} criado ao lado.`); render(); });
+const numOf = id => { const el = $(id); return Math.max(+el.min, Math.min(+el.max, Math.round(+el.value) || +el.min)); };
+$('dspawn').addEventListener('click', () => { const t = $('dfoe').value, l = devSpawn(t, { n: numOf('dnum'), dist: numOf('ddist'), elite: $('delite').checked, awake: $('dawake').checked });
+  log(l.length ? `Dev: ${l.length} × ${TYPES[t].name}.` : 'Dev: sem espaço em volta.'); render(); });
+$('aron').addEventListener('click', () => enterArena({ lay: $('arlay').value, depth: numOf('ardepth') }));
+$('aroff').addEventListener('click', leaveArena);
 // dar qualquer item: tosco só em arma/escudo/armadura, raro e muito raro em joia e equipamento; poção e bolsa não têm qualidade
 const devItem = id => { const q = $('giveq').value, base = ITEMS[id];
   return make(id, base.dur ? q : isJewel(base) && q !== 'crude' ? q : 'normal'); };
@@ -4839,7 +4887,7 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => S);
 const start = d => { if (d?.v === 2 && d.grid?.length === W * H && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; S.corpses ??= []; S.party ??= [{}]; S.cur ??= 0; S.name ??= NAMES[0]; if (!META.best && d.meta) META = d.meta; eachMember(() => { S.attr ??= { ...CLASSES[heroCls()].attr }; S.apts ??= 5 * ((S.lvl || 1) - 1); signOn(); }); fitGear(); render(); } else reset(); };
 const SAVE_KEY = 'ilda-save'; // partida em andamento: grava ao sair/recarregar a página e a cada 5 s; morreu, apaga
-const saveRun = () => { try { if (!S || S.over) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} };
+const saveRun = () => { try { if (S?.arena) localStorage.setItem(SAVE_KEY, S.arena.back); else if (!S || S.over) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} };
 addEventListener('pagehide', saveRun); setInterval(saveRun, 5000);
 const saved = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } };
 hot?.ready ? hot.ready(d => start(d ?? saved())) : start(hot?.data ?? saved());
