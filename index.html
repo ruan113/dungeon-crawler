@@ -710,9 +710,11 @@
       <li>Baús: de madeira abrem na hora; de ferro abrem com a chave do nível (que fica) ou arrombando em 3 turnos, com barulho; o ornamentado precisa da chave dourada, que só elite carrega. A partir do nível 4, um baú de madeira sozinho numa sala pode ter dentes.</li>
       <li>Acampamento: onde o mercador está tem uma fogueira. Ali dentro ninguém te ataca nem entra; quem te perseguia espera na entrada e desiste com o tempo.</li>
       <li>Biomas (cada trecho de 5 níveis tem um, e o chefe dele no último nível): <b>Caverna</b> (1–5) · a partir do 6: <b>Tumba</b>, <b>Mina dos anões</b> (empurre o vagonete pelo trilho: atropela quem estiver na frente; gás verde explode com fogo ou tocha acesa, lanterna não; kobold larga bomba), <b>Esgoto fungoso</b> (água funda não se atravessa; cogumelo de esporo envenena quem pisa; sapo puxa com a língua) · a partir do 11: <b>Fortaleza orc</b> (paliçada de madeira queima e abre passagem; orc alerta corre para o tambor de guerra e acorda tudo: quebre antes), <b>Ninho de aranhas</b> (fogo corre pela teia; barulho choca os ovos), <b>Gruta gelada</b> (no gelo todo mundo desliza até bater; cristal ilumina; lobo bate mais com outro lobo colado em você) · a partir do 16: <b>Forja vulcânica</b> (lava; parado ao lado dela, o calor queima; golem de magma explode ao morrer), <b>Templo afundado</b> (a maré sobe e desce a cada 30 turnos; afogado se esconde na água funda).</li>
+      <li>Área especial (a partir do nível 2, em mais da metade dos níveis): um pedaço de outro bioma no meio do mapa, como um templo dentro de uma caverna. Tem o terreno dele, um elite com bando e um baú bom. O tamanho do mapa muda de nível para nível.</li>
+      <li>Nível de dois lados (a partir do nível 2, às vezes): no lugar da escada há uma porta na parede que leva à continuação do mesmo nível. A escada fica do outro lado. Dá para ir e voltar quando quiser: cada lado fica como você deixou.</li>
       <li>Acampamento inimigo (a partir do nível 2): fogueira de bando, numa sala ou num salão aberto. Uns dormem em volta do fogo, 1–2 ficam de guarda parados, olhando em volta; tem baú e ouro. Se alguém do bando te vê, acorda o resto.</li>
       <li>Parede rachada com vento passando esconde uma sala secreta: esbarre nela duas vezes.</li>
-      <li>Chefes a cada 5 níveis (5, 10, 15...): o nível tem metade dos inimigos e o chefe guarda a escada, que só aparece quando ele cai. Antes de um golpe forte ele marca o chão de vermelho: saia desses quadrados no seu turno. Com metade da vida ele muda de tática. Surpresa no chefe é no máximo ×2. Morto, deixa um baú ornamentado, a chave dourada e ouro; o primeiro ainda dá uma bolsa ou um item único.</li>
+      <li>Chefes a cada 5 níveis (5, 10, 15...): o nível tem metade dos inimigos e o chefe espera numa arena murada, atrás de uma porta grande de dois quadrados (abre como as outras). A escada fica lá dentro e só aparece quando ele cai. Antes de um golpe forte ele marca o chão de vermelho: saia desses quadrados no seu turno. Com metade da vida ele muda de tática. Surpresa no chefe é no máximo ×2. Morto, deixa um baú ornamentado, a chave dourada e ouro; o primeiro ainda dá uma bolsa ou um item único.</li>
       <li>Arma de duas mãos ocupa as duas mãos: sem escudo. Arma de uma mão deixa a outra livre para um escudo.</li>
       <li>Inimigo morto deixa o corpo no lugar. O ouro dele entra sozinho quando você pisa no corpo. O resto (poções, equipamento) fica dentro: saqueie em Chão, na ficha (o ponto dourado no corpo indica que tem coisa). Ouro solto pelo chão você pega ao pisar. Clicar no item guarda na bolsa que está em cima (maço de facas ou flechas completa o que já tem e o resto vai para um quadrado livre); se a bolsa é a sua e o lugar do item no corpo está vago, ele já entra equipado. Arrastando, só vai para onde você soltar. Para largar, arraste da mochila até o Chão ou o mapa.</li>
       <li>Poções curam uma parte da vida máxima: pequena 20% (1×1), média 50% (1×2, a partir do nível 2), grande 100% (2×2, a partir do nível 3). Q bebe a poção certa sozinho: com até 30% de vida, a grande; até 50%, a média; acima de 50%, a pequena. Sem a preferida, usa outra.</li>
@@ -781,7 +783,8 @@
 
 <script>
 {
-const W = 60, H = 40, SIGHT = 7, POCKETS = [3, 3]; // mapa 60x40 (a câmera mostra só um pedaço); sem bolsa, só os bolsos 3x3
+let W = 60, H = 40; // tamanho do mapa deste nível (genLevel sorteia; a câmera mostra só um pedaço). Só muda por setSize
+const SIGHT = 7, POCKETS = [3, 3]; // sem bolsa, só os bolsos 3x3
 // zoom da câmera: [colunas, linhas] visíveis. Normal vai só até 21×15 (perto da Ilda); o modo dev afasta até o mapa inteiro
 // zoom = tamanho do quadrado em px (0 = mais perto). Normal vai até o 2; o dev afasta até caber o mapa inteiro (0 = encaixar)
 const ZOOMS = [84, 64, 50, 34, 22, 0], ZNORMAL = 2;
@@ -1202,12 +1205,19 @@ dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
 const facing = (t, dir) => dir[1] < 0 ? [t.imgs.u, ''] : dir[1] > 0 ? [t.imgs.d, ''] : [t.imgs.r, dir[0] < 0 ? 'flip' : ''];
 // escada de descida: borda de pedra e degraus que escurecem até o breu lá embaixo
+const PASS = sprite(['....HHHHHHHH....', '..HHFFFFFFFFHH..', '.HFFKKKKKKKKFFH.', '.HFKKKKKKKKKKFH.', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKDDDDDDKKKFH', 'HFKKDDDDDDDDKKFH', 'HFKDDDccccDDDKFH', 'HFKDDccccccDDKFH', 'HFDDccccccccDDFH', 'HFDccccccccccDFH'], { H: '#a08e7a', F: '#5e5146', K: '#07060a', D: '#1c1712', c: '#3a2f26' }); // porta para o outro lado do nível
 const STAIRS = sprite(['.HHHHHHHHHHHHHH.', 'HFFFFFFFFFFFFFFH', 'HF1AAAAAAAAAA1FH', 'HF1AAAaAAAAAA1FH', 'HF2aaaaaaaaaa2FH', 'HF2BBBBBBBbBB2FH', 'HF2BBBBBBBBBB2FH', 'HF3bbbbbbbbbb3FH', 'HF3CCCCCCCCCC3FH', 'HF3CCcCCCCCCC3FH', 'HF4cccccccccc4FH', 'HF4DDDDDDDDDD4FH', 'HF4dddddddddd4FH', 'HF5KKKKKKKKKK5FH', 'HF5KKKKKKKKKK5FH', '.FFFFFFFFFFFFFF.'], { H: '#8d7d6c', F: '#5e5146', 1: '#4a3f36', 2: '#3d332b', 3: '#30281f', 4: '#231d17', 5: '#15110d', A: '#c2a780', a: '#6e5a44', B: '#94795a', b: '#4c3e30', C: '#6a5641', c: '#33291f', D: '#41352a', d: '#1f1913', K: '#0b0806' });
 const COINS = sprite(KIND.coins);
 // porta de tábuas com faixas de ferro (trancada: cadeado dourado) · aberta: só a folha encostada no batente
 const DOOR_ROWS = ['.pppppppp.', 'pnnpnnpnnp', 'pnnpnnpnnp', 'mmmmmmmmmm', 'pnnpnnpnnp', 'pnnpnnpLnp', 'pnnpnnpnnp', 'mmmmmmmmmm', 'pnnpnnpnnp', 'pnnpnnpnnp'];
 const DOOR = sprite(DOOR_ROWS), DOOR_LOCK = sprite([...DOOR_ROWS.slice(0, 4), 'pnnLLLLnnp', 'pnnLLeLnnp', 'pnnLLeLnnp', ...DOOR_ROWS.slice(7)]);
 const DOOR_OPEN = sprite(['pp........', 'np........', 'np........', 'mm........', 'np........', 'np........', 'np........', 'mm........', 'np........', 'np........']);
+// porta grande da arena do chefe: 2 quadrados, uma folha em cada. Na parede de cima/baixo as folhas ficam lado a lado [esquerda, direita]; na lateral, uma sobre a outra [cima, baixo]
+const GATE_TINT = { p: '#4a3220', n: '#5e4028', m: '#6d7278', w: '#e8e0cc' }, GATE_L = ['mmmmmmmmmm', 'mpnnpnnpnn', 'mpnnpnnpnn', 'mmmmmmmmww', 'mpnnpnnwww', 'mpnnpnnwrw', 'mpnnpnnpww', 'mmmmmmmmmw', 'mpnnpnnpnn', 'mpnnpnnpnn'];
+const GATE = { h: [GATE_L, GATE_L.map(q => [...q].reverse().join(''))].map(q => sprite(q, GATE_TINT)),
+  v: [['mmmmmmmmmm', 'mpnnpnnpnm', 'mpnnpnnpnm', 'mmmmmmmmmm', 'mpnnpnnpnm', 'mpnnpnnpnm', 'mpnwwwwpnm', 'mpwwwwwwnm', 'mpwrwwrwnm', 'mpwwwwwwnm'], ['mpnwwwwpnm', 'mpnwmmwpnm', 'mpnnpnnpnm', 'mmmmmmmmmm', 'mpnnpnnpnm', 'mpnnpnnpnm', 'mpnnpnnpnm', 'mmmmmmmmmm', 'mpnnpnnpnm', 'mpnnpnnpnm']].map(q => sprite(q, GATE_TINT)) };
+const GATE_OPEN = { h: [['mm........', 'mp........', 'mp........', 'mm........', 'mp........', 'mp........', 'mp........', 'mm........', 'mp........', 'mp........'], ['........mm', '........pm', '........pm', '........mm', '........pm', '........pm', '........pm', '........mm', '........pm', '........pm']].map(q => sprite(q, GATE_TINT)),
+  v: [['mmmmmmmmmm', 'mpnpnnpnpm', ...Array(8).fill('..........')], [...Array(8).fill('..........'), 'mpnpnnpnpm', 'mmmmmmmmmm']].map(q => sprite(q, GATE_TINT)) };
 const CHEST_ROWS = ['..........', '..........', '.nnnnnnnn.', 'nppppppppn', 'nppppppppn', 'mmmmLLmmmm', 'nppppLpppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'];
 const CHEST_OPEN_ROWS = ['..........', '.nnnnnnnn.', 'nppppppppn', 'nnnnnnnnnn', 'nddddddddn', 'mmmmmmmmmm', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'];
 const GOLDEN = { p: '#c9a227', n: '#7a5a10' }; // baú da sala trancada
@@ -1352,7 +1362,7 @@ const TX = (() => {
 const vnoise = (x, y, s, sc) => { const fx = x / sc, fy = y / sc, x0 = Math.floor(fx), y0 = Math.floor(fy), sm = t => t * t * (3 - 2 * t), u = sm(fx - x0), v = sm(fy - y0);
   const a = hash(x0, y0, s), b = hash(x0 + 1, y0, s), c = hash(x0, y0 + 1, s), d = hash(x0 + 1, y0 + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
 function tileCls(k) {
-  const x = k % W, y = (k - x) / W, s = S.depth * 7, B = BIOMES[S.biome] || {}, cave = B.look !== 'tomb', v = Math.floor(hash(x, y, s) * 3);
+  const x = k % W, y = (k - x) / W, s = S.depth * 7, B = BIOMES[inZone(k) ? S.zone.b : S.biome] || {}, cave = B.look !== 'tomb', v = Math.floor(hash(x, y, s) * 3);
   if (S.grid[k] && !S.doors?.[k]) {
     if (S.pal?.[k]) return y === H - 1 || S.grid[k + W] ? ` tx-rtop${v}` : ` tx-wface${v}`; // paliçada de madeira
     if (y === H - 1 || S.grid[k + W]) return ` tx-${cave ? 'rtop' : 'btop'}${v}`;
@@ -1446,6 +1456,9 @@ const pick = arr => arr[rand(0, arr.length - 1)];
 // embaralha no lugar (Fisher–Yates): sempre o mesmo número de sorteios → masmorra do dia sai igual para todo mundo (sort com comparador aleatório não garante isso)
 Object.defineProperty(Array.prototype, 'shuffled', { value() { for (let i = this.length - 1; i > 0; i--) { const j = rand(0, i); [this[i], this[j]] = [this[j], this[i]]; } return this; } });
 const key = (x, y) => y * W + x;
+function setSize(w = 60, h = 40) { W = S.w = w; H = S.h = h; miniWas = []; const cv = $('mini'); cv.width = w; cv.height = h; } // save antigo não tem S.w: 60×40
+const areaK = () => W * H / 2400; // 1 = mapa de 60×40: régua para a quantidade de coisas acompanhar o tamanho
+const some = (a, b, m) => Math.max(1, Math.round(rand(a, b) * m));
 const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
 // talentos: a cada nível de personagem, escolha 1 de 3. stat entra em bonus() (stack = pode pegar de novo e soma)
 // act = habilidade ativa: ocupa um slot 1–4 da barra; o número é a recarga em turnos
@@ -1693,13 +1706,13 @@ const bagItem = uid => S.bag.find(o => o.uid === uid);
 function removeFromBag(b) { S.bag = S.bag.filter(o => o !== b); if (sel === b.uid) sel = null; }
 
 // bloqueio (barril, fogueira, mercador) só onde não corta passagem: os lados abertos em volta têm de formar um trecho só no anel dos 8 vizinhos
-const RING = [-W - 1, -W, -W + 1, 1, W + 1, W, W - 1, -1];
+const ringOf = () => [-W - 1, -W, -W + 1, 1, W + 1, W, W - 1, -1]; // os 8 vizinhos, em volta
 const impAt = k => S.terrain?.[k] === 'lava' || S.terrain?.[k] === 'deep'; // lava e água funda: não dá para pisar
 const propAt = k => S.props?.[k]; // objeto grande no chão (vagonete, tambor...): ocupa o quadrado
 const fireAt = k => S.camp === k || !!S.efires?.includes(k); // fogueira: a do acampamento seguro ou a de um acampamento inimigo
 const solidAt = k => (S.grid[k] && !S.doors?.[k] && S.secret?.k !== k) || S.barrels?.[k] || propAt(k) || fireAt(k) || (S.merchant && key(S.merchant.x, S.merchant.y) === k);
 function cuts(k, solid = solidAt) {
-  const open = RING.map(d => !solid(k + d)), s = open.indexOf(false); if (s < 0) return false;
+  const open = ringOf().map(d => !solid(k + d)), s = open.indexOf(false); if (s < 0) return false;
   let runs = 0, inRun = false, side = false;
   for (let i = 1; i <= 8; i++) { const j = (s + i) % 8;
     if (open[j]) { inRun = true; if (j % 2) side = true; } else { if (inRun && side) runs++; inRun = side = false; } }
@@ -1746,6 +1759,8 @@ function flood(grid, sx, sy) { // BFS: distância em ações de cada quadrado de
   return dist;
 }
 
+// área especial: um pedaço de outro bioma no meio do nível. S.zone = { b: bioma, x, y, w, h (com a parede em volta), mouths: quadrados das entradas }
+const inZone = k => { const z = S.zone, x = k % W, y = Math.floor(k / W); return !!z && x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h; };
 const edge = i => { const x = i % W, y = Math.floor(i / W); return x === 0 || y === 0 || x === W - 1 || y === H - 1; };
 // caverna: autômato celular (ruído 45% de parede, 4 passadas de suavização) → bolsões irregulares e passagens estreitas
 function genCave() {
@@ -1759,8 +1774,8 @@ function genCave() {
   return g;
 }
 // tumba: salas retangulares ligadas por corredores retos em L (e alguns atalhos extras para dar voltas)
-function genTomb({ n = 16, w: rw = [4, 10], h: rh = [3, 7], links = 3 } = {}) { // mina: mais salas, menores, mais atalhos
-  const g = Array(W * H).fill(true), rooms = [];
+function genTomb({ n: n0 = 16, w: rw = [4, 10], h: rh = [3, 7], links = 3 } = {}) { // mina: mais salas, menores, mais atalhos
+  const g = Array(W * H).fill(true), rooms = [], n = Math.round(n0 * areaK());
   for (let tries = 0; tries < 300 && rooms.length < n; tries++) {
     const w = rand(...rw), h = rand(...rh), x = rand(1, W - w - 2), y = rand(1, H - h - 2);
     if (rooms.some(r => x < r.x + r.w + 1 && r.x < x + w + 1 && y < r.y + r.h + 1 && r.y < y + h + 1)) continue;
@@ -1895,6 +1910,7 @@ function roomEvents() { // armadilha ao entrar, sarcófago que abre quando você
     S.loot.push({ ...at(sc.k), it: { id: 'gold', amt: rand(3, 6) + S.depth } }); if (Math.random() < 0.5) S.loot.push({ ...at(sc.k), it: make(pick(gearIds(S.depth)), Math.random() < 0.35 ? 'fine' : 'normal') });
     log('A tampa do sarcófago desliza... algo sai lá de dentro!', 'hit'); sfx('door');
   }
+  if (S.zone && !S.zone.met && inZone(pk) && !S.zone.mouths.includes(pk)) { S.zone.met = true; log(`Área especial: ${ZONES[S.zone.b].name}.`, 'good'); say(ZONES[S.zone.b].say, 'me', false); }
   if (S.secret && S.grid[S.secret.k] && !S.secret.hint && near(S.secret.k, 2)) { S.secret.hint = true; say('Essa parede... tem vento passando.', 'me', false); }
 }
 function trap(type) {
@@ -1906,7 +1922,7 @@ function trap(type) {
 // portas: gargalos de 1 quadrado (parede dos dois lados) que isolam um pedaço do mapa.
 // Uma trancada (sala do tesouro, 10–120 quadrados) e 1–2 comuns. Inimigos não abrem porta.
 function placeDoors(grid, start) {
-  const doors = {}, used = new Set(), sx = start % W, sy = Math.floor(start / W), want = rand(2, 3), plains = [];
+  const doors = {}, used = new Set(), sx = start % W, sy = Math.floor(start / W), want = some(2, 3, areaK()), plains = [];
   let vault = null, plain = 0;
   const cands = grid.map((w, k) => k).filter(k => !grid[k] && !edge(k) && k !== start
     && ((grid[k - 1] && grid[k + 1] && !grid[k - W] && !grid[k + W]) || (grid[k - W] && grid[k + W] && !grid[k - 1] && !grid[k + 1])))
@@ -1917,7 +1933,7 @@ function placeDoors(grid, start) {
     grid[k] = true;
     const main = flood(grid, sx, sy), other = [k - 1, k + 1, k - W, k + W].find(n => !grid[n] && !main.has(n));
     const room = other === undefined ? [] : [...flood(grid, other % W, Math.floor(other / W)).keys()];
-    if (room.length && !room.some(c => used.has(c))) {
+    if (room.length && !room.some(c => used.has(c) || inZone(c))) { // área especial nunca fica trancada
       if (!vault && room.length >= 10 && room.length <= 120) { doors[k] = 'locked'; vault = room; room.forEach(c => used.add(c)); continue; }
       if (plain < want && room.length >= 8 && room.length <= 200) { doors[k] = 'closed'; plain++; plains.push({ door: k, room }); room.forEach(c => used.add(c)); continue; }
     }
@@ -1936,6 +1952,7 @@ function wallVault(grid, sx, sy) {
     const side = pick([[x + (w >> 1), y - 1, 0, -1], [x + (w >> 1), y + h, 0, 1], [x - 1, y + (h >> 1), -1, 0], [x + w, y + (h >> 1), 1, 0]]);
     const out = key(side[0] + side[2], side[1] + side[3]);
     if (grid[out]) continue;
+    if ([[x - 1, y - 1], [x + w, y - 1], [x - 1, y + h], [x + w, y + h], [x + (w >> 1), y + (h >> 1)]].some(([i, j]) => inZone(key(i, j)))) continue; // sala menor que a área especial: basta olhar cantos e meio
     const save = grid.slice(), room = [];
     for (let j = y - 1; j <= y + h; j++) for (let i = x - 1; i <= x + w; i++) {
       const inside = i >= x && i < x + w && j >= y && j < y + h;
@@ -1952,7 +1969,7 @@ function carveVault(grid, main) {
   for (let t = 0; t < 300; t++) {
     const w = rand(4, 6), h = rand(3, 5), x = rand(2, W - w - 3), y = rand(2, H - h - 3);
     let solid = true;
-    for (let j = y - 1; j <= y + h && solid; j++) for (let i = x - 1; i <= x + w; i++) if (!grid[key(i, j)]) { solid = false; break; }
+    for (let j = y - 1; j <= y + h && solid; j++) for (let i = x - 1; i <= x + w; i++) if (!grid[key(i, j)] || inZone(key(i, j))) { solid = false; break; }
     if (!solid) continue;
     const exits = [[x + (w >> 1), y - 1, 0, -1], [x + (w >> 1), y + h, 0, 1], [x - 1, y + (h >> 1), -1, 0], [x + w, y + (h >> 1), 1, 0]].shuffled();
     for (const [ex, ey, dx, dy] of exits) {
@@ -1976,8 +1993,9 @@ function openDoor(k) { // esbarrar ou E: abre (1 turno, range: barulho 3). Tranc
     const kb = partyItem('key');
     if (!kb) { log('A porta está trancada. A chave está com algum inimigo ou num baú deste nível.'); say('Trancada. Preciso achar a chave.'); return false; }
     useUp(kb); log('Você destranca a porta com a chave de ferro.', 'good'); sfx('unlock');
-  } else { log('A porta range ao abrir.'); sfx('door'); }
-  S.doors[k] = 'open'; S.grid[k] = false;
+  } else if (S.gate?.includes(k)) { log('As duas folhas da porta grande se arrastam pelo chão. Lá dentro, algo respira.', 'hit'); sfx('door'); shake(); }
+  else { log('A porta range ao abrir.'); sfx('door'); }
+  for (const q of S.gate?.includes(k) ? S.gate : [k]) { S.doors[q] = 'open'; S.grid[q] = false; } // porta grande: as duas folhas juntas
   clank = { r: loud(3), turn: S.turn + 1, t0: performance.now() };
   return true;
 }
@@ -1989,39 +2007,68 @@ const loud = r => S.event === 'silent' ? r * 2 : r; // silêncio mortal: barulho
 // ambiente: poças de água (os dois biomas), grama alta e teia (caverna), barris (mais na tumba). Barril só em lugar aberto, nunca tapa corredor
 function placeTerrain() {
   S.terrain = {}; S.barrels = {}; S.webbed = 0;
-  const p = S.player, floor = S.grid.map((w, k) => !w && !S.doors[k] && k !== S.stairs ? k : -1).filter(k => k >= 0);
+  const p = S.player, floor = S.grid.map((w, k) => !w && !S.doors[k] && k !== S.stairs && k !== S.back ? k : -1).filter(k => k >= 0);
   const blob = (t, size) => { const q = [pick(floor)];
     for (let n = 0; q.length && n < size;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] || k === S.stairs) continue;
       S.terrain[k] = t; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < 0.7 && q.push(k + d)); } };
-  for (let i = rand(1, 3); i--;) blob('water', rand(5, 14));
-  if (S.biome === 'cave') { for (let i = rand(3, 5); i--;) blob('grass', rand(8, 20)); }
+  const m = areaK();
+  for (let i = some(1, 3, m); i--;) blob('water', rand(5, 14));
+  if (S.biome === 'cave') { for (let i = some(3, 5, m); i--;) blob('grass', rand(8, 20)); }
   // teia: canto de parede (2+ paredes vizinhas)
   floor.filter(k => [1, -1, W, -W].filter(d => S.grid[k + d]).length >= 2 && !S.terrain[k]).shuffled()
-    .slice(0, S.biome === 'cave' ? rand(4, 8) : rand(2, 4)).forEach(k => S.terrain[k] = 'web');
+    .slice(0, S.biome === 'cave' ? some(4, 8, m) : some(2, 4, m)).forEach(k => S.terrain[k] = 'web');
   const taken = k => S.enemies.some(e => key(e.x, e.y) === k) || S.loot.some(l => key(l.x, l.y) === k) || S.chests.some(c => key(c.x, c.y) === k)
     || (S.merchant && key(S.merchant.x, S.merchant.y) === k) || Math.hypot(k % W - p.x, Math.floor(k / W) - p.y) < 6;
   const roomy = k => [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].every(d => !S.grid[k + d] && !S.doors[k + d]);
   const spots = floor.filter(k => roomy(k) && !taken(k) && S.terrain[k] !== 'water').shuffled();
-  for (const k of spots) { if (Object.keys(S.barrels).length >= rand(...(BIOMES[S.biome].barrels || [3, 5]))) break;
+  for (const k of spots) { if (Object.keys(S.barrels).length >= some(...(BIOMES[S.biome].barrels || [3, 5]), m)) break;
     if ([1, -1, W, -W].every(d => !S.barrels[k + d]) && !cuts(k)) S.barrels[k] = 1; }
   // decoração: acampamento abandonado (fogueira apagada e 1–3 camas improvisadas em volta). Só enfeite: não bloqueia nada
   S.decor = {}; const bare = k => !S.grid[k] && !S.doors[k] && !S.terrain[k] && !S.barrels[k] && !taken(k) && k !== S.stairs && !S.decor[k];
   for (let i = BIOMES[S.biome].amb?.oldCamps ?? 1; i > 0; i--) { const c = spots.find(k => bare(k) && [1, -1, W, -W].every(d => bare(k + d)) && !S.decor[k]); if (c == null) break;
     S.decor[c] = 'ash'; [W + 1, -W - 1, W - 1, -W + 1, 2, -2, 2 * W, -2 * W].filter(d => bare(c + d)).shuffled().slice(0, rand(1, 3)).forEach(d => S.decor[c + d] = 'bed'); }
   // restos de quem não voltou: esqueleto deitado, caveira, ossos soltos (mais perto da parede)
-  floor.filter(k => bare(k) && [1, -1, W, -W].some(d => S.grid[k + d])).shuffled().slice(0, BIOMES[S.biome].amb?.bones ?? 4)
+  floor.filter(k => bare(k) && [1, -1, W, -W].some(d => S.grid[k + d])).shuffled().slice(0, Math.round((BIOMES[S.biome].amb?.bones ?? 4) * m))
     .forEach(k => S.decor[k] = wpick({ skel: 2, skull: 2, bones0: 2, bones1: 2, bones2: 2 }));
   S.props = {}; S.rails = {}; S.gas = {}; S.gasSeen = {}; S.bombs = []; S.pal = {}; S.drumRung = 0; S.tide = []; S.tideHigh = 0;
-  BIOMES[S.biome].terrain?.({ floor, taken, bare, spots });
+  BIOMES[S.biome].terrain?.({ floor, taken, bare, spots, m });
+  if (S.zone) zoneTerrain({ floor, taken, bare });
+  if (S.back != null) delete S.terrain[S.back];
+}
+// chão da área especial: tira o que o bioma do nível espalhou ali e chama o terreno do bioma dela, com o resto do mapa fingindo ser parede (as manchas não vazam)
+function zoneTerrain({ floor, taken, bare }) {
+  const z = S.zone, full = S.grid, stairs = S.stairs, own = floor.filter(inZone), mouth = new Set(z.mouths);
+  for (const k of own) for (const o of [S.terrain, S.barrels, S.decor, S.props, S.rails, S.gas, S.pal]) delete o[k];
+  S.tide = S.tide.filter(k => !inZone(k)); S.enemies = S.enemies.filter(e => e.band === 'zona' || !inZone(key(e.x, e.y))); // matilha do bioma do nível
+  S.grid = full.map((w, k) => w || !inZone(k)); S.stairs = z.mouths[0]; // safeBlob confere o caminho a partir da entrada
+  const free = k => taken(k) || mouth.has(k) || S.shrines.some(o => o.k === k) || S.sarcs.some(o => o.k === k), clear = k => bare(k) && !free(k), m = own.length / 1000;
+  try {
+    if (z.b === 'cave') for (let i = 2; i--;) { const q = [pick(own)]; for (let n = rand(10, 22); q.length && n > 0;) { const k = q.shift(); if (S.grid[k] || S.terrain[k] || free(k)) continue; S.terrain[k] = 'grass'; n--; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .7 && q.push(k + d)); } }
+    else BIOMES[z.b].terrain?.({ floor: own, taken: free, bare: clear, spots: own.filter(clear).shuffled(), m, zone: true });
+  } finally { S.grid = full; S.stairs = stairs; }
 }
 // masmorra do dia: mesma semente (data + nível) para todo mundo → mesmo mapa, mesmos inimigos no começo
 const strHash = str => [...str].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
 const today = () => new Date().toISOString().slice(0, 10);
-function newLevel() {
-  if (!S.daily) return genLevel();
-  const rnd = Math.random; let a = strHash(`${S.daily}:${S.depth}`);
+function newLevel(side = 0) {
+  if (!S.daily) return genLevel(side);
+  const rnd = Math.random; let a = strHash(`${S.daily}:${S.depth}${side ? ':b' : ''}`);
   Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  try { genLevel(); } finally { Math.random = rnd; }
+  try { genLevel(side); } finally { Math.random = rnd; }
+}
+// nível de dois lados: em vez da escada, uma porta na parede (S.pass) leva a outro mapa do mesmo nível, e é lá que fica a escada.
+// S.other guarda o lado em que você não está, parado como ficou; S.back = porta de volta (só no lado 1)
+const LEVEL = ['w', 'h', 'side', 'pass', 'back', 'grid', 'biome', 'event', 'doors', 'chests', 'secret', 'safe', 'camp', 'efires', 'shrines', 'sarcs', 'traps', 'stains', 'fires', 'seen', 'stairs', 'corpses', 'merchant', 'merc', 'loot', 'enemies',
+  'torches', 'zone', 'gate', 'terrain', 'barrels', 'decor', 'props', 'rails', 'gas', 'gasSeen', 'bombs', 'pal', 'drumRung', 'tide', 'tideHigh', 'tideAt'];
+const niche = (g, f) => { const u = f - W; return !g[f] && !edge(u) && [u, u - 1, u + 1, u - W].every(k => g[k]) && !inZone(f) && !inZone(u); }; // cabe porta na parede de cima de f
+const exitAt = k => k === S.back || (k === S.stairs && !bossAlive()), crossAt = k => k === S.back || (S.pass && k === S.stairs);
+function cross() {
+  const here = Object.fromEntries(LEVEL.map(k => [k, S[k]])), there = S.other;
+  sfx('unlock'); log(there ? 'Você atravessa a porta de volta. Este lado está como você deixou.' : 'Você atravessa a porta: o nível continua do outro lado.', 'good');
+  S.other = here; if (!there) return newLevel(1);
+  LEVEL.forEach(k => { S[k] = there[k]; }); setSize(S.w, S.h); computeLit();
+  const k = S.back ?? S.stairs, at0 = { ...at(k), dir: [0, 1] };
+  eachMember(() => Object.assign(S.player, at0)); S.trail = []; S.wasStairs = true; render();
 }
 // biomas por trecho de 5 níveis: o 1º (1–5) é sempre caverna; depois sorteia entre os liberados (min), sem repetir o anterior.
 // o chefe do bioma guarda a escada no último nível do trecho. bosses: um por vez que o bioma aparece (cicla)
@@ -2076,42 +2123,112 @@ function biomeOf(D) {
   }
   return b[k];
 }
-function genLevel() {
-  S.wasStairs = false;
+// área especial: que bioma cabe dentro de qual, o nome e o que a equipe diz ao entrar. O bioma pode aparecer aqui antes de ser liberado nos trechos
+const ZONES = {
+  tomb: { name: 'Cripta esquecida', hosts: ['cave', 'mine', 'sewer', 'nest', 'ice'], say: 'Lajes lisas... enterraram gente aqui.' },
+  temple: { name: 'Templo soterrado', hosts: ['cave', 'tomb', 'sewer', 'nest', 'ice'], say: 'Um templo, aqui embaixo? Quem rezava aqui?' },
+  mine: { name: 'Galeria de anões', hosts: ['cave', 'forge', 'ice', 'nest'], say: 'Trilhos. Os anões chegaram até aqui.' },
+  fort: { name: 'Posto avançado orc', hosts: ['cave', 'mine', 'ice', 'forge'], say: 'Paliçada e tambor: isso é um posto orc.' },
+  cave: { name: 'Gruta escondida', hosts: ['tomb', 'mine', 'fort', 'temple'], say: 'A parede cedeu e abriu numa gruta.' },
+  sewer: { name: 'Poço fungoso', hosts: ['cave', 'tomb', 'mine', 'temple'], say: 'Que fedor. Cuidado com os cogumelos.' },
+  nest: { name: 'Ninho de aranhas', hosts: ['cave', 'tomb', 'mine', 'sewer', 'temple'], say: 'Teia por todo lado. Pisa leve.' },
+  ice: { name: 'Bolsão congelado', hosts: ['cave', 'tomb', 'temple'], say: 'Gelo? De onde vem esse frio?' },
+  forge: { name: 'Fenda de lava', hosts: ['cave', 'mine', 'fort', 'tomb'], say: 'O chão abriu. Lava viva lá embaixo.' },
+};
+// carimba a área no mapa: construída (tumba, templo, forte, mina) = retângulo com colunas; natural = mancha irregular. 2 ou 3 entradas de 2 quadrados, cavadas até o chão mais perto
+function carveZone(grid, b) {
+  const built = ['tomb', 'temple', 'fort', 'mine'].includes(b);
+  for (let t = 0; t < 60; t++) {
+    const w = rand(15, 20), h = rand(11, 14), x = rand(3, W - w - 4), y = rand(3, H - h - 4), g = grid.slice(), cx = x + (w >> 1), cy = y + (h >> 1), sd = rand(1, 999), mouths = [], own = new Set();
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { const ring = i === x || j === y || i === x + w - 1 || j === y + h - 1, u = Math.min(i - x, x + w - 1 - i), v = Math.min(j - y, y + h - 1 - j);
+      own.add(key(i, j));
+      g[key(i, j)] = ring || (built ? (b !== 'mine' && u % 4 === 3 && v % 3 === 0 && Math.abs(i - cx) > 1) // colunas espelhadas dos dois lados
+        : Math.hypot((i - cx) / (w / 2 - 1), (j - cy) / (h / 2 - 1)) > .8 + .3 * vnoise(i, j, sd, 3)); }
+    for (const [dx, dy] of DIRS.shuffled()) { if (mouths.length >= 6) break; // do meio para fora, 2 de largura
+      const path = []; let hit = false;
+      for (let n = 0; n < 40; n++) { const a = [cx + dx * n, cy + dy * n], q = [key(...a), key(a[0] + Math.abs(dy), a[1] + Math.abs(dx))];
+        if (a[0] < 1 || a[1] < 1 || a[0] > W - 3 || a[1] > H - 3) break;
+        if (!own.has(q[0]) && q.every(k => !grid[k])) { hit = true; break; } path.push(q); }
+      if (hit) { path.flat().forEach(k => g[k] = false); mouths.push(...path.filter(q => own.has(q[0])).at(-1), ...(path.find(q => !own.has(q[0])) || [])); } }
+    if (new Set(mouths).size < 4) continue;
+    const all = flood(g, cx, cy); if (all.size < 500 * areaK()) continue; // caiu num canto isolado do mapa
+    g.forEach((v, k) => grid[k] = v); return { b, x, y, w, h, mouths };
+  }
+  return null;
+}
+// quem mora na área especial: um dono (elite) com bando e o prêmio no meio. Bioma fundo demais para o nível: a tropa é a do próprio andar, que tomou o lugar
+function fillZone({ D, pool, scale }) {
+  const z = S.zone, B = BIOMES[z.b], cells = S.grid.map((w, k) => !w && inZone(k) && !z.mouths.includes(k) ? k : -1).filter(k => k >= 0), c = key(z.x + (z.w >> 1), z.y + (z.h >> 1));
+  const dc = k => Math.hypot(k % W - c % W, Math.floor(k / W) - Math.floor(c / W)), used = new Set(), take = (lo, hi) => { const k = cells.filter(k => !used.has(k) && dc(k) >= lo && dc(k) <= hi && !cuts(k)).shuffled()[0]; if (k != null) used.add(k); return k; };
+  S.enemies = S.enemies.filter(e => !inZone(key(e.x, e.y))); S.loot = S.loot.filter(l => !inZone(key(l.x, l.y)));
+  const mid = take(0, 2); if (mid == null) return;
+  const altar = ['tomb', 'temple'].includes(z.b), ornate = D >= 3 && Math.random() < .25, box = altar ? take(1.5, 5) ?? mid : mid;
+  if (altar && box !== mid) S.shrines.push({ k: mid, used: false });
+  addChest(box, ornate ? 'ornate' : 'iron', D, { unlocked: !ornate });
+  if (z.b === 'tomb') for (let i = rand(2, 4); i--;) { const k = take(3, 9); if (k != null) S.sarcs.push({ k, open: false }); }
+  const foes = (B.min - 5 <= D ? B.foes(D) : pool).filter(t => TYPES[t].size !== 'small' && !TYPES[t].healer), sleep = Math.random() < .5;
+  const foe = (t, k, o) => { const hp = Math.round(TYPES[t].hp * scale * (o.elite ? 2 : 1)); S.enemies.push({ t, hp, max: hp, ...at(k), dir: pick(DIRS), alert: false, lost: 0, sleep, band: 'zona', gap: 3, ...o }); };
+  for (let i = 0, n = Math.min(6, 3 + Math.floor(D / 4)); i < n; i++) { const k = take(1, 6); if (k != null) foe(pick(foes), k, i ? {} : { lead: true, elite: pick(ELITE_NAMES), gkey: ornate }); }
+}
+// arena do chefe: salão de 11×9 murado em volta da escada, com uma porta grande de 2 quadrados. Devolve null se não coube (genLevel sorteia outro mapa)
+function carveArena(grid, doors, stairs, px, py, vault) {
+  const cx = Math.max(7, Math.min(W - 8, stairs % W)), cy = Math.max(6, Math.min(H - 7, Math.floor(stairs / W))), cells = new Set(), ring = new Set();
+  if (Math.abs(px - cx) < 10 && Math.abs(py - cy) < 9) return null;
+  for (let y = cy - 5; y <= cy + 5; y++) for (let x = cx - 6; x <= cx + 6; x++) (Math.abs(x - cx) === 6 || Math.abs(y - cy) === 5 ? ring : cells).add(key(x, y));
+  if (vault.some(k => cells.has(k) || ring.has(k))) return null;
+  const pass0 = flood(grid.map((w, k) => w && !doors[k]), px, py);
+  for (const k of [...cells, ...ring]) { grid[k] = ring.has(k); delete doors[k]; }
+  const main = flood(grid.map((w, k) => w && !doors[k]), px, py), sides = []; // tudo que ainda se alcança com a arena fechada
+  for (let i = -4; i <= 3; i++) for (const s of [-1, 1]) sides.push([key(cx + i, cy + 5 * s), key(cx + i + 1, cy + 5 * s), s * W]);
+  for (let i = -3; i <= 2; i++) for (const s of [-1, 1]) sides.push([key(cx + 6 * s, cy + i), key(cx + 6 * s, cy + i + 1), s]);
+  const g = sides.shuffled().find(([a, b, d]) => [a + d, b + d].every(k => main.has(k) && !doors[k]));
+  if (!g || main.size < (pass0.size - 143) * .85 || vault.some(k => !main.has(k))) return null;
+  for (const k in doors) if (!main.has(+k)) delete doors[k];
+  grid.forEach((w, k) => { if (!w && !cells.has(k) && !main.has(k)) grid[k] = true; }); // o que a muralha isolou vira rocha
+  doors[g[0]] = doors[g[1]] = 'closed';
+  return { stairs: key(cx, cy), gate: [g[0], g[1]], main };
+}
+function genLevel(side = 0) { // side 1: o outro lado do mesmo nível
+  S.wasStairs = false; S.zone = S.gate = S.back = null; S.side = side; if (!side) S.other = null;
   const biome = biomeOf(S.depth), k = Math.ceil(S.depth / 5) - 1, bs = BIOMES[biome].bosses;
   const bossT = S.depth % 5 ? null : bs[S.biomes.slice(0, k).filter(n => n === biome).length % bs.length]; // chefe fecha o trecho
-  const grid = BIOMES[biome].gen();
+  const pass = S.pass = !side && !bossT && S.depth > 1 && Math.random() < .4, two = pass || side; // 40%: o nível tem dois lados
+  const zb = !bossT && S.depth > 1 && !pass && Math.random() < .6 ? pick(Object.keys(ZONES).filter(z => ZONES[z].hosts.includes(biome))) : null; // área especial: 60% dos níveis, menos no 1º e no do chefe; com dois lados, fica no segundo
+  const w = zb ? rand(56, 62) : bossT ? rand(52, 62) : two ? rand(46, 54) : rand(46, 62); setSize(w, Math.round(w * 2 / 3)); // nível maior = dois lados, não mapa maior
+  const grid = BIOMES[biome].gen(); if (zb) S.zone = carveZone(grid, zb);
   // sem área inacessível: só a maior região de chão conectada sobrevive, o resto vira rocha
   let main = new Map(); const done = new Set();
   grid.forEach((w, k) => { if (w || done.has(k)) return; const f = flood(grid, k % W, Math.floor(k / W)); f.forEach((_, q) => done.add(q)); if (f.size > main.size) main = f; });
   grid.forEach((w, k) => { if (!w && !main.has(k)) grid[k] = true; });
-  const floors = grid.map((w, k) => w ? -1 : k).filter(k => k >= 0), start = pick(floors), px = start % W, py = Math.floor(start / W);
+  const floors = grid.map((w, k) => w ? -1 : k).filter(k => k >= 0), start = pick(floors.filter(k => (!side || niche(grid, k)) && (!S.zone || Math.hypot(k % W - S.zone.x - S.zone.w / 2, Math.floor(k / W) - S.zone.y - S.zone.h / 2) > 22))) ?? pick(floors), px = start % W, py = Math.floor(start / W);
   // porta comum conta como passagem para espalhar coisas (dá para abrir); a sala trancada fica fora: só baú dentro
   let { doors, vault, plains } = placeDoors(grid, start);
   widen(grid, doors);
+  if (side) { if (!niche(grid, start)) return genLevel(side); S.back = start - W; grid[S.back] = false; } // porta de volta, na parede em cima da entrada
   if (S.depth < 2 && vault.length) { for (const k in doors) if (doors[k] === 'locked') doors[k] = 'closed'; vault = []; } // nível 1: sem baú dourado nem chave (a sala do cofre vira sala comum, vazia)
   const walk = grid.map((w, k) => w && doors[k] !== 'closed');
   const conn = flood(grid.map((w, k) => w && !doors[k]), px, py); // sala murada pela porta pode ter deixado um bolsão sem saída: vira rocha
   grid.forEach((w, k) => { if (!w && !conn.has(k)) grid[k] = walk[k] = true; });
   const reach = [...flood(walk, px, py)].filter(([k, d]) => d > 3 && !doors[k]).map(([k]) => k);
-  if (reach.length < 600) return genLevel(); // ponytail: re-sorteia mapa ruim em vez de gerador de salas
+  if (reach.length < 600 * areaK() || (S.zone && (inZone(start) || S.zone.mouths.some(k => grid[k])))) return genLevel(side); // ponytail: re-sorteia mapa ruim em vez de gerador de salas
   // escada longe: um dos 20% de quadrados mais distantes do começo
-  const far = [...flood(walk, px, py)].filter(([k, d]) => d > 3 && !doors[k]).sort((a, b) => b[1] - a[1]), stairs = pick(far.slice(0, Math.ceil(far.length / 5)))[0];
+  const far = [...flood(walk, px, py)].filter(([k, d]) => d > 3 && !doors[k] && !inZone(k)).sort((a, b) => b[1] - a[1]);
+  let stairs = pick(far.slice(0, Math.ceil(far.length / 5)).filter(([k]) => !pass || niche(grid, k)))?.[0]; if (stairs == null) return genLevel(side);
   reach.splice(reach.indexOf(stairs), 1);
-  if (bossT) { // arena: abre a rocha em volta da escada; nada nasce lá dentro além do chefe
-    const sx = stairs % W, sy = Math.floor(stairs / W), arena = new Set();
-    for (let y = Math.max(1, sy - 4); y <= Math.min(H - 2, sy + 4); y++) for (let x = Math.max(1, sx - 5); x <= Math.min(W - 2, sx + 5); x++) { const k = key(x, y); grid[k] = false; delete doors[k]; arena.add(k); }
-    for (let i = reach.length; i--;) if (arena.has(reach[i])) reach.splice(i, 1);
+  if (pass) { stairs -= W; grid[stairs] = walk[stairs] = false; }
+  for (let i = reach.length; i--;) if (inZone(reach[i])) reach.splice(i, 1); // quem povoa a área especial é o fillZone
+  if (bossT) { const A = carveArena(grid, doors, stairs, px, py, vault); if (!A) return genLevel(); // nada nasce lá dentro além do chefe
+    stairs = A.stairs; S.gate = A.gate; for (let i = reach.length; i--;) if (!A.main.has(reach[i]) || reach[i] === stairs) reach.splice(i, 1);
     plains.length = 0; }
   // sala secreta (40%): cavada na rocha, a entrada vira parede falsa com rachadura
   let secret = null;
   if (Math.random() < 0.4) { const c = carveVault(grid, flood(grid, px, py)); if (c) { grid[c.door] = true; secret = { k: c.door, room: c.room, hits: 0 }; } }
   reach.shuffled();
-  const D = S.depth, event = D > 1 && Math.random() < 0.25 ? pick(Object.keys(EVENTS).filter(e => e !== 'skel' || biome === 'tomb')) : null, scale = 1 + 0.15 * (D - 1) + (event === 'gold' ? 0.2 : 0);
+  const D = S.depth, event = side ? S.event : D > 1 && Math.random() < 0.25 ? pick(Object.keys(EVENTS).filter(e => e !== 'skel' || biome === 'tomb')) : null, scale = 1 + 0.15 * (D - 1) + (event === 'gold' ? 0.2 : 0);
   // fundo = mais inimigo difícil: rato some aos poucos, arqueiro e orc a partir do 2, ogro a partir do 4
   const pool = BIOMES[biome].foes(D); // inimigos do bioma (a lista repete para pesar o sorteio)
   let merchant = null;
-  if (D >= 2 && Math.random() < 0.6) {
+  if (D >= 2 && !(side && S.other.merchant) && Math.random() < 0.6) {
     // no meio da sala, não na entrada nem no canto: o quadrado mais longe de qualquer parede (empate: sorteado, reach já vem embaralhado)
     const clear = q => { for (let r = 1; r < 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if ((Math.abs(dx) === r || Math.abs(dy) === r) && (grid[q + dy * W + dx] ?? true)) return r; return 6; };
     let mi = -1, best = 1; reach.forEach((q, i) => { const c = clear(q); if (c > best) { best = c; mi = i; } });
@@ -2150,21 +2267,22 @@ function genLevel() {
   const keyInChest = vault.length && Math.random() >= 0.55;
   if (keyInChest) { const c = reach.pop(); chests.push({ x: c % W, y: Math.floor(c / W), kind: 'wood' });
     keyLoot.push({ x: c % W, y: Math.floor(c / W), it: make('key') }, { x: c % W, y: Math.floor(c / W), it: { id: 'gold', amt: rand(3, 8) + 2 * D } }); }
-  eachMember(() => { S.bag = S.bag.filter(o => o.id !== 'key'); }); // chave do nível de cima não serve aqui
+  if (!side) eachMember(() => { S.bag = S.bag.filter(o => o.id !== 'key'); }); // chave do nível de cima não serve aqui
   Object.assign(S, {
     grid, biome, event, doors, chests, secret, safe: {}, camp: null, efires: [], shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, seen: Array(W * H).fill(0), stairs, corpses: [], merchant, merc: null,
-    loot: reach.splice(0, rand(3, 6)).map(k => ({ x: k % W, y: Math.floor(k / W), gold: (rand(2, 6) + 2 * D) * (event === 'gold' ? 2 : 1) })), // ouro solto: pega ao pisar
-    enemies: makeBands(Math.round(Math.min(10, (2 + D) * 0.9) * (bossT ? 0.5 : 1)), pool, scale, reach, grid, D), // bandos e solitários, não gente espalhada
+    loot: reach.splice(0, some(3, 6, areaK())).map(k => ({ x: k % W, y: Math.floor(k / W), gold: (rand(2, 6) + 2 * D) * (event === 'gold' ? 2 : 1) })), // ouro solto: pega ao pisar
+    enemies: makeBands(Math.round(Math.min(10, (2 + D) * 0.9) * (bossT ? 0.5 : two ? 0.75 : 1) * Math.sqrt(areaK())), pool, scale, reach, grid, D), // bandos e solitários, não gente espalhada
   });
   S.loot.push(...keyLoot);
   const merc = S.party.length < 4 && Math.random() < (D === 1 ? 0.85 : 0.45); // mercenário na fogueira: quase certo no nível 1 (o primeiro companheiro)
   fillRooms(plains, { D, pool, scale, biome, merchant, merc, px, py });
+  if (S.zone) fillZone({ D, pool, scale });
   if (!bossT && D > 1 && BIOMES[biome].camp && Math.random() < 0.35) { // acampamento ao ar livre: num salão aberto (5×5 de chão), longe do começo
     const main = flood(S.grid, px, py), ring = [...Array(25).keys()].map(i => (Math.floor(i / 5) - 2) * W + i % 5 - 2);
-    const f = [...main].filter(([k, n]) => n > 12 && ring.every(d => main.has(k + d) && !S.safe[k + d] && k + d !== stairs) && !cuts(k)).map(([k]) => k).shuffled()[0];
+    const f = [...main].filter(([k, n]) => n > 12 && ring.every(d => main.has(k + d) && !S.safe[k + d] && k + d !== stairs && !inZone(k + d)) && !cuts(k)).map(([k]) => k).shuffled()[0];
     if (f != null) { const near = k => Math.hypot(k % W - f % W, Math.floor(k / W) - Math.floor(f / W)) <= 4.5;
       S.enemies = S.enemies.filter(e => !near(key(e.x, e.y))); S.loot = S.loot.filter(l => key(l.x, l.y) !== f);
-      foeCamp(f, D, scale, biome, [...main.keys()].filter(near)); }
+      foeCamp(f, D, scale, biome, [...main.keys()].filter(k => near(k) && !inZone(k))); }
   }
   const extra = (t, n) => reach.splice(0, n).forEach(k => { const hp = Math.round(TYPES[t].hp * scale); S.enemies.push({ t, hp, max: hp, x: k % W, y: Math.floor(k / W), dir: pick(DIRS), alert: false, lost: 0 }); });
   // patrulhas: alguns vivos (não lodo) andam entre dois pontos longe um do outro, sempre pelo mesmo caminho
@@ -2175,11 +2293,14 @@ function genLevel() {
   if (event === 'skel') extra(D > 4 ? 'skelarm' : 'skel', 2), extra('skel', 3);
   // tochas na parede: na face de tijolo (parede com chão embaixo), longe umas das outras. Tumba tem mais
   const faces = S.grid.map((w, k) => w && !doors[k] && !edge(k) && !S.grid[k + W] ? k : -1).filter(k => k >= 0).shuffled();
-  S.torches = [];
-  for (const k of faces) { if (event === 'dark' || S.torches.length >= rand(...(BIOMES[biome].torches || [3, 5]))) break;
+  const lamps = k => S.gate?.some(g => Math.abs(g - k) === 1) || crossAt(k - 1) || crossAt(k + 1) ? 2 : inZone(k) && ['tomb', 'temple', 'fort', 'mine'].includes(S.zone.b) ? 1 : 0; // ao lado da porta grande e nas paredes da área construída: acende primeiro
+  S.torches = []; faces.sort((a, b) => lamps(b) - lamps(a));
+  for (const k of faces) { if (event === 'dark' || S.torches.length >= some(...(BIOMES[biome].torches || [3, 5]), areaK()) + (S.zone ? 2 : 0)) break;
     if (S.torches.every(t => Math.hypot(t.k % W - k % W, Math.floor(t.k / W) - Math.floor(k / W)) >= 7)) S.torches.push({ k, on: true }); }
   S.player.x = px; S.player.y = py; // antes do terreno: barril não nasce colado em você
   placeTerrain();
+  const free = flood(S.grid.map((w, k) => (w && !doors[k]) || impAt(k) || S.barrels[k] || propAt(k) || fireAt(k)), px, py); // rede de segurança: saída e baús com caminho livre, porta com parede em volta; senão sorteia outro mapa
+  if (!free.has(stairs) || [pass ? stairs : null, S.back].some(u => u != null && [u - 1, u + 1, u - W].some(k => !S.grid[k])) || chests.some(c => !free.has(key(c.x, c.y)) && !secret?.room.includes(key(c.x, c.y)))) return genLevel(side);
   // herança: baú perto da entrada no nível 1, com o item que a última Ilda deixou
   if (D === 1 && S.cls && META.heir) {
     const i = reach.findIndex(k => Math.hypot(k % W - px, Math.floor(k / W) - py) < 9 && !S.barrels[k]), k = i >= 0 ? reach.splice(i, 1)[0] : reach.pop();
@@ -2188,25 +2309,26 @@ function genLevel() {
   }
   // diário: uma página que você ainda não tem, às vezes, jogada no chão (pega ao pisar)
   const missing = PAGES.map((_, i) => i).filter(i => !META.pages?.includes(i));
-  if (missing.length && Math.random() < 0.4) { const k = reach.pop(); if (k != null && !S.barrels[k]) S.loot.push({ x: k % W, y: Math.floor(k / W), page: missing[0] }); }
+  if (missing.length && Math.random() < 0.4) { const k = reach.pop(); if (k != null && !solidAt(k) && !impAt(k)) S.loot.push({ x: k % W, y: Math.floor(k / W), page: missing[0] }); }
   // começo tranquilo: ninguém nasce nem patrulha a menos de SAFE_START da entrada (fora da visão do inimigo, com folga)
   const nearStart = k => Math.hypot(k % W - px, Math.floor(k / W) - py) < SAFE_START;
-  S.enemies = S.enemies.filter(e => !nearStart(key(e.x, e.y)));
+  S.enemies = S.enemies.filter(e => !nearStart(key(e.x, e.y)) && key(e.x, e.y) !== stairs);
   S.enemies.forEach(e => { if (e.patrol?.some(nearStart)) delete e.patrol, delete e.leg; });
   computeLit();
-  if (vault.length && !keyInChest) S.enemies.reduce((a, b) => TYPES[b.t].hp > TYPES[a.t].hp ? b : a).key = true;
+  if (vault.length && !keyInChest) { const boss = S.enemies.reduce((a, b) => a && TYPES[a.t].hp >= TYPES[b.t].hp ? a : b, null); // mapa pequeno pode ficar sem ninguém: a chave fica no chão
+    if (boss) boss.key = true; else S.loot.push({ ...at(reach.pop()), it: make('key') }); }
   if (bossT) { const hp = Math.round(TYPES[bossT].hp * scale); S.enemies.push({ t: bossT, boss: true, hp, max: hp, ...at(stairs), dir: faceTo(at(stairs), { x: px, y: py }), alert: false, lost: 0, sleep: true }); }
   S.player.x = px; S.player.y = py;
   S.party?.forEach((m, i) => i !== S.cur && Object.assign(m.player, { x: px, y: py })); S.trail = [];
   // começa olhando para o lado mais aberto
   const open = dir => S.grid.reduce((n, wall, k) => n + (!wall && sees(px, py, dir, k % W, Math.floor(k / W), SIGHT)), 0);
   S.player.dir = DIRS.reduce((best, d) => open(d) > open(best) ? d : best);
-  log(`Nível ${D} · ${BIOMES[biome].name}. ${S.enemies.length} inimigos à espreita.`);
-  if (D > 1 && D % 5 === 1) { log(`Novo trecho: ${BIOMES[biome].name} até o nível ${D + 4}.`, 'hit'); say(BIOMES[biome].intro, 'me', false); }
-  if (event) { log(`Evento: ${EVENTS[event][0]}.`, 'hit'); say(EVENTS[event][2], 'me', false); }
+  log(`Nível ${D}${side ? ', outro lado' : ''} · ${BIOMES[biome].name}. ${S.enemies.length} inimigos à espreita.`);
+  if (!side && D > 1 && D % 5 === 1) { log(`Novo trecho: ${BIOMES[biome].name} até o nível ${D + 4}.`, 'hit'); say(BIOMES[biome].intro, 'me', false); }
+  if (event && !side) { log(`Evento: ${EVENTS[event][0]}.`, 'hit'); say(EVENTS[event][2], 'me', false); }
   if (vault.length) log('Há uma porta trancada neste nível. A chave está com algum inimigo ou num baú.', 'good');
   if (merchant) log('Você ouve um mercador anunciando mercadorias em algum lugar do nível.', 'good');
-  if (bossT) { log(`O chão treme a cada passo. ${TYPES[bossT].name} guarda a escada: ela só aparece quando o chefe cair.`, 'hit'); say('Isso não é um goblin qualquer...', 'me', false); }
+  if (bossT) { log(`O chão treme a cada passo. ${TYPES[bossT].name} guarda a escada atrás de uma porta grande: ela só aparece quando o chefe cair.`, 'hit'); say('Isso não é um goblin qualquer...', 'me', false); }
   render();
 }
 
@@ -2273,17 +2395,17 @@ function explode(x, y, what = 'O barril explode!') {
 }
 // terreno que não se pisa (água funda, lava): a mancha só fica se todo chão que dava para alcançar continuar alcançável
 function safeBlob(t, start, size, ok) {
-  const pass = () => S.grid.map((w, k) => (w && !S.doors[k] && S.secret?.k !== k) || impAt(k)), sx = S.stairs % W, sy = Math.floor(S.stairs / W);
+  const pass = () => S.grid.map((w, k) => (w && !S.doors[k] && S.secret?.k !== k) || impAt(k) || S.barrels[k] || propAt(k) || fireAt(k)), sx = S.stairs % W, sy = Math.floor(S.stairs / W);
   const before = flood(pass(), sx, sy), added = [], q = [start];
   for (let n = 0; q.length && n < size;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] === t || !ok(k)) continue; added.push([k, S.terrain[k]]); S.terrain[k] = t; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .7 && q.push(k + d)); }
   const after = flood(pass(), sx, sy);
   if ([...before.keys()].some(k => !after.has(k) && !impAt(k))) { added.forEach(([k, o]) => o ? S.terrain[k] = o : delete S.terrain[k]); return false; }
   return true; }
-function sewerTerrain({ floor, taken }) {
+function sewerTerrain({ floor, taken, m }) {
   const free = k => !taken(k) && !S.barrels[k] && !propAt(k) && k !== S.stairs && !S.decor[k];
-  for (let i = rand(3, 5); i--;) { const q = [pick(floor)]; for (let n = 0, m = rand(10, 22); q.length && n < m;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] || k === S.stairs) continue; S.terrain[k] = 'water'; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .7 && q.push(k + d)); } } // muita água rasa
-  for (let i = 0, ok = 0; i < 30 && ok < rand(3, 5); i++) if (safeBlob('deep', pick(floor), rand(6, 14), free)) ok++; // canais de água funda
-  floor.filter(k => free(k) && !S.terrain[k]).shuffled().slice(0, rand(8, 14)).forEach(k => S.terrain[k] = 'spore');
+  for (let i = some(3, 5, m); i--;) { const q = [pick(floor)]; for (let n = 0, sz = rand(10, 22); q.length && n < sz;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] || k === S.stairs) continue; S.terrain[k] = 'water'; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .7 && q.push(k + d)); } } // muita água rasa
+  for (let i = 0, ok = 0; i < 30 && ok < some(3, 5, m); i++) if (safeBlob('deep', pick(floor), rand(6, 14), free)) ok++; // canais de água funda
+  floor.filter(k => free(k) && !S.terrain[k]).shuffled().slice(0, some(8, 14, m)).forEach(k => S.terrain[k] = 'spore');
 }
 // cogumelo de esporo: quem pisa solta uma nuvem 3×3 de veneno (3 turnos). Fogo queima o cogumelo antes
 function sporePuff(k) { const x = k % W, y = Math.floor(k / W), p = S.player; delete S.terrain[k];
@@ -2336,47 +2458,50 @@ function gasNear() { // sente o cheiro: revela o bolsão perto da equipe
   for (const k in S.gas || {}) { const id = S.gas[k]; if (S.gasSeen[id] || Math.hypot(k % W - p.x, Math.floor(k / W) - p.y) > 2) continue;
     S.gasSeen[id] = 1; log('Cheiro forte de enxofre: gás de mina aqui (verde). Nada de fogo nem tocha acesa por perto.', 'hit'); say('Esse cheiro... gás. Nada de fogo aqui.', 'me', false); }
   const k = key(p.x, p.y); if (S.gas?.[k] && itemOf(S.eq.off)?.kind === 'torch') { log('A chama da tocha encontra o gás!', 'hit'); gasBoom(S.gas[k]); } }
-function fortTerrain({ floor, taken, bare, spots }) {
+function fortTerrain({ floor, bare, spots, zone }) {
   // paliçada: parede fina (chão dos dois lados, mesma área) que queima com fogo do lado ou explosão e vira passagem
-  const main = flood(S.grid, S.player.x, S.player.y); S.pal = {};
+  const main = zone ? new Set(floor) : flood(S.grid, S.player.x, S.player.y); // na área especial, só ela
   S.grid.forEach((w, k) => { if (w && !edge(k) && !S.doors[k] && S.secret?.k !== k && ((main.has(k - 1) && main.has(k + 1)) || (main.has(k - W) && main.has(k + W))) && Math.random() < .6) S.pal[k] = 1; });
   // tambores de guerra: 2 em lugar aberto, longe da entrada
-  spots.filter(k => bare(k) && !cuts(k) && main.has(k)).slice(0, 2).forEach(k => S.props[k] = { t: 'drum' });
+  spots.filter(k => bare(k) && !cuts(k) && main.has(k)).slice(0, zone ? 1 : 2).forEach(k => { if (!cuts(k)) S.props[k] = { t: 'drum' }; });
 }
 function burnPal(k) { if (!S.pal?.[k]) return; delete S.pal[k]; S.grid[k] = false; (S.fires ??= {})[k] = 2; S.stains[k] = 'f'; computeLit(); log('A paliçada pega fogo e desaba: passagem aberta!', 'good'); }
-function nestTerrain({ floor, taken, bare }) {
-  floor.filter(k => !taken(k) && !S.terrain[k] && k !== S.stairs).shuffled().slice(0, rand(90, 140)).forEach(k => S.terrain[k] = 'web'); // teia em todo canto
-  floor.filter(k => bare(k) && !cuts(k)).shuffled().slice(0, rand(5, 8)).forEach(k => S.props[k] = { t: 'eggs' });
+function nestTerrain({ floor, taken, bare, m }) {
+  floor.filter(k => !taken(k) && !S.terrain[k] && k !== S.stairs).shuffled().slice(0, some(90, 140, m * (m < .5 ? 2 : 1))).forEach(k => S.terrain[k] = 'web'); // teia em todo canto
+  // cuts de novo na hora de pôr: dois objetos juntos também fecham um corredor
+  floor.filter(k => bare(k) && !cuts(k)).shuffled().slice(0, some(5, 8, m)).forEach(k => { if (!cuts(k)) S.props[k] = { t: 'eggs' }; });
 }
 function hatch(k) { delete S.props[k]; const at0 = at(k); for (let i = rand(2, 3); i--;) summon(at0, 'spiderling'); log('Os ovos se rompem: aranhinhas!', 'hit'); }
-function iceTerrain({ floor, taken, bare }) {
-  for (let i = rand(5, 8); i--;) { const q = [pick(floor)]; for (let n = 0, m = rand(12, 30); q.length && n < m;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] || k === S.stairs) continue; S.terrain[k] = 'ice'; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .75 && q.push(k + d)); } }
-  floor.filter(k => bare(k) && !cuts(k) && [1, -1, W, -W].some(d => S.grid[k + d])).shuffled().slice(0, rand(6, 10)).forEach(k => S.props[k] = { t: 'crystal' });
-  for (let i = 2; i--;) { const c = floor.filter(k => !taken(k) && !S.terrain[k]).shuffled()[0]; if (c == null) break; // matilhas de 3
-    [c, c + 1, c - 1, c + W, c - W].filter(k => !S.grid[k] && !taken(k) && !S.props[k]).slice(0, 3).forEach(k => { const hp = Math.round(TYPES.wolf.hp * (1 + 0.15 * (S.depth - 1))); S.enemies.push({ t: 'wolf', hp, max: hp, ...at(k), dir: pick(DIRS), alert: false, lost: 0 }); }); }
+function iceTerrain({ floor, taken, bare, m, zone }) {
+  for (let i = some(5, 8, m); i--;) { const q = [pick(floor)]; for (let n = 0, sz = rand(12, 30); q.length && n < sz;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] || k === S.stairs) continue; S.terrain[k] = 'ice'; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .75 && q.push(k + d)); } }
+  floor.filter(k => bare(k) && !cuts(k) && [1, -1, W, -W].some(d => S.grid[k + d])).shuffled().slice(0, Math.max(3, some(6, 10, m))).forEach(k => { if (!cuts(k)) S.props[k] = { t: 'crystal' }; });
+  if (!zone) for (let i = 2; i--;) { const c = floor.filter(k => !taken(k) && !S.terrain[k]).shuffled()[0]; if (c == null) break; // matilhas de 3
+    [c, c + 1, c - 1, c + W, c - W].filter(k => !solidAt(k) && !taken(k)).slice(0, 3).forEach(k => { const hp = Math.round(TYPES.wolf.hp * (1 + 0.15 * (S.depth - 1))); S.enemies.push({ t: 'wolf', hp, max: hp, ...at(k), dir: pick(DIRS), alert: false, lost: 0 }); }); }
 }
 // gelo: quem entra desliza na mesma direção até sair do gelo ou bater em algo
 function slide(o, [dx, dy]) { let n = 0;
   while (terr(o.x, o.y) === 'ice' && n++ < 20) { const x = o.x + dx, y = o.y + dy, k = key(x, y);
     if (S.grid[k] || impAt(k) || propAt(k) || S.barrels?.[k] || fireAt(k) || enemyAt(x, y) || npcAt(x, y) || memberAt(x, y) >= 0) break; o.x = x; o.y = y; }
   return n > 1; }
-function forgeTerrain({ floor, taken }) {
+function forgeTerrain({ floor, taken, m }) {
   const free = k => !taken(k) && !S.barrels[k] && !propAt(k) && k !== S.stairs && !S.decor[k];
-  for (let i = 0, ok = 0; i < 40 && ok < rand(4, 6); i++) if (safeBlob('lava', pick(floor), rand(8, 18), free)) ok++;
+  for (let i = 0, ok = 0; i < 40 && ok < some(4, 6, m); i++) if (safeBlob('lava', pick(floor), rand(8, 18), free)) ok++;
 }
-function templeTerrain({ floor, taken }) {
+function templeTerrain({ floor, taken, m }) {
   const free = k => !taken(k) && !S.barrels[k] && !propAt(k) && k !== S.stairs && !S.decor[k];
-  for (let i = rand(4, 6); i--;) { const q = [pick(floor)]; for (let n = 0, m = rand(14, 28); q.length && n < m;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] || k === S.stairs) continue; S.terrain[k] = 'water'; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .7 && q.push(k + d)); } }
-  for (let i = 0, ok = 0; i < 30 && ok < rand(3, 4); i++) if (safeBlob('deep', pick(floor), rand(6, 12), free)) ok++;
+  for (let i = some(4, 6, m); i--;) { const q = [pick(floor)]; for (let n = 0, sz = rand(14, 28); q.length && n < sz;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] || k === S.stairs) continue; S.terrain[k] = 'water'; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .7 && q.push(k + d)); } }
+  for (let i = 0, ok = 0; i < 30 && ok < some(3, 4, m); i++) if (safeBlob('deep', pick(floor), rand(6, 12), free)) ok++;
   // maré: água rasa que vira funda na cheia. Só entra quem, virando funda, não corta caminho nenhum
-  S.tide = []; for (const k of Object.keys(S.terrain).map(Number).filter(k => S.terrain[k] === 'water').shuffled().slice(0, 60)) { delete S.terrain[k]; if (safeBlob('deep', k, 1, () => true)) { S.tide.push(k); S.terrain[k] = 'water'; } else S.terrain[k] = 'water'; }
+  S.tide = []; for (const k of Object.keys(S.terrain).map(Number).filter(k => S.terrain[k] === 'water' && !S.grid[k] && !taken(k)).shuffled().slice(0, 60)) { delete S.terrain[k]; if (safeBlob('deep', k, 1, () => true)) S.tide.push(k); else S.terrain[k] = 'water'; }
+  S.tide.forEach(k => { S.terrain[k] = 'water'; }); // conferidos todos juntos na cheia; o nível começa na vazante
   S.tideAt = S.turn + 30; S.tideHigh = 0;
 }
 function tide(force) { // cheia ↔ vazante a cada 30 turnos (ou na hora, pelo chefe)
   if (!S.tide?.length || (!force && S.turn < S.tideAt)) return; S.tideAt = S.turn + 30; S.tideHigh = force ? 1 : 1 - (S.tideHigh || 0);
   S.tide.forEach(k => { if (!S.grid[k]) S.terrain[k] = S.tideHigh ? 'deep' : 'water'; });
+  if (S.biome !== 'temple' && !inZone(key(S.player.x, S.player.y))) return; // templo só na área especial: de longe ninguém percebe
   log(S.tideHigh ? 'A maré sobe: parte da água rasa ficou funda.' : 'A maré desce: dá pé de novo.', 'hit'); say(S.tideHigh ? 'A água está subindo...' : 'Está baixando.', 'me', false); }
-function mineTerrain({ floor, taken, bare }) {
+function mineTerrain({ floor, taken, bare, m, zone }) {
   // trilhos: trechos retos de chão (galeria ou parede de sala), de 7 a 14; quebrado no meio às vezes (vagonete para ali)
   const runs = [];
   for (const [d, ax] of [[1, 'h'], [W, 'v']]) for (const k of floor) { if (!S.grid[k - d] && !S.doors[k - d]) continue;
@@ -2386,7 +2511,7 @@ function mineTerrain({ floor, taken, bare }) {
   if (boss) { const sk = S.stairs; let a = sk, b = sk; while (!S.grid[a - 1] && !S.doors[a - 1]) a--; while (!S.grid[b + 1] && !S.doors[b + 1]) b++; // arena: um trilho passando pela escada
     runs.unshift({ cells: Array.from({ length: b - a + 1 }, (_, i) => a + i), ax: 'h', arena: true }); }
   let n = 0;
-  for (const r of runs.shuffled().sort((a, b) => (b.arena ? 1 : 0) - (a.arena ? 1 : 0))) { if (n >= rand(3, 4) && !r.arena) continue;
+  for (const r of runs.shuffled().sort((a, b) => (b.arena ? 1 : 0) - (a.arena ? 1 : 0))) { if (n >= some(3, 4, m) && !r.arena) continue;
     if (r.cells.some(k => used.has(k) || [1, -1, W, -W].some(d => used.has(k + d)))) continue;
     n++; r.cells.forEach(k => used.add(k));
     const brk = !r.arena && Math.random() < 0.4 ? r.cells[rand(3, r.cells.length - 3)] : -1;
@@ -2396,7 +2521,7 @@ function mineTerrain({ floor, taken, bare }) {
     if (!r.arena && Math.random() < 0.5) { const t = r.cells.map(k => [k + (r.ax === 'h' ? W : 1), k - (r.ax === 'h' ? W : 1)]).flat().find(k => bare(k) && !used.has(k) && !cuts(k)); if (t != null) S.props[t] = { t: 'cartx' }; }
   }
   // bolsões de gás: 2–3 manchas de 5–10 quadrados, longe da entrada
-  for (let id = 1; id <= rand(2, 3); id++) { const q = [floor.filter(k => !taken(k) && !S.terrain[k] && !S.rails[k]).shuffled()[0]];
+  for (let id = 1; id <= (zone ? 1 : some(2, 3, m)); id++) { const q = [floor.filter(k => !taken(k) && !S.terrain[k] && !S.rails[k]).shuffled()[0]];
     for (let c = 0; q.length && c < rand(5, 10);) { const k = q.shift(); if (k == null || S.grid[k] || S.doors[k] || S.gas[k] || S.terrain[k] === 'water' || k === S.stairs) continue; S.gas[k] = id; c++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .7 && q.push(k + d)); } }
 }
 
@@ -3159,8 +3284,8 @@ function endTurn(idle = false, tick = false) { // idle = explorando sem andar (l
     for (let j; !S.over && (j = S.party.findIndex((_, i) => mem(i).player.hp <= 0)) >= 0;) { become(j); die(S.dotBy); }
     if (S.over) return render(); back(L0); }
   const p = S.player;
-  const onStairs = key(p.x, p.y) === S.stairs && !bossAlive(); // pisar na escada não desce: o jogador escolhe quando (E ou botão)
-  if (onStairs && !S.wasStairs) log('Você está na escada. Aperte E para descer.');
+  const onStairs = exitAt(key(p.x, p.y)); // pisar na escada não desce: o jogador escolhe quando (E ou botão)
+  if (onStairs && !S.wasStairs) log(crossAt(key(p.x, p.y)) ? 'Uma porta para o outro lado deste nível. Aperte E para atravessar.' : 'Você está na escada. Aperte E para descer.');
   S.wasStairs = onStairs;
   if (!idle) { let lit = false; eachMember(() => { if (!activeLight() || lit) return; lit = true; burn(); }); } // a equipe gasta uma luz só: a do primeiro com luz acesa
   burnFloor();
@@ -3211,17 +3336,17 @@ const bossAlive = () => S.enemies?.some(e => e.boss);
 function iaLabel(k, x, y, actName) { const p = S.player, n = npcNear(), o = n === 'shop' ? S.merchant : S.merc;
   if (k === key(p.x, p.y)) return ['loot', 'stairs', 'shrine'].includes(actionE()) ? actName : ''; // no próprio quadrado: saquear, abrir baú, descer, orar
   if ([S.merchant, S.merc].some(o => o && o.x === x && o.y === y) && S.seen[k]) return 'Falar'; // NPC: colado conversa, longe vai até ele
-  if (S.doors?.[k] && S.doors[k] !== 'open' && S.seen[k]) return 'Abrir'; // porta fechada: colada o clique esbarra nela, longe vai até a frente dela
+  if (S.doors?.[k] && S.doors[k] !== 'open' && S.seen[k]) return S.gate?.includes(k) ? 'Abrir porta grande' : 'Abrir'; // porta fechada: colada o clique esbarra nela, longe vai até a frente dela
   if (S.torches?.some(t => t.on && t.k === k) && S.seen[k]) return 'Pegar tocha';
   if (S.seen[k] && PROPS[propAt(k)?.t]?.verb) return PROPS[propAt(k).t].verb; // vagonete: Empurrar · tambor: Quebrar // tocha acesa na parede: colado pega, longe vai até lá
   if (lootAtK(k)) { const c = S.chests?.find(o => o.x === x && o.y === y && !o.open); return c ? 'Abrir' : 'Saquear'; } // corpo, baú ou item já visto: o clique anda até lá e abre
   return farUse(k) || ''; }
 // o que se faz pisando no quadrado (o clique anda até lá e faz): descer, orar, pegar ouro/página · parede falsa fica de fora (é segredo: o mouse não entrega)
-const farUse = k => !S.seen[k] ? '' : k === S.stairs && !bossAlive() ? 'Descer' : S.shrines?.some(o => !o.used && o.k === k) ? 'Orar'
+const farUse = k => !S.seen[k] ? '' : exitAt(k) ? crossAt(k) ? 'Atravessar' : 'Descer' : S.shrines?.some(o => !o.used && o.k === k) ? 'Orar'
   : S.loot.some(l => (l.gold || l.it?.id === 'gold' || l.page != null) && key(l.x, l.y) === k) ? 'Pegar' : '';
 const lootAtK = k => S.seen[k] && !S.grid[k] && S.loot.some(l => l.it && l.it.id !== 'gold' && key(l.x, l.y) === k); // ouro solto é "Pegar" (entra sozinho ao pisar)
 const npcNear = () => { const p = S.player, m = S.merchant, c = S.merc, by = o => o && Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y)) === 1; return by(m) ? 'shop' : by(c) ? 'merc' : null; }; // NPC num dos 8 quadrados em volta
-const actionE = () => S.over ? null : groundHere().length ? 'loot' : npcNear() ? 'npc' : shrineHere() ? 'shrine' : key(S.player.x, S.player.y) === S.stairs && !bossAlive() ? 'stairs' : facingDoor() >= 0 ? 'door' : facingTorch() ? 'torch' : null;
+const actionE = () => S.over ? null : groundHere().length ? 'loot' : npcNear() ? 'npc' : shrineHere() ? 'shrine' : exitAt(key(S.player.x, S.player.y)) ? 'stairs' : facingDoor() >= 0 ? 'door' : facingTorch() ? 'torch' : null;
 function doE() { if (busy) return; if (panel === 'loot') { panel = null; return render(); } // E de novo fecha o saque, mesmo depois de pegar tudo
   const a = actionE();
   if (a === 'npc') { const n = npcNear(), o = n === 'shop' ? S.merchant : S.merc; S.player.dir = faceTo(S.player, o); render(); return n === 'shop' ? openShop() : openMerc(); } // conversar não gasta turno
@@ -3353,7 +3478,8 @@ $('dealopts').addEventListener('click', ev => { const b = ev.target.closest('[da
 dealEl.addEventListener('cancel', ev => ev.preventDefault()); // tem que decidir
 function descend() {
   const p = S.player;
-  if (S.over || key(p.x, p.y) !== S.stairs || bossAlive()) return;
+  if (S.over || !exitAt(key(p.x, p.y))) return;
+  if (crossAt(key(p.x, p.y))) return cross();
   S.depth++; p.hp = Math.min(p.max, p.hp + 5);
   log('Você desce a escada e recupera 5 HP.', 'good');
   newLevel(); payday();
@@ -3461,7 +3587,7 @@ const revealMap = () => { const hid = new Set(S.secret && S.grid[S.secret.k] ? S
 function readScroll(b) {
   removeFromBag(b);
   if (b.id === 'mapscr') { revealMap(); log('O pergaminho mostra o mapa do nível.', 'good'); }
-  if (b.id === 'recall') { S.player.x = S.stairs % W; S.player.y = Math.floor(S.stairs / W); panel = null; log('Um clarão: você está na escada.', 'good'); }
+  if (b.id === 'recall') { S.player.x = S.stairs % W; S.player.y = Math.floor(S.stairs / W); panel = null; log(S.pass ? 'Um clarão: você está na porta para o outro lado do nível.' : 'Um clarão: você está na escada.', 'good'); }
   spend();
 }
 function burnFloor() { // fogo no chão: 2 de dano por turno em quem estiver em cima, apaga sozinho
@@ -3815,7 +3941,7 @@ function render() {
   const p = S.player, w = weapon(), shot = ranged()?.[0];
   // barra: ação do E (saquear > descer), poção do Q, flechas
   const act = actionE();
-  const actName = act === 'shrine' ? 'Orar' : act === 'loot' ? (chestHere() && !chestHere().open ? (chestHere().kind === 'iron' && !chestHere().unlocked && !partyItem('key') ? 'Arrombar' : 'Abrir') : 'Saquear') : act === 'stairs' ? 'Descer' : act === 'door' ? 'Abrir' : act === 'npc' ? 'Falar' : act === 'torch' ? 'Pegar tocha' : '—';
+  const actName = act === 'shrine' ? 'Orar' : act === 'loot' ? (chestHere() && !chestHere().open ? (chestHere().kind === 'iron' && !chestHere().unlocked && !partyItem('key') ? 'Arrombar' : 'Abrir') : 'Saquear') : act === 'stairs' ? (crossAt(key(S.player.x, S.player.y)) ? 'Atravessar' : 'Descer') : act === 'door' ? 'Abrir' : act === 'npc' ? 'Falar' : act === 'torch' ? 'Pegar tocha' : '—';
   $('descend').disabled = !act && panel !== 'loot'; $('actlbl').textContent = panel === 'loot' ? 'Fechar' : actName;
   const own = lootSwap ? mem(lootSwap.b).bag : S.bag, pot = own === S.bag ? potionFrom()?.[1] : own.find(o => ITEMS[o.id].heal), pots = own === S.bag && !S.combat ? S.party.reduce((n, _, i) => n + bagOf(i).filter(o => ITEMS[o.id].heal).length, 0) : own.filter(o => ITEMS[o.id].heal).length; // fora de combate conta a equipe toda; em combate, só a mochila de quem bebe
   $('quaffimg').innerHTML = pot ? img(itemOf(pot)) : ''; $('quaffn').textContent = pots || '';
@@ -3913,7 +4039,9 @@ function render() {
     const fl = fxAt.get(k) || [], fc = fl.findLast(f => f.c); // golpe neste quadrado: flash/recuo, risco, projétil saindo
     let inner = known && torchOn.has(k) ? '<i class="flame"></i>' : '', sv = null; // sv: deslize de quem está aqui
     const groundOf = () => { // o que fica no chão do quadrado (escada, porta, fogueira, altar, sarcófago, baú, corpo, objeto, bomba, barril, item)
+      if (known && crossAt(k)) return `<img src="${PASS}" alt="Porta para o outro lado">`;
       if (k === S.stairs && known && !bossAlive()) return `<img src="${STAIRS}" alt="Escada">`;
+      if (door && known && S.gate?.includes(k)) { const i = S.gate.indexOf(k), ax = S.gate[1] - S.gate[0] === 1 ? 'h' : 'v'; return `<img src="${(door === 'open' ? GATE_OPEN : GATE)[ax][i]}" alt="${door === 'open' ? 'Porta grande aberta' : 'Porta grande'}">`; }
       if (door && known) return `<img src="${door === 'open' ? DOOR_OPEN : door === 'locked' ? DOOR_LOCK : DOOR}" alt="${door === 'open' ? 'Porta aberta' : door === 'locked' ? 'Porta trancada' : 'Porta'}">`;
       if (known && fireAt(k)) return `<img src="${CAMPFIRE}" alt="Fogueira" title="${S.camp === k ? 'Fogueira: ali dentro ninguém te ataca' : 'Fogueira de um acampamento inimigo'}" class="campf">`;
       if (shrine) return `<img src="${ALTAR[shrine.used ? 1 : 0]}" alt="Altar" title="${shrine.used ? 'Altar (já usado)' : 'Altar: E para orar (cura total ou bênção)'}">`;
@@ -3978,7 +4106,7 @@ function render() {
   HERO.name = `${S.name || 'Ilda'}, ${clsName(heroCls(), S.g)}`;
   if (!S.cls && S.turn === 0 && S.depth === 1 && !S.over && !clsEl.open) openClasses();
   else if ((S.dueQ?.length || S.askQ) && !S.combat && !S.over && !busy && !talEl.open && !clsEl.open && !dealEl.open && !shopEl.open && !mercEl.open && !altEl.open) openDeal(); // acerto ao chegar no andar · pedido de aumento fora de combate
-  $('depth').textContent = `Nível ${S.depth}${S.daily ? ' · do dia' : ''}${S.event ? ` · ${EVENTS[S.event][1]}` : ''}`; $('depth').title = S.event ? EVENTS[S.event][0] : '';
+  $('depth').textContent = `Nível ${S.depth}${S.side ? ' · outro lado' : ''}${S.daily ? ' · do dia' : ''}${S.event ? ` · ${EVENTS[S.event][1]}` : ''}`; $('depth').title = S.event ? EVENTS[S.event][0] : '';
   $('turn').textContent = S.combat ? (busy ? `Combate · turno ${S.turn} · vez dos inimigos` : `Combate · turno ${S.turn} · ${S.name} · ${S.mv ?? 0} passos · ${S.atkN ?? 0} ataque${S.guard ? ' · defendendo' : ''}`) : 'Explorando';
   $('fight').setAttribute('aria-pressed', !!S.combat); $('fightl').textContent = S.combat ? '⚔ Batalha' : '🧭 Aventura'; // modo atual; clique troca
   $('tick').hidden = !S.combat || alertNear(); // combate sem ameaça: botão para deixar o tempo andar
@@ -4004,7 +4132,7 @@ function render() {
     S.enemies.forEach(e => { count[TYPES[e.t].name] = (count[TYPES[e.t].name] || 0) + 1; });
     $('devinfo').textContent = [
       `Chão: ${S.grid.filter(v => !v).length} quadrados, ${dist.size} alcançáveis daqui`,
-      `escada a ${dist.get(S.stairs) ?? '?'} passos`,
+      `${S.pass ? 'porta para o outro lado' : 'escada'} a ${dist.get(S.stairs) ?? '?'} passos`,
       `inimigos: ${Object.entries(count).map(([n, c]) => `${n} ×${c}`).join(', ') || 'nenhum'}`,
       `mercador: ${S.merchant ? `sim, a ${dist.get(key(S.merchant.x, S.merchant.y)) ?? '?'} passos` : 'não'}`,
       `itens no chão: ${S.loot.length}`,
@@ -4414,7 +4542,7 @@ function drawMini() { // minimapa: só o que já foi visto, 1 pixel por quadrado
   const g = cv.getContext('2d'), want = Array(W * H).fill('');
   for (let k = 0; k < W * H; k++) if (S.seen[k] || S.dev) want[k] = S.doors?.[k] ? MINI.door : S.grid[k] ? MINI.wall : S.terrain?.[k] === 'water' || S.terrain?.[k] === 'deep' ? MINI.water : S.terrain?.[k] === 'lava' ? '#c0391b' : S.terrain?.[k] === 'ice' ? '#8fb8cc' : MINI.floor;
   const dot = (k, c) => { if (S.seen[k] || S.dev) want[k] = c; };
-  if (!bossAlive()) dot(S.stairs, MINI.stairs); S.chests?.forEach(c => dot(key(c.x, c.y), MINI.chest)); if (S.merchant) dot(key(S.merchant.x, S.merchant.y), MINI.merchant);
+  if (!bossAlive()) dot(S.stairs, MINI.stairs); if (S.back != null) dot(S.back, MINI.stairs); S.chests?.forEach(c => dot(key(c.x, c.y), MINI.chest)); if (S.merchant) dot(key(S.merchant.x, S.merchant.y), MINI.merchant);
   render.wp?.line.slice(1).forEach(k => { want[k] = MINI.path; }); // caminho do botão direito, igual ao do mapa
   const { x, y } = S.player; [[x - 1, y], [x, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(([a, b]) => { if (a >= 0 && b >= 0 && a < W && b < H) want[key(a, b)] = MINI.me; }); // cruz da Ilda
   for (let k = 0; k < W * H; k++) { const c = want[k]; if (c === miniWas[k]) continue; miniWas[k] = c;
@@ -4503,7 +4631,7 @@ $('lvlup').addEventListener('click', () => { S.lvl ||= 1; gainXp(XP_NEED(S.lvl) 
 $('god').addEventListener('click', () => { S.god = !S.god; render(); });
 $('rich').addEventListener('click', () => { S.gold += 100; render(); });
 // dev: atalhos de teste. window.dev expõe o estado para automação (console, Playwright): dev.S, dev.render()
-window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), openAltar: () => openAltar(), genLevel: () => genLevel(), startParty: n => startParty(n), enemyTurn: e => enemyTurn(e), amb: () => AMB, act: (dx, dy) => act(dx, dy), ITEMS, TYPES, CLASSES };
+window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), openAltar: () => openAltar(), genLevel: side => genLevel(side), startParty: n => startParty(n), enemyTurn: e => enemyTurn(e), amb: () => AMB, act: (dx, dy) => act(dx, dy), ITEMS, TYPES, CLASSES };
 const devNext = () => { const k = key(S.player.x, S.player.y); return [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(d => k + d).find(q => !blocked(q % W, Math.floor(q / W))); }; // quadrado livre colado em você
 $('dheal').addEventListener('click', () => { eachMember(() => { recalc(); S.player.hp = S.player.max; S.poisonT = 0; S.burnT = 0; S.cd = {}; }); log('Dev: equipe curada, recargas zeradas.'); render(); });
 $('dapts').addEventListener('click', () => { S.apts = (S.apts || 0) + 5; render(); });
@@ -4728,7 +4856,7 @@ function drawWp() { // caminho do botão direito: sai dos pés da Ilda, curvas a
 const ambEl = Object.assign(document.createElement('canvas'), { id: 'amb' }); mapEl.after(ambEl);
 let AMB = null;
 function ambGen() {
-  const b = BIOMES[S.biome]?.amb || {}, ok = k => !S.grid[k] && !S.doors?.[k] && k !== S.stairs;
+  const b = BIOMES[S.biome]?.amb || {}, ok = k => !S.grid[k] && !S.doors?.[k] && k !== S.stairs && k !== S.back;
   const floor = S.grid.map((w, k) => ok(k) ? k : -1).filter(k => k >= 0), under = floor.filter(k => S.grid[k - W]).shuffled(), rnd = Math.random;
   const used = new Set([...(S.chests || []), ...(S.sarcs || []), ...(S.shrines || []), S.merchant, S.merc].filter(Boolean).map(o => o.k ?? key(o.x, o.y))); // cogumelo não nasce em cima de baú, sarcófago, altar, mercador
   AMB = { grid: S.grid, spiders: [], bats: [], batAt: performance.now() + 4000 + rnd() * 15000,
@@ -4837,7 +4965,7 @@ requestAnimationFrame(frame);
 
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => S);
-const start = d => { if (d?.v === 2 && d.grid?.length === W * H && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; S.corpses ??= []; S.party ??= [{}]; S.cur ??= 0; S.name ??= NAMES[0]; if (!META.best && d.meta) META = d.meta; eachMember(() => { S.attr ??= { ...CLASSES[heroCls()].attr }; S.apts ??= 5 * ((S.lvl || 1) - 1); signOn(); }); fitGear(); render(); } else reset(); };
+const start = d => { if (d?.v === 2 && d.grid?.length === (d.w || 60) * (d.h || 40) && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; setSize(d.w, d.h); S.corpses ??= []; S.party ??= [{}]; S.cur ??= 0; S.name ??= NAMES[0]; if (!META.best && d.meta) META = d.meta; eachMember(() => { S.attr ??= { ...CLASSES[heroCls()].attr }; S.apts ??= 5 * ((S.lvl || 1) - 1); signOn(); }); fitGear(); render(); } else reset(); };
 const SAVE_KEY = 'ilda-save'; // partida em andamento: grava ao sair/recarregar a página e a cada 5 s; morreu, apaga
 const saveRun = () => { try { if (!S || S.over) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} };
 addEventListener('pagehide', saveRun); setInterval(saveRun, 5000);
