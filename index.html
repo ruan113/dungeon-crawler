@@ -643,6 +643,7 @@
   #fps { position: fixed; z-index: 99; left: 8px; top: 8px; padding: 3px 8px; border-radius: 4px; background: #000b; color: #9ccc65; font: 12px/1.4 monospace; pointer-events: none; } #fps.bad { color: #ff8a65; }
   /* gente da cidade: tamanho próprio, com cada pixel da arte em um número inteiro de pixels da tela. No tamanho do quadrado (66 px = 2,75 por pixel) as linhas saíam com 2 ou 3 px e trocavam de grossura a cada respiro: tremia */
   body.city .c img.man.ani { width: var(--fig); height: var(--fig); margin: calc(var(--cell) - var(--fig)) 0 0 calc((var(--cell) - var(--fig)) / 2); }
+  body.city .c img.pet { width: calc(var(--fig) * .75); height: calc(var(--fig) * .75); max-width: none; margin: calc(var(--cell) - var(--fig) * .75) 0 0 calc((var(--cell) - var(--fig) * .75) / 2); } /* bichos: mesma conta, em folha de 24 px */
   body.city #map { animation: none; } /* luz do dia: não treme como a tocha da masmorra */
   .c:has(> .maw), .c:has(> .stairup) { z-index: 1; } .c img.stairup { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; object-fit: fill; } .c img.maw { animation: maw 3.2s ease-in-out infinite; }
   /* móvel da cidade: 24 px de arte = 1 quadrado, apoiado na base e centrado (--w, --h e --y vêm do desenho) */
@@ -1700,14 +1701,15 @@ for (const [k, t] of Object.entries(TYPES)) Object.assign(t, MON.look(k));
 dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
 // adianta as folhas de quem está no mapa, um pedaço por vez no tempo livre do navegador: desenhar tudo no primeiro passo engasgava o quadro
-const need = new Set(), later = new Set(), idle = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 40 }) : fn => setTimeout(() => fn({ timeRemaining: () => 0 }), 30); // need: vistas na tela agora · later: as outras
-function warm(q) { if (q.warm) return; q.warm = true; for (const v of ['d', 'r', 'u']) later.add(q.ani.at(v)); if (!warm.on) { warm.on = true; idle(warmUp); } }
+const need = new Set(), later = new Set(); let job; // need: vistas na tela agora, com prazo · later: as outras, só com folga de verdade
+const queueWarm = window.requestIdleCallback ? () => { cancelIdleCallback(job); job = requestIdleCallback(warmUp, need.size ? { timeout: 40 } : undefined); } : () => { clearTimeout(job); job = setTimeout(warmUp, 30, { timeRemaining: () => 0 }); };
+function warm(q) { if (q.warm) return; q.warm = true; for (const v of ['d', 'r', 'u']) later.add(q.ani.at(v)); if (!warm.on) { warm.on = true; queueWarm(); } }
 function warmUp(left) { const t0 = performance.now(); let done = false;
-  do { const [s] = need.size ? need : later; if (s.more()) continue; later.delete(s); if (need.delete(s) && !need.size) done = true; } while (need.size + later.size && (left.timeRemaining() > 8 || performance.now() - t0 < 4)); // página ocupada: 4 ms por vez, para a folha não esperar para sempre
-  if (need.size + later.size) idle(warmUp); else warm.on = false;
+  do { const [s] = need.size ? need : later; if (s.more()) continue; later.delete(s); if (need.delete(s) && !need.size) done = true; } while (need.size + later.size && (left.timeRemaining() > 8 || need.size && performance.now() - t0 < 4)); // página ocupada: 4 ms por vez, para a folha não esperar para sempre
+  if (need.size + later.size) queueWarm(); else warm.on = false;
   if (done) render(); } // prontas: redesenha para trocar a imagem parada pela folha
 // devolve a folha de quadros; still = imagem parada (congelado)
-const facing = (t, dir, still) => { const q = t.imgs, v = dir[1] < 0 ? 'u' : dir[1] > 0 ? 'd' : 'r'; if (!still) { warm(q); if (q[v] && !q.ani.at(v).ready()) { need.add(q.ani.at(v)); still = true; } } return [still ? q[v] : q.ani(v), q.man + (still ? '' : ' ani') + (v === 'r' && dir[0] < 0 ? ' flip' : '')]; };
+const facing = (t, dir, still) => { const q = t.imgs, v = dir[1] < 0 ? 'u' : dir[1] > 0 ? 'd' : 'r'; if (!still) { warm(q); const s = q.ani.at(v); if (q[v] && !s.ready()) { if (!need.has(s)) { need.add(s); warm.on = true; queueWarm(); } still = true; } } return [still ? q[v] : q.ani(v), q.man + (still ? '' : ' ani') + (v === 'r' && dir[0] < 0 ? ' flip' : '')]; };
 // escada de descida: borda de pedra e degraus que escurecem até o breu lá embaixo
 const PASS = sprite(['....HHHHHHHH....', '..HHFFFFFFFFHH..', '.HFFKKKKKKKKFFH.', '.HFKKKKKKKKKKFH.', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKDDDDDDKKKFH', 'HFKKDDDDDDDDKKFH', 'HFKDDDccccDDDKFH', 'HFKDDccccccDDKFH', 'HFDDccccccccDDFH', 'HFDccccccccccDFH'], { H: '#a08e7a', F: '#5e5146', K: '#07060a', D: '#1c1712', c: '#3a2f26' }); // porta para o outro lado do nível
 const STAIRS = sprite(['.HHHHHHHHHHHHHH.', 'HFFFFFFFFFFFFFFH', 'HF1AAAAAAAAAA1FH', 'HF1AAAaAAAAAA1FH', 'HF2aaaaaaaaaa2FH', 'HF2BBBBBBBbBB2FH', 'HF2BBBBBBBBBB2FH', 'HF3bbbbbbbbbb3FH', 'HF3CCCCCCCCCC3FH', 'HF3CCcCCCCCCC3FH', 'HF4cccccccccc4FH', 'HF4DDDDDDDDDD4FH', 'HF4dddddddddd4FH', 'HF5KKKKKKKKKK5FH', 'HF5KKKKKKKKKK5FH', '.FFFFFFFFFFFFFF.'], { H: '#8d7d6c', F: '#5e5146', 1: '#4a3f36', 2: '#3d332b', 3: '#30281f', 4: '#231d17', 5: '#15110d', A: '#c2a780', a: '#6e5a44', B: '#94795a', b: '#4c3e30', C: '#6a5641', c: '#33291f', D: '#41352a', d: '#1f1913', K: '#0b0806' });

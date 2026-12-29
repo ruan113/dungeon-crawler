@@ -56,6 +56,8 @@ A folha sai de 7 poses, montadas por `FIG.film(desenha)`: `{ low }` (soltou o ar
 
 Móveis, chão, manchas e corpos caídos não se mexem. Monstro congelado, retrato e fila usam a imagem parada. `facing()` só entrega a folha pronta: `warm()` monta as que faltam aos poucos, no tempo livre do navegador, para não engasgar o quadro. Não chame `imgs.ani(v)` direto no desenho do mapa.
 
+Na cidade o quadrado não é múltiplo de 24, então quem tem folha usa tamanho próprio: `--fig` (32 px de arte em número inteiro de pixels da tela) para gente e ¾ dele para cão e galinhas, com os pés na base do quadrado. Folha esticada para o quadrado treme a cada quadro.
+
 ## Estilo
 
 | Tema | Regra |
