@@ -1,0 +1,44 @@
+# Padrão de pixel art
+
+**Regra única: 24 px de arte por quadrado do mapa.** Quem é maior ganha mais pixels, não `scale` no CSS. Assim um pixel tem o mesmo tamanho em toda a tela.
+
+## Tamanhos
+
+"Hoje" é o que está no `index.html` em 2026-12-29, com o `scale` do CSS que deixa de existir na migração.
+
+| Categoria | Grade | Área desenhada | Vistas | Hoje |
+|---|---|---|---|---|
+| Herói, mercenário, NPC, guarda | 24×24 | 21 a 23 px de altura | frente, costas, lado | 16×16 (guarda com scale 1.3) |
+| Monstro comum | 24×24 | 20 a 23 px de altura | frente, costas, lado | 10×10 |
+| Monstro pequeno (rato, kobold, lodinho) | 24×24 | 14 a 16 px, pés na base | frente, costas, lado | 10×10, scale 0.7 |
+| Monstro grande (ogro, magma) | 32×32 | grade toda | frente, costas, lado | 10×10, scale 1.3 |
+| Chefe | 40×40 | grade toda | frente, costas, lado | 10×10, scale 1.6 |
+| Animal da cidade (cão, galinha) | 24×24 | 12 a 18 px, pés na base | as que o jogo usa | 12×12, scale 0.75 |
+| Chão, parede, escada, passagem | 24×24 | grade toda, emenda nas bordas | uma | 16×16 |
+| Porta, portão, baú, barril, altar, sarcófago, ossos | 24×24 | conforme o objeto | uma por estado | 10×10 |
+| Prop de um quadrado | 24×24 | conforme o objeto | uma | 10×10, 12×12 ou 16×16 |
+| Prop grande (poço, mural, poste) | 32×32 ou 40×40 | grade toda | uma | 12×12 ou 16×16, scale 1.35 a 1.6 |
+| Baú do depósito | 32×32 | grade toda | uma por estado | 10×10, scale 1.35 |
+| Árvore | 48×48 | copa e tronco, pés na base | uma | scale 1.35 |
+| Prop de vários quadrados (banca, balcão, boca da caverna) | 24 px × quadrados ocupados, mais até 8 px de sobra | conforme o objeto | uma | varia |
+| Fonte da praça | 48×48 | grade toda | uma | 24×24, scale 1.9 |
+| Item | 12 px por quadrado da mochila: 1×1 = 12×12, 1×3 = 12×36, 2×2 = 24×24, 2×4 = 24×48 | margem de 1 px | uma | 5 px por quadrado |
+| Retrato | 48×48 | rosto e ombros | uma | 12×12 |
+
+O item é a única exceção de densidade: a mochila tem escala própria, e no chão ele encolhe para caber no quadrado.
+
+## Estilo
+
+| Tema | Regra |
+|---|---|
+| Contorno | 1 px por fora, `#17110f`, sem buraco. Por dentro, só entre partes que se sobrepõem. Chão e parede não têm |
+| Tons | 3 a 4 por material; sombra puxa para o frio, luz para o quente |
+| Luz | de cima, à esquerda |
+| Proporção de personagem | cabeça com uns 45% da altura, corpo curto, mãos e arma grandes |
+| Transparência | pixel cheio ou vazio, sem meio-termo |
+
+## Arquivos
+
+Um JSON por sprite nesta pasta; `goblin.json` é o modelo. O processo de desenho está em `.claude/skills/sprite/SKILL.md`.
+
+`cidade.png` é o estudo visual da praça neste padrão, gerado por `cidade.html`. Serve de alvo de estilo e não faz parte do jogo.

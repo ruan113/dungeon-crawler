@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Estudo da cidade, 24 px por quadrado</title>
+<style>body{margin:0;background:#0d0b0c}canvas{display:block;image-rendering:pixelated;width:2088px}</style>
+<canvas id="c" width="696" height="328"></canvas>
+<script>
+// Estudo visual da praça no padrão de docs/sprites/README.md. Não faz parte do jogo.
+const T = 24, X0 = 16, Y0 = 13, OY = 16, cv = document.getElementById('c'), G = cv.getContext('2d', { willReadFrequently: true }), CW = cv.width, CH = cv.height;
+const K = '#17110f';
+// rampas do escuro (frio) ao claro (quente)
+const WOOD = ['#26171a', '#46291f', '#6b4128', '#946038', '#c08c54'], DWOOD = ['#1e1418', '#33201c', '#4d3022', '#6b452c', '#8d623c'],
+  STONE = ['#23212c', '#3a3843', '#565360', '#787480', '#a5a09e'], WARM = ['#2a2226', '#42373a', '#5b4d49', '#766659', '#978570'],
+  IRON = ['#1f2430', '#3b4657', '#677484', '#9ba9b3', '#e4eceb'], GOLD = ['#4b2719', '#8a5420', '#cc8a2b', '#f0c24a', '#fff0a8'],
+  RED = ['#35111d', '#661d28', '#9e2f31', '#cc5140', '#ec8a5c'], LEAF = ['#14272a', '#20432f', '#386637', '#5e8c3f', '#9dbb55'],
+  BLUE = ['#161c38', '#24325c', '#365088', '#5479b0', '#8db0d2'], PURP = ['#1f1530', '#38234f', '#573774', '#7d5597', '#ad86b8'],
+  TEAL = ['#12262e', '#1d4148', '#2f6163', '#4f8780', '#86b5a0'], BROWN = ['#281a1c', '#442c26', '#654433', '#8a6346', '#b48c62'],
+  GREY = ['#262530', '#403e4a', '#615e69', '#8b8788', '#bdb8ae'], CREAM = ['#54403c', '#86695a', '#b89a78', '#dcc7a0', '#f6ecd0'],
+  CRUST = ['#4a2418', '#7d4320', '#b46f30', '#dca052', '#f6d38c'], CLAY = ['#3d2023', '#5e332d', '#7d4839', '#9a6048', '#b87f5e'], BLACK = ['#141218', '#211d26', '#322c36', '#4a434c', '#6a6166'];
+const SKIN = [['#a8603f', '#d89a6a', '#f3c795'], ['#8a4a34', '#b87650', '#dba274'], ['#5c3026', '#83503a', '#a97352'], ['#40221f', '#5f382c', '#805240']];
+const HAIR = [BLACK, ['', '#2a1a1a', '#3f2620', '#5a3828', '#7d5338'], ['', '#6b2a1c', '#a34a24', '#d07a38', '#f0ab5c'], ['', '#7e5a2c', '#b98c44', '#e0bb66', '#f8e39c'], ['', '#77747c', '#a5a2a4', '#d2cfc8', '#f4f1e6']];
+const hash = (x, y, s = 0) => { const v = Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
+const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// objeto: desenha solto e ganha contorno de 1 px por fora, sempre igual
+function obj(w, h, fn, line = true) {
+  const a = document.createElement('canvas'); a.width = w + 2; a.height = h + 2; const g = a.getContext('2d'); g.translate(1, 1); fn(g);
+  if (!line) return a;
+  const im = g.getImageData(0, 0, w + 2, h + 2), d = im.data, W = w + 2, op = new Uint8Array(W * (h + 2)); for (let i = 0; i < op.length; i++) op[i] = d[i * 4 + 3] > 0;
+  for (let y = 0; y < h + 2; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (op[i]) continue;
+    if ((x && op[i - 1]) || (x < W - 1 && op[i + 1]) || (y && op[i - W]) || (y < h + 1 && op[i + W])) d.set([23, 17, 15, 255], i * 4); }
+  g.putImageData(im, 0, 0); return a;
+}
+const ball = (g, cx, cy, rx, ry, r, n = 0, s = 1) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+  const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry, q = u * u + v * v; if (q > 1) continue;
+  const l = -u * .5 - v * .65 + Math.sqrt(1 - q) * .55 + (hash(x >> 1, y >> 1, s) - .5) * n; px(g, x, y, 1, 1, r[l > .95 ? 4 : l > .55 ? 3 : l > .12 ? 2 : l > -.35 ? 1 : 0]); } };
+const cyl = (g, x, y, w, h, r) => { for (let i = 0; i < w; i++) { const u = i / Math.max(1, w - 1); px(g, x + i, y, 1, h, r[u < .12 ? 2 : u < .32 ? 4 : u < .6 ? 3 : u < .85 ? 2 : 1]); } };
+const box = (g, x, y, w, h, r, b = 2) => { px(g, x, y, w, h, r[b]); px(g, x, y, w, 1, r[b + 1]); px(g, x, y, 1, h, r[b + 1]); px(g, x, y + h - 1, w, 1, r[b - 1]); px(g, x + w - 1, y + 1, 1, h - 1, r[b - 1]); };
+const plank = (g, x, y, w, h, r, s = 1, ph = 6) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(j / ph), k = j % ph, n = hash((i + p * 7) >> 3, j, s);
+  px(g, x + i, y + j, 1, 1, r[k === ph - 1 ? 0 : k === 0 ? 3 : n > .82 ? 1 : 2]); } };
+const flame = (g, cx, by, h, s = 0) => { const L = ['#c2391f', '#ee7a26', '#ffc04a', '#fff3b8']; L.forEach((c, i) => { const hh = Math.round(h * (1 - i * .24)), ww = h * .34 * (1 - i * .26);
+  for (let j = 0; j < hh; j++) { const t = j / hh, w = Math.max(0, Math.round(ww * Math.sin(Math.PI * (t * .72 + .28)) * (1 - t * .25))), o = Math.round(Math.sin(j * .9 + s) * t * 1.3); if (w || j < hh - 1) px(g, Math.round(cx - w + o), by - j - 1, Math.max(1, w * 2), 1, c); } }); };
+
+// ---- mapa (o mesmo do jogo) ----
+const MAP = ['#############################', '#bbbbbb#ggggggrgggggg#ffffff#', '#bbbbbb#ggggggrgggggg#ffffff#', '#bbbbbb#ggggggrgggggg#ffffff#', '.......#ggggggrgggggg#.......',
+  '.............................', '.............................', '.............................', 'hhhhhhhhhh#ccccccc###########', 'hhhhhhhhhh#ccccccc#ddddddddd#',
+  'hhhhhhhhhh#RmmmmmRdddddddddd#', 'hhhhhhhhhh#RmmmmmR#ddddddddd#', 'hhhhhhhhhh#RmmmmmR###########'];
+const at = (c, r) => MAP[r]?.[c] ?? '#';
+
+// pedras irregulares: cada pixel pertence à semente mais perto
+const vor = (sz, s, sy = 1) => (x, y) => { let a = 1e9, b = 1e9, id = 0, sx = 0, syy = 0; const cx = Math.floor(x / sz), cy = Math.floor(y * sy / sz);
+  for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const qx = (cx + i + .15 + hash(cx + i, cy + j, s) * .7) * sz, qy = (cy + j + .15 + hash(cx + i, cy + j, s + 1) * .7) * sz, d = Math.hypot(x - qx, y * sy - qy);
+    if (d < a) { b = a; a = d; id = hash(cx + i, cy + j, s + 2); sx = x - qx; syy = y * sy - qy; } else if (d < b) b = d; } return { gap: b - a, id, u: sx / sz, v: syy / sz }; };
+const COB = vor(9, 11, 1.25), ROCK = vor(13, 23), GR = vor(5, 31);
+const FX = (30.5 - X0) * T, FY = (19.35 - Y0) * T + OY; // centro da praça redonda
+const STREET = ['#2f2828', '#3c332f', '#4a3f38', '#574a40', '#675849'], ROUND = ['#33302f', '#474240', '#5a544e', '#6b645a', '#80786a'];
+const FLOOR = {
+  '.': (x, y) => { const dx = (x - FX), dy = (y - FY) * 1.45, d = Math.hypot(dx, dy);
+    if (d < 62) { const ring = Math.floor(d / 11), n = [1, 10, 16, 22, 28, 34][ring], a = (Math.atan2(dy, dx) / 6.2832 + .5 + ring * .031) * n, f = a % 1, e = d % 11; if (e < 1.1 || f * 6.28 * d / n < 1.1) return ROUND[0];
+      const id = hash(Math.floor(a), ring, 5); return ROUND[e > 9.6 ? (dy < 0 ? 4 : 1) : id > .7 ? 3 : id > .25 ? 2 : 1]; }
+    if (d < 64) return ROUND[0];
+    const c = COB(x, y); if (c.gap < 1.3) return hash(x >> 1, y >> 1, 7) > .9 ? '#3e4a30' : STREET[0]; const l = -c.u - c.v; return STREET[l > .5 ? 4 : c.id > .72 ? 3 : l < -.45 ? 1 : 2]; },
+  b: (x, y) => { const i = x % 12, j = y % 12, id = hash(Math.floor(x / 12), Math.floor(y / 12), 3); return !i || !j ? CLAY[0] : i === 1 || j === 1 ? CLAY[id > .5 ? 4 : 3] : i === 11 || j === 11 ? CLAY[1] : hash(x, y, 9) > .95 ? CLAY[1] : CLAY[id > .6 ? 3 : 2]; },
+  g: (x, y) => floorWood(x, y, WOOD, 5), d: (x, y) => floorWood(x, y, DWOOD, 8),
+  f: (x, y) => { const o = Math.floor(y / 12) % 2 * 9, i = (x + o) % 18, j = y % 12, id = hash(Math.floor((x + o) / 18), Math.floor(y / 12), 6); return !i || !j ? '#1c1413' : i === 1 || j === 1 ? '#5a4840' : hash(x >> 1, y, 8) > .9 ? '#2a1f1e' : id > .5 ? '#46372f' : '#3b2e2a'; },
+  h: (x, y) => { const c = GR(x, y), t = hash(x, y >> 1, 12), m = Math.sin(x * .05 + 2) + Math.sin(y * .09 + x * .02); const b = m > .7 ? 1 : 0; return ['#2b4a2f', '#345932', '#416a36', '#567f3c', '#749844'][clamp((c.v < -.25 && t > .45 ? 3 : c.gap < .8 ? 0 : t > .85 ? 2 : 1) + b, 0, 4)]; },
+  c: (x, y) => dirt(x, y), m: (x, y) => dirt(x, y), R: (x, y) => rock(x, y) };
+const dirt = (x, y) => { const c = COB(x + 200, y), r = hash(x, y, 14); return c.id > .82 && c.gap > 3 ? (c.v < -.05 ? '#7b6a58' : '#5b4c42') : r > .93 ? '#5d4635' : r < .08 ? '#33251f' : hash(x >> 2, y >> 1, 15) > .6 ? '#4b372b' : '#432f26'; };
+const rock = (x, y) => { const c = ROCK(x, y), l = -c.u * .8 - c.v + (c.id - .5) * .7; return c.gap < 1.3 ? STONE[0] : WARMROCK[l > .5 ? 4 : l > .12 ? 3 : l > -.3 ? 2 : 1]; };
+const WARMROCK = ['#23212c', '#37353d', '#504c4f', '#6e6763', '#90877a'];
+function floorWood(x, y, r, s) { const p = Math.floor(y / 6), j = y % 6, L = 44, o = Math.floor(hash(p, 1, s) * L), i = (x + o) % L, id = hash(Math.floor((x + o) / L), p, s + 1);
+  if (j === 5 || !i) return r[0]; if ((i === 2 || i === L - 2) && j === 2) return IRON[2]; const n = hash((x + p * 5) >> 3, y, s + 2); return j === 0 ? r[id > .5 ? 3 : 2] : n > .85 ? r[1] : id > .66 ? mix(r[2], r[3], .35) : id > .33 ? r[2] : mix(r[2], r[1], .4); }
+function mix(a, b, t) { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+
+const brick = (x, y, r) => { const row = Math.floor(y / 6), o = row % 2 * 6, i = (x + o) % 12, j = y % 6, id = hash(Math.floor((x + o) / 12), row, 17); return !j || !i ? r[0] : j === 1 || i === 1 ? r[id > .4 ? 4 : 3] : j === 5 ? r[1] : r[id > .7 ? 3 : 2]; };
+const face = (x, y, c, r) => { const j = y; // j: 0 a 23 dentro da parede
+  if (j < 2) return j ? STONE[1] : STONE[0]; if (j > 21) return K;
+  if (r === 0 && c < 7) { const i = x % 48; return j < 6 || i < 5 ? (j === 2 || !i ? WOOD[3] : j === 5 || i === 4 ? WOOD[0] : WOOD[2]) : hash(x >> 1, y, 18) > .9 ? '#a08763' : j < 8 ? '#8b7355' : '#b79c74'; }
+  if (r === 8) { const i = x % 8; return !i ? DWOOD[0] : i === 1 ? DWOOD[4] : hash(x, y >> 2, 19) > .85 ? DWOOD[1] : DWOOD[i > 5 ? 2 : 3]; }
+  return brick(x, j + 4, r === 0 && c > 21 ? ['#1d1a21', '#322c34', '#48404a', '#5d535a', '#776a6c'] : STONE); };
+const TOP = ['#1d1b24', '#2d2a35', '#3b3843', '#4d4954', '#66606a'];
+for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+  const c = Math.floor(x / T), r = Math.floor((y - OY) / T), t = at(c, r), j = (y - OY + T) % T, i = x % T; let col;
+  if (t === '#') { if (r >= 0 && r < 12 && at(c, r + 1) !== '#') col = face(x, j, c, r); else { const n = (dc, dr) => at(c + dc, r + dr) !== '#', by = (y - OY + 240) % 12, bi = (x + (Math.floor((y - OY + 240) / 12) % 2) * 8) % 16;
+    col = (i < 1 && n(-1, 0)) || (i > 22 && n(1, 0)) || (j < 1 && n(0, -1)) ? K : (i < 3 && n(-1, 0)) || (j < 3 && n(0, -1)) ? TOP[4] : !by || !bi ? TOP[0] : by === 1 || bi === 1 ? TOP[3] : hash(x, y, 21) > .93 ? TOP[1] : TOP[2]; } }
+  else { const yy = y - OY; col = (FLOOR[t] || FLOOR['.'])(x, t === '.' ? y : yy);
+    if (at(c, r - 1) === '#' && j < 5) col = mix(col, '#120e18', j < 3 ? .55 : .3); else if (at(c - 1, r) === '#' && i < 4) col = mix(col, '#120e18', .35); }
+  if (t === 'c' && r === 8 && j < 2 + hash(x >> 2, 4, 26) * 7) col = FLOOR['.'](x, y);
+  px(G, x, y, 1, 1, col);
+}
+// borda da grama sobre a rua, em tufos
+for (let x = 0; x < 240; x++) { const h = 1 + Math.floor(hash(x >> 1, 3, 22) * 5); px(G, x, 8 * T + OY - h, 1, h + 1, h > 3 ? '#567f3c' : '#416a36'); px(G, x, 8 * T + OY - h - 1, 1, 1, '#22301f'); }
+for (let n = 0; n < 60; n++) { const x = Math.floor(hash(n, 1, 24) * 234), y = 8 * T + OY + 6 + Math.floor(hash(n, 2, 24) * 108), c = ['#f0d060', '#e8e0d0', '#d8788a'][n % 3]; if (n % 2) { px(G, x, y, 1, 2, '#749844'); px(G, x + 2, y - 1, 1, 3, '#567f3c'); } else { px(G, x, y, 2, 2, c); px(G, x, y + 2, 1, 1, '#2b4a2f'); } }
+// tapete da guilda
+{ const x = 14 * T, y = T + OY, h = 4 * T; for (let j = 0; j < h; j++) for (let i = 0; i < T; i++) { const e = Math.min(i, 23 - i), d = (Math.abs(i - 11.5) + Math.abs((j % 24) - 11.5)); px(G, x + i, y + j, 1, 1, e < 1 ? GOLD[1] : e < 3 ? GOLD[3 - (i > 12)] : e < 4 ? RED[0] : Math.abs(d - 8) < 1 ? GOLD[2] : d < 4 ? RED[3] : hash(i, j, 25) > .85 ? RED[1] : RED[2]); } }
+
+// ---- gente ----
+const F = [
+'........................', '........BBBBBBBB........', '......BAAABBBBBBCC......', '.....BAAABBBBBBBBCC.....', '.....AAABBBBBBBBBCC.....', '.....ABBBBBBBBBBBCC.....', '.....ABXXXXYYYYYBCC.....', '.....BBXXXYYYYYYZCC.....',
+'.....BYXEXYYYYEYZYC.....', '.....BYXEXYYYYEYZYC.....', '......YXXYYZYYYYZZ......', '.......XYYZZZYYZZ.......', '........YYYYYZZZ........', '......LLMMMMMMMMNN......', '.....LLMLLMMMMNNMNN.....', '.....LMKLLMMMMNNKMN.....', '.....LMKLMMMMMNNKMN.....',
+'.....XYKGGGgGGGGKYZ.....', '.....XYKMMMMMNNNKYZ.....', '.......LMMMMMMNN........', '.......PPPP..PQQQ.......', '.......PPPQ..PQQQ.......', '......RRRRS..RRSSS......', '........................'];
+const SD = [
+'........................', '........BBBBBBB.........', '......BAAABBBBBC........', '.....BAAABBBBBBBC.......', '.....AAABBBBBBBBB.......', '.....ABBBBBBBBBBB.......', '.....ABBBBBBXXXYY.......', '.....BBBBBBXXYYYY.......', '.....BBBBYBXXYEYY.......',
+'.....CBBYYBXXYEYYY......', '.....CCBBYXXYYYYY.......', '......CCBYYYYYZZ........', '.........YYYZZ..........', '.......LLMMMMMN.........', '......LLMLLMMMNN........', '......LMMLMKMMNN........', '......LMMLMKMMNN........', '......GGGLMKGGGG........',
+'......MMMXYKMNN.........', '......MMMMMMNNN.........', '.......PPPPQQQ..........', '.......PPQ.PQQ..........', '......RRRS.RRSS.........', '........................'];
+[...F, ...SD].forEach((r, i) => { if (r.length !== 24) throw Error('linha ' + i + ' tem ' + r.length); });
+const HAT = ['........33........', '.......4332.......', '.......4332.......', '......443322......', '......433322......', '.....44333322.....', '.....43333322.....', '....4433333222....',
+  '...ggggggyyyyyy...', '.4443333333333222.', '443333333333332222', '.1111111111111111.'];
+function person(o) {
+  const side = o.v === 'r' || o.v === 'l', back = o.v === 'u', c = o.cloth || BROWN, h = o.hood ? c : HAIR[o.hair ?? 1], s = SKIN[o.skin ?? 0], p = o.pants || BROWN, b = o.boots || BLACK;
+  const pal = { A: h[4], B: h[3], C: h[2], X: s[2], Y: s[1], Z: s[0], E: K, K, L: c[4], M: c[3], N: c[2], G: o.belt || DWOOD[1], g: GOLD[3], P: p[2], Q: p[1], R: b[3], S: b[1] };
+  let rows = (side ? SD : F).map((r, y) => back && y > 5 && y < 12 ? r.replace(/[XYZE]/g, (ch, i) => y > 10 ? 'C' : i < 9 ? 'B' : i > 15 ? 'C' : 'B') : back ? r.replace('g', 'G') : r);
+  const D = o.pad || 0; // sobra em cima e dos lados para arma e chapéu
+  const cut = o.small ? [4, 15, 16, 19, 20] : o.dwarf ? [15, 19, 20] : [];
+  const cv = obj(24 + D * 2, 24 + D, g => {
+    g.translate(D, D + cut.length);
+    if (o.cape && !side) { px(g, 5, 13, 14, 8, o.cape[1]); px(g, 5, 14, 1, 7, o.cape[2]); }
+    let y2 = 0; rows.forEach((r, y) => { if (cut.includes(y)) return; [...r].forEach((ch, x) => { if (pal[ch]) px(g, x, y2, 1, 1, pal[ch]); }); y2++; });
+    const q = y => y - cut.filter(k => k < y).length;
+    if (o.long || o.hood) { if (side) { px(g, 5, 10, 4, 5, pal.C); px(g, 5, 9, 2, 5, pal.B); } else { px(g, 5, 9, 2, 6, pal.B); px(g, 5, 9, 1, 5, pal.A); px(g, 17, 9, 2, 6, pal.C); if (back) { px(g, 7, 11, 10, 3, pal.B); px(g, 14, 11, 3, 3, pal.C); px(g, 8, 14, 7, 1, pal.C); px(g, 11, 6, 1, 8, pal.C); px(g, 8, 7, 1, 5, pal.A); px(g, 14, 8, 1, 5, h[1]); px(g, 7, 15, 10, 1, c[1]); } } }
+    if (o.beard && !back) { if (side) { px(g, 11, 10, 6, 3, pal.B); px(g, 12, 13, 4, 1 + (o.dwarf ? 3 : 0), pal.C); } else { px(g, 7, 10, 10, 2, pal.B); px(g, 8, 12, 8, 2 + (o.dwarf ? 3 : 0), pal.B); px(g, 13, 11, 3, 3 + (o.dwarf ? 3 : 0), pal.C); px(g, 10, 10, 4, 1, s[0]); } }
+    if (o.apron && !back) { px(g, side ? 11 : 9, 14, 6, 6 - (cut.length ? 2 : 0), CREAM[3]); px(g, side ? 11 : 9, 14, 1, 5, CREAM[4]); px(g, 14, 15, 1, 4, CREAM[2]); }
+    if (o.helm) { const m = IRON; for (let y = 1; y < 6; y++) for (let x = 0; x < 24; x++) { const ch = rows[y][x]; if (ch !== '.') px(g, x, y, 1, 1, m[ch === 'A' ? 4 : ch === 'B' ? 3 : 2]); } const w = side ? 12 : 14; px(g, 5, 5, w, 1, m[1]); px(g, 5, 6, w, 1, m[3]); for (let x = 6; x < 4 + w; x += 3) px(g, x, 6, 1, 1, m[4]);
+      if (!back) { px(g, side ? 16 : 11, 6, side ? 1 : 2, 4, m[2]); } if (o.plume) { const m = o.plume; px(g, 10, -4, 5, 2, m[3]); px(g, 9, -3, 4, 5, m[2]); px(g, 9, -3, 1, 4, m[4]); px(g, 12, -2, 5, 2, m[2]); px(g, 15, -1, 3, 3, m[1]); px(g, 10, 1, 3, 1, GOLD[3]); } }
+    if (o.hat) HAT.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') px(g, x + (side ? 2 : 3), y - 5, 1, 1, ch === 'g' ? GOLD[3] : ch === 'y' ? GOLD[2] : o.hat[ch]); })); // de lado a cabeça fica 1 px à esquerda
+    if (o.mail) for (let y = 13; y < 17; y++) for (let x = 6; x < 18; x++) if ((x + y) % 2 && rows[y][x] !== '.' && rows[y][x] !== 'K') px(g, x, y, 1, 1, IRON[1]);
+    if (o.item) o.item(g);
+  });
+  cv.foot = 17; if (o.v !== 'l') return cv; const m = document.createElement('canvas'); m.width = cv.width; m.height = cv.height; m.foot = 17; const g = m.getContext('2d'); g.translate(m.width, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0); return m;
+}
+const spear = g => { px(g, 20, -6, 1, 29, WOOD[3]); px(g, 21, -6, 1, 29, WOOD[1]); px(g, 18, 16, 3, 2, IRON[3]); px(g, 20, -10, 2, 4, IRON[4]); px(g, 21, -9, 1, 3, IRON[2]); for (let i = 0; i < 5; i++) px(g, 22, -5 + i, 4 - Math.abs(i - 2), 1, IRON[i < 2 ? 4 : 2]); px(g, 18, -4, 2, 2, IRON[3]); };
+const sword = g => { px(g, 20, 4, 1, 1, IRON[4]); px(g, 19, 5, 1, 12, IRON[4]); px(g, 20, 5, 1, 12, IRON[2]); px(g, 17, 17, 5, 1, GOLD[3]); px(g, 19, 18, 1, 3, WOOD[2]); };
+const shield = g => { ball(g, 6, 17, 4.6, 5, RED); ball(g, 6, 17, 1.6, 1.6, GOLD); };
+const mug = g => { px(g, 16, 14, 4, 5, WOOD[3]); px(g, 16, 13, 4, 2, CREAM[4]); px(g, 20, 15, 1, 3, WOOD[2]); };
+
+// ---- objetos ----
+const items = [], lights = [];
+const put = (im, x, y, dx = 0, dy = 0, sh = .72) => items.push({ im, x: Math.round((x - X0 + .5) * T - im.width / 2 + dx), y: Math.round((y - Y0 + 1) * T + OY - im.height + dy), base: (y - Y0 + 1) * T + dy, sh });
+const lamp = (x, y, r, s = 1) => lights.push([(x - X0 + .5) * T, (y - Y0 + .5) * T + OY, r, s]);
+const loaf = (g, x, y, w = 6) => { ball(g, x + w / 2, y + 2.5, w / 2, 2.6, CRUST); for (let i = 1; i < w - 1; i += 2) px(g, x + i, y + 1, 1, 1, CRUST[4]); };
+const counter = (w, r, deco) => obj(w, 23, g => { px(g, 0, 7, w, 5, r[3]); px(g, 0, 7, w, 1, r[4]); px(g, 0, 11, w, 1, r[1]); plankV(g, 1, 12, w - 2, 11, r); if (deco) deco(g); });
+const plankV = (g, x, y, w, h, r) => { for (let i = 0; i < w; i++) { const k = i % 6; px(g, x + i, y, 1, h, r[k === 5 ? 0 : k === 0 ? 3 : 2]); } px(g, x, y + h - 2, w, 2, r[1]); };
+const barrel = obj(18, 22, g => { for (let j = 0; j < 22; j++) { const w = 14 + Math.round(4 * Math.sin(Math.PI * j / 21)); cyl(g, 9 - (w >> 1), j, w, 1, WOOD); } for (let i = 3; i < 18; i += 4) px(g, i, 3, 1, 17, WOOD[1]); for (const j of [4, 16]) { cyl(g, 0, j, 18, 2, IRON); } px(g, 3, 0, 12, 2, WOOD[1]); px(g, 4, 0, 10, 1, WOOD[4]); });
+const crate = obj(20, 20, g => { plank(g, 0, 0, 20, 20, WOOD, 3, 5); for (let i = 0; i < 14; i++) px(g, 3 + i, 3 + i, 2, 1, WOOD[4]), px(g, 3 + i, 4 + i, 2, 1, WOOD[1]); box(g, 0, 0, 20, 3, WOOD, 3); box(g, 0, 17, 20, 3, WOOD, 3); box(g, 0, 0, 3, 20, WOOD, 3); box(g, 17, 0, 3, 20, WOOD, 3); for (const [x, y] of [[1, 1], [18, 1], [1, 18], [18, 18]]) px(g, x, y, 1, 1, IRON[1]); });
+const sack = obj(18, 19, g => { ball(g, 9, 12, 8.5, 7, CREAM, .5, 4); px(g, 6, 3, 6, 3, CREAM[2]); px(g, 5, 0, 8, 3, CREAM[3]); px(g, 5, 0, 3, 1, CREAM[4]); px(g, 6, 5, 6, 1, WOOD[1]); px(g, 7, 11, 4, 1, CREAM[1]); px(g, 8, 10, 2, 4, CREAM[1]); });
+const torch = obj(8, 20, g => { cyl(g, 3, 9, 2, 10, WOOD); px(g, 1, 9, 6, 2, IRON[2]); px(g, 1, 9, 2, 1, IRON[4]); flame(g, 4, 9, 9); }, false);
+const hearth = (w, r) => obj(w, 24, g => { for (let y = 0; y < 24; y++) for (let x = 0; x < w; x++) px(g, x, y, 1, 1, brick(x + 2, y, r)); px(g, 0, 0, w, 3, r[3]); px(g, 0, 0, w, 1, r[4]); const cx = w / 2; for (let y = 8; y < 23; y++) { const a = Math.min(w / 2 - 4, 3 + (y - 7) * 1.6); px(g, Math.round(cx - a), y, Math.round(a * 2), 1, y === 8 ? K : '#1c0f10'); } px(g, 5, 21, w - 10, 2, '#8a2a1a'); px(g, 6, 21, w - 13, 1, '#ff9a3a'); flame(g, cx, 22, 12); });
+const bench = obj(28, 13, g => { for (const x of [2, 23]) px(g, x, 5, 3, 8, WOOD[1]); box(g, 0, 0, 28, 3, WOOD, 3); box(g, 0, 5, 28, 4, WOOD, 3); px(g, 0, 8, 28, 1, WOOD[1]); });
+const table = obj(26, 19, g => { for (const x of [3, 20]) px(g, x, 10, 3, 9, WOOD[1]); px(g, 1, 3, 24, 8, WOOD[3]); px(g, 1, 3, 24, 1, WOOD[4]); px(g, 1, 6, 24, 1, WOOD[2]); px(g, 1, 9, 24, 1, WOOD[2]); px(g, 0, 11, 26, 2, WOOD[1]); ball(g, 9, 4.5, 4, 2.4, IRON); loaf(g, 6, 1, 6); px(g, 17, 0, 4, 5, WOOD[2]); px(g, 17, 0, 1, 5, WOOD[4]); px(g, 17, -1, 4, 1, CREAM[4]); });
+const post = obj(14, 40, g => { box(g, 2, 36, 10, 4, STONE, 2); cyl(g, 5, 14, 4, 22, BLACK); px(g, 6, 14, 1, 22, BLACK[4]); px(g, 1, 13, 12, 2, IRON[1]); px(g, 1, 13, 12, 1, IRON[2]); px(g, 2, 4, 10, 9, '#ffb83e'); px(g, 4, 5, 6, 7, '#ffe48a'); px(g, 6, 6, 2, 5, '#fffbe0'); px(g, 2, 4, 1, 9, IRON[1]); px(g, 11, 4, 1, 9, IRON[1]); px(g, 1, 2, 12, 2, IRON[2]); px(g, 3, 1, 8, 1, IRON[1]); px(g, 6, 0, 2, 1, IRON[3]); });
+const tree = s => obj(42, 44, g => { cyl(g, 18, 28, 6, 15, WOOD); px(g, 15, 41, 4, 2, WOOD[2]); px(g, 23, 41, 4, 2, WOOD[1]); for (const [x, y, r] of [[12, 22, 11], [30, 22, 11], [21, 25, 11], [14, 13, 11], [28, 13, 11], [21, 11, 11]]) ball(g, x, y, r, r * .9, LEAF, .75, s + x); for (let i = 0; i < 9; i++) { const x = 6 + Math.floor(hash(i, s, 1) * 30), y = 7 + Math.floor(hash(i, s, 2) * 24); px(g, x, y, 3, 3, RED[2]); px(g, x, y, 1, 1, RED[4]); px(g, x + 2, y + 2, 1, 1, RED[1]); } });
+const bush = obj(20, 14, g => { ball(g, 6, 8, 6, 6, LEAF, .8, 2); ball(g, 14, 8, 6, 6, LEAF, .8, 3); ball(g, 10, 6, 6, 6, LEAF, .8, 5); });
+const brazier = obj(20, 28, g => { px(g, 9, 18, 2, 9, IRON[1]); for (let i = 0; i < 8; i++) { px(g, 7 - (i >> 1), 19 + i, 2, 1, IRON[2]); px(g, 11 + (i >> 1), 19 + i, 2, 1, IRON[1]); } flame(g, 10, 14, 14, 1); px(g, 2, 12, 16, 3, '#e0602a'); px(g, 5, 12, 5, 1, '#ffd25a'); cyl(g, 1, 14, 18, 2, IRON); cyl(g, 3, 16, 14, 3, IRON); });
+const spikes = obj(24, 20, g => { px(g, 0, 13, 24, 3, WOOD[2]); px(g, 0, 13, 24, 1, WOOD[4]); for (let i = 0; i < 4; i++) { const x = 1 + i * 6; for (let j = 0; j < 20; j++) { const o = Math.round(j * .12); px(g, x + o + (j < 3 ? 1 : 0), j, j < 2 ? 1 : 3, 1, j < 4 ? WOOD[4] : WOOD[2]); if (j > 2) px(g, x + o, j, 1, 1, WOOD[4]); } } });
+const mural = obj(30, 26, g => { box(g, 0, 0, 30, 26, WOOD, 2); px(g, 3, 3, 24, 20, '#7a5a3a'); for (const [x, y, w, h, c] of [[4, 4, 7, 9, 4], [13, 4, 6, 7, 3], [21, 5, 5, 8, 4], [5, 15, 6, 7, 3], [13, 13, 7, 9, 4], [21, 15, 5, 6, 3]]) { px(g, x + 1, y + 1, w, h, '#4b3322'); px(g, x, y, w, h, CREAM[c]); for (let j = 3; j < h - 1; j += 2) px(g, x + 1, y + j, w - 3 + j % 2, 1, CREAM[1]); px(g, x + (w >> 1), y, 1, 2, RED[3]); } });
+const books = obj(46, 24, g => { box(g, 0, 0, 46, 24, DWOOD, 2); for (const y of [2, 9, 16]) { px(g, 2, y, 42, 6, DWOOD[0]); let x = 2; let n = 0; while (x < 42) { const w = 2 + Math.floor(hash(n, y, 41) * 2), h = 4 + Math.floor(hash(n, y, 42) * 3), r = [RED, LEAF, BLUE, BROWN, PURP, GOLD][Math.floor(hash(n, y, 43) * 6)]; if (hash(n, y, 44) > .1) { px(g, x, y + 6 - h, w, h, r[2]); px(g, x, y + 6 - h, 1, h, r[3]); px(g, x, y + 7 - h, w, 1, r[4]); } x += w; n++; } px(g, 0, y + 6, 46, 1, DWOOD[4]); } });
+const wallTools = obj(70, 22, g => { box(g, 0, 0, 70, 22, DWOOD, 2); px(g, 2, 4, 66, 1, DWOOD[4]); const hm = x => { px(g, x + 3, 5, 2, 12, WOOD[3]); px(g, x, 4, 8, 4, IRON[2]); px(g, x, 4, 8, 1, IRON[4]); }, sw = x => { px(g, x + 1, 3, 3, 1, GOLD[2]); px(g, x + 2, 1, 1, 2, WOOD[4]); px(g, x + 1, 4, 3, 13, IRON[3]); px(g, x + 1, 4, 1, 13, IRON[4]); px(g, x + 2, 17, 1, 2, IRON[3]); }, tg = x => { for (let i = 0; i < 13; i++) { px(g, x + (i >> 2), 4 + i, 1, 1, IRON[3]); px(g, x + 6 - (i >> 2), 4 + i, 1, 1, IRON[2]); } }; hm(4); sw(16); tg(24); hm(35); sw(47); sw(54); tg(60); });
+const shieldWall = obj(22, 22, g => { ball(g, 6, 6, 5.5, 5.5, RED); ball(g, 6, 6, 1.6, 1.6, GOLD); ball(g, 16, 8, 5, 5.5, BLUE); ball(g, 16, 8, 1.6, 1.6, IRON); ball(g, 9, 16, 5.5, 5.5, IRON); px(g, 8, 12, 2, 9, RED[2]); px(g, 5, 15, 9, 2, RED[2]); });
+const suit = obj(20, 28, g => { px(g, 9, 24, 2, 3, WOOD[2]); px(g, 5, 26, 10, 2, WOOD[2]); ball(g, 10, 5, 4.5, 5, IRON); px(g, 7, 5, 6, 1, K); px(g, 10, 6, 1, 3, IRON[1]); ball(g, 4, 12, 3.5, 3, IRON); ball(g, 16, 12, 3.5, 3, IRON); ball(g, 10, 14, 5.5, 5, IRON); px(g, 2, 14, 3, 7, IRON[2]); px(g, 15, 14, 3, 7, IRON[1]); px(g, 6, 19, 8, 1, GOLD[2]); px(g, 6, 20, 3, 5, IRON[3]); px(g, 11, 20, 3, 5, IRON[2]); });
+const anvil = obj(22, 19, g => { ball(g, 11, 15, 7, 4, WOOD); px(g, 4, 13, 14, 5, WOOD[2]); px(g, 4, 13, 14, 1, WOOD[4]); px(g, 7, 7, 8, 6, IRON[1]); px(g, 7, 7, 2, 6, IRON[2]); px(g, 3, 2, 17, 5, IRON[2]); px(g, 0, 3, 4, 2, IRON[2]); px(g, 1, 2, 19, 1, IRON[4]); px(g, 9, 0, 9, 2, '#ff9a3a'); px(g, 11, 0, 5, 1, '#fff0a0'); });
+const quench = obj(20, 17, g => { cyl(g, 0, 5, 20, 12, WOOD); cyl(g, 0, 8, 20, 2, IRON); cyl(g, 0, 14, 20, 1, IRON); ball(g, 10, 4.5, 10, 4, WOOD); ball(g, 10, 4.5, 8, 2.8, BLUE); px(g, 5, 3, 5, 1, BLUE[4]); });
+const rack = obj(20, 24, g => { for (let i = 0; i < 4; i++) { const x = 2 + i * 5; px(g, x, 1, 2, 16, IRON[3]); px(g, x, 1, 1, 16, IRON[4]); px(g, x - 1, 15, 4, 1, GOLD[2]); px(g, x, 16, 1, 4, WOOD[2]); } px(g, 0, 8, 20, 2, WOOD[3]); px(g, 0, 9, 20, 1, WOOD[1]); px(g, 0, 20, 20, 4, WOOD[2]); px(g, 0, 20, 20, 1, WOOD[4]); });
+const swordsOn = (g, w) => { for (let x = 3; x < w - 18; x += 23) { px(g, x + 5, 7, 14, 2, IRON[3]); px(g, x + 5, 7, 13, 1, IRON[4]); px(g, x + 4, 5, 1, 6, GOLD[3]); px(g, x, 7, 4, 2, WOOD[1]); } };
+const well = obj(38, 40, g => { px(g, 5, 12, 3, 16, WOOD[3]); px(g, 7, 12, 1, 16, WOOD[1]); px(g, 30, 12, 3, 16, WOOD[2]); px(g, 32, 12, 1, 16, WOOD[1]); for (let j = 0; j < 12; j++) { const w = 12 + j * 2.2; for (let i = 0; i < w; i++) px(g, Math.round(19 - w / 2 + i), j, 1, 1, RED[j % 4 === 3 ? 0 : (i + (j >> 2) * 3) % 6 === 0 ? 1 : i < w * .35 ? 3 : 2]); } px(g, 6, 14, 26, 2, WOOD[2]); px(g, 6, 14, 26, 1, WOOD[4]); px(g, 18, 16, 1, 7, CREAM[2]);
+  for (let y = 24; y < 40; y++) for (let x = 0; x < 38; x++) { const u = (x - 18.5) / 19; if (Math.abs(u) > 1) continue; const e = Math.sqrt(1 - u * u) * 5; if (y - 26 > 8 + e || y < 28 - e) continue; const l = brick(x + 3, y, STONE); px(g, x, y, 1, 1, l); } ball(g, 18.5, 28.5, 18.5, 5, STONE); ball(g, 18.5, 28.5, 14, 3.2, ['#0b0a10', '#0b0a10', '#0b0a10', '#12111a', '#1c1b26']); box(g, 15, 21, 7, 5, WOOD, 3); });
+const fountain = obj(48, 46, g => { for (let x = 0; x < 48; x++) { const u = (x - 23.5) / 24, e = Math.sqrt(Math.max(0, 1 - u * u)) * 9; for (let y = 30; y < 37 + e; y++) px(g, x, y, 1, 1, brick(x, y, u > .5 ? [STONE[0], STONE[0], STONE[1], STONE[2], STONE[3]] : STONE)); } ball(g, 23.5, 30, 24, 10, [STONE[1], STONE[2], STONE[3], STONE[3], STONE[4]]); ball(g, 23.5, 30.5, 20, 7.6, ['#10202c', '#16303c', '#1d4250', '#2a5a66', '#4d8a90']); px(g, 9, 30, 6, 1, '#6aa8aa'); px(g, 29, 34, 7, 1, '#4d8a90'); px(g, 32, 28, 5, 1, '#6aa8aa'); cyl(g, 20, 14, 7, 19, STONE); px(g, 18, 31, 11, 2, STONE[2]); ball(g, 23.5, 15, 11, 4.5, STONE); ball(g, 23.5, 14, 9, 2.6, ['#16303c', '#1d4250', '#2a5a66', '#4d8a90', '#8ac4bc']); cyl(g, 22, 4, 4, 10, STONE); ball(g, 23.5, 3.5, 3.5, 3.5, STONE); for (const [x, h] of [[14, 13], [32, 13], [23, 14]]) { px(g, x, 17, 1, h, '#8ac4bc'); px(g, x + 1, 19, 1, h - 3, '#4d8a90'); } for (let i = 0; i < 12; i++) px(g, 3 + Math.floor(hash(i, 2, 51) * 40), 38 + Math.floor(hash(i, 3, 51) * 4), 2, 1, LEAF[3]); });
+const stall = obj(76, 62, g => { px(g, 3, 16, 3, 44, WOOD[3]); px(g, 70, 16, 3, 44, WOOD[1]); px(g, 6, 20, 64, 26, '#241820'); for (let x = 8; x < 68; x += 10) px(g, x, 20, 1, 24, '#33232b');
+  for (const [x, r] of [[12, BLUE], [20, RED], [54, LEAF], [62, PURP]]) { px(g, x - 1, 30, 7, 1, WOOD[3]); ball(g, x + 2, 27, 2.6, 2.8, r); px(g, x + 1, 23, 2, 2, CREAM[3]); } });
+const stallFront = obj(76, 62, g => { px(g, 0, 44, 76, 4, WOOD[3]); px(g, 0, 44, 76, 1, WOOD[4]); px(g, 1, 48, 74, 13, RED[2]); for (let x = 1; x < 75; x++) { px(g, x, 48, 1, 13 - (x % 8 === 0 ? 1 : 0), RED[x % 8 < 2 ? 1 : x % 8 < 5 ? 3 : 2]); if (x % 8 === 4) px(g, x, 52, 2, 2, GOLD[3]); } px(g, 1, 57, 74, 1, GOLD[2]);
+  for (const [x, r] of [[4, RED], [13, GREY], [50, BLUE], [59, LEAF], [67, GOLD]]) { ball(g, x + 3, 41, 3.4, 3.6, r); px(g, x + 2, 35, 2, 3, CREAM[3]); px(g, x + 2, 34, 2, 1, WOOD[2]); } px(g, 20, 41, 8, 3, CREAM[3]); px(g, 20, 41, 8, 1, CREAM[4]);
+  for (let x = 0; x < 76; x++) { const s = Math.floor(x / 9.5), r = s % 2 ? CREAM : RED; for (let y = 0; y < 20 + (Math.abs((x % 9.5) - 4.5) < 3 ? 3 : 1); y++) { if (y < 6 && (x < 6 - y || x > 69 + y)) continue; px(g, x, y, 1, 1, r[y < 2 ? 4 : y < 13 ? 3 : y === 13 ? 1 : 2]); } } });
+const mailbox = obj(20, 28, g => { px(g, 8, 17, 4, 11, WOOD[2]); px(g, 8, 17, 1, 11, WOOD[4]); ball(g, 10, 8, 9.5, 8, RED); px(g, 1, 8, 18, 9, RED[2]); px(g, 1, 8, 2, 9, RED[3]); px(g, 17, 8, 2, 9, RED[1]); px(g, 4, 7, 12, 2, K); px(g, 6, 9, 8, 5, CREAM[4]); px(g, 6, 9, 8, 1, CREAM[2]); px(g, 9, 11, 2, 2, RED[2]); px(g, 1, 16, 18, 1, RED[0]); });
+const chest = obj(32, 26, g => { ball(g, 16, 10, 16, 10, GOLD); px(g, 0, 10, 32, 16, GOLD[2]); px(g, 0, 10, 32, 1, GOLD[4]); px(g, 0, 12, 32, 2, K); px(g, 0, 23, 32, 3, GOLD[1]); for (const x of [3, 25]) { px(g, x, 2, 4, 24, IRON[2]); px(g, x, 2, 1, 24, IRON[4]); px(g, x + 3, 3, 1, 23, IRON[1]); } px(g, 0, 14, 32, 1, GOLD[4]); box(g, 12, 9, 8, 9, IRON, 3); px(g, 15, 12, 2, 3, K); });
+const hen = obj(13, 13, g => { ball(g, 5.5, 7, 5.5, 4, CREAM); px(g, 0, 3, 3, 4, CREAM[3]); px(g, 8, 2, 4, 5, CREAM[4]); px(g, 8, 0, 3, 2, RED[3]); px(g, 12, 4, 1, 1, GOLD[3]); px(g, 10, 3, 1, 1, K); px(g, 11, 6, 1, 2, RED[2]); px(g, 4, 11, 1, 2, GOLD[2]); px(g, 7, 11, 1, 2, GOLD[2]); });
+const dog = obj(24, 16, g => { px(g, 0, 2, 2, 5, BROWN[4]); px(g, 1, 6, 3, 2, BROWN[3]); ball(g, 9, 8.5, 7, 3.6, BROWN); for (const [x, c] of [[4, 3], [7, 1], [12, 3], [15, 1]]) px(g, x, 10, 2, 6, BROWN[c]); ball(g, 18, 5, 4, 4, BROWN); px(g, 20, 5, 4, 3, BROWN[4]); px(g, 23, 5, 1, 1, K); px(g, 19, 4, 1, 1, K); px(g, 15, 2, 2, 5, BROWN[1]); px(g, 14, 8, 3, 2, RED[3]); });
+const veg = k => obj(24, 20, g => { px(g, 0, 12, 24, 8, '#4a3024'); px(g, 0, 12, 24, 1, '#6d4a34'); px(g, 0, 16, 24, 1, '#33201b'); for (const x of [5, 17]) { if (k) { ball(g, x, 10, 5, 4.4, LEAF, .5, x); ball(g, x, 9.5, 2.4, 2, [LEAF[2], LEAF[3], LEAF[4], LEAF[4], '#d4e08a']); } else { px(g, x - 1, 11, 4, 3, '#e07a2c'); px(g, x - 1, 11, 1, 3, '#f4a652'); for (const [i, h] of [[-3, 6], [-1, 9], [1, 10], [3, 7]]) { px(g, x + i, 11 - h, 1, h, LEAF[i < 0 ? 4 : 3]); px(g, x + i + 1, 12 - h, 1, h - 2, LEAF[2]); } } } });
+const sign = fn => obj(34, 20, g => { px(g, 5, 0, 1, 4, IRON[2]); px(g, 28, 0, 1, 4, IRON[2]); box(g, 0, 3, 34, 17, WOOD, 2); px(g, 2, 5, 30, 13, DWOOD[1]); fn(g); });
+const banner = obj(12, 21, g => { px(g, 0, 0, 12, 1, GOLD[3]); for (let i = 0; i < 12; i++) px(g, i, 1, 1, 15 + Math.min(i, 11 - i) * .8 | 0, RED[i < 3 ? 3 : i < 9 ? 2 : 1]); px(g, 4, 5, 4, 5, GOLD[3]); px(g, 5, 10, 2, 2, GOLD[2]); });
+const win = obj(18, 14, g => { box(g, 0, 0, 18, 14, WOOD, 2); px(g, 2, 2, 14, 10, '#e8a840'); px(g, 3, 3, 5, 4, '#ffe08a'); px(g, 8, 2, 2, 10, WOOD[1]); px(g, 2, 6, 14, 1, WOOD[1]); });
+
+// boca da caverna: rocha em volta, degraus que afundam no escuro
+const cave = obj(168, 86, g => {
+  for (let y = 0; y < 86; y++) for (let x = 0; x < 168; x++) { const e = 12 + hash(x >> 3, 1, 61) * 8 - (Math.abs(x - 84) < 62 ? 8 : 0); if (y < e) continue; px(g, x, y, 1, 1, rock(x + 31, y + 90)); }
+  const st = 8; for (let s = 0; s < st; s++) { const y = 14 + s * 8, a = 47 - s * 3.6; const v = 1 - s / st, r = ['#8d8478', '#6b645f', '#4c484a']; px(g, Math.round(84 - a) - 3, y, Math.round(a * 2) + 6, 9, '#120f15'); px(g, Math.round(84 - a), y, Math.round(a * 2), 3, mix('#0b090e', r[0], v * v)); px(g, Math.round(84 - a), y, Math.round(a * 2), 1, mix('#0b090e', '#b3a894', v * v)); px(g, Math.round(84 - a), y + 3, Math.round(a * 2), 5, mix('#0b090e', r[2], v * v)); for (let i = 0; i < 4; i++) { const x = Math.round(84 - a + hash(i, s, 62) * a * 2); px(g, x, y + 3, 1, 4, mix('#0b090e', '#2c292d', v)); } }
+  px(g, 55, 78, 58, 8, '#0b090e'); for (const x of [73, 89]) { px(g, x, 78, 6, 3, '#d5341f'); px(g, x + 1, 78, 3, 2, '#ffc04a'); }
+  for (const x of [26, 128]) { for (let y = 0; y < 62; y++) for (let i = 0; i < 14; i++) px(g, x + i, y + 6, 1, 1, brick(i + 2, y + 4, STONE)); box(g, x - 2, 2, 18, 5, STONE, 3); px(g, x + 4, 14, 6, 9, IRON[1]); px(g, x + 5, 15, 4, 7, '#ffc04a'); px(g, x + 6, 16, 2, 5, '#fff3b8'); }
+  for (let i = 0; i < 26; i++) { const x = Math.floor(hash(i, 1, 63) * 160), y = 26 + Math.floor(hash(i, 2, 63) * 52); if (Math.abs(x - 84) > 64) px(g, x, y, 4, 2, LEAF[2]), px(g, x + 1, y - 1, 2, 1, LEAF[4]); }
+});
+
+// ---- cena ----
+const wall = (im, x, y, dx = 0, dy = -2) => { put(im, x, y, dx, dy, 0); items.at(-1).base = -99; };
+for (const [x, y] of [[17, 13], [22, 13], [25, 13], [28, 13], [32, 13], [35, 13], [38, 13], [43, 13], [36, 21], [41, 21]]) { wall(torch, x, y); lamp(x, y + .4, 62, .9); }
+wall(sign(g => { ball(g, 17, 12, 10, 4.6, CRUST); for (const x of [11, 16, 21]) { px(g, x, 9, 1, 4, CRUST[4]); px(g, x + 1, 9, 1, 4, CRUST[1]); } }), 19, 13, 12);
+wall(sign(g => { px(g, 11, 7, 10, 10, GOLD[2]); px(g, 11, 7, 2, 10, GOLD[4]); px(g, 18, 7, 3, 10, GOLD[1]); px(g, 21, 9, 3, 5, GOLD[1]); px(g, 21, 10, 2, 3, DWOOD[1]); px(g, 10, 5, 12, 3, CREAM[4]); }), 30, 13);
+wall(sign(g => { px(g, 9, 6, 16, 4, IRON[3]); px(g, 9, 6, 16, 1, IRON[4]); px(g, 6, 7, 4, 2, IRON[3]); px(g, 14, 10, 6, 3, IRON[2]); px(g, 11, 13, 12, 4, IRON[2]); px(g, 11, 13, 12, 1, IRON[3]); }), 40, 13, 12);
+wall(sign(g => { px(g, 9, 6, 16, 11, GOLD[2]); px(g, 9, 6, 16, 1, GOLD[4]); px(g, 9, 10, 16, 1, K); px(g, 15, 9, 4, 4, IRON[4]); }), 39, 21);
+wall(banner, 27, 13, -6); wall(banner, 33, 13, 6); wall(win, 21, 13); wall(win, 24, 13); wall(win, 36, 13); wall(win, 38, 21, -14);
+// padaria
+put(hearth(26, CLAY), 18, 14); lamp(18, 14.3, 70, 1);
+put(counter(68, WOOD, g => { for (let i = 0; i < 7; i++) loaf(g, 2 + i * 9.4 | 0, 3, 8); }), 21, 14);
+put(counter(44, WOOD, g => { for (let i = 0; i < 4; i++) loaf(g, 2 + i * 10, 3 - i % 2, 8); }), 17, 16, 12); put(counter(68, WOOD, g => { for (let i = 0; i < 6; i++) loaf(g, 3 + i * 11, 3 - i % 2, i % 3 ? 8 : 9); }), 21, 16);
+put(person({ skin: 2, hair: 1, long: 1, cloth: TEAL, apron: 1 }), 19, 15, 0, -2); put(person({ skin: 2, hair: 1, cloth: CREAM, apron: 1, v: 'r' }), 20, 15, 6, -2);
+// guilda
+put(barrel, 24, 14); put(barrel, 26, 14); put(person({ skin: 1, hair: 3, cloth: RED, long: 1 }), 25, 14);
+put(counter(70, WOOD, g => { for (const x of [6, 28, 50]) { px(g, x, 1, 6, 7, WOOD[2]); px(g, x, 1, 2, 7, WOOD[4]); px(g, x - 1, 0, 8, 2, CREAM[4]); px(g, x + 6, 3, 2, 3, WOOD[1]); } loaf(g, 15, 3, 8); ball(g, 43, 5, 4, 3, RED); }), 25, 15);
+put(mural, 30, 14, 0, -4);
+put(hearth(26, STONE), 34, 14); lamp(34, 14.4, 70, 1); put(books, 35, 14, 12);
+put(person({ skin: 2, hair: 0, cloth: PURP, hood: 1, v: 'u' }), 29, 15, 0, 0); put(person({ skin: 2, cloth: GREY, helm: 1, mail: 1, v: 'u', item: sword, pad: 4 }), 31, 15, 0, 0);
+for (const [x, y] of [[26, 17], [34, 15], [34, 17]]) put(table, x, y, 0, -1);
+const guest = [[25, 17, 'r', { skin: 0, hair: 2, beard: 1, cloth: LEAF }], [27, 17, 'l', { skin: 3, hair: 0, cloth: BLUE }], [33, 15, 'r', { skin: 1, cloth: TEAL, hood: 1 }], [35, 15, 'l', { skin: 0, hair: 0, cloth: BROWN }], [33, 17, 'r', { skin: 0, hair: 4, beard: 1, long: 1, cloth: BLUE, hat: BLUE, pad: 8 }], [35, 17, 'l', { skin: 1, hair: 3, long: 1, cloth: RED }]];
+for (const [x, y, v, o] of guest) put(person({ ...o, v, item: v ? mug : 0 }), x, y, v === 'r' ? 4 : -4, -3);
+put(barrel, 36, 16, 2);
+// ferraria
+put(hearth(26, BLACK), 38, 14); lamp(38, 14.4, 84, 1.2); put(wallTools, 40, 14, 0, -3); put(shieldWall, 42, 14, 2, -2); put(suit, 43, 14, 1);
+put(quench, 38, 15, -2); put(anvil, 39, 15, 1); lamp(39, 15.2, 34, .7);
+put(person({ skin: 0, hair: 2, beard: 1, dwarf: 1, cloth: BROWN, helm: 1, item: g => { px(g, 19, 6, 2, 9, WOOD[3]); px(g, 17, 4, 7, 4, IRON[2]); px(g, 17, 4, 7, 1, IRON[4]); }, pad: 3 }), 40, 15, 2); put(person({ skin: 3, hair: 0, cloth: CREAM, v: 'l' }), 41, 15, 8); put(rack, 43, 15, 1);
+put(counter(46, WOOD, g => swordsOn(g, 46)), 38, 16, 12); put(counter(70, WOOD, g => swordsOn(g, 70)), 42, 16);
+// rua e praça
+put(fountain, 30, 19, 0, 12); put(bench, 27, 19); put(mailbox, 33, 19); put(stall, 38, 20, 0, -1); items.at(-1).base -= 30; put(person({ skin: 1, hair: 0, hood: 1, cloth: PURP }), 38, 19, 0, 10, 0); items.at(-1).base -= 6; put(stallFront, 38, 20, 0, -1); lamp(38, 19.5, 46, .55);
+for (const x of [20, 25, 35, 40]) { put(post, x, 20, 0, -2); lamp(x, 19.1, 74, 1); }
+put(person({ skin: 0, hair: 4, long: 1, cloth: BLUE, v: 'u' }), 18, 17, 0, 4); put(person({ skin: 1, hair: 2, small: 1, cloth: RED, long: 1 }), 21, 17, 0, 4); put(person({ skin: 1, hair: 3, cloth: TEAL, hood: 1, v: 'r' }), 24, 18); put(person({ skin: 1, hair: 2, cloth: GREY, mail: 1, item: shield, v: 'u' }), 42, 17, 0, 6);
+put(person({ skin: 2, cloth: GREY, mail: 1, helm: 1, item: sword, pad: 4, v: 'l' }), 43, 19, 0); put(person({ skin: 0, hair: 1, small: 1, cloth: LEAF, v: 'r' }), 18, 19); put(dog, 22, 19);
+put(person({ skin: 0, hair: 1, cloth: BROWN, cape: RED, item: sword, pad: 4 }), 29, 20, -10, 6); put(person({ skin: 1, hair: 0, hood: 1, cloth: LEAF, v: 'l' }), 32, 20, 8, 5);
+// horta
+put(tree(1), 16, 21, 0, 0); put(tree(7), 25, 21, -4, 0); put(tree(4), 16, 25, -4, 0); put(bush, 18, 21); put(bush, 23, 21, 0, -4); put(well, 19, 23, 0, 0); put(bench, 24, 23, -2); put(hen, 21, 22); put(hen, 22, 23, 4); put(hen, 23, 22, 6, 6);
+put(person({ skin: 2, hair: 0, cloth: BLUE, long: 1, v: 'r', item: g => { px(g, 17, 8, 1, 15, WOOD[3]); px(g, 16, 6, 4, 2, IRON[3]); } }), 18, 24, 0, 2); put(person({ skin: 0, hair: 4, beard: 1, cloth: GREY, v: 'l' }), 23, 24, 0, 0);
+for (let x = 18; x < 24; x++) put(veg(x % 2), x, 25, 0, -1, 0);
+// boca da caverna
+put(cave, 30, 25, 0, 4, 0); items.at(-1).base = (23 - Y0) * T - 4; put(spikes, 27, 22); put(spikes, 33, 22); put(brazier, 28, 22, -2, 2); put(brazier, 32, 22, 2, 2); lamp(28, 21.8, 84, 1.1); lamp(32, 21.8, 84, 1.1); lamp(27.9, 23.3, 34, .6); lamp(32.2, 23.3, 34, .6);
+for (const [x, v] of [[29, 0], [31, 1]]) put(person({ skin: v, hair: 1, cloth: RED, mail: 0, helm: 1, plume: RED, belt: GOLD[1], item: spear, pad: 11 }), x, 22, v ? 3 : -5, 1);
+// depósito
+for (const [x, y] of [[37, 22], [41, 22], [42, 22], [43, 22], [43, 23], [43, 24]]) put(crate, x, y, 0, -1); put(crate, 42, 22, 10, -15); for (const [x, y] of [[35, 22], [35, 24], [36, 24], [42, 24]]) put(sack, x, y, 0, -2); put(chest, 39, 23, 0, 2); lamp(39, 22.8, 42, .7); put(person({ skin: 1, hair: 2, cloth: TEAL, v: 'r' }), 37, 23, 2);
+
+items.sort((a, b) => a.base - b.base).forEach(o => { const { im } = o;
+  if (o.sh) { const w = im.foot || Math.round(im.width * o.sh), cx = o.x + im.width / 2, by = o.y + im.height - 2, d = G.getImageData(0, 0, CW, CH); // sombra no chão, em dois degraus
+    for (let y = -3; y <= 3; y++) for (let x = -w / 2 - 1 | 0; x <= w / 2 + 2; x++) { const q = (x - 1) ** 2 / (w / 2 + 1) ** 2 + y * y / 9; if (q > 1) continue; const X = Math.round(cx + x), Y = by + y; if (X < 0 || X >= CW || Y < 0 || Y >= CH) continue; const i = (Y * CW + X) * 4; for (let k = 0; k < 3; k++) d.data[i + k] *= k === 2 ? .66 : .56; } G.putImageData(d, 0, 0); }
+  G.drawImage(im, o.x, o.y); });
+
+// ---- luz de fim de tarde: ambiente frio e tochas quentes, em degraus ----
+{ const im = G.getImageData(0, 0, CW, CH), d = im.data, B = [[0, 0], [2, 1], [1, 2]];
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { let l = 0; for (const [lx, ly, r, s] of lights) { const q = Math.hypot(x - lx, (y - ly) * 1.15) / r; if (q < 1) l += (1 - q) * s; }
+    l = Math.min(1, l) * 6; l = Math.min(6, Math.floor(l + ((x + y) % 2 ? .3 : .7) * .6)) / 6; const i = (y * CW + x) * 4, hot = d[i] > 235 && d[i + 1] > 110 && d[i + 2] < 200;
+    if (hot) continue; const m = [.7 + l * .46, .7 + l * .34, .86 + l * .02]; for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, d[i + k] * m[k]); }
+  G.putImageData(im, 0, 0); }
+</script>
