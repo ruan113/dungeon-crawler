@@ -230,6 +230,7 @@
   .mrcsheet dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; } .mrcsheet dt { color: var(--dim); } .mrcsheet dd { margin: 0; text-align: right; font-weight: 600; }
   .mrcsheet ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; } .mrcsheet li em { color: var(--dim); font-style: normal; }
   @media (max-width: 680px) { .mrc { grid-template-columns: 80px 1fr; } #mrcimg { width: 80px; height: 80px; } .mrcsheet { grid-template-columns: 1fr; } }
+  .c img.ani { object-fit: cover; object-position: 0 0; } /* folha de quadros: aparece um por vez (gait) */
   .c img.man { width: 133.334%; height: 133.334%; max-width: none; margin: -33.334% 0 0 -16.667%; } .c:has(> .man) { z-index: 1; } .c img.man, .c img.mv:not(.maw) { pointer-events: none; } /* o clique vale pelo quadrado, não pela sobra do desenho */ .c img.m40 { width: 166.667%; height: 166.667%; margin: -66.667% 0 0 -33.334%; } .c img.m48 { width: 200%; height: 200%; margin: -100% 0 0 -50%; } .c > b { z-index: 4; } .c > u.lv, .c > em { z-index: 5; } .c .hero > img.dead { transform-origin: 50% 62.5%; } /* gente: tela 32×32 num quadrado de 24, pés na base (FIG) */
   .team { position: relative; display: grid; gap: 8px; padding: 12px 12px 12px 34px; text-align: left; background: radial-gradient(circle at 20% 20%, #3a2c1e, #15100c);
           border: 2px solid #7a5a2a; border-radius: 8px; color: var(--ink); font-size: 13px; }
@@ -1022,16 +1023,19 @@ function sprite(rows, tint = {}, q = 'normal', st = 0, tex) {
 }
 // fogo vivo: o mesmo desenho por letras vira um GIF em laço, então serve em qualquer <img> ou fundo. As letras de `chars` são a chama:
 // cada coluna sobe e desce no seu ritmo e troca de cor com a vizinha. bg = letra do que aparece atrás ('.' = vazado); sem bg a chama só cintila (lampião)
+function lick(rows, f, F, bg, chars, seed = 0) { // um quadro (f de F) da chama
+  const hot = (x, y) => !!rows[y]?.[x] && chars.includes(rows[y][x]), out = rows.map(o => [...o]), a = f / F * 2 * Math.PI;
+  for (let x = 0; x < rows[0].length; x++) for (let y = rows.length - 1; y >= 0; y--) { if (!hot(x, y)) continue;
+    const b = y; let t = y; while (hot(x, t - 1)) t--; // coluna de chama, de t (ponta) até b (base)
+    const k = bg && F > 1 ? 1.12 + .3 * Math.sin(a + x * 1.9 + seed * 2.1) + .12 * Math.sin(2 * a + x * 3.1 + seed) : 1;
+    for (let v = bg && rows[t - 1]?.[x] === bg ? t - 1 : t; v <= b; v++) { const q = Math.round(b - (b - v) * k), n = F > 1 && hash(x + seed * 7, v, f + 80) < .2 ? q - 1 : q; out[v][x] = q < t ? (v < t ? rows[v][x] : bg) : hot(x, n) ? rows[n][x] : rows[q][x]; }
+    y = t; }
+  return out; }
 function fire(rows, tint = {}, bg = '', chars = 'oYLr', seed = 0) {
   const w = rows[0].length, h = rows.length, pal = { ...PAL, ...tint }, cols = [''], idx = ch => { const c = pal[ch]; if (!c) return 0; const i = cols.indexOf(c); return i > 0 ? i : cols.push(c) - 1; };
-  const F = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 8, hot = (x, y) => !!rows[y]?.[x] && chars.includes(rows[y][x]), body = [];
+  const F = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 8, body = [];
   for (let f = 0; f < F; f++) {
-    const out = rows.map(o => [...o]), a = f / F * 2 * Math.PI;
-    for (let x = 0; x < w; x++) for (let y = h - 1; y >= 0; y--) { if (!hot(x, y)) continue;
-      const b = y; let t = y; while (hot(x, t - 1)) t--; // coluna de chama, de t (ponta) até b (base)
-      const k = bg && F > 1 ? 1.12 + .3 * Math.sin(a + x * 1.9 + seed * 2.1) + .12 * Math.sin(2 * a + x * 3.1 + seed) : 1;
-      for (let v = bg && rows[t - 1]?.[x] === bg ? t - 1 : t; v <= b; v++) { const q = Math.round(b - (b - v) * k), n = F > 1 && hash(x + seed * 7, v, f + 80) < .2 ? q - 1 : q; out[v][x] = q < t ? (v < t ? rows[v][x] : bg) : hot(x, n) ? rows[n][x] : rows[q][x]; }
-      y = t; }
+    const out = lick(rows, f, F, bg, chars, seed);
     // GIF sem compressão: códigos de 8 bits, limpando a tabela antes que ela cresça para 9
     const px = out.flat().map(idx), code = []; px.forEach((c, i) => { if (i % 100 === 0) code.push(128); code.push(c); }); code.push(129);
     body.push(0x21, 0xF9, 4, 9, 10, 0, 0, 0, 0x2C, 0, 0, 0, 0, w, 0, h, 0, 0, 7); for (let i = 0; i < code.length; i += 255) { const c = code.slice(i, i + 255); body.push(c.length, ...c); } body.push(0);
@@ -1060,6 +1064,7 @@ const sexed = (rows, cls, g) => { const e = GX[cls]?.[g]; if (!e) return rows; c
 // O corpo ocupa 24×24 no meio da base de uma tela 32×32: a sobra em cima e dos lados é da arma, do chapéu e da pluma.
 // No mapa a classe .man mostra a tela maior que o quadrado, então 1 pixel daqui = 1 pixel do chão.
 // Letras do corpo: ABC cabelo/capuz · XYZ pele · LMN roupa · GgG cinto · PQ calça · RS bota · K contorno de dentro
+const IDLE = 32, STEPS = 8; // quadros da folha: parado, andando
 const FIG = (() => {
   const K = '#17110f', WOOD = ['#26171a', '#46291f', '#6b4128', '#946038', '#c08c54'], IRON = ['#1f2430', '#3b4657', '#677484', '#9ba9b3', '#e4eceb'],
     GOLD = ['#4b2719', '#8a5420', '#cc8a2b', '#f0c24a', '#fff0a8'], RED = ['#35111d', '#661d28', '#9e2f31', '#cc5140', '#ec8a5c'], CREAM = ['#54403c', '#86695a', '#b89a78', '#dcc7a0', '#f6ecd0'],
@@ -1099,6 +1104,12 @@ const SD = [
 '.....PPPP......PQQQ.....',
 '.....RRRS......RRSS.....',
 '.....RRR........RSS.....'];
+  // andar de lado, 4 tempos: perna de perto à frente · a de longe passa · a de longe à frente · a de perto passa (P/R perto, Q/S longe)
+  const GAIT = [
+['......GGLMKGGGGG........', '......MXYKMMMNN.........', '......QQQPPPPP..........', '.....QQQ....PPP.........', '....SSSS....RRRS........'],
+['......GGGLMKGGGG........', '......MMMXYKMNN.........', '.......PPPPQQ...........', '.......PPPSSSS..........', '.......RRRS.............'],
+['......GGGGLMKGGG........', '......MMMMMXYKN.........', '......PPPPQQQQ..........', '.....PPP....QQQ.........', '....RRRS....SSSS........'],
+['......GGGLMKGGGG........', '......MMMXYKMNN.........', '.......PPPPQQ...........', '......RRRSQQQ...........', '.........SSSS...........']];
   const HAT = ['........33........', '.......4332.......', '.......4332.......', '......443322......', '......433322......', '.....44333322.....', '.....43333322.....', '....4433333222....',
   '...ggggggyyyyyy...', '.4443333333333222.', '443333333333332222', '.1111111111111111.'];
 
@@ -1119,17 +1130,24 @@ const SD = [
     torch: (g, x, y) => { px(g, x, y - 5, 1, 9, WOOD[4]); px(g, x + 1, y - 5, 1, 9, WOOD[2]); px(g, x - 1, y - 6, 4, 2, IRON[1]); },
     lantern: (g, x, y, r, glow) => { y -= 2; px(g, x - 1, y, 4, 1, IRON[3]); px(g, x - 2, y + 1, 6, 1, IRON[1]); px(g, x - 2, y + 2, 6, 4, glow[2]); px(g, x - 1, y + 2, 3, 3, glow[4]); px(g, x - 2, y + 2, 1, 4, IRON[1]); px(g, x + 3, y + 2, 1, 4, IRON[1]); px(g, x - 2, y + 6, 6, 1, IRON[2]); } };
   // chama da tocha nas cores de FLAME: é por elas que toGif() acha o que se mexe
-  const blaze = (g, x, y) => ['..L...', '..LL..', '.LLLo.', '.oYLL.', 'oLYYLo', 'oYYYYo', '.oYYo.'].forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') px(g, x - 2 + i, y - 13 + j, 1, 1, FLAME[ch]); }));
+  const blaze = (g, x, y, f) => (r => f == null ? r : lick(r, f % 8, 8, '.', 'oYL'))(['......', '..L...', '..LL..', '.LLLo.', '.oYLL.', 'oLYYLo', 'oYYYYo', '.oYYo.']).forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') px(g, x - 2 + i, y - 14 + j, 1, 1, FLAME[ch]); }));
   // o: v (d/u/r, x = caído) · skin, hair (índices) · long, beard · hood, cape, cloth, pants, boots, helm (5 tons) · chain/plate por peça · hat · apron · small, dwarf · monstro: tone (3 tons de pele), bald (5 tons), behind e face (desenho extra atrás e por cima) · main, off = [desenho, tons, brilho] · fire
+  // pose: step 0 a 3 (andar; 0 e 2 = pé no chão, corpo baixo) · low (soltou o ar: tronco 1 px abaixo, pés parados) · blink
   function person(o) {
     const lying = o.v === 'x'; if (lying) o = { ...o, main: null, off: null, fire: false }; // ninguém morre segurando a arma
     const side = o.v === 'r', back = o.v === 'u', c = o.cloth || BROWN, h = o.hood || o.bald || HAIR[o.hair ?? 0], s = o.tone || SKIN[o.skin ?? 0], p = o.pants || BROWN, b = o.boots || BLACK;
     const pal = { A: h[4], B: h[3], C: h[2], X: s[2], Y: s[1], Z: s[0], E: K, K, L: c[4], M: c[3], N: c[2], G: '#33201c', g: GOLD[3], P: p[3], Q: p[1], R: b[3], S: b[1] };
     const rows = (lying ? LAY : side ? SD : F).map((r, y) => !back ? r : y > 5 && y < 12 ? r.replace(/[XYZE]/g, (_, i) => y > 10 ? 'C' : i < 9 ? 'B' : i > 15 ? 'C' : 'B') : r.replace('g', 'G'));
-    const cut = o.small ? [4, 15, 16, 19, 20] : o.dwarf ? [15, 19, 20] : [], q = y => y - cut.filter(k => k < y).length, hy = q(18); // linhas tiradas de criança e anão
+    const st = o.step, up = st === 1 ? 1 : st === 3 ? -1 : 0; // up: 1 sobe a perna esquerda da imagem e a mão direita; -1, o contrário
+    if (side && st != null) GAIT[st].forEach((r, i) => { rows[17 + i] = i > 2 && (o.small || o.dwarf) ? '.'.repeat(9 - i) + r.slice(9 - i) : r; }); /* perna curta: passada menor */
+    else if (up) { const half = (a, b) => up > 0 ? a.slice(0, 12) + b.slice(12) : b.slice(0, 12) + a.slice(12), none = '.'.repeat(24);
+      const n = o.small || o.dwarf ? 21 : 20; rows[n] = half(rows[22], rows[n]); for (let y = n + 1; y < 23; y++) rows[y] = half(none, rows[y]); /* perna curta sobe 1 px; a normal, 2 */ rows[18] = up > 0 ? rows[18].slice(0, 17) + '.'.repeat(7) : '.'.repeat(7) + rows[18].slice(7); }
+    if (o.blink) rows[8] = rows[8].replace(/E/g, 'Y');
+    const cut = o.small ? [4, 15, 16, 19, 20] : o.dwarf ? [15, 19, 20] : []; if (o.low || st === 0 || st === 2) cut.push(o.small || o.dwarf ? 14 : 16);
+    const q = y => y - cut.filter(k => k < y).length, hy = q(18); // linhas tiradas de criança e anão
     const wide = /shield|buckler|book/.test(o.off?.[0]), at = back ? [2, wide ? 19 : 20] : side ? [o.tone ? 19 : 16, 21] : [20, wide ? 4 : 2]; // mão da arma, mão de fora: longe do rosto e do cabelo
-    const fist = (g, x) => { if (side || x === 4 || x === 19) return; px(g, x < 12 ? x + 2 : x - 2, hy - 1, 2, 2, s[1]); px(g, x, hy - 1, 2, 1, s[2]); }; // braço aberto até o cabo
-    const main = g => { if (o.main && side && o.tone) px(g, 12, hy - 2, 7, 2, c[3]), px(g, 18, hy - 2, 2, 2, s[1]); if (o.main) (HELD[o.main[0]] || o.main[0])(g, at[0], hy - 1, o.main[1], o.main[2]), fist(g, at[0]); }, off = g => { if (!o.off) return; if (side) px(g, 15, q(15), 5, 2, c[2]), px(g, 19, q(15), 2, 2, s[1]); HELD[o.off[0]](g, at[1], side ? q(16) : hy - 1, o.off[1], o.off[2]); fist(g, at[1]); };
+    const lift = x => up && !side && (x > 12) === up > 0 ? 1 : 0, fist = (g, x) => { if (side || x === 4 || x === 19) return; const y = hy - 1 - lift(x); px(g, x < 12 ? x + 2 : x - 2, y, 2, 2, s[1]); px(g, x, y, 2, 1, s[2]); }; // braço aberto até o cabo
+    const main = g => { if (o.main && side && o.tone) px(g, 12, hy - 2, 7, 2, c[3]), px(g, 18, hy - 2, 2, 2, s[1]); if (o.main) (HELD[o.main[0]] || o.main[0])(g, at[0], hy - 1 - lift(at[0]), o.main[1], o.main[2]), fist(g, at[0]); }, off = g => { if (!o.off) return; if (side) px(g, 15, q(15), 5, 2, c[2]), px(g, 19, q(15), 2, 2, s[1]); HELD[o.off[0]](g, at[1], side ? q(16) : hy - 1 - lift(at[1]), o.off[1], o.off[2]); fist(g, at[1]); };
     return draw(32, 32, g => {
       if (lying) g.setTransform(0, 1, 1, 0, 4 + (cut.length >> 1), 7); else g.translate(4, 8 + cut.length);
       o.behind?.(g, q); if (side || back) off(g); if (back) main(g); // atrás do corpo
@@ -1137,9 +1155,9 @@ const SD = [
       rows.forEach((r, y) => { if (!cut.includes(y)) [...r].forEach((ch, x) => { if (pal[ch]) px(g, x, q(y), 1, 1, pal[ch]); }); });
       const over = (y0, y1, chars, f) => { for (let y = y0; y <= y1; y++) if (!cut.includes(y)) for (let x = 0; x < 24; x++) if (chars.includes(rows[y][x])) f(x, y, rows[y][x]); };
       const metal = (kind, r, y0, y1, chars) => kind === 'chain' ? over(y0, y1, chars, (x, y) => (x + y) % 2 && px(g, x, q(y), 1, 1, r[1])) : kind === 'plate' && over(y0, y1, chars, (x, y) => { if (y % 3 === 2) px(g, x, q(y), 1, 1, r[1]); else if (!chars.includes(rows[y][x - 1])) px(g, x, q(y), 1, 1, r[4]); });
-      metal(o.tex, c, 13, 19, 'LMN'); metal(o.ptex, p, 20, 21, 'PQ'); metal(o.btex, b, 22, 22, 'RS');
+      metal(o.tex, c, 13, 19, 'LMN'); metal(o.ptex, p, 20, 21, 'PQ'); metal(o.btex, b, 20, 22, 'RS');
       if (o.apron && !back) { const x = side ? 11 : 9; px(g, x, q(14), 6, q(20) - q(14), CREAM[3]); px(g, x, q(14), 1, q(20) - q(14), CREAM[4]); px(g, x + 5, q(14), 1, q(20) - q(14), CREAM[2]); }
-      if (o.cape) { const k = o.cape; if (back) { px(g, 5, 13, 14, 8, k[2]); px(g, 5, 14, 2, 7, k[3]); px(g, 9, 15, 1, 6, k[1]); px(g, 14, 14, 1, 7, k[1]); px(g, 17, 14, 2, 7, k[1]); px(g, 5, 20, 14, 1, GOLD[2]); } else if (side) { px(g, 5, 13, 4, 8, k[2]); px(g, 5, 14, 1, 7, k[3]); px(g, 8, 14, 1, 7, k[1]); px(g, 5, 20, 4, 1, GOLD[2]); } else { px(g, 6, 13, 12, 1, k[3]); px(g, 11, 13, 2, 1, GOLD[3]); } }
+      if (o.cape) { const k = o.cape; if (back) { px(g, 5, 13, 14, 8, k[2]); px(g, 5, 14, 2, 7, k[3]); px(g, 9, 15, 1, 6, k[1]); px(g, 14, 14, 1, 7, k[1]); px(g, 17, 14, 2, 7, k[1]); px(g, 5, 20, 14, 1, GOLD[2]); if (up) px(g, up > 0 ? 4 : 19, 17, 1, 4, k[up > 0 ? 3 : 1]); } else if (side) { px(g, 5, 13, 4, 8, k[2]); px(g, 5, 14, 1, 7, k[3]); px(g, 8, 14, 1, 7, k[1]); px(g, 5, 20, 4, 1, GOLD[2]); if (st != null) px(g, 4, up ? 16 : 18, 1, up ? 5 : 3, k[3]); } else { px(g, 6, 13, 12, 1, k[3]); px(g, 11, 13, 2, 1, GOLD[3]); } }
       if (o.long || o.hood) { const y = q(9); if (side) { px(g, 5, y + 1, 4, 5, pal.C); px(g, 5, y, 2, 5, pal.B); } else { px(g, 5, y, 2, 6, pal.B); px(g, 5, y, 1, 5, pal.A); px(g, 17, y, 2, 6, pal.C); if (back) { px(g, 7, y + 2, 10, 3, pal.B); px(g, 14, y + 2, 3, 3, pal.C); px(g, 8, y + 5, 7, 1, pal.C); px(g, 11, y - 3, 1, 8, pal.C); px(g, 8, y - 2, 1, 5, pal.A); px(g, 14, y - 1, 1, 5, h[1]); } } }
       if (o.beard) { const r = HAIR[o.hair ?? 0], y = q(10), l = o.dwarf ? 3 : 0; if (side) { px(g, 11, y, 6, 3, r[3]); px(g, 12, y + 3, 4, 1 + l, r[2]); } else if (!back) { px(g, 7, y, 10, 2, r[3]); px(g, 8, y + 2, 8, 2 + l, r[3]); px(g, 13, y + 1, 3, 3 + l, r[2]); px(g, 10, y, 4, 1, s[0]); } }
       if (o.htex === 'chain') { metal('chain', h, 1, 12, back ? 'ABCXYZE' : 'ABC'); px(g, 6, 5, side ? 9 : 12, 1, h[4]); }
@@ -1147,7 +1165,7 @@ const SD = [
         if (!back) px(g, side ? 16 : 11, y + 1, side ? 1 : 2, 4, m[2]); if (o.plume) { const r = o.plume; px(g, 10, -4, 5, 2, r[3]); px(g, 9, -3, 4, 5, r[2]); px(g, 9, -3, 1, 4, r[4]); px(g, 12, -2, 5, 2, r[2]); px(g, 15, -1, 3, 3, r[1]); px(g, 10, 1, 3, 1, GOLD[3]); } }
       if (o.hat) HAT.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') px(g, x + (side ? 2 : 3), y - 5, 1, 1, ch === 'g' ? GOLD[3] : ch === 'y' ? GOLD[2] : o.hat[ch]); })); // de lado a cabeça fica 1 px à esquerda
       o.face?.(g, q); if (!side && !back) off(g); if (!back) main(g);
-    }, g => o.fire && blaze(g, 4 + at[1], 8 + cut.length + (side ? q(16) : hy - 1)));
+    }, g => { const f = g.canvas.torch = [4 + at[1], 8 + cut.length + (side ? q(16) : hy - 1 - lift(at[1]))]; if (o.fire && !o.unlit) blaze(g, ...f); });
   }
   // tocha: o desenho vira letras e passa por fire(), que faz a chama se mexer
   const toGif = cv => { const d = cv.getContext('2d').getImageData(0, 0, 32, 32).data, abc = {}, tint = {}, hot = Object.fromEntries('oYL'.split('').map(k => [FLAME[k], k])); let n = 0x100;
@@ -1155,12 +1173,20 @@ const SD = [
     return fire(rows, tint, '.', 'oYL'); };
   const url = o => { const cv = person(o); return o.fire ? toGif(cv) : cv.toDataURL(); };
   const flip = cv => { const m = document.createElement('canvas'); m.width = cv.width; m.height = cv.height; const g = m.getContext('2d'); g.translate(m.width, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0); return m; };
-  const views = o => ({ d: url({ ...o, v: 'd' }), u: url({ ...o, v: 'u' }), r: url({ ...o, v: 'r' }), x: url({ ...o, v: 'x' }), man: 'man' });
-  const guard = i => person({ v: 'd', skin: i, cloth: RED, boots: IRON, pants: IRON, helm: IRON, plume: RED, main: ['spear', IRON] }), g2 = guard(1);
+  // folha do mapa: 32 quadros parado (respira duas vezes, pisca uma) + 8 andando, lado a lado; quem troca de quadro é o gait()
+  const sheet = at => { const n = IDLE + STEPS, f0 = at(0), cv = document.createElement('canvas'); cv.width = f0.width * n; cv.height = f0.height; const g = cv.getContext('2d');
+    for (let i = 0; i < n; i++) g.drawImage(i ? at(i) : f0, i * f0.width, 0); return cv.toDataURL(); };
+  const anim = (o, mirror) => { const poses = {}; return sheet(i => { const k = i < IDLE ? 'aaaaaaaabbbbbbbbaaacaaaabbbbbbbb'[i] : (i - IDLE) >> 1;
+    const cv = poses[k] ??= person({ ...o, unlit: true, ...(i < IDLE ? { low: k === 'b', blink: k === 'c' } : { step: k }) }); if (!o.fire) return mirror ? flip(cv) : cv;
+    const lit = document.createElement('canvas'); lit.width = lit.height = 32; const g = lit.getContext('2d'); g.drawImage(cv, 0, 0); blaze(g, ...cv.torch, i); return lit; }); };
+  const views = o => ({ ani: (c => v => c[v] ??= anim({ ...o, v }))({}), d: url({ ...o, v: 'd' }), u: url({ ...o, v: 'u' }), r: url({ ...o, v: 'r' }), x: url({ ...o, v: 'x' }), man: 'man' });
+  const guard = i => ({ v: 'd', skin: i, cloth: RED, boots: IRON, pants: IRON, helm: IRON, plume: RED, main: ['spear', IRON] });
   return { ramp, views, IRON, GOLD, WOOD, K, px, draw, person, RED, CREAM, BROWN, PURP, BLACK,
-    guards: [guard(0).toDataURL(), flip(g2).toDataURL()],
+    guards: [anim(guard(0)), anim(guard(1), true)],
     brom: person({ v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] }).toDataURL(),
     odo: person({ v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] }).toDataURL(),
+    bromAni: anim({ v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] }),
+    odoAni: anim({ v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] }),
     dog: draw(24, 24, g => { g.translate(0, 7); px(g, 1, 2, 2, 5, TAN[4]); px(g, 1, 6, 4, 2, TAN[3]); ball(g, 9, 8.5, 7, 3.6, TAN); for (const [x, c] of [[4, 3], [7, 1], [12, 3], [15, 1]]) px(g, x, 10, 2, 6, TAN[c]); ball(g, 17.5, 5, 4, 4, TAN); px(g, 19, 5, 4, 3, TAN[4]); px(g, 22, 5, 1, 1, K); px(g, 18, 4, 1, 1, K); px(g, 14, 2, 2, 5, TAN[1]); px(g, 14, 8, 3, 2, RED[3]); }).toDataURL(),
     hen: draw(24, 24, g => { g.translate(5, 10); ball(g, 5.5, 7, 5.5, 4, CREAM); px(g, 0, 3, 3, 4, CREAM[3]); px(g, 8, 2, 4, 5, CREAM[4]); px(g, 8, 0, 3, 2, RED[3]); px(g, 12, 4, 1, 1, GOLD[3]); px(g, 10, 3, 1, 1, K); px(g, 11, 6, 1, 2, RED[2]); px(g, 4, 11, 1, 2, GOLD[2]); px(g, 7, 11, 1, 2, GOLD[2]); }).toDataURL() };
 })();
@@ -3631,6 +3657,12 @@ function slideOf(o, fixed) { // fixed: o deslize já foi posto (morador passeand
     if (pts.length && (S.combat || o !== S.player)) { slides.set(o, { pts, t0: now, ms, lin: !S.combat, par: Math.abs(o.x + o.y) % 2 }); if (S.combat) fxUntil(now + ms); } else slides.delete(o); }
   const sl = slides.get(o); return sl && now - sl.t0 < sl.ms ? sl : null;
 }
+// troca o quadro da folha (FIG.sheet). O mapa recria as imagens a cada turno: o relógio é o da página, então a animação continua de onde estava
+function gait(el, ms = 0) { // ms = duração de um quadrado andado (dois quadrados = um ciclo das pernas); 0 = parado
+  if (STILL.matches || !el?.classList.contains('ani') || el.gait?.ms === ms) return;
+  el.gait?.a.cancel(); const n = ms ? STEPS : IDLE, i = ms ? IDLE : 0, at = f => ({ objectPosition: `${100 * f / (IDLE + STEPS - 1)}% 0` });
+  const a = el.animate([at(i), at(i + n - 1)], { duration: ms ? Math.min(900, Math.max(400, 2 * ms)) : 2880, delay: ms ? 0 : -[...el.alt].reduce((s, c) => s + c.charCodeAt() * 370, 0) % 2880, iterations: Infinity, easing: `steps(${n}, jump-none)` });
+  a.startTime = 0; el.gait = { ms, a }; } // o atraso, tirado do nome, faz cada um respirar no seu tempo
 function slideIn(list, cell) { // Web Animations com composite add: soma às animações CSS do sprite (golpe, investida, vida baixa) em vez de trocar
   mapEl.querySelectorAll('[data-sl]').forEach(c => { const sl = list[c.dataset.sl];
     c.querySelectorAll(':scope > :not(.flame, .burn, .tr, .pop, .hitm, .pj, .ptgt, .pdot, .ptag, .lm, .gain, .noise, .clank)').forEach(el =>
@@ -3638,7 +3670,9 @@ function slideIn(list, cell) { // Web Animations com composite add: soma às ani
     const sw = [{ rotate: '0deg' }]; // andando: bambaleia ±15° (meio balanço por quadrado, lado alternando como na Ilda)
     sl.pts.forEach((_, i) => { const [dx, dy] = sl.pts[i + 1] || [0, 0], s = (dx + dy + sl.par) % 2 ? 15 : -15; sw.push({ rotate: `${s}deg` }, { rotate: '0deg' }); });
     // eixo do balanço no pé: no estilo, não no keyframe (com composite add a origem somava e o sprite espelhado pulava 1 quadrado)
-    c.querySelectorAll(':scope > img:first-of-type, :scope > .hero > img').forEach(el => { el.style.transformOrigin = '50% 90%';
+    c.querySelectorAll(':scope > img:first-of-type, :scope > .hero > img').forEach(el => {
+      if (el.classList.contains('ani')) { gait(el, sl.ms / sl.pts.length); setTimeout(() => gait(el), sl.t0 + sl.ms - performance.now()); return; } // tem quadros de andar: não bambaleia
+      el.style.transformOrigin = '50% 90%';
       el.animate(sw, { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' }).onfinish = () => el.style.transformOrigin = ''; }); });
 }
 const bubble = (who, x) => talk.has(who) ? `<span class="say${String(who).startsWith('npc') ? ' hold' : ''}${x < 3 + CAM_PAD ? ' sl' : x > viewCols - 4 - CAM_PAD ? ' sr' : ''}" role="status" style="bottom:calc(100% + ${8 + (S.place === 'city' ? 54 : 30) * stacked++}px);${since(talk.get(who).t0)}">${talk.get(who).text}</span>` : '';
@@ -4421,8 +4455,8 @@ Object.assign(PROPS, Object.fromEntries(Object.entries({ // móveis da cidade (F
   bench: ['Banco', 'Banco de madeira'],
 }).map(([t, [name, title, light]]) => [t, { name, title, light, cls: ['tree', 'post', 'fountain'].includes(t) && t, ...MOVEL.one[t] }])));
 Object.assign(PROPS, {
-  brom: { name: 'Brom', verb: 'Brom, o ferreiro: armas, armaduras e consertos', title: 'Brom, o ferreiro anão', cls: 'man', img: FIG.brom },
-  odo: { name: 'Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Odo, o mascate', cls: 'odo man', img: FIG.odo },
+  brom: { name: 'Brom', verb: 'Brom, o ferreiro: armas, armaduras e consertos', title: 'Brom, o ferreiro anão', cls: 'man ani', img: FIG.bromAni },
+  odo: { name: 'Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Odo, o mascate', cls: 'odo man ani', img: FIG.odoAni },
   anvil: { name: 'Bigorna', title: 'Bigorna do Brom', ...MOVEL.one.anvil },
   wares: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: poções e pergaminhos' },
   wares2: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: mapas, tochas e bolsas' },
@@ -5575,7 +5609,7 @@ function render() {
       if (chest?.stash) return ((a) => `<img src="${a.img}" alt="Baú da cidade" class="stash mv" style="${a.st}">`)(MOVEL.chest[panel === 'loot' ? 1 : 0]); // grande e dourado: é o baú do jogador, tem de saltar aos olhos
       if (chest) return `<img src="${CHEST[chest.kind][chest.open ? 1 : 0]}" alt="${CHEST_NAME[chest.kind]}"${chest.mimic ? ' class="tilt"' : ''}>` + (chest.open && loot ? '<i class="lm"></i>' : '');
       if (body) return (TYPES[body.t].undead ? `<img src="${BONES}" alt="Ossos de ${TYPES[body.t].name}" class="man">` : `<img src="${TYPES[body.t].imgs.x}" alt="Corpo de ${TYPES[body.t].name}" class="${TYPES[body.t].imgs.man} corpse">`) + (loot ? '<i class="lm"></i>' : '');
-      if (known && propAt(k)) { const o = PROPS[propAt(k).t], m = folkOf(propAt(k)); if (m) { const [src, flip] = m.img != null ? [FIG.guards[m.img], 'man guard'] : m.pet ? [FIG[m.pet], (propAt(k).dir?.[0] < 0 ? 'flip' : '') + ' pet'] : facing({ imgs: folkImgs.get(propAt(k)) }, propAt(k).dir || m.dir || [0, 1]); return `${propAt(k).t === 'folk' ? `<img src="${SEAT}" alt="" class="seat">` : ''}<img src="${src}" alt="${m.name}" title="${m.name}, ${m.role || `${clsName(m.cls, m.g)} de nível ${m.lvl}`}" class="${flip}${m.role || m.does ? '' : ' sit'}">${propAt(k).t === 'folk' ? `<img src="${MUG}" alt="" class="mug${flip.includes('flip') ? ' l' : ''}">` : ''}${bubble(`npc${k}`, x - x0)}`; }
+      if (known && propAt(k)) { const o = PROPS[propAt(k).t], m = folkOf(propAt(k)); if (m) { const [src, flip] = m.img != null ? [FIG.guards[m.img], 'man ani guard'] : m.pet ? [FIG[m.pet], (propAt(k).dir?.[0] < 0 ? 'flip' : '') + ' pet'] : facing({ imgs: (q => city ? { d: q.ani('d'), u: q.ani('u'), r: q.ani('r'), man: 'man ani' } : q)(folkImgs.get(propAt(k))) }, propAt(k).dir || m.dir || [0, 1]); return `${propAt(k).t === 'folk' ? `<img src="${SEAT}" alt="" class="seat">` : ''}<img src="${src}" alt="${m.name}" title="${m.name}, ${m.role || `${clsName(m.cls, m.g)} de nível ${m.lvl}`}" class="${flip}${m.role || m.does ? '' : ' sit'}">${propAt(k).t === 'folk' ? `<img src="${MUG}" alt="" class="mug${flip.includes('flip') ? ' l' : ''}">` : ''}${bubble(`npc${k}`, x - x0)}`; }
         const a = (city && PART[k]) || o; return a.img ? `${o.cls === 'mail' ? `<img src="${CARD_IMG[0]}" alt="" class="letter">` : ''}<img src="${a.img}" alt="${o.name}" title="${o.title}"${a.st ? ` class="${o.cls || ''} mv" style="${a.st}"` : o.cls ? ` class="${o.cls}"` : ''}>` : ''; }
       if (known && S.bombs?.some(b => b.k === k)) return `<img src="${BOMB_IMG}" alt="Bomba acesa" title="Bomba acesa: explode em ${S.bombs.find(b => b.k === k).t} turno(s), 3×3" class="campf">`;
       if (known && S.barrels?.[k]) return `<img src="${BARREL}" alt="Barril" title="Barril de pólvora: explode 3×3 com habilidade de dano em combate">`;
@@ -5618,7 +5652,7 @@ function render() {
     html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || k === S.entry || torchOn.has(k) || (city && SIGNS[k]) || (S.doors?.[k] && S.doors[k] !== 'open') || foundWall(k)) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${slid.push(sv) - 1}"` : ''}>${inner}</div>`;
   }
   html += hlab;
-  if (html !== render.html) { mapEl.innerHTML = (render.html = html) + '<svg class="wpath"></svg>'; slideIn(slid, cell);
+  if (html !== render.html) { mapEl.innerHTML = (render.html = html) + '<svg class="wpath"></svg>'; mapEl.querySelectorAll('img.ani').forEach(el => gait(el)); slideIn(slid, cell);
     for (const a of mapEl.getAnimations({ subtree: true })) if (a.effect.getTiming().iterations === Infinity && a.playState !== 'paused') a.startTime = 0; } // animação em laço segue o relógio da página: redesenhar não a reinicia // igual ao anterior: mantém o DOM (e as animações CSS seguem sem reiniciar)
   render.cell = cell; render.vis = visSet; glide(); renderQueue();
   const cm = render.cam; render.cam = { x0, y0, cell }; // combate: a câmera desliza até o novo centro (pulo curto; longe demais: corta direto)

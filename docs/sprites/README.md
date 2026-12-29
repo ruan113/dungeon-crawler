@@ -37,6 +37,10 @@ Mancha no chão (sangue, gosma, lasca de osso) não tem contorno e usa tom escur
 
 Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão, galinha e os monstros.
 
+## Animação
+
+Gente da cidade tem folha de 40 quadros lado a lado, montada por `FIG` a partir da pose: 32 parado (respira duas vezes e pisca uma, em 2,9 s) e 8 andando (4 tempos de perna; um ciclo a cada dois quadrados do mapa). Parado, o tronco desce 1 px e os pés não saem do lugar. A classe `.ani` mostra um quadro por vez e `gait()` escolhe entre parado e andando. Bichos, monstros e a equipe na masmorra ainda não têm folha.
+
 ## Estilo
 
 | Tema | Regra |
