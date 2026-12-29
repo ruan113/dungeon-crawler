@@ -3664,14 +3664,14 @@ function gait(el, ms = 0) { // ms = duração de um quadrado andado (dois quadra
   const a = el.animate([at(i), at(i + n - 1)], { duration: ms ? Math.min(900, Math.max(400, 2 * ms)) : 2880, delay: ms ? 0 : -[...el.alt].reduce((s, c) => s + c.charCodeAt() * 370, 0) % 2880, iterations: Infinity, easing: `steps(${n}, jump-none)` });
   a.startTime = 0; el.gait = { ms, a }; } // o atraso, tirado do nome, faz cada um respirar no seu tempo
 function slideIn(list, cell) { // Web Animations com composite add: soma às animações CSS do sprite (golpe, investida, vida baixa) em vez de trocar
-  mapEl.querySelectorAll('[data-sl]').forEach(c => { const sl = list[c.dataset.sl];
+  mapEl.querySelectorAll('[data-sl]').forEach(c => { const sl = list[c.dataset.sl]; if (c.slid) return; c.slid = true; // quadrado mantido: o deslize dele continua
     c.querySelectorAll(':scope > :not(.flame, .burn, .tr, .pop, .hitm, .pj, .ptgt, .pdot, .ptag, .lm, .gain, .noise, .clank)').forEach(el =>
       el.animate([...sl.pts.map(([dx, dy], i) => { const [nx, ny] = sl.pts[i + 1] || [0, 0]; return { translate: `${dx * cell}px ${dy * cell}px`, easing: `steps(${Math.max(1, Math.round(Math.max(Math.abs(dx - nx), Math.abs(dy - ny)) * cell * (devicePixelRatio || 1)))})` }; }), { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' }));
     const sw = [{ rotate: '0deg' }]; // andando: bambaleia ±15° (meio balanço por quadrado, lado alternando como na Ilda)
     sl.pts.forEach((_, i) => { const [dx, dy] = sl.pts[i + 1] || [0, 0], s = (dx + dy + sl.par) % 2 ? 15 : -15; sw.push({ rotate: `${s}deg` }, { rotate: '0deg' }); });
     // eixo do balanço no pé: no estilo, não no keyframe (com composite add a origem somava e o sprite espelhado pulava 1 quadrado)
     c.querySelectorAll(':scope > img:first-of-type, :scope > .hero > img').forEach(el => {
-      if (el.classList.contains('ani')) { gait(el, sl.ms / sl.pts.length); setTimeout(() => gait(el), sl.t0 + sl.ms - performance.now()); return; } // tem quadros de andar: não bambaleia
+      if (el.classList.contains('ani')) { gait(el, sl.ms / sl.pts.length); setTimeout(() => gait(el), sl.t0 + sl.ms + 90 - performance.now()); return; } // tem quadros de andar: não bambaleia · 90 ms de folga: o próximo passo chega antes de voltar à pose parada
       el.style.transformOrigin = '50% 90%';
       el.animate(sw, { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' }).onfinish = () => el.style.transformOrigin = ''; }); });
 }
@@ -4230,13 +4230,13 @@ function placeNpcs() { // quem falta em cena entra no seu lugar (ou no ponto liv
   const on = new Set(Object.values(S.props).filter(o => o.t === 'npc').map(o => o.i));
   NPCS.forEach((n, i) => { const a = !on.has(i) && [n.at, ...n.walk || []].find(q => !S.props[key(...q)]); if (a) S.props[key(...a)] = { t: 'npc', i }; }); }
 function stroll(t) { // um passo de cada morador que passeia; para quem está falando ou debaixo do mouse
-  if (t < (stroll.at || 0) || STILL.matches) return; stroll.at = t + STROLL; let any = false; const done = new Set();
+  if (t < (stroll.at || 0) || STILL.matches) return; const t0 = t - stroll.at < 100 ? stroll.at : t; stroll.at = t0 + STROLL; let any = false; const done = new Set();
   for (const k of Object.keys(S.props).map(Number)) { const o = S.props[k], n = o?.t === 'npc' && NPCS[o.i]; if (!n?.walk || done.has(o) || k === hoverK || talk.has(`npc${k}`) || (o.wait > t && o.wait - t < 9000)) continue;
     done.add(o); const a = at(k), to = () => n.walk[o.leg ??= 0], turn = () => { if (!n.walk[o.leg + (o.way ??= 1)]) o.way = -o.way; o.leg += o.way; };
     if (key(...to()) === k) { const end = !n.walk[o.leg + (o.way ??= 1)]; turn(); if (n.rest && (end || Math.random() < .4)) { o.wait = t + n.rest * 1000 * (.6 + Math.random()); continue; } }
     const [tx, ty] = to(), d = tx !== a.x ? [Math.sign(tx - a.x), 0] : [0, Math.sign(ty - a.y)], q = key(a.x + d[0], a.y + d[1]);
     if (S.grid[q] || S.props[q]) { if ((o.stuck = (o.stuck || 0) + 1) > 1) { o.stuck = 0; turn(); } continue; } // caminho ocupado: espera um pouco e volta
-    delete S.props[k]; S.props[q] = o; o.dir = d; o.stuck = 0; any = true; slides.set(o, { pts: [[-d[0], -d[1]]], t0: performance.now(), ms: STROLL, lin: true, par: (a.x + a.y) % 2 }); }
+    delete S.props[k]; S.props[q] = o; o.dir = d; o.stuck = 0; any = true; slides.set(o, { pts: [[-d[0], -d[1]]], t0, ms: STROLL, /* t0 previsto: um passo emenda no outro */ lin: true, par: (a.x + a.y) % 2 }); }
   if (any) render(); }
 const folkOf = o => o?.t === 'folk' ? town().folk?.find(m => m.name === o.name) : o?.t === 'lost' ? town().quests.find(q => q.id === o.q)?.m : o?.t === 'npc' ? NPCS[o.i]
   : o?.t === 'mate' && o.i < S.party.length ? (m => ({ name: m.name, cls: m.cls, g: m.g, eq: m.eq, lvl: m.lvl || 1, face: faceOf(o.i), does: SPOTS[o.spot].does }))(mem(o.i)) : null;
@@ -5550,7 +5550,7 @@ function render() {
   if (S.entry != null && visSet.has(S.entry)) for (let d = -3; d <= 3; d++) { const k = S.entry + d; if (S.grid[k] && !S.grid[k + W]) { visSet.add(k); S.seen[k] = 1; } } // a parede dos dois lados aparece junto com a escadaria
   // câmera centrada na Ilda; fora do mapa = escuro. Zoom máximo do dev mostra o mapa inteiro
   // câmera: quantos quadrados cabem na tela (ímpar, para a Ilda ficar no meio); zoom 0 do dev = mapa inteiro encaixado
-  const vw = viewSize.w || innerWidth, vh = viewSize.h || innerHeight - 100, z = city ? Math.max(16, Math.floor(Math.min(vw / 29, vh / 13))) : ZOOMS[zoomIdx()] && crisp(ZOOMS[zoomIdx()]), whole = !z; // cidade: a praça inteira cabe na tela
+  const vw = viewSize.w || innerWidth, vh = viewSize.h || innerHeight - 100, dpr = devicePixelRatio || 1, z = city ? 3 * Math.max(6, Math.floor(Math.min(vw / 29, vh / 13) * dpr / 3)) / dpr : ZOOMS[zoomIdx()] && crisp(ZOOMS[zoomIdx()]), whole = !z; // cidade: a praça inteira cabe na tela, em múltiplo de 3 px: a folha de 32 px (4/3 do quadrado) cai em pixel inteiro e o desenho não muda de largura de um quadro para outro
   const cell = whole ? Math.floor(Math.min(vw / W, vh / H)) : z, odd = n => n | 1;
   const cols = whole ? W : odd(Math.ceil(vw / cell)) + 2 * CAM_PAD, rows = whole ? H : odd(Math.ceil(vh / cell)) + 2 * CAM_PAD; // sem grade entre os quadrados · com a margem fora da tela
   const cam = city ? { x: 30, y: 19 } : S.combat && S.cam || p, x0 = whole ? 0 : cam.x - (cols >> 1), y0 = whole ? 0 : cam.y - (rows >> 1); // combate: câmera livre (arrastar, fila)
@@ -5575,14 +5575,14 @@ function render() {
   const now = performance.now(), byK = (list, kOf, last) => { const m = new Map(); for (const o of list || []) { const k = kOf(o); if (last || !m.has(k)) m.set(k, o); } return m; }, groupK = list => { const m = new Map(); for (const o of list) (m.get(o.k) || m.set(o.k, []).get(o.k)).push(o); return m; };
   const xyK = o => key(o.x, o.y), foeAt = byK(S.enemies, xyK), lootK = byK(S.loot, xyK), bodyAt = byK(S.corpses, xyK, true), chestAt = byK(S.chests, xyK), shrineAt = byK(S.shrines, o => o.k), sarcAt = byK(S.sarcs, o => o.k);
   const lungeAt = byK(lunges.filter(l => now - l.t0 < 250), l => l.k), fxAt = groupK(fxs.filter(f => now - f.t0 < f.ms)), popAt = groupK(pops.filter(q => now - q.t0 < 900));
-  let html = '', hlab = '', foes = [], slid = []; // slid: deslizes deste render (data-sl aponta aqui)
+  let hlab = '', foes = [], slid = {}; const cells = []; // cells: o HTML de cada quadrado // slid: deslizes deste render (data-sl aponta aqui)
   stacked = 0;
   for (let y = y0; y < y0 + rows; y++) for (let x = x0; x < x0 + cols; x++) {
-    if (x < 0 || y < 0 || x >= W || y >= H) { html += '<div class="c f"></div>'; continue; }
+    if (x < 0 || y < 0 || x >= W || y >= H) { cells.push('<div class="c f"></div>'); continue; }
     const k = key(x, y), dx = x - p.x, dy = y - p.y;
     const vis = visSet.has(k);
     const known = S.seen[k] || S.dev; // modo dev: mostra o mapa inteiro
-    if (!vis && !known && k !== hoverK) { html += '<div class="c f"></div>'; continue; } // escuro nunca visto: só névoa (inimigos ali andam no estado, sem desenho)
+    if (!vis && !known && k !== hoverK) { cells.push('<div class="c f"></div>'); continue; } // escuro nunca visto: só névoa (inimigos ali andam no estado, sem desenho)
     const adj = S.combat && !S.over && Math.abs(dx) + Math.abs(dy) === 1 && (!S.grid[k] || S.doors?.[k]);
     const e = (vis || S.dev) && ((S.terrain?.[k] !== 'grass' && !(S.terrain?.[k] === 'deep' && TYPES[foeAt.get(k)?.t]?.lurk)) || Math.hypot(dx, dy) < 1.5 || S.dev) && foeAt.get(k), f = fire.get(k), loot = known && lootK.get(k);
     const body = known && bodyAt.get(k);
@@ -5649,11 +5649,20 @@ function render() {
     if (lab || (ia && !inner.includes('class="say'))) { const tent = /^(odo|wares2?)$/.test(S.props?.[k]?.t), o = at(tent ? +(Object.keys(S.props).find(q => S.props[q].t === 'odo') ?? k) : k); // a banca é uma coisa só: rótulo fixo acima do toldo
       hlab = `<div class="hlab${tent ? ' up' : city && SIGNS[k] ? ' dn' : ''}" style="left:calc(${o.x - x0} * var(--cell));top:calc(${o.y - y0} * var(--cell))"><span class="ehint ptag">${lab || ia}</span></div>`; } // falando: o rótulo sai da frente do balão
     const sty = (lg ? `--lx:${lg.dx};--ly:${lg.dy};${since(lg.t0)};` : '') + (fc ? `--kx:${fc.kx};--ky:${fc.ky};--d:${Math.round(fc.t0 - performance.now())}ms` : '');
-    html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || k === S.entry || torchOn.has(k) || (city && SIGNS[k]) || (S.doors?.[k] && S.doors[k] !== 'open') || foundWall(k)) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${slid.push(sv) - 1}"` : ''}>${inner}</div>`;
+    if (sv) slid[k] = sv;
+    cells.push(`<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || k === S.entry || torchOn.has(k) || (city && SIGNS[k]) || (S.doors?.[k] && S.doors[k] !== 'open') || foundWall(k)) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${k}"` : ''}>${inner}</div>`);
   }
-  html += hlab;
-  if (html !== render.html) { mapEl.innerHTML = (render.html = html) + '<svg class="wpath"></svg>'; mapEl.querySelectorAll('img.ani').forEach(el => gait(el)); slideIn(slid, cell);
-    for (const a of mapEl.getAnimations({ subtree: true })) if (a.effect.getTiming().iterations === Infinity && a.playState !== 'paused') a.startTime = 0; } // animação em laço segue o relógio da página: redesenhar não a reinicia // igual ao anterior: mantém o DOM (e as animações CSS seguem sem reiniciar)
+  const html = cells.join('') + hlab;
+  if (html !== render.html) { // igual ao anterior: mantém o DOM (e as animações CSS seguem sem reiniciar)
+    const tail = hlab + '<svg class="wpath"></svg>', old = city && render.cells?.length === cells.length && render.cells; let fresh = [mapEl];
+    if (old) { // cidade: troca só os quadrados que mudaram; recriar a praça a cada passo dos moradores engasgava o quadro e todos tremiam
+      const kids = [...mapEl.children]; kids.slice(cells.length).forEach(el => el.remove());
+      fresh = cells.flatMap((h, i) => { if (h === old[i]) return []; const b = document.createElement('template'); b.innerHTML = h; const el = b.content.firstChild; kids[i].replaceWith(el); return [el]; });
+      mapEl.insertAdjacentHTML('beforeend', tail); }
+    else mapEl.innerHTML = cells.join('') + tail;
+    render.html = html; render.cells = cells;
+    mapEl.querySelectorAll('img.ani').forEach(el => el.gait || gait(el)); slideIn(slid, cell);
+    for (const f of fresh) for (const a of f.getAnimations({ subtree: true })) if (a.effect.getTiming().iterations === Infinity && a.playState !== 'paused') a.startTime = 0; } // animação em laço segue o relógio da página: redesenhar não a reinicia
   render.cell = cell; render.vis = visSet; glide(); renderQueue();
   const cm = render.cam; render.cam = { x0, y0, cell }; // combate: a câmera desliza até o novo centro (pulo curto; longe demais: corta direto)
   if (S.combat && cm?.cell === cell && (cm.x0 !== x0 || cm.y0 !== y0) && Math.hypot(x0 - cm.x0, y0 - cm.y0) <= CAM_PAD + 1)
