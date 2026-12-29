@@ -241,7 +241,7 @@
   .team li { display: grid; justify-items: center; gap: 2px; padding: 6px; background: #0b080688; border-radius: 6px; text-align: center; }
   .crew { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
   .crew label, .crew .lab { display: grid; justify-items: center; gap: 4px; padding: 8px 6px; background: #0b080688; border: 2px solid var(--line); border-radius: 6px; font-size: 12px; color: var(--dim); }
-  .crew img { width: 72px; height: 72px; image-rendering: pixelated; border-radius: 6px; background: radial-gradient(circle, #3d2817, #15100c 70%); }
+  .crew img { width: 80px; height: 80px; image-rendering: pixelated; border-radius: 6px; background: radial-gradient(circle, #3d2817, #15100c 70%); }
   .crew input { width: 100%; font: inherit; font-size: 14px; text-align: center; padding: 4px; color: var(--ink); background: #2a1f17; border: 2px solid var(--line); border-radius: 6px; }
   .crew input:focus { border-color: var(--torch); outline: none; }
   .crew img.full { width: 64px; height: 64px; background: none; } /* corpo inteiro: dá para ver cabelo comprido ou barba */
@@ -363,7 +363,7 @@
   #queue button img { width: 40px; height: 40px; image-rendering: pixelated; background: #1a120c; border-radius: 4px; }
   #queue button i { display: block; height: 3px; margin-top: 3px; background: #2a0f0f; } #queue button i b { display: block; height: 100%; background: #e5533d; }
   #queue button.low { animation: lowq 1s ease-in-out infinite; } @keyframes lowq { 50% { border-color: #ff2a1a; box-shadow: 0 0 10px #ff2a1a88; } }
-  #queue .now { border-color: var(--torch); box-shadow: 0 0 8px #ffb34766; } #queue .now img { width: 52px; height: 52px; } #queue button.now { grid-template-columns: auto 52px; }
+  #queue .now { border-color: var(--torch); box-shadow: 0 0 8px #ffb34766; } #queue .now img { width: 52px; height: 52px; padding: 6px; box-sizing: border-box; } #queue button.now { grid-template-columns: auto 52px; }
   .c u.lv { position: absolute; right: 2px; top: 2px; z-index: 2; padding: 1px 3px; font: 600 10px/1 'Pixelify Sans', monospace; color: #e8dcc8; text-decoration: none; background: #000b; border-radius: 3px; pointer-events: none; }
   .c u.lv.hi, #queue .nv.hi { color: #ff6b5a; } .c u.lv.lo, #queue .nv.lo { color: #7d7466; }
   #queue .wear { position: absolute; right: calc(100% + 6px); top: 50%; translate: 0 -50%; width: 28px; height: 44px; } /* boneco do desgaste: amarelo quase quebrando, vermelho quebrado */
@@ -570,10 +570,10 @@
 
   .cards, .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
   .cards { gap: 12px; }
-  .card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; background: var(--panel); border: 2px solid var(--line);
+  .card { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; background: var(--panel); border: 2px solid var(--line);
           border-radius: 8px; padding: 12px; }
   .card.hero { border-color: #7a5a2a; }
-  .card img { width: 72px; height: 72px; image-rendering: pixelated; background: #2e251f; border-radius: 4px; }
+  .card img { width: 80px; height: 80px; image-rendering: pixelated; background: #2e251f; border-radius: 4px; }
   .card h3 { margin: 0; font-size: 17px; color: var(--ink); }
   .card .stat { margin: 2px 0 0; font-size: 13px; font-weight: 600; color: var(--torch); }
   .card p { margin: 4px 0 0; font-size: 14px; color: var(--dim); }
@@ -604,7 +604,7 @@
   #artabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   #arcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; align-content: start; grid-auto-rows: max-content; height: min(340px, 40vh); overflow: auto; }
   #arcards button { display: grid; height: auto; min-height: 108px; justify-items: center; align-content: start; gap: 4px; padding: 8px 4px; text-align: center; cursor: grab; } #arcards small { font-weight: 400; color: var(--dim); }
-  #armod img { width: 56px; height: 56px; image-rendering: pixelated; pointer-events: none; } #armod .el img { filter: drop-shadow(0 0 4px #ffb347); }
+  #armod img { width: 56px; height: 56px; image-rendering: pixelated; pointer-events: none; } #arcards img { padding: 8px; box-sizing: border-box; } #armod .el img { filter: drop-shadow(0 0 4px #ffb347); }
   #arinfo { display: grid; grid-template-columns: 80px 1fr; gap: 12px; align-items: center; height: 104px; margin-top: 10px; padding: 8px; overflow: auto; background: #15100c; border-radius: 6px; } #arinfo img { width: 80px; height: 80px; } #arinfo p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
   #argroup { display: grid; align-content: start; gap: 6px; height: min(236px, 30vh); padding: 8px; overflow: auto; border: 2px dashed var(--line); border-radius: 8px; } #argroup.over { border-color: var(--torch); background: #ffb34714; }
   #argroup > p { place-self: center; margin: 60px 12px; text-align: center; color: var(--dim); }
@@ -625,7 +625,7 @@
   /* cidade: visão do jogador (gestor), sem herói sob controle; a barra de luta dá lugar aos lugares da praça */
   #cityhud { display: none; } body.city #cityhud { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-content: center; height: 100%; }
   body.city .hc > :not(#cityhud, #citygold), body:not(.city) #citygold, body.city #goldhud, body.city .zoom, body.city #mini, body.city #minil, body.city #queue .wear { display: none !important; }
-  body.city #queue { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } body.city #queue button img { width: 44px; height: 44px; } body.city #queue button { grid-template-columns: auto 44px; min-height: 54px; } body.city #queue button:hover { border-color: var(--torch); } /* cidade: a lista da equipe mora na barra */
+  body.city #queue { position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } body.city #queue button { grid-template-columns: auto 40px; min-height: 54px; } body.city #queue button:hover { border-color: var(--torch); } /* cidade: a lista da equipe mora na barra */
   body.city #queue .vaga { display: grid; grid-template-columns: auto; place-content: center; justify-items: center; min-width: 84px; padding: 2px 8px; border-style: dashed; background: none; color: #a89880; text-align: center; } #queue .vaga b { font-size: 18px; line-height: 1; }
   body.noteam .sheet :is(#bag, h3:has(#bagn), #info, #mates, #takeall) { display: none; } body.noteam #shop :is(#respec, #fix, #fixh, h3:has(+ #respec)) { display: none; } /* sem equipe não há mochila: só o baú da cidade, inclusive ao lado da loja */
   body.noteam .sheet[data-mode="shop"] .loot-only:is(h3, #ground) { display: revert; } body.noteam .sheet[data-mode="shop"] #ground { display: grid; }
@@ -661,7 +661,7 @@
   @keyframes mailPop { 0%, 24%, 100% { translate: 0 0; } 36% { translate: 0 -95%; rotate: -8deg; } 46%, 74% { translate: 0 -78%; rotate: 5deg; } 60% { translate: 0 -84%; rotate: -5deg; } 88% { translate: 0 0; rotate: 0deg; } }
   #dpages li { margin: 0 0 8px; line-height: 1.45; } #dpages li.no { color: var(--dim); }
   .shophead { display: flex; gap: 12px; align-items: center; }
-  .shophead img { width: 56px; height: 56px; image-rendering: pixelated; background: #2e251f; border-radius: 4px; }
+  .shophead img { width: 80px; height: 80px; image-rendering: pixelated; background: #2e251f; border-radius: 4px; }
   .shophead div { flex: 1; } .shophead h2 { margin: 0; } .shophead p { margin: 0; color: var(--torch); font-weight: 600; }
 </style>
 </head>
@@ -1053,14 +1053,6 @@ const HERO = {
   name: 'Ilda, a Guerreira', hp: 20,
   lore: 'Carrega a última lanterna da cidade: ilumina 6 quadrados à frente, nunca atrás nem através de paredes, e gasta óleo. Sem luz, enxerga só 2. O que já viu fica na memória.',
 };
-// sexo no retrato (12×12): f = cabelo comprido e boca rosada · m = barba, na cor do cabelo (n) · [linha, coluna]
-const GX = {
-  vigia: { f: [[8, 1], [8, 2], [8, 9], [8, 10], [9, 1], [9, 2], [9, 9], [9, 10], [10, 1], [10, 10]], m: [[7, 3], [7, 4], [7, 7], [7, 8], [8, 4], [8, 5], [8, 6], [8, 7]] },
-  ladina: { f: [[9, 4], [9, 7], [10, 3], [10, 8]], m: [[7, 4], [7, 7], [8, 5], [8, 6]] },
-  mistica: { f: [[10, 2], [10, 9], [11, 2], [11, 9]], m: [[8, 3], [8, 4], [8, 7], [8, 8], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8], [10, 5], [10, 6]] } };
-const sexed = (rows, cls, g) => { const e = GX[cls]?.[g]; if (!e) return rows; const o = rows.map(r => [...r]);
-  e.forEach(([y, x]) => { o[y][x] = 'n'; }); if (g === 'f') o.forEach(r => r.forEach((ch, x) => { if (ch === 'a') r[x] = 'r'; }));
-  return o.map(r => r.join('')); };
 // ---- gente em 24 px por quadrado (docs/sprites/README.md) ----
 // O corpo ocupa 24×24 no meio da base de uma tela 32×32: a sobra em cima e dos lados é da arma, do chapéu e da pluma.
 // No mapa a classe .man mostra a tela maior que o quadrado, então 1 pixel daqui = 1 pixel do chão.
@@ -1080,8 +1072,8 @@ const FIG = (() => {
   // desenha solto e ganha contorno de 1 px por fora, sempre igual; `after` (chama) vem sem contorno
   function draw(w, h, fn, after) {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); fn(g); g.setTransform(1, 0, 0, 1, 0, 0);
-    const im = g.getImageData(0, 0, w, h), d = im.data, op = Uint8Array.from({ length: w * h }, (_, i) => d[i * 4 + 3]);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!op[i] && ((x && op[i - 1]) || (x < w - 1 && op[i + 1]) || (y && op[i - w]) || (y < h - 1 && op[i + w]))) d.set([23, 17, 15, 255], i * 4); }
+    const im = g.getImageData(0, 0, w, h), d = im.data, op = new Uint8Array(w * h); for (let i = 0; i < op.length; i++) op[i] = d[i * 4 + 3];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!op[i] && ((x && op[i - 1]) || (x < w - 1 && op[i + 1]) || (y && op[i - w]) || (y < h - 1 && op[i + w]))) { const j = i * 4; d[j] = 23; d[j + 1] = 17; d[j + 2] = 15; d[j + 3] = 255; } }
     g.putImageData(im, 0, 0); after?.(g); return cv; }
   const F = [
 '........................', '........BBBBBBBB........', '......BAAABBBBBBCC......', '.....BAAABBBBBBBBCC.....', '.....AAABBBBBBBBBCC.....', '.....ABBBBBBBBBBBCC.....', '.....ABXXXXYYYYYBCC.....', '.....BBXXXYYYYYYZCC.....',
@@ -1168,6 +1160,48 @@ const SD = [
       o.face?.(g, q); if (!side && !back) off(g); if (!back) main(g);
     }, g => { const f = g.canvas.torch = [4 + at[1], 8 + cut.length + (side ? q(16) : hy - 1 - lift(at[1]))]; if (o.fire && !o.unlit) blaze(g, ...f); });
   }
+  // retrato: cabeça e ombros em 40×40, com as mesmas opções de person(). Luz de cima à esquerda; cada camada ganha o próprio contorno
+  // monstro: tone e bald trocam a pele; mug = { face, top, chest } desenha o rosto, o que passa da cabeça (orelha, chifre) e o peito
+  const EYE_AT = [[13, 1], [23, 0]]; // coluna do olho e lado do branco
+  function bust(o) {
+    const c = o.cloth || BROWN, hr = HAIR[o.hair ?? 0], h = o.hood || hr, s = o.tone || SKIN[o.skin ?? 0], line = mix(s[0], '#2a0f14', .55), dy = o.hat ? 7 : o.plume ? 6 : o.small || o.dwarf ? 4 : 2, wide = o.small ? 12 : o.dwarf ? 18 : 16;
+    const on = (g, fn) => g.drawImage(draw(40, 40, q => { q.translate(0, dy); fn(q); }), 0, 0), cv = document.createElement('canvas'); cv.width = cv.height = 40; const g = cv.getContext('2d', { willReadFrequently: true });
+    const mail = (q, x, y, r) => { if ((x + y) % 2) px(q, x, y, 1, 1, r[1]); };
+    // pinta o que inside() aceita, com sombreado de bola
+    const mass = (q, cx, cy, rx, ry, r, inside, tex) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry, d = u * u + v * v; if (d > 1 || !inside(x, y)) continue;
+      const l = -u * .5 - v * .65 + Math.sqrt(1 - d) * .55; px(q, x, y, 1, 1, r[l > .92 ? 4 : l > .5 ? 3 : l > 0 ? 2 : 1]); if (tex) mail(q, x, y, r); } };
+    if (o.cape) on(g, q => { for (let y = 28; y < 40; y++) { const w = Math.min(19, 13 + (y - 28)); px(q, 20 - w, y, w * 2, 1, o.cape[1]); px(q, 20 - w, y, 3, 1, o.cape[3]); } });
+    if (o.long && !o.hood) on(g, q => { px(q, 8, 14, 24, 17, hr[2]); px(q, 8, 14, 3, 16, hr[3]); px(q, 28, 14, 4, 18, hr[1]); px(q, 10, 31, 5, 2, hr[2]); px(q, 25, 31, 6, 1, hr[1]); });
+    on(g, q => { // ombros e gola
+      for (let y = 29; y < 40; y++) { const w = Math.min(wide, 8 + Math.round((y - 28) * 2.6)); for (let x = 20 - w; x < 20 + w; x++) { const d = x - 20 + w; px(q, x, y, 1, 1, c[d < 3 ? 4 : x < 15 ? 3 : x < 27 ? 2 : 1]);
+        if (o.tex === 'chain') mail(q, x, y, c); else if (o.tex === 'plate' && y === 35) px(q, x, y, 1, 1, c[1]); } }
+      for (const x of [20 - wide + 5, 19 + wide - 5]) px(q, x, 35, 1, 5, c[0]);
+      if (o.apron) { px(q, 13, 33, 14, 7, CREAM[3]); px(q, 13, 33, 14, 1, CREAM[4]); px(q, 24, 34, 3, 6, CREAM[2]); px(q, 13, 29, 2, 4, CREAM[3]); px(q, 25, 29, 2, 4, CREAM[2]); }
+      px(q, 16, 27, 8, 3, s[0]); px(q, 17, 30, 6, 1, s[0]); px(q, 18, 31, 4, 1, line); o.mug?.chest?.(q); });
+    if (o.cape) on(g, q => { px(q, 9, 30, 22, 3, o.cape[2]); px(q, 9, 30, 9, 1, o.cape[4]); px(q, 7, 32, 7, 2, o.cape[3]); px(q, 26, 32, 7, 2, o.cape[1]); px(q, 18, 31, 4, 3, GOLD[2]); px(q, 18, 31, 2, 1, GOLD[4]); });
+    on(g, q => { // cabeça
+      if (!o.hood && !o.mug) { px(q, 8, 17, 3, 5, s[2]); px(q, 9, 18, 1, 3, s[0]); px(q, 29, 17, 3, 5, s[1]); px(q, 30, 18, 1, 3, s[0]); }
+      if (o.bald) mass(q, 20, 15, 12, 12.5, o.bald, () => true); // careca: o crânio inteiro à mostra
+      for (let y = o.bald ? 16 : 6; y < 29; y++) { const w = y < 21 ? 10 : [10, 10, 9, 9, 8, 7, 6, 4][y - 21]; for (let x = 20 - w; x < 20 + w; x++) { const l = (x - 20) * .7 + (y - 16) * .32; px(q, x, y, 1, 1, s[l < -2.5 ? 2 : l < 4.8 ? 1 : 0]); } }
+      const top = o.hood || o.helm || o.hat; if (top) px(q, 10, 13, 20, 2, s[0]); // sombra da aba
+      if (o.mug) { o.mug.face(q); return; }
+      for (const [x, left] of EYE_AT) { px(q, x, 14, 5, 1, o.hood || o.hat ? hr[1] : hr[2]); px(q, x, 17, 4, 3, '#efe6da'); px(q, x, 16, 4, 1, K); px(q, x + left, 17, 3, 3, K); px(q, x + left, 17, 1, 1, '#fff'); if (o.long) px(q, left ? x - 1 : x + 4, 16, 1, 1, K); }
+      px(q, 19, 17, 1, 4, s[2]); px(q, 20, 18, 1, 3, s[0]); px(q, 18, 21, 4, 1, s[0]); px(q, 18, 21, 1, 1, line);
+      if (o.long) { px(q, 17, 24, 6, 1, '#a83f45'); px(q, 18, 25, 4, 1, '#d0686a'); px(q, 12, 21, 3, 2, mix(s[1], '#e0605a', .3)); px(q, 25, 21, 3, 2, mix(s[0], '#e0605a', .25)); } else { px(q, 17, 24, 6, 1, line); px(q, 18, 26, 4, 1, s[0]); }
+      if (o.beard) { const l = o.dwarf ? 9 : 3; for (let y = 20; y < 28 + l; y++) { const w = y < 27 ? 10 : Math.max(2, 10 - Math.round((y - 26) * (8 / (l + 1)))), in0 = [13, 14, 15][y - 20] ?? 20, in1 = 40 - in0; for (let x = 20 - w; x < 20 + w; x++) { if (x >= in0 && x < in1) continue; px(q, x, y, 1, 1, hr[(x * 3 + y) % 7 === 0 && y > 23 ? 2 : (x - 20) + (y - 24) * .4 < -5 ? 4 : x < 24 ? 3 : 2]); } }
+        px(q, 15, 22, 10, 2, hr[3]); px(q, 15, 22, 4, 1, hr[4]); px(q, 13, 23, 3, 1, hr[2]); px(q, 24, 23, 3, 1, hr[2]); px(q, 17, 24, 6, 1, '#4a1a1c'); } });
+    const fringe = x => 12 + [2, 1, 1, 0, 0, 1, 1, 0, -1, -1, 0, 0, 1, 1, 2, 2, 3, 2, 3, 4][Math.max(0, Math.min(19, x - 10))]; // franja torta, mais baixa à direita, como no sprite
+    if (o.hood) on(g, q => { const tex = o.htex === 'chain', face = (x, y, k = 0) => ((x + .5 - 20) / (9.5 + k)) ** 2 + ((y + .5 - 20) / (9 + k)) ** 2 <= 1; mass(q, 20, 17, 14, 16, h, (x, y) => !face(x, y), tex); for (let y = 8; y < 32; y++) for (let x = 8; x < 32; x++) if (face(x, y, 1.2) && !face(x, y)) px(q, x, y, 1, 1, h[x + y < 34 ? 0 : 1]); if (!tex) { px(q, 20, 2, 1, 7, h[1]); px(q, 9, 12, 1, 9, h[4]); px(q, 30, 14, 1, 11, h[0] || h[1]); } });
+    else if (!o.bald) on(g, q => { mass(q, 20, 15, 12.5, 13, hr, (x, y) => y < fringe(x) || ((x < 10 || x > 29) && y < (o.long ? 28 : 17)));
+      for (const [x, y, n] of [[13, 5, 6], [17, 3, 7], [22, 4, 8], [26, 6, 8], [29, 9, 6]]) for (let i = 0; i < n; i++) px(q, x + (x < 19 ? -(i >> 2) : i >> 2), y + i, 1, 1, hr[x < 20 ? 2 : 1]); });
+    if (o.helm) { const m = o.helm; on(g, q => { mass(q, 20, 14, 13, 13, m, (x, y) => y < 12); px(q, 19, 1, 2, 11, m[3]); px(q, 21, 2, 1, 10, m[1]); px(q, 7, 11, 26, 1, m[1]); px(q, 7, 12, 26, 2, m[3]); px(q, 7, 14, 26, 1, m[1]); px(q, 25, 12, 8, 2, m[2]); for (let x = 9; x < 32; x += 4) px(q, x, 12, 1, 1, m[4]); if (!o.mug?.snout) { px(q, 19, 13, 3, 8, m[2]); px(q, 19, 13, 1, 8, m[4]); } }); }
+    if (o.plume) { const r = o.plume; on(g, q => { for (const [x, y, w, k] of [[16, -5, 8, 5], [21, -5, 7, 3], [25, -3, 5, 5], [28, 0, 3, 6]]) { px(q, x, y, w, k, r[2]); px(q, x, y, w, 1, r[3]); } px(q, 16, -5, 2, 5, r[4]); px(q, 27, 1, 1, 4, r[1]); px(q, 22, -2, 5, 1, r[1]); px(q, 17, 0, 5, 2, GOLD[3]); px(q, 20, 1, 2, 1, GOLD[1]); }); }
+    if (o.hat) { const r = o.hat; on(g, q => { for (let y = -6; y < 8; y++) { const w = 3 + Math.round((y + 6) * .62), m = 20 + (y < -2 ? 2 : y < 1 ? 1 : 0); for (let x = m - w; x < m + w; x++) px(q, x, y, 1, 1, r[x - m < -w * .55 ? 4 : x - m < w * .1 ? 3 : x - m < w * .65 ? 2 : 1]); }
+        px(q, 9, 6, 22, 3, GOLD[2]); px(q, 9, 6, 13, 2, GOLD[3]); px(q, 10, 6, 5, 1, GOLD[4]); for (const [x, y, w] of [[5, 9, 30], [2, 10, 36], [1, 11, 38], [3, 12, 34]]) { px(q, x, y, w, 1, r[y > 11 ? 1 : 3]); if (y < 12) { px(q, x, y, 8, 1, r[4]); px(q, x + w - 10, y, 10, 1, r[2]); } } }); }
+    if (o.mug?.top) on(g, o.mug.top);
+    return cv;
+  }
+  const face = (seen => o => { let u = seen.get(o); if (!u) seen.set(o, u = bust(o).toDataURL()); return u; })(new WeakMap()); // feito na primeira vez que aparece
   // tocha: o desenho vira letras e passa por fire(), que faz a chama se mexer
   const toGif = cv => { const d = cv.getContext('2d').getImageData(0, 0, 32, 32).data, abc = {}, tint = {}, hot = Object.fromEntries('oYL'.split('').map(k => [FLAME[k], k])); let n = 0x100;
     const rows = Array.from({ length: 32 }, (_, y) => Array.from({ length: 32 }, (_, x) => { const i = (y * 32 + x) * 4; if (!d[i + 3]) return '.'; const c = '#' + [0, 1, 2].map(j => d[i + j].toString(16).padStart(2, '0')).join(''), ch = hot[c] || (abc[c] ??= String.fromCharCode(n++)); tint[ch] = c; return ch; }).join(''));
@@ -1180,14 +1214,16 @@ const SD = [
   const anim = (o, mirror) => { const poses = {}; return sheet(i => { const k = i < IDLE ? 'aaaaaaaabbbbbbbbaaacaaaabbbbbbbb'[i] : (i - IDLE) >> 1;
     const cv = poses[k] ??= person({ ...o, unlit: true, ...(i < IDLE ? { low: k === 'b', blink: k === 'c' } : { step: k }) }); if (!o.fire) return mirror ? flip(cv) : cv;
     const lit = document.createElement('canvas'); lit.width = lit.height = 32; const g = lit.getContext('2d'); g.drawImage(cv, 0, 0); blaze(g, ...cv.torch, i); return lit; }); };
-  const views = o => ({ ani: (c => v => c[v] ??= anim({ ...o, v }))({}), d: url({ ...o, v: 'd' }), u: url({ ...o, v: 'u' }), r: url({ ...o, v: 'r' }), x: url({ ...o, v: 'x' }), man: 'man' });
+  const views = o => ({ get f() { return face(o); }, ani: (c => v => c[v] ??= anim({ ...o, v }))({}), d: url({ ...o, v: 'd' }), u: url({ ...o, v: 'u' }), r: url({ ...o, v: 'r' }), x: url({ ...o, v: 'x' }), man: 'man' });
+  const BROM = { v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] },
+    ODO = { v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] };
   const guard = i => ({ v: 'd', skin: i, cloth: RED, boots: IRON, pants: IRON, helm: IRON, plume: RED, main: ['spear', IRON] });
-  return { ramp, views, IRON, GOLD, WOOD, K, px, draw, person, RED, CREAM, BROWN, PURP, BLACK,
+  return { ramp, views, bust, face, BROM, ODO, IRON, GOLD, WOOD, K, px, draw, person, RED, CREAM, BROWN, PURP, BLACK,
     guards: [anim(guard(0)), anim(guard(1), true)],
-    brom: person({ v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] }).toDataURL(),
-    odo: person({ v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] }).toDataURL(),
-    bromAni: anim({ v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] }),
-    odoAni: anim({ v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] }),
+    brom: person(BROM).toDataURL(),
+    odo: person(ODO).toDataURL(),
+    bromAni: anim(BROM),
+    odoAni: anim(ODO),
     dog: draw(24, 24, g => { g.translate(0, 7); px(g, 1, 2, 2, 5, TAN[4]); px(g, 1, 6, 4, 2, TAN[3]); ball(g, 9, 8.5, 7, 3.6, TAN); for (const [x, c] of [[4, 3], [7, 1], [12, 3], [15, 1]]) px(g, x, 10, 2, 6, TAN[c]); ball(g, 17.5, 5, 4, 4, TAN); px(g, 19, 5, 4, 3, TAN[4]); px(g, 22, 5, 1, 1, K); px(g, 18, 4, 1, 1, K); px(g, 14, 2, 2, 5, TAN[1]); px(g, 14, 8, 3, 2, RED[3]); }).toDataURL(),
     hen: draw(24, 24, g => { g.translate(5, 10); ball(g, 5.5, 7, 5.5, 4, CREAM); px(g, 0, 3, 3, 4, CREAM[3]); px(g, 8, 2, 4, 5, CREAM[4]); px(g, 8, 0, 3, 2, RED[3]); px(g, 12, 4, 1, 1, GOLD[3]); px(g, 10, 3, 1, 1, K); px(g, 11, 6, 1, 2, RED[2]); px(g, 4, 11, 1, 2, GOLD[2]); px(g, 7, 11, 1, 2, GOLD[2]); }).toDataURL() };
 })();
@@ -1431,8 +1467,7 @@ function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) 
     hat: cls === 'mistica' && !lk.bare && !h?.tex && (h ? of(h, 'm') : cloak), cape: cls !== 'vigia' && !lk.bare && cloak,
     main: m ? [eq.main.id === 'xbow' ? 'xbow' : ['dagger', 'great', 'bow', 'wand'].includes(m.kind) ? m.kind : 'sword', m.kind === 'bow' ? ramp(m.tint?.b ?? PAL.n) : m.kind === 'wand' ? ramp(m.tint?.w ?? PAL.n) : m.tint?.w ? ramp(m.tint.w) : IRON, m.kind === 'wand' && ramp(m.tint?.k ?? '#7fd0ff')] : lk.tool && [lk.tool],
     off: lit ? lit.kind === 'torch' ? ['torch'] : ['lantern', IRON, glow] : sh ? [sh.kind === 'book' ? 'book' : eq.off.id === 'buckler' ? 'buckler' : 'shield', ramp(sh.tint?.b ?? sh.tint?.m ?? PAL.m)] : null, fire: lit?.kind === 'torch' && !dark };
-  HERO.imgs = { ...FIG.views(man),
-    f: sprite(dress(sexed(FACEPX[cls] || FACEPX.vigia, cls, face?.g)), { ...tint, H: shade(tint.h || PAL.h), z: shade(tint.s || PAL.s, 0.8), a: '#8a3b2e', r: '#c4505e' }) }; // f = retrato
+  HERO.imgs = FIG.views(man);
   HERO.img = HERO.imgs.d; DRESS[key] = HERO.imgs;
 }
 const TYPES = {
@@ -1587,28 +1622,10 @@ const ITEMS = {
 };
 const SLOT_NAMES = { neck: 'Amuleto', head: 'Cabeça', main: 'Mão principal', torso: 'Torso', off: 'Mão secundária',
                      legs: 'Pernas', ring1: 'Anel', feet: 'Pés', ring2: 'Anel', hook: 'Gancho' }; // gancho: só com a Mochila de viagem
-// ---- retratos 12×12: rosto na lista da equipe e na janela do mercador ----
-// o retrato usa as mesmas letras e cores do sprite (dressHero): h cabelo/capuz/chapéu/elmo · H sombra dele · n cabelo · s pele · z sombra da pele
-// e olho · a boca · Y dourado · C/K capa · c roupa do torso. Trocou elmo ou armadura, o retrato troca junto
-const FACEPX = {
-  vigia: ['...hhhhhh...', '..hhhhhhhh..', '.hhhhhhhhhh.', '.hhssssssHh.', '.hhsesseshh.', '.hhsssssshh.', '.hHsszzssHh.', '.hHssaassHh.', '..H.zssz.H..', '...ccsscc...', '.cccccccccc.', 'cccccccccccc'],
-  ladina: ['....hhhh....', '..hhhhhhhh..', '.hhhhhhhhhh.', '.hhYnnnnYhh.', '.hhYesseYhh.', '.hhYssssYhh.', '.hHYszzsYHh.', '.hHYsaasYHh.', '..HhYssYhH..', '.CCKYhhYKCC.', 'CCKccccccKCC', 'CCKccccccKCC'],
-  mistica: ['......h.....', '.....hh.....', '....hhhh....', '...hhYhhh...', '.hhhhhhhhhh.', '..nssssssn..', '..nsessesn..', '..nssssssn..', '..nszaazsn..', '..n.zssz.n..', '.CCKYccYKCC.', 'CCKccccccKCC'],
-};
 // cada um da equipe tem pele e cabelo próprios (sorteados sem repetir), no sprite e no retrato
 const SKINS = [['#f1c27d', '#c99a5e'], ['#e0ac69', '#b07d45'], ['#8d5524', '#5e3612'], ['#ffdbac', '#d9a77a']];
 const HAIRS = [['#8b5a2b', '#5e3c1c'], ['#c0752f', '#8a4f1c'], ['#e8d9a0', '#b8a66a'], ['#1c1c1c', '#050505'], ['#d9d9d9', '#9e9e9e']];
-const FACE_PAL = { 5: '#111', 8: '#8a3b2e', 9: '#e8b84a' };
 const faceOf = i => mem(i).face ?? { s: i % SKINS.length, h: (i * 2) % HAIRS.length }; // jogo salvo antes dos retratos
-// mercadores: Odo de capuz roxo; Brom de elmo e barba ruiva
-// retrato 28×28: metade desenhada e espelhada, luz vindo da esquerda (o lado direito escurece); extra = detalhes de um lado só: [x, y, largura, altura, cor]
-function portrait(half, tint, bg, extra) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 28; const g = cv.getContext('2d'), box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  box(0, 0, 28, 28, bg);
-  half.forEach((o, y) => [...o, ...[...o].reverse()].forEach((ch, x) => { if (!tint[ch]) return; box(x, y, 1, 1, tint[ch]); if (x > 18) box(x, y, 1, 1, '#1008183d'); }));
-  extra.forEach(o => box(...o)); return cv.toDataURL(); }
-const ODO_FACE = portrait(['..............', '.........PPPPP', '.......PPPPPPP', '......PPPQQPPP', '.....PPQQPPPPP', '....PPQPPppppp', '....PPPppppppp', '...PPPpppsssss', '...PPppsssssss', '...PPpssssssss', '...PPpsgggggss', '...PPpssssssss', '...PPpsswewsnn', '...PPpssSSSsnn', '...PPpsssssnnn', '...PPpsssssNNN', '...PPpssgggggg', '...PPppsgsskkk', '...PPPpsggskkk', '....PPppsggggg', '....PPPppggggg', '..PPPPPpppgggg', '.PPPPPPPpppggg', 'PPPPPPPPPyyyyy', 'PPQPPPPPPPyyLL', 'PQPPPPPPPPPyyL', 'PQPPPPPPPPPPPy', 'PPPPPPPPPPPPPP'], { P: '#6a3d9a', Q: '#8f62c0', p: '#38205a', s: '#e0ac69', S: '#b07d45', n: '#cf9856', N: '#a06c38', g: '#5e3c1c', w: '#fff', e: '#111', k: '#3a1512', y: '#c9a227', L: '#ffe08a' }, '#1d1826', [[13, 17, 1, 1, '#ffcc33'], [15, 17, 3, 1, '#f5f0e1'], [7, 17, 1, 2, '#ffcc33'], [8, 5, 3, 1, '#8f62c0']]); // sorriso torto com dente de ouro e brinco
-const BROM_FACE = portrait(['..............', '.........mmmmm', '.......mmmmmmm', '......mmmmmmmm', '.....mmmmmmmmy', '.....mmmmmmmmy', '....mmmmmmmmmy', '....yyyyyyyyyy', '....YyYYyYYyYY', '....Ssssssssss', '....Srrrrrrsss', '...sSsRrrrrrss', '...sSsswewssnn', '...SSsssSSssnn', '....rSsssssnnn', '....rrrssrrNNN', '...rrrrrrrrrrr', '...rlrrrrllllr', '...rrrrRrrrrRk', '...rlrrrRRRkkk', '...rrlrrrrrrRR', '...rrlrrrrlrrr', 'ccc.rrlrrRrlrr', 'ccccrrrrrRrrrr', 'cccccrrlrrrrlr', 'caaccrrrrRyyyy', 'caaacccrrrYYYY', 'caaaacccrrrrrr'], { m: '#8d939a', y: '#c9a227', Y: '#8a6a16', s: '#f1c27d', S: '#c99a5e', n: '#e8a878', N: '#b87850', r: '#c0652a', R: '#8a4218', l: '#e08a48', w: '#fff', e: '#1c2a3a', k: '#3a1512', c: '#6b3a30', a: '#6b4a2c' }, '#2b1a14', [[8, 3, 3, 1, '#dfe6ea'], [7, 4, 2, 2, '#dfe6ea'], [6, 6, 1, 1, '#b8c0c8'], [18, 4, 1, 3, '#5f656d'], [8, 13, 3, 1, '#8a5a3c'], [19, 9, 1, 5, '#9a4a34']]); // elmo com brilho, fuligem e uma cicatriz
 
 // chefes: um a cada 5 níveis, na arena em volta da escada. tatk = golpe anunciado · p2 = fala e aviso da fase 2 (50% da vida)
 Object.assign(TYPES, {
@@ -1941,9 +1958,8 @@ const durBar = (it, dur) => { if (!it.dur) return '';
   return `<i class="db" style="width:${100 * dur / it.dur}%;background:${durColor(dur / it.dur)}"></i>`; };
 const itemBtn = (o, attr, sub, extra = '') => { const it = itemOf(o);
   return `<button class="it${qc(it)}" type="button" ${attr}${extra}>${img(it)}<span>${it.name}<small>${sub}</small></span></button>`; };
-const card = t => `<div class="card"><img src="${t.img}" alt=""><div><h3>${t.name}</h3>
+const card = t => `<div class="card"><img src="${t.imgs.f ?? t.img}" alt=""><div><h3>${t.name}</h3>
   <div class="stat">${t.hp} HP · ${t.atk ? `dano ${t.atk[0]}–${t.atk[1]}${t.def ? ` · DEF ${t.def}` : ''}` : 'dano da arma equipada'}</div><p>${t.lore}</p></div></div>`;
-$('foes').innerHTML = [HERO, ...Object.values(TYPES)].map(card).join('');
 
 // ---- estado (objeto JSON simples, sobrevive a recarregar a página) ----
 let S, sel = null, drag = null; // sel = uid do item selecionado na mochila
@@ -5400,7 +5416,7 @@ const buyPrice = o => Math.ceil(itemOf(o).price * costMult() * (o.show ? 1.5 : 1
 const sellPrice = o => { const it = itemOf(o); return Math.floor(it.price / 2 * (it.dur && o.dur != null ? o.dur / it.dur : 1) * (o.n ? o.n / it.stack : 1)); }; // gasto vale menos
 const cityShop = who => (town().shops ??= { brom: stockFor(town().cp + 1, true, 1), odo: stockFor(town().cp + 1, false, 1) })[who]; // na cidade cada mercador tem o seu estoque
 function openShop(who) { if (who) S.merchant = cityShop(who); const sm = S.merchant.smith;
-  $('mimg').src = sm ? BROM_FACE : ODO_FACE; $('shopt').textContent = sm ? 'Brom, o ferreiro anão' : 'Odo, o mascate';
+  $('mimg').src = FIG.face(sm ? FIG.BROM : FIG.ODO); $('shopt').textContent = sm ? 'Brom, o ferreiro anão' : 'Odo, o mascate';
   $('shopmsg').textContent = sm ? 'Conserto o que estiver gasto ou quebrado, de qualquer um da equipe. Para vender, arraste da mochila para cá (pago metade do preço).' : 'Para vender, arraste da mochila para cá: pago metade do preço.';
   if (nobody()) $('shopmsg').textContent = 'Sem equipe, o que você comprar vai para o baú da cidade.';
   unswap(); panel = 'shop'; renderShop(); shopEl.show(); render(); } // sem modal: a loja à esquerda e as mochilas da equipe à direita (painel 'shop')
@@ -5705,7 +5721,7 @@ function render() {
     $('lightsl').classList.toggle('off', !activeLight());
     $('lightsl').title = !o ? 'Sem luz: você só enxerga 2 quadrados' : `${it.name}: ${o.fuel}/${it.fuel} turnos${S.dark ? ' · coberta' : ''} · L cobre/descobre`; }
   $('mute').textContent = S.mute ? '🔇' : '🔊';
-  $('devbtn').setAttribute('aria-pressed', !!S.dev); document.body.classList.toggle('dev', !!S.dev);
+  $('devbtn').setAttribute('aria-pressed', !!S.dev); document.body.classList.toggle('dev', !!S.dev); if (S.dev && !$('foes').firstChild) $('foes').innerHTML = [HERO, ...Object.values(TYPES)].map(card).join(''); // só existe no modo Dev: na carga custaria uns 100 ms de retratos
   $('god').setAttribute('aria-pressed', !!S.god);
   $('dev').hidden = !S.dev; $('aroff').disabled = !S.arena; $('aron').textContent = S.arena ? 'Montar a luta' : 'Entrar na arena'; arHud();
   if (S.dev) {
