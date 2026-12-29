@@ -641,6 +641,8 @@
   .c:has(> img.odo) { z-index: 2; } .c:has(> img.odo)::before, .c:has(> img.odo)::after { content: ''; position: absolute; inset: auto; left: -112.5%; top: -70.83%; width: 325%; height: 266.67%; margin: 0; background: var(--tent) 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
   .c:has(> img.odo)::after { z-index: 3; background-image: var(--stall); } .c img.odo { translate: 0 15.625%; } /* Odo entre o fundo da tenda e o toldo com o balcão */
   #fps { position: fixed; z-index: 99; left: 8px; top: 8px; padding: 3px 8px; border-radius: 4px; background: #000b; color: #9ccc65; font: 12px/1.4 monospace; pointer-events: none; } #fps.bad { color: #ff8a65; }
+  /* gente da cidade: tamanho próprio, com cada pixel da arte em um número inteiro de pixels da tela. No tamanho do quadrado (66 px = 2,75 por pixel) as linhas saíam com 2 ou 3 px e trocavam de grossura a cada respiro: tremia */
+  body.city .c img.man.ani { width: var(--fig); height: var(--fig); margin: calc(var(--cell) - var(--fig)) 0 0 calc((var(--cell) - var(--fig)) / 2); }
   body.city #map { animation: none; } /* luz do dia: não treme como a tocha da masmorra */
   .c:has(> .maw), .c:has(> .stairup) { z-index: 1; } .c img.stairup { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; object-fit: fill; } .c img.maw { animation: maw 3.2s ease-in-out infinite; }
   /* móvel da cidade: 24 px de arte = 1 quadrado, apoiado na base e centrado (--w, --h e --y vêm do desenho) */
@@ -5551,11 +5553,11 @@ function render() {
   if (S.entry != null && visSet.has(S.entry)) for (let d = -3; d <= 3; d++) { const k = S.entry + d; if (S.grid[k] && !S.grid[k + W]) { visSet.add(k); S.seen[k] = 1; } } // a parede dos dois lados aparece junto com a escadaria
   // câmera centrada na Ilda; fora do mapa = escuro. Zoom máximo do dev mostra o mapa inteiro
   // câmera: quantos quadrados cabem na tela (ímpar, para a Ilda ficar no meio); zoom 0 do dev = mapa inteiro encaixado
-  const vw = viewSize.w || innerWidth, vh = viewSize.h || innerHeight - 100, dpr = devicePixelRatio || 1, z = city ? 3 * Math.max(6, Math.floor(Math.min(vw / 29, vh / 13) * dpr / 3)) / dpr : ZOOMS[zoomIdx()] && crisp(ZOOMS[zoomIdx()]), whole = !z; // cidade: a praça inteira cabe na tela, em múltiplo de 3 px: a folha de 32 px (4/3 do quadrado) cai em pixel inteiro e o desenho não muda de largura de um quadro para outro
+  const vw = viewSize.w || innerWidth, vh = viewSize.h || innerHeight - 100, dpr = devicePixelRatio || 1, z = city ? 2 * Math.max(8, Math.floor(Math.min(vw / 29, vh / 13) * dpr / 2)) / dpr : ZOOMS[zoomIdx()] && crisp(ZOOMS[zoomIdx()]), whole = !z; // cidade: a praça inteira cabe na tela, então o quadrado não é múltiplo de 24 (é par, para o --fig centralizar em pixel inteiro)
   const cell = whole ? Math.floor(Math.min(vw / W, vh / H)) : z, odd = n => n | 1;
   const cols = whole ? W : odd(Math.ceil(vw / cell)) + 2 * CAM_PAD, rows = whole ? H : odd(Math.ceil(vh / cell)) + 2 * CAM_PAD; // sem grade entre os quadrados · com a margem fora da tela
   const cam = city ? { x: 30, y: 19 } : S.combat && S.cam || p, x0 = whole ? 0 : cam.x - (cols >> 1), y0 = whole ? 0 : cam.y - (rows >> 1); // combate: câmera livre (arrastar, fila)
-  mapEl.style.setProperty('--cell', `${cell}px`);
+  mapEl.style.setProperty('--cell', `${cell}px`); if (city) mapEl.style.setProperty('--fig', `${32 * Math.max(1, Math.round(cell * dpr / 24)) / dpr}px`);
   mapEl.classList.toggle('tomb', BIOMES[S.biome]?.look === 'tomb');
   mapEl.classList.toggle('dark', !city && !activeLight() && !S.dev); mapEl.classList.toggle('devm', !!S.dev);
   mapEl.classList.toggle('lamp', !!activeLight() && !!ITEMS[activeLight().id].hook); // lanterna/lampião: chama mais firme que a tocha
