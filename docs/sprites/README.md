@@ -35,7 +35,9 @@ Corpo caído é a vista `x`: deitado, de olhos fechados, braços e pernas largad
 
 Mancha no chão (sangue, gosma, lasca de osso) não tem contorno e usa tom escuro, para não competir com os personagens. Cresce a cada golpe no mesmo quadrado: respingo, mancha, poça.
 
-Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão, galinha e os monstros.
+Chão e parede da masmorra saem de `TX`, com uma paleta por bioma em `BTEX`. O desenho continua por 6×6 quadrados e só depois se repete. Bioma novo ganha uma linha em `BTEX`; sem ela, usa a da caverna.
+
+Já no jogo em 24 px: chão, paredes e móveis da cidade, chão e paredes da masmorra, gente, cão, galinha e os monstros.
 
 ## Animação
 

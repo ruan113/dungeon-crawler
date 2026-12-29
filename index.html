@@ -1686,6 +1686,43 @@ for (const [k, t] of Object.entries(TYPES)) Object.assign(t, MON.look(k));
 dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
 const facing = (t, dir) => { const m = t.imgs.man; return dir[1] < 0 ? [t.imgs.u, m] : dir[1] > 0 ? [t.imgs.d, m] : [t.imgs.r, dir[0] < 0 ? `${m} flip` : m]; };
+// ---- paletas e ajudantes de desenho de tudo que não é gente nem monstro: móveis, objetos, chão, itens ----
+const ART = (() => {
+  const K = '#17110f', FOGO = ['#c2391f', '#ee7a26', '#ffc04a', '#fff3b8'];
+  const WOOD = ['#26171a', '#46291f', '#6b4128', '#946038', '#c08c54'], DWOOD = ['#1e1418', '#33201c', '#4d3022', '#6b452c', '#8d623c'],
+    STONE = ['#23212c', '#3a3843', '#565360', '#787480', '#a5a09e'], IRON = ['#1f2430', '#3b4657', '#677484', '#9ba9b3', '#e4eceb'], GOLD = ['#4b2719', '#8a5420', '#cc8a2b', '#f0c24a', '#fff0a8'],
+    RED = ['#35111d', '#661d28', '#9e2f31', '#cc5140', '#ec8a5c'], LEAF = ['#14272a', '#20432f', '#386637', '#5e8c3f', '#9dbb55'],
+    BLUE = ['#161c38', '#24325c', '#365088', '#5479b0', '#8db0d2'], PURP = ['#1f1530', '#38234f', '#573774', '#7d5597', '#ad86b8'],
+    BROWN = ['#281a1c', '#442c26', '#654433', '#8a6346', '#b48c62'], GREY = ['#262530', '#403e4a', '#615e69', '#8b8788', '#bdb8ae'], CREAM = ['#54403c', '#86695a', '#b89a78', '#dcc7a0', '#f6ecd0'],
+    CRUST = ['#4a2418', '#7d4320', '#b46f30', '#dca052', '#f6d38c'], CLAY = ['#3d2023', '#5e332d', '#7d4839', '#9a6048', '#b87f5e'], BLACK = ['#141218', '#211d26', '#322c36', '#4a434c', '#6a6166'],
+    ROCHA = ['#23212c', '#37353d', '#504c4f', '#6e6763', '#90877a'];
+  const rnd = (x, y, s = 0) => { const v = Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
+  const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const tom = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  // objeto: desenha solto e ganha contorno de 1 px por fora
+  const obj = (w, h, fn) => { const a = document.createElement('canvas'); a.width = w + 2; a.height = h + 2; const g = a.getContext('2d', { willReadFrequently: true }); g.translate(1, 1); fn(g);
+    const W = w + 2, im = g.getImageData(0, 0, W, h + 2), d = im.data, op = new Uint8Array(W * (h + 2)); for (let i = 0; i < op.length; i++) op[i] = d[i * 4 + 3] > 0;
+    for (let i = 0; i < op.length; i++) { const x = i % W; if (!op[i] && ((x && op[i - 1]) || (x < W - 1 && op[i + 1]) || op[i - W] || op[i + W])) d.set([23, 17, 15, 255], i * 4); }
+    g.putImageData(im, 0, 0); return a; };
+  // tamanho em px de arte; y = quantos px passam da base do quadrado (negativo: acima dela)
+  const art = (cv, y = 0, img = cv.toDataURL()) => ({ img, w: cv.width, h: cv.height, st: `--w:${cv.width};--h:${cv.height};--y:${y}` });
+  // fogo vivo: passa o canvas para letras e usa o fire() do jogo. bg = cor atrás da chama ('.' = vazado, '' = só cintila)
+  const live = (cv, y, bg, cores = FOGO) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, pal = {}, ch = {};
+    const rows = Array.from({ length: cv.height }, (_, j) => Array.from({ length: cv.width }, (_, i) => { const p = (j * cv.width + i) * 4; if (!d[p + 3]) return '.';
+      const c = '#' + [0, 1, 2].map(n => d[p + n].toString(16).padStart(2, '0')).join(''); if (!ch[c]) pal[ch[c] = String.fromCharCode(256 + Object.keys(ch).length)] = c; return ch[c]; }));
+    return art(cv, y, fire(rows, pal, ch[bg] || bg, cores.map(c => ch[c] || '').join(''))); };
+  const ball = (g, cx, cy, rx, ry, r, n = 0, s = 1) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+    const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry, q = u * u + v * v; if (q > 1) continue;
+    const l = -u * .5 - v * .65 + Math.sqrt(1 - q) * .55 + (rnd(x >> 1, y >> 1, s) - .5) * n; px(g, x, y, 1, 1, r[l > .95 ? 4 : l > .55 ? 3 : l > .12 ? 2 : l > -.35 ? 1 : 0]); } };
+  const cyl = (g, x, y, w, h, r) => { for (let i = 0; i < w; i++) { const u = i / Math.max(1, w - 1); px(g, x + i, y, 1, h, r[u < .12 ? 2 : u < .32 ? 4 : u < .6 ? 3 : u < .85 ? 2 : 1]); } };
+  const box = (g, x, y, w, h, r, b = 2) => { px(g, x, y, w, h, r[b]); px(g, x, y, w, 1, r[b + 1]); px(g, x, y, 1, h, r[b + 1]); px(g, x, y + h - 1, w, 1, r[b - 1]); px(g, x + w - 1, y + 1, 1, h - 1, r[b - 1]); };
+  const plank = (g, x, y, w, h, r, s = 1, ph = 6) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(j / ph), k = j % ph, n = rnd((i + p * 7) >> 3, j, s);
+    px(g, x + i, y + j, 1, 1, r[k === ph - 1 ? 0 : k === 0 ? 3 : n > .82 ? 1 : 2]); } };
+  const flame = (g, cx, by, h, s = 0) => FOGO.forEach((c, i) => { const hh = Math.round(h * (1 - i * .24)), ww = h * .34 * (1 - i * .26);
+    for (let j = 0; j < hh; j++) { const t = j / hh, w = Math.max(0, Math.round(ww * Math.sin(Math.PI * (t * .72 + .28)) * (1 - t * .25))), o = Math.round(Math.sin(j * .9 + s) * t * 1.3); if (w || j < hh - 1) px(g, Math.round(cx - w + o), by - j - 1, Math.max(1, w * 2), 1, c); } });
+  const brick = (x, y, r) => { const row = Math.floor(y / 6), o = x + (row & 1) * 6, i = o % 12, j = y % 6, id = rnd(Math.floor(o / 12), row, 17); return !j || !i ? r[0] : j === 1 || i === 1 ? r[id > .4 ? 4 : 3] : j === 5 ? r[1] : r[id > .7 ? 3 : 2]; };
+  return { K, FOGO, WOOD, DWOOD, STONE, IRON, GOLD, RED, LEAF, BLUE, PURP, BROWN, GREY, CREAM, CRUST, CLAY, BLACK, ROCHA, rnd, px, tom, mix: tom, obj, art, live, ball, cyl, box, plank, flame, brick };
+})();
 // escada de descida: borda de pedra e degraus que escurecem até o breu lá embaixo
 const PASS = sprite(['....HHHHHHHH....', '..HHFFFFFFFFHH..', '.HFFKKKKKKKKFFH.', '.HFKKKKKKKKKKFH.', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKDDDDDDKKKFH', 'HFKKDDDDDDDDKKFH', 'HFKDDDccccDDDKFH', 'HFKDDccccccDDKFH', 'HFDDccccccccDDFH', 'HFDccccccccccDFH'], { H: '#a08e7a', F: '#5e5146', K: '#07060a', D: '#1c1712', c: '#3a2f26' }); // porta para o outro lado do nível
 const STAIRS = sprite(['.HHHHHHHHHHHHHH.', 'HFFFFFFFFFFFFFFH', 'HF1AAAAAAAAAA1FH', 'HF1AAAaAAAAAA1FH', 'HF2aaaaaaaaaa2FH', 'HF2BBBBBBBbBB2FH', 'HF2BBBBBBBBBB2FH', 'HF3bbbbbbbbbb3FH', 'HF3CCCCCCCCCC3FH', 'HF3CCcCCCCCCC3FH', 'HF4cccccccccc4FH', 'HF4DDDDDDDDDD4FH', 'HF4dddddddddd4FH', 'HF5KKKKKKKKKK5FH', 'HF5KKKKKKKKKK5FH', '.FFFFFFFFFFFFFF.'], { H: '#8d7d6c', F: '#5e5146', 1: '#4a3f36', 2: '#3d332b', 3: '#30281f', 4: '#231d17', 5: '#15110d', A: '#c2a780', a: '#6e5a44', B: '#94795a', b: '#4c3e30', C: '#6a5641', c: '#33291f', D: '#41352a', d: '#1f1913', K: '#0b0806' });
@@ -1739,125 +1776,113 @@ const DECOR = (() => {
   document.head.append(Object.assign(document.createElement('style'), { textContent: Object.entries(out).map(([n, u]) => `.dc-${n}{--dc:url(${u})}`).join('') }));
   return out;
 })();
-// ---- terreno desenhado por cima do chão (classe t-* da célula): cogumelo de esporo ----
-const TERR_IMG = {
-  spore: sprite(['................', '................', '................', '................', '................', '.........ppp....', '........pPpPp...', '..ppp...ppppp...',
-                 '.pPpPp....w.....', '.ppppp....w..pp.', '...w......w.pPpp', '...w.....ww..w..', '..ww.........w..', '............ww..', '................', '................'], { p: '#7a4a8a', P: '#e0d070', w: '#cfc6b0' }),
+// ---- chão e paredes da masmorra: 24×24 por quadrado (docs/sprites/README.md), com uma paleta por bioma ----
+// o desenho continua por 6×6 quadrados (144 px) e emenda nas bordas, então pedra e tábua atravessam os quadrados.
+// Cada quadrado é feito no primeiro uso e vira uma classe tx-* (tileCls), que só define --tx; manchas, mira e destaques ficam por cima (ver #map .c:not(.f))
+// Regra: chão sempre mais escuro que a parede. Exceção: o topo da rocha da caverna, que some no escuro
+const BTEX = { // R rocha ou tijolo da face · T topo da parede · D terra · S pedra do chão · W tábua; do escuro ao claro. floor = [chão comum, chão alternativo, quanto do segundo, tamanho da mancha]
+  cave: { floor: ['dirt', 'stone', .58, 5], R: ['#23212c', '#3b3840', '#57524f', '#77706a', '#9a9184'], T: ['#08070a', '#100e12', '#18151a', '#221e21'], D: ['#211916', '#2f251f', '#382c23', '#443629', '#5c4e40'], S: ['#201b19', '#2c2622', '#362e28', '#40372f', '#4b4137'] },
+  sewer: { floor: ['stone', 'dirt', .6, 5], R: ['#1b2424', '#2f3c38', '#475650', '#64746a', '#8a9a84'], T: ['#060908', '#0c1110', '#131a18', '#1c2522'], D: ['#171d17', '#222a20', '#2b3427', '#364030', '#4a5440'], S: ['#171c1b', '#212927', '#2a3330', '#333e39', '#3f4a43'], moss: .3 },
+  nest: { floor: ['dirt', 'stone', .62, 5], R: ['#231d2c', '#3a3242', '#564b5c', '#756779', '#988a99'], T: ['#08060b', '#100c14', '#19141d', '#231c28'], D: ['#1c1620', '#28202a', '#322834', '#3d323f', '#524658'], S: ['#1c1822', '#28222e', '#322b38', '#3c3443', '#483f50'], web: .22 },
+  ice: { floor: ['dirt', 'stone', .5, 5], R: ['#2a3c58', '#44607e', '#6888a4', '#93b2c6', '#cfe4ec'], T: ['#0b121d', '#121c2a', '#1b2838', '#273748'], D: ['#253341', '#30414f', '#394c5b', '#445969', '#5a7080'], S: ['#212d3a', '#2b3a48', '#344555', '#3e5162', '#4a5e6f'], glint: true },
+  forge: { floor: ['stone', 'dirt', .6, 5], R: ['#1c1418', '#372a2c', '#54413f', '#745a52', '#97796a'], T: ['#080506', '#110b0c', '#1b1213', '#271a19'], D: ['#170f10', '#221718', '#2b1e1d', '#362624', '#4a3530'], S: ['#160f11', '#221819', '#2a1f1f', '#342726', '#3f302d'], ember: true },
+  mine: { floor: ['dirt', 'stone', .66, 5], R: ['#241d1e', '#40342e', '#5e4d40', '#7e6852', '#a38a6a'], T: ['#080605', '#110d0a', '#1a1410', '#261d16'], D: ['#221811', '#30231a', '#3a2b1f', '#483626', '#61503c'], S: ['#201914', '#2c231c', '#362b22', '#403328', '#4b3d30'] },
+  tomb: { brick: 6, floor: ['slab', 'wood', .66, 6], R: ['#22202a', '#403e49', '#5f5c68', '#7c7985', '#a19da6'], T: ['#322f3a', '#403d49', '#484551', '#534f5c', '#77737f'], S: ['#1f1b1b', '#2c2726', '#37302d', '#403834', '#4b423c'] },
+  temple: { brick: 8, floor: ['slab', 'stone', .66, 6], R: ['#18262e', '#2f4650', '#4a6670', '#69878c', '#94aeaa'], T: ['#21333b', '#2c424b', '#334b54', '#3d5861', '#64828a'], S: ['#131c21', '#1d292e', '#253338', '#2d3d42', '#38494c'], moss: .16 },
+  fort: { brick: 6, floor: ['dirt', 'wood', .55, 6], R: ['#26191a', '#46302c', '#674840', '#866254', '#a98670'], T: ['#33231f', '#443029', '#4d372f', '#594038', '#826352'], D: ['#1d1512', '#291e19', '#32251e', '#3d2e25', '#514034'], S: ['#1e1615', '#2b201d', '#352824', '#3f302a', '#4b3a32'] },
 };
-document.head.append(Object.assign(document.createElement('style'), { textContent: Object.entries(TERR_IMG).map(([n, u]) => `.t-${n}{--trn:url(${u})}`).join('') }));
-// ---- texturas de chão e parede: 16×16 geradas uma vez, pixel a pixel, com variações para não repetir ----
-// cada célula conhecida ganha uma classe tx-* (tileCls) que só define --tx; manchas, mira e destaques ficam por cima (ver #map .c:not(.f))
 const TX = (() => {
-  const N = 16, out = {}, hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-  const mix = (c, t, a) => { const A = hx(c), B = hx(t); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * a).toString(16).padStart(2, '0')).join(''); };
-  const lit = (c, a) => mix(c, '#fff0c8', a), dim = (c, a) => mix(c, '#140c1c', a); // luz puxa pro amarelo, sombra pro roxo
-  const draw = (name, f) => { const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = f(x, y); if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } }
-    out[name] = cv.toDataURL(); return f; };
-  const wrap = d => Math.min(Math.abs(d), N - Math.abs(d));
-  // pedras irregulares que emendam nas bordas: cada pixel é da semente mais perto; junta onde duas quase empatam
-  const cells = (s, n, sy) => { const pts = Array.from({ length: n }, (_, i) => [hash(i, 1, s) * N, hash(i, 2, s) * N, hash(i, 3, s)]);
-    return (x, y) => { let a = 1e9, b = 1e9, ia = 0; pts.forEach(([px, py], i) => { const d = Math.hypot(wrap(x + .5 - px), wrap(y + .5 - py) * sy); if (d < a) { b = a; a = d; ia = i; } else if (d < b) b = d; });
-      return { tone: pts[ia][2], gap: b - a }; }; };
-  const stoneF = (s, n, base, joint, sy) => { const C = cells(s, n, sy), J = (x, y) => C((x + N) % N, (y + N) % N).gap < 1.1;
-    return (x, y) => { const c = C(x, y); if (c.gap < 1.1) return joint;
-      let col = mix(base, c.tone < .5 ? '#000000' : '#ffffff', Math.abs(c.tone - .5) * .25);
-      if (J(x, y - 1) || J(x - 1, y)) col = lit(col, .18); else if (J(x, y + 1) || J(x + 1, y)) col = dim(col, .25);
-      return hash(x, y, s + 9) < .08 ? dim(col, .15) : col; }; };
-  for (let v = 0; v < 3; v++) {
-    // terra: grão + 2 ou 3 pedrinhas
-    const peb = Array.from({ length: 2 + v % 2 }, (_, i) => [Math.floor(hash(i, v, 21) * 14), Math.floor(hash(i, v, 22) * 14)]);
-    const dirt = draw('dirt' + v, (x, y) => { for (const [px, py] of peb) { if (x === px && y === py) return '#6a5c4c'; if (x === px + 1 && y === py) return '#55493d'; if (y === py + 1 && (x === px || x === px + 1)) return '#2a2019'; }
-      const r = hash(x, y, 30 + v); return r < .1 ? '#2c221b' : r > .93 ? '#4c3c2e' : r > .7 ? '#3f3226' : '#3a2d23'; });
-    const sf = stoneF(40 + v, 4, '#3d3329', '#30281f', 1.15), stone = draw('stone' + v, (x, y) => mix(sf(x, y), hash(x, y, 45 + v) < .5 ? '#3d3329' : '#3a3026', .55)); // relevo fraco e grão de terra: chão, não parede // juntas fracas: chão, não parede
-    // laje da tumba: duas fileiras de 8, emenda desencontrada, rachadura em duas variações
-    const cut = 5 + v * 3, crack = new Set((v === 1 ? [[3, 3], [4, 4], [4, 5], [5, 6]] : v === 2 ? [[10, 10], [11, 11], [11, 12], [12, 13]] : []).map(([a, b]) => a + b * N));
-    const slab = draw('slab' + v, (x, y) => { const row = y < 8 ? 0 : 1, yy = y % 8; // chão: plano, quente, juntas fracas (não pode parecer parede)
-      if (yy === 7 || (row === 1 && x === cut) || (row === 0 && x === 15)) return '#2e2925'; if (crack.has(x + y * N)) return '#2a2522';
-      const base = mix('#3e3732', '#463e38', hash(row && x > cut ? 2 : row, row, 50 + v));
-      return hash(x, y, 51 + v) < .12 ? mix(base, '#342e2a', .6) : base; });
-    // madeira: 4 tábuas de 4px, emenda em lugar diferente por tábua, veio e pregos
-    const wood = draw('wood' + v, (x, y) => { const p = y >> 2, yy = y & 3, seam = Math.floor(hash(p, v, 60) * 12) + 2, base = ['#5a3c24', '#634329', '#4f3520', '#5e4027'][(p + v) % 4];
-      if (yy === 3) return '#22160d'; if (x === seam) return '#2c1c10'; if ((x === seam + 1 || x === seam - 1) && yy === 1) return '#8a8a8a';
-      if (yy === 0) return lit(base, .12); return hash(x >> 1, y, 61 + v) < .22 ? dim(base, .18) : base; });
-    // molhado: o mesmo chão mais escuro e azulado, com uma poça que brilha
-    const [px, py] = [Math.floor(hash(v, 0, 70) * 10) + 3, Math.floor(hash(v, 1, 70) * 10) + 3];
-    const wet = f => (x, y) => { const d = Math.hypot((x - px) / 2.2, y - py);
-      if (d < 1.6) return d < .8 && x < px ? '#6c8a96' : '#24333a'; return mix(dim(f(x, y), .25), '#1e3440', .2); };
-    draw('wetdirt' + v, wet(dirt)); draw('wetstone' + v, wet(stone)); draw('wetslab' + v, wet(slab)); draw('wetwood' + v, wet(wood));
-    // inundado: água funda com ondas
-    draw('water' + v, (x, y) => { const r = hash(x, y, 80 + v);
-      return Math.sin((x + v * 5) * .8 + (y >> 2) * 2) > .9 && y % 4 === 1 ? '#335a68' : r < .012 ? '#5e8a9a' : y % 8 < 4 ? '#1b303b' : '#192c36'; });
-    // água funda (esgoto, templo): escura, não dá pé
-    draw('deep' + v, (x, y) => { const r = hash(x, y, 85 + v);
-      return Math.sin((x + v * 5) * .7 + (y >> 2) * 2) > .92 && y % 4 === 2 ? '#22404c' : r < .01 ? '#3e6676' : y % 8 < 4 ? '#0c1a22' : '#0a161d'; });
-    // gelo: azul claro liso, com rachaduras e brilho
-    draw('ice' + v, (x, y) => { const r = hash(x, y, 300 + v); if ((x + y * 2 + v * 3) % 11 === 0 && r < .6) return '#9ec4d8'; if (x === y - 4 + v || x + y === 20 - v) return '#cfe8f4';
-      return r < .06 ? '#e8f6ff' : y % 8 < 4 ? '#7fa8c0' : '#7aa2ba'; });
-    // lava: laranja que brilha, crosta escura em placas
-    draw('lava' + v, (x, y) => { const n = hash(x >> 2, y >> 2, 310 + v) * .6 + hash(x >> 1, y >> 1, 312 + v) * .4, r = hash(x, y, 311 + v); // placas de crosta
-      return n > .62 ? (r < .3 ? '#3a1a10' : '#2a120c') : n > .55 ? '#c0391b' : r < .08 ? '#fff3b0' : n < .3 ? '#ffb347' : '#ff7a2a'; });
-    // topo de parede (o miolo da rocha ou do bloco)
-    draw('rtop' + v, (x, y) => hash(x, y, 90 + v) < .1 ? '#16120f' : '#0d0b09');
-    draw('btop' + v, (x, y) => (y % 8 === 7 || x % 8 === (y < 8 ? 7 : 3)) ? '#0e0e11' : hash(x, y, 95 + v) < .12 ? '#1a1a1f' : '#151518');
-  }
-  // ---- face da parede (o lado que a gente vê): rocha, tijolo, tábua; borda clara em cima, sombra embaixo ----
-  const ledge = (f, top, bot) => (x, y) => y === 0 ? top : y === 15 ? bot : y === 14 ? dim(f(x, y), .35) : f(x, y);
-  const rock = v => ledge(stoneF(100 + v, 5, '#6e665f', '#1a1714', 1.35), '#9a9088', '#0a0807');
-  const brick = v => ledge((x, y) => { const row = (y - 1) >> 2, yy = (y - 1) & 3, off = row % 2 ? 4 : 0, bx = (x + off) & 7;
-    if (yy === 3 || bx === 7) return '#1c1a1f'; const base = mix('#64626c', '#7a7782', hash((x + off) >> 3, row, 110 + v) * .7);
-    if (yy === 0 || bx === 0) return lit(base, .12); return hash(x, y, 111 + v) < .1 ? dim(base, .15) : base; }, '#9896a0', '#0e0d10');
-  const plank = v => ledge((x, y) => { const base = ['#5a3c24', '#4c321e', '#634329', '#553922'][((x >> 2) + v) & 3];
-    if (y >= 3 && y <= 5) return y === 3 ? '#7a5636' : y === 5 ? '#2a1a0e' : x === 2 || x === 13 ? '#9a9a9a' : '#5e4026'; // viga com pregos
-    if ((x & 3) === 3) return '#24170d'; return hash(x, y >> 1, 120 + v) < .2 ? dim(base, .2) : (x & 3) === 0 ? lit(base, .1) : base; }, '#8a6440', '#120b06');
-  const over = (f, g) => (x, y) => g(x, y) || f(x, y);
-  for (let v = 0; v < 3; v++) { draw('rface' + v, rock(v)); draw('bface' + v, brick(v)); draw('wface' + v, plank(v)); }
-  draw('rmoss', over(rock(0), (x, y) => y > 0 && y < 4 + Math.floor(hash(x, 0, 130) * 5) && hash(x, y, 131) < .75 ? (hash(x, y, 132) < .4 ? '#5d7a3a' : '#3e5a2a') : null));
-  draw('rroot', over(rock(1), (x, y) => y > 0 && [3, 9, 12].some((rx, i) => x === rx + (y > 6 + i ? 1 : 0) && y < 9 + i * 2) ? (y % 3 ? '#3a2616' : '#5a3c22') : null));
-  draw('rbeam', over(rock(2), (x, y) => (x < 3 || x > 12) && y > 0 && y < 15 ? (x === 0 || x === 15 ? '#22160c' : x === 1 || x === 14 ? '#6a4a2c' : '#523820')
-    : y >= 1 && y <= 3 ? (y === 1 ? '#7a5636' : y === 3 ? '#2a1a0e' : '#5e4026') : null)); // escoramento de mina
-  draw('bmoss', over(brick(0), (x, y) => y > 0 && y < 3 + Math.floor(hash(x, 0, 140) * 6) && hash(x, y, 141) < .7 ? (hash(x, y, 142) < .4 ? '#56703a' : '#3a4e2a') : null));
-  draw('bcrack', over(brick(1), (x, y) => [[8, 1], [8, 2], [7, 3], [7, 4], [8, 5], [9, 6], [9, 7], [8, 8], [8, 9], [7, 10], [7, 11]].some(([a, b]) => a === x && b === y) ? '#0e0d10' : null));
-  draw('bniche', over(brick(2), (x, y) => { // nicho com caveira
-    if (!(x >= 4 && x <= 11 && y >= 3 && y <= 12 && !(y === 3 && (x === 4 || x === 11)))) return x >= 3 && x <= 12 && y >= 2 && y <= 13 && !(y === 2 && (x === 3 || x === 12)) ? '#6e6b74' : null;
-    const sk = ['.bbbb.', 'bbbbbb', 'bkbbkb', 'bbbbbb', '.b.bb.'][y - 7]?.[x - 5]; return sk === 'b' ? '#c9c2ae' : sk === 'k' ? '#0c0b0e' : y === 12 ? '#2a2830' : '#121116'; }));
-  draw('bbanner', over(brick(0), (x, y) => { // estandarte vermelho com barra dourada
-    if (y === 1 && x >= 4 && x <= 11) return '#8a7040'; if (x < 5 || x > 10 || y < 2 || y > 12) return null;
-    const tip = y - 10; if (tip > 0 && (x - 5 < tip || 10 - x < tip)) return null;
-    return x === 5 || x === 10 || ((x === 7 || x === 8) && y >= 5 && y <= 7) ? '#c9a24a' : y % 3 === 0 ? '#5a1a18' : '#7a2420'; }));
-  // ---- grama alta: tufos com 4 tons, fundo transparente (vai por cima do chão) ----
-  const grass = [];
-  for (let v = 0; v < 3; v++) {
-    const bl = Array.from({ length: 10 }, (_, i) => [Math.floor(hash(i, v, 150) * 16), 4 + Math.floor(hash(i, v, 151) * 7), hash(i, v, 152) < .5 ? -1 : 1, 15 - Math.floor(hash(i, v, 153) * 3)]);
-    const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
-    for (const [bx, h, lean, by] of bl) for (let t = 0; t <= h; t++) { g.fillStyle = t === h ? '#8ab456' : t > h * .6 ? '#6a9a44' : t > 1 ? '#4a7a34' : '#2e4e22'; g.fillRect(bx + (t > h * .6 ? lean : 0), by - t, 1, 1); }
-    grass.push(cv.toDataURL());
-  }
-  document.head.append(Object.assign(document.createElement('style'), { textContent: Object.entries(out).map(([n, u]) => `.tx-${n}{--tx:url(${u})}`).join('')
-    + grass.map((u, v) => `.tr.grass.g${v}{background:url(${u}) 0 0/100% 100% no-repeat}`).join('') + '.tr.grass{-webkit-mask:none;mask:none;opacity:1}' }));
-  return out;
+  const N = 24, P = 144, Q = P / N, { mix, WOOD, DWOOD, IRON, GOLD, RED, LEAF, K } = ART, made = {}, sheet = document.head.appendChild(document.createElement('style')).sheet;
+  // pedras irregulares que emendam a cada P: cada pixel é da semente mais perto; gap pequeno = junta; u, v = posição na pedra, para a luz
+  const vor = (sx, sy, s) => { const nx = P / sx, ny = P / sy, m = (v, n) => (v % n + n) % n, seed = {}, memo = {};
+    return (x, y) => memo[x * P + y] ??= (() => { let a = 1e9, b = 1e9, q; const cx = Math.floor(x / sx), cy = Math.floor(y / sy);
+      for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const I = m(cx + i, nx), J = m(cy + j, ny), h = seed[I * 99 + J] ??= [.15 + hash(I, J, s) * .7, .15 + hash(I, J, s + 1) * .7, hash(I, J, s + 2)];
+        const u = x / sx - cx - i - h[0], v = y / sy - cy - j - h[1], d = Math.hypot(u, v * sy / sx) * sx; if (d < a) { b = a; a = d; q = [h[2], u, v]; } else if (d < b) b = d; }
+      return { gap: b - a, id: q[0], u: q[1], v: q[2] }; })(); };
+  const BIG = vor(12, 12, 23), COB = vor(12, 9, 11), GRIT = vor(6, 6, 31), PLATE = vor(18, 12, 51);
+  const plank = r => (x, y) => { const p = Math.floor(y / 6), j = y % 6, o = (x + Math.floor(hash(p, 1, 5) * 36)) % 36, id = hash(Math.floor((x + Math.floor(hash(p, 1, 5) * 36)) % P / 36), p, 6);
+    if (j === 5 || !o) return r[0]; if ((o === 2 || o === 34) && j === 2) return IRON[2]; if (!j) return r[id > .5 ? 3 : 2]; return hash((x + p * 5) >> 3, y, 7) > .85 ? r[1] : mix(r[2], r[id > .5 ? 3 : 1], id * .4); };
+  const FL = ['#191114', '#261a16', '#33241b', '#3f2e22']; // tábua do chão: escura, para a de parede não se confundir com ela
+  const liquid = (deep, wave, spark) => (x, y) => { const w = Math.sin((x + 9 * Math.sin(y / P * 6.2832 * 3)) / P * 6.2832 * 7 + (y >> 2) * 1.9), r = hash(x, y, 80); return w > .9 && y % 4 === 1 ? wave : w > .97 && r < .4 ? spark : deep[Math.floor(y / 6) % 2]; };
+  const FLOOR = {
+    dirt: B => (x, y) => { const c = GRIT(x, y), g = COB(x, y), r = hash(x, y, 30), D = B.D; if (c.id > .95 && c.gap > 1.6) return c.v < -.05 ? D[4] : c.v > .25 ? D[0] : D[3]; // pedrinhas
+      if (B.ember && g.gap < .8 && g.id > .82) return r < .5 ? '#8a3418' : '#5a2016'; return r > .95 ? D[3] : r < .06 ? D[0] : g.id > .66 ? D[2] : hash(x >> 2, y >> 1, 32) > .72 ? D[1] : mix(D[1], D[2], .6); },
+    stone: B => (x, y) => { const c = COB(x, y), l = -c.u - c.v, S = B.S; if (c.gap < 1.2) return B.ember && c.id > .88 ? '#6e2a18' : S[0]; return S[l > .62 ? 4 : c.id > .7 ? 3 : l < -.5 ? 1 : 2]; },
+    slab: B => (x, y) => { const S = B.S, p = Math.floor(y / 12), o = (x + p % 2 * 9) % P, i = o % 18, j = y % 12, id = hash(Math.floor(o / 18), p, 50); if (!i || !j) return S[0]; if (i === 1 || j === 1) return S[id > .5 ? 4 : 3];
+      if (id > .8 && Math.abs(i - 5 - Math.floor(j / 2) - (j > 6 ? 2 : 0)) < 1) return S[0]; return hash(x, y, 51) > .94 ? S[1] : S[id > .6 ? 3 : 2]; }, // algumas rachadas
+    wood: () => plank(FL),
+    water: () => liquid(['#1b303b', '#192c36'], '#335a68', '#5e8a9a'), deep: () => liquid(['#0c1a22', '#0a161d'], '#1c3642', '#3e6676'),
+    ice: () => (x, y) => { const c = PLATE(x, y), r = hash(x, y, 60); return c.gap < .7 ? '#8db4c8' : c.gap < 1.5 ? '#44657c' : (x + y * 2) % 29 < 2 && c.id > .4 ? '#7ea5bb' : r > .995 ? '#c4deea' : c.id > .5 ? '#54788f' : '#4d7087'; },
+    lava: () => (x, y) => { const c = PLATE(x, y), r = hash(x >> 1, y >> 1, 62); return c.id > .42 && c.gap > 3.4 ? (c.v < -.12 ? '#5a2a1c' : r > .8 ? '#1c0d0b' : '#2c1510') : c.id > .42 && c.gap > 2.2 ? '#a82f16' : c.gap < 1 ? '#fff0a0' : c.gap < 2.4 || r > .86 ? '#ffb340' : '#f2701f'; },
+  };
+  // face da parede: j = linha dentro do quadrado. Borda clara em cima, sombra onde encosta no chão
+  const shell = (B, f) => (x, y) => { const j = y % N; if (j < 2) return j ? B.R[4] : B.T[4] || B.R[3]; if (j === 23) return K; const c = f(x, y, j); return j > 20 ? mix(c, '#0c0910', j === 22 ? .6 : .35) : j === 2 ? mix(c, '#0c0910', .45) : c; };
+  const rock = B => (x, y) => { const c = BIG(x, y), l = -c.u * .8 - c.v + (c.id - .5) * .5; if (c.gap < 1.2) return B.ember && c.id > .7 ? '#9a3a1a' : B.R[0]; if (B.glint && l > .3 && (x + y) % 7 === 0) return '#f2fbff'; return B.R[l > .5 ? 4 : l > .14 ? 3 : l > -.3 ? 2 : 1]; };
+  const brick = B => (x, y) => { const h = B.brick || 6, w = h * 2, row = Math.floor(y / h), o = (x + row % 2 * h) % P, i = o % (h === 8 ? 24 : w), j = y % h, id = hash(Math.floor(o / (h === 8 ? 24 : w)), row, 17); if (!i || !j) return B.R[0]; if (i === 1 || j === 1) return B.R[id > .4 ? 4 : 3]; return j === h - 1 ? B.R[1] : B.R[id > .7 ? 3 : 2]; };
+  const boards = () => (x, y, j) => { const p = Math.floor(x / 6), i = x % 6, id = hash(p, 3, 19); if (j > 3 && j < 9) return j === 4 ? WOOD[4] : j === 8 ? WOOD[0] : (x % 24 === 4 || x % 24 === 19) && j === 6 ? IRON[3] : WOOD[2]; if (!i) return DWOOD[0]; if (i === 1) return DWOOD[4]; return hash(x, j >> 2, 20) > .85 ? DWOOD[1] : DWOOD[id > .5 ? 3 : 2]; };
+  const stakes = () => (x, y, j) => { const i = x % 8, id = Math.floor(hash(x >> 3, 2, 21) * 3), t = 2 + id + Math.max(0, 4 - i, i - 4) - 1; if (j < t) return '#0c090a'; if (!i) return DWOOD[0]; if (j > 13 && j < 17) return j === 14 ? CREAMY[1] : CREAMY[0]; return j < t + 2 ? WOOD[4] : hash(x, j >> 2, 22) > .86 ? WOOD[1] : WOOD[i < 3 ? 3 : i < 6 ? 2 : 1]; }, CREAMY = ['#7a6248', '#a48a62']; // paliçada: estacas de ponta, amarradas
+  const wall = B => B.brick ? brick(B) : rock(B);
+  const ink = (rows, pal, x0, y0) => (i, j) => pal[rows[j - y0]?.[i - x0]];
+  const SKULL = ink(['.bbbbbb.', 'bbbbbbbB', 'bkkbbkkB', 'bkkbbkkB', 'bbbkkbBB', '.bbbbBB.', '.bkbkbB.'], { b: '#cfc6ae', B: '#978c7a', k: '#0c0b0e' }, 8, 11);
+  const DECO = { // detalhe por cima da face; i, j dentro do quadrado
+    moss: B => (i, j, x) => { const h = 4 + hash(x >> 1, 4, 130) * 11; return j > 1 && j < h && hash(i, j, 131) < .86 ? LEAF[j > h - 2 ? 1 : hash(i >> 1, j, 132) < .3 ? 3 : 2] : null; },
+    root: () => (i, j) => { for (const [a, n, s] of [[4, 15, 0], [12, 19, 2], [18, 11, 4]]) { const c = a + Math.round(Math.sin((j + s) * .5) * 1.5); if (j > 1 && j < n && (i === c || (i === c + 1 && j < n - 5))) return i === c ? '#7a5636' : '#3a2418'; } return null; },
+    beam: () => (i, j) => { if (j > 22) return null; if (i < 5 || i > 18) { const u = i < 5 ? i : i - 19; return u === 0 ? WOOD[3] : u === 4 ? WOOD[0] : hash(i, j >> 2, 133) > .8 ? WOOD[1] : WOOD[2]; } return j > 1 && j < 7 ? (j === 2 ? WOOD[4] : j === 6 ? WOOD[0] : hash(i >> 2, j, 134) > .8 ? WOOD[1] : WOOD[2]) : j === 7 ? '#0c0910' : null; },
+    crack: B => (i, j) => { const c = [12, 12, 11, 11, 10, 11, 12, 13, 13, 12, 12, 11, 10, 10, 9, 9, 10, 10][j - 3]; return i === c || (j > 10 && j < 15 && i === c + j - 9) ? '#0c0a0e' : i === c + 1 ? B.R[1] : null; },
+    niche: B => (i, j) => { const e = j < 7 ? 7 - j : 0; if (i < 5 || i > 18 || j < 4 || j > 20) return null; if (i === 5 || i === 18 || j === 20 || j - 4 < e - 2 || i - 5 < e || 18 - i < e) return j === 20 ? B.R[4] : B.R[3]; return SKULL(i, j) || (j === 19 ? '#2a2630' : j > 16 ? '#17141b' : '#0f0d12'); },
+    banner: B => (i, j) => { if (j === 3 && i > 3 && i < 20) return GOLD[3]; const t = j - 16, m = Math.min(i - 5, 18 - i); if (j < 4 || j > 20 || m < 0 || (t > 0 && m > 6 - t * 1.4 && m > 1)) return j > 3 && j < 21 && m === -1 ? '#120e14' : null; return m === 0 ? GOLD[2] : Math.abs(i - 11.5) + Math.abs(j - 10) < 4 ? GOLD[Math.abs(i - 11.5) + Math.abs(j - 10) < 2 ? 4 : 2] : RED[i < 9 ? 3 : i < 15 ? 2 : 1]; },
+    web: () => (i, j) => { const d = Math.hypot(i, j - 2), a = Math.atan2(j - 2, i) / 1.5708; if (j < 2 || d > 19) return null; return Math.min(...[0, .3, .62, 1].map(v => Math.abs(a - v))) * d < .55 || [7, 13, 18].some(r => Math.abs(d + Math.sin(a * 10) - r) < .5) ? '#b9b2c0' : null; },
+  };
+  const FACE = { rock: B => shell(B, rock(B)), brick: B => shell(B, brick(B)), plank: B => shell({ ...B, R: WOOD, T: [] }, boards()), stake: () => { const f = stakes(); return (x, y) => y % N === 23 ? K : f(x, y, y % N); } };
+  for (const d in DECO) FACE[d] = B => { const f = FACE[B.brick ? 'brick' : 'rock'](B), g = DECO[d](B); return (x, y) => g(x % N, y % N, x) || f(x, y); };
+  const top = B => (x, y) => { const T = B.T; if (B.brick) { const p = Math.floor(y / 12), i = (x + p % 2 * 12) % N, j = y % 12; return !i || !j ? T[0] : i === 1 || j === 1 ? T[3] : hash(x, y, 21) > .93 ? T[1] : T[2]; } const c = BIG(x, y), l = -c.u * .8 - c.v; return c.gap < 1.5 ? T[0] : T[l > .3 ? 3 : l > -.2 ? 2 : 1]; };
+  const kinds = {}, LIQ = { water: '#3f6a78', deep: '#2a4a58', lava: '#ffd060', ice: '#a8cbdc' };
+  // b = bioma · m = vizinhos que contam: 1 norte, 2 oeste, 4 leste. No chão, parede (faz sombra); no topo, chão (faz borda clara); no líquido, margem
+  return (b, kind, wet, X, Y, m = 0) => { const n = `${b}-${kind}${wet ? 'w' : ''}${X % Q}${Y % Q}${m}`; if (made[n]) return made[n];
+    const B = BTEX[b] || BTEX.cave, f = kinds[b + kind] ??= kind === 'top' ? top(B) : (FACE[kind] || FLOOR[kind])(B), cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = X % Q * N + i, y = Y % Q * N + j; let c = f(x, y);
+      if (kind === 'top') { const e = (m & 1 && j < 3 ? j : 9), w = (m & 2 && i < 3 ? i : 9), o = (m & 4 && i > 20 ? 23 - i : 9), d = Math.min(e, w, o); if (d < 9) c = !d ? K : d === 2 && !B.brick ? B.R[2] : B.brick ? B.T[4] : B.R[o === d ? 2 : 3]; }
+      else if (FACE[kind]) { if (m & 2 && !i || m & 4 && i === 23) c = K; }
+      else if (LIQ[kind]) { const e = 3 + Math.floor(hash(x >> 1, 7, 65) * 3); if (m & 1 && j <= e) c = j === e ? LIQ[kind] : j > 1 ? '#0e0c10' : mix(B.S[1], '#0e0c10', .3); else if ((m & 2 && i < 2) || (m & 4 && i > 21)) c = i === 1 || i === 22 ? LIQ[kind] : '#0e0c10'; }
+      else { if (wet) { const p = PLATE(x, y); c = mix(mix(c, '#140c1c', .22), '#1e3440', .28); const d = Math.hypot(p.u, p.v); if (p.id > .55 && d < .34) c = p.v < -.12 && p.u < .05 && d > .2 && d < .28 ? '#46707c' : d > .3 ? '#1a272d' : '#22343c'; } // junto da água: mais escuro, com poças
+        if (m & 1 && j < 8) c = mix(c, '#0e0a14', j < 5 ? .55 : .3); else if (m & 2 && i < 5) c = mix(c, '#0e0a14', .35); }
+      g.fillStyle = c; g.fillRect(i, j, 1, 1); }
+    made[n] = Object.assign([` tx-${n}`], { url: cv.toDataURL() }); sheet.insertRule(`.tx-${n}{--tx:url(${made[n].url})}`); return made[n]; };
 })();
+// ---- por cima do chão: grama alta e teia (transparentes) e cogumelo de esporo ----
+{ const { obj, px, ball, PURP, LEAF, CREAM, GOLD } = ART, cv = () => Object.assign(document.createElement('canvas'), { width: 24, height: 24 }), css = [];
+  for (let v = 0; v < 3; v++) { const c = cv(), g = c.getContext('2d');
+    for (let i = 0; i < 17; i++) { const bx = Math.floor(hash(i, v, 150) * 23), h = 6 + Math.floor(hash(i, v, 151) * 11), lean = hash(i, v, 152) < .5 ? -1 : 1, by = 23 - Math.floor((16 - i) / 5);
+      for (let t = 0; t <= h; t++) { const x = bx + (t > h * .8 ? 2 : t > h * .5 ? 1 : 0) * lean; px(g, x, by - t, t < h * .5 ? 2 : 1, 1, LEAF[t === h ? 4 : t > h * .55 ? 3 : t > 2 ? 2 : 1]); } }
+    css.push(`.tr.grass.g${v}{background:url(${c.toDataURL()}) 0 0/100% 100% no-repeat}`); }
+  const w = cv(), g = w.getContext('2d'); for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const d = Math.hypot(x, y), a = Math.atan2(y, x) / 1.5708; if (d < 28 && (Math.min(...[0, .22, .45, .7, 1].map(q => Math.abs(a - q))) * d < .55 || [6, 11, 17, 23].some(r => Math.abs(d + Math.abs(Math.sin(a * 12.6)) * 1.6 - r) < .5))) px(g, x, y, 1, 1, d > 19 ? '#8e8796' : '#c9c3cf'); }
+  css.push(`.tr.web{background:url(${w.toDataURL()}) 0 0/100% 100% no-repeat;opacity:.75}.tr.grass{-webkit-mask:none;mask:none;opacity:1}`);
+  const s = obj(22, 22, g => { for (const [x, y, r, h] of [[6, 12, 5, 7], [15, 8, 6, 10], [17, 17, 3.5, 4]]) { px(g, x - 1, y, 3, h - 1, CREAM[3]); px(g, x + 1, y, 1, h - 1, CREAM[1]); ball(g, x + .5, y, r, r * .62, PURP); px(g, x - r + 1, y + Math.round(r * .4), r * 2 - 1, 1, PURP[0]); px(g, x - 2, y - 2, 2, 1, GOLD[4]); px(g, x + 2, y - 1, 1, 1, GOLD[3]); } });
+  css.push(`.t-spore{--trn:url(${s.toDataURL()})}`);
+  document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') })); }
 // classe de textura da célula: chão por bioma (terra/pedra na caverna, laje/madeira na tumba), molhado ao lado da água, parede com variações e detalhes
 const vnoise = (x, y, s, sc) => { const fx = x / sc, fy = y / sc, x0 = Math.floor(fx), y0 = Math.floor(fy), sm = t => t * t * (3 - 2 * t), u = sm(fx - x0), v = sm(fy - y0);
   const a = hash(x0, y0, s), b = hash(x0 + 1, y0, s), c = hash(x0, y0 + 1, s), d = hash(x0 + 1, y0 + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
 function tileCls(k) {
-  const x = k % W, y = (k - x) / W, s = S.depth * 7, B = BIOMES[inZone(k) ? S.zone.b : S.biome] || {}, cave = B.look !== 'tomb', v = Math.floor(hash(x, y, s) * 3);
+  const x = k % W, y = (k - x) / W, s = S.depth * 7, B = BIOMES[inZone(k) ? S.zone.b : S.biome] || {}, cave = B.look !== 'tomb';
   const area = S.place === 'city' && CITYMAP[y - 13]?.[x - 16];
   if (S.place === 'city') return area ? ` ct${x - 16}-${y - 13}` : ' ct-out';
-  if (S.grid[k] && !S.doors?.[k]) {
-    if (S.pal?.[k]) return y === H - 1 || S.grid[k + W] ? ` tx-rtop${v}` : ` tx-wface${v}`; // paliçada de madeira
-    if (y === H - 1 || S.grid[k + W]) return ` tx-${cave ? 'rtop' : 'btop'}${v}`;
+  const biome = inZone(k) ? S.zone.b : S.biome, T = BTEX[biome] || BTEX.cave, tx = (kind, m, wet) => TX(biome, kind, wet, x, y, m)[0];
+  const wall = q => S.grid[q] && !S.doors?.[q], seen = q => S.seen[q] || S.dev, near = f => (y && f(k - W) ? 1 : 0) + (x && f(k - 1) ? 2 : 0) + (x < W - 1 && f(k + 1) ? 4 : 0), open = near(q => !wall(q) && seen(q)); // só o que já foi visto: a borda não entrega sala escondida
+  if (wall(k)) {
+    if (y === H - 1 || S.grid[k + W]) return tx('top', open);
+    if (S.pal?.[k]) return tx('stake'); // paliçada de madeira
     const wood = vnoise(x, y, s + 1, 4) > (cave ? 1 - (B.beams ?? .28) : .7), h = hash(x, y, s + 2); // mina: muito escoramento
-    if (cave) return ` tx-${wood ? (h < .35 ? 'rbeam' : 'wface' + v) : h < .08 ? 'rmoss' : h < .14 ? 'rroot' : 'rface' + v}`;
-    return ` tx-${wood ? 'wface' + v : h < .05 ? 'bniche' : h < .1 ? 'bbanner' : h < .16 ? 'bcrack' : h < .22 ? 'bmoss' : 'bface' + v}`;
+    if (T.web && h > 1 - T.web) return tx('web', open & 6);
+    if (cave) return tx(wood && !T.glint && !T.ember ? (h < .35 ? 'beam' : 'plank') : h < (T.moss ?? .08) ? 'moss' : h < (T.moss ?? .08) + .06 && !T.glint && !T.ember ? 'root' : 'rock', open & 6);
+    return tx(wood && biome !== 'temple' ? 'plank' : h < .05 ? 'niche' : h < .1 ? 'banner' : h < .16 ? 'crack' : h < .22 + (T.moss || 0) ? 'moss' : 'brick', open & 6);
   }
-  if (S.terrain?.[k] === 'water') return ` tx-water${v}`;
-  if (S.terrain?.[k] === 'deep') return ` tx-deep${v}`;
-  if (S.terrain?.[k] === 'ice') return ` tx-ice${v}`;
-  if (S.terrain?.[k] === 'lava') return ` tx-lava${v}`;
-  if (S.entry != null && Math.abs(x - S.entry % W) < 3) { const d = y - Math.floor(S.entry / W), e = Math.abs(x - S.entry % W); if (d > 0 && d < 6 && hash(x, y, 75) < 1.7 - d * .25 - e * .2) return ` tx-${cave ? 'stone' : 'slab'}${v}`; } // o piso de pedra do próprio bioma, gasto em volta da escada
-  const base = cave ? (vnoise(x, y, s + 3, 5) > .58 ? 'stone' : 'dirt') : (vnoise(x, y, s + 4, 6) > .66 ? 'wood' : 'slab');
-  return ` tx-${[1, -1, W, -W, W + 1, W - 1, 1 - W, -1 - W].some(d => S.terrain?.[k + d] === 'water') ? 'wet' : ''}${base}${v}`;
+  const liq = S.terrain?.[k], LQ = q => ['water', 'deep'].includes(S.terrain?.[q]) ? 'water' : S.terrain?.[q];
+  if (['water', 'deep', 'ice', 'lava'].includes(liq)) return tx(liq, near(q => LQ(q) !== LQ(k)));
+  const shade = near(wall) & 3, wet = [1, -1, W, -W, W + 1, W - 1, 1 - W, -1 - W].some(d => LQ(k + d) === 'water');
+  if (S.entry != null && Math.abs(x - S.entry % W) < 3) { const d = y - Math.floor(S.entry / W), e = Math.abs(x - S.entry % W); if (d > 0 && d < 6 && hash(x, y, 75) < 1.7 - d * .25 - e * .2) return tx(cave || !T.S ? 'stone' : 'slab', shade); } // o piso de pedra do próprio bioma, gasto em volta da escada
+  const [f0, f1, cut, sc] = T.floor;
+  return tx(vnoise(x, y, s + 3, sc) > cut ? f1 : f0, shade, wet);
 }
 const BONES = MON.bones; // o que sobra de um esqueleto
 const COIN = sprite(['..yyyy..', '.yLLLLy.', 'yLtLLLLy', 'yLtLyLLy', 'yLLLyLLy', 'yLLLLLLy', '.yLLLLy.', '..yyyy..']); // moeda redonda do "+N"
@@ -3065,39 +3090,7 @@ function sporePuff(k) { const x = k % W, y = Math.floor(k / W), p = S.player; de
   ambPuff(x, y); log('O cogumelo estoura numa nuvem de esporos!', 'hit'); }
 // ---- objetos grandes no chão: ocupam o quadrado. verb = o que o clique/esbarrão faz (rótulo do mouse) ----
 const MOVEL = (() => { // móveis da cidade em 24 px por quadrado (estudo: docs/sprites/cidade.html)
-  const K = '#17110f', FOGO = ['#c2391f', '#ee7a26', '#ffc04a', '#fff3b8'];
-  const WOOD = ['#26171a', '#46291f', '#6b4128', '#946038', '#c08c54'], DWOOD = ['#1e1418', '#33201c', '#4d3022', '#6b452c', '#8d623c'],
-    STONE = ['#23212c', '#3a3843', '#565360', '#787480', '#a5a09e'], IRON = ['#1f2430', '#3b4657', '#677484', '#9ba9b3', '#e4eceb'], GOLD = ['#4b2719', '#8a5420', '#cc8a2b', '#f0c24a', '#fff0a8'],
-    RED = ['#35111d', '#661d28', '#9e2f31', '#cc5140', '#ec8a5c'], LEAF = ['#14272a', '#20432f', '#386637', '#5e8c3f', '#9dbb55'],
-    BLUE = ['#161c38', '#24325c', '#365088', '#5479b0', '#8db0d2'], PURP = ['#1f1530', '#38234f', '#573774', '#7d5597', '#ad86b8'],
-    BROWN = ['#281a1c', '#442c26', '#654433', '#8a6346', '#b48c62'], GREY = ['#262530', '#403e4a', '#615e69', '#8b8788', '#bdb8ae'], CREAM = ['#54403c', '#86695a', '#b89a78', '#dcc7a0', '#f6ecd0'],
-    CRUST = ['#4a2418', '#7d4320', '#b46f30', '#dca052', '#f6d38c'], CLAY = ['#3d2023', '#5e332d', '#7d4839', '#9a6048', '#b87f5e'], BLACK = ['#141218', '#211d26', '#322c36', '#4a434c', '#6a6166'],
-    ROCHA = ['#23212c', '#37353d', '#504c4f', '#6e6763', '#90877a'];
-  const rnd = (x, y, s = 0) => { const v = Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
-  const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  const tom = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
-  // objeto: desenha solto e ganha contorno de 1 px por fora
-  const obj = (w, h, fn) => { const a = document.createElement('canvas'); a.width = w + 2; a.height = h + 2; const g = a.getContext('2d', { willReadFrequently: true }); g.translate(1, 1); fn(g);
-    const W = w + 2, im = g.getImageData(0, 0, W, h + 2), d = im.data, op = new Uint8Array(W * (h + 2)); for (let i = 0; i < op.length; i++) op[i] = d[i * 4 + 3] > 0;
-    for (let i = 0; i < op.length; i++) { const x = i % W; if (!op[i] && ((x && op[i - 1]) || (x < W - 1 && op[i + 1]) || op[i - W] || op[i + W])) d.set([23, 17, 15, 255], i * 4); }
-    g.putImageData(im, 0, 0); return a; };
-  // tamanho em px de arte; y = quantos px passam da base do quadrado (negativo: acima dela)
-  const art = (cv, y = 0, img = cv.toDataURL()) => ({ img, w: cv.width, h: cv.height, st: `--w:${cv.width};--h:${cv.height};--y:${y}` });
-  // fogo vivo: passa o canvas para letras e usa o fire() do jogo. bg = cor atrás da chama ('.' = vazado, '' = só cintila)
-  const live = (cv, y, bg, cores = FOGO) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, pal = {}, ch = {};
-    const rows = Array.from({ length: cv.height }, (_, j) => Array.from({ length: cv.width }, (_, i) => { const p = (j * cv.width + i) * 4; if (!d[p + 3]) return '.';
-      const c = '#' + [0, 1, 2].map(n => d[p + n].toString(16).padStart(2, '0')).join(''); if (!ch[c]) pal[ch[c] = String.fromCharCode(256 + Object.keys(ch).length)] = c; return ch[c]; }));
-    return art(cv, y, fire(rows, pal, ch[bg] || bg, cores.map(c => ch[c] || '').join(''))); };
-  const ball = (g, cx, cy, rx, ry, r, n = 0, s = 1) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
-    const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry, q = u * u + v * v; if (q > 1) continue;
-    const l = -u * .5 - v * .65 + Math.sqrt(1 - q) * .55 + (rnd(x >> 1, y >> 1, s) - .5) * n; px(g, x, y, 1, 1, r[l > .95 ? 4 : l > .55 ? 3 : l > .12 ? 2 : l > -.35 ? 1 : 0]); } };
-  const cyl = (g, x, y, w, h, r) => { for (let i = 0; i < w; i++) { const u = i / Math.max(1, w - 1); px(g, x + i, y, 1, h, r[u < .12 ? 2 : u < .32 ? 4 : u < .6 ? 3 : u < .85 ? 2 : 1]); } };
-  const box = (g, x, y, w, h, r, b = 2) => { px(g, x, y, w, h, r[b]); px(g, x, y, w, 1, r[b + 1]); px(g, x, y, 1, h, r[b + 1]); px(g, x, y + h - 1, w, 1, r[b - 1]); px(g, x + w - 1, y + 1, 1, h - 1, r[b - 1]); };
-  const plank = (g, x, y, w, h, r, s = 1, ph = 6) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(j / ph), k = j % ph, n = rnd((i + p * 7) >> 3, j, s);
-    px(g, x + i, y + j, 1, 1, r[k === ph - 1 ? 0 : k === 0 ? 3 : n > .82 ? 1 : 2]); } };
-  const flame = (g, cx, by, h, s = 0) => FOGO.forEach((c, i) => { const hh = Math.round(h * (1 - i * .24)), ww = h * .34 * (1 - i * .26);
-    for (let j = 0; j < hh; j++) { const t = j / hh, w = Math.max(0, Math.round(ww * Math.sin(Math.PI * (t * .72 + .28)) * (1 - t * .25))), o = Math.round(Math.sin(j * .9 + s) * t * 1.3); if (w || j < hh - 1) px(g, Math.round(cx - w + o), by - j - 1, Math.max(1, w * 2), 1, c); } });
-  const brick = (x, y, r) => { const row = Math.floor(y / 6), o = x + (row & 1) * 6, i = o % 12, j = y % 6, id = rnd(Math.floor(o / 12), row, 17); return !j || !i ? r[0] : j === 1 || i === 1 ? r[id > .4 ? 4 : 3] : j === 5 ? r[1] : r[id > .7 ? 3 : 2]; };
+  const { K, FOGO, WOOD, DWOOD, STONE, IRON, GOLD, RED, LEAF, BLUE, PURP, BROWN, GREY, CREAM, CRUST, CLAY, BLACK, ROCHA, rnd, px, tom, obj, art, live, ball, cyl, box, plank, flame, brick } = ART;
   const loaf = (g, x, y, w = 6) => { ball(g, x + w / 2, y + 2.5, w / 2, 2.6, CRUST); for (let i = 1; i < w - 1; i += 2) px(g, x + i, y + 1, 1, 1, CRUST[4]); };
 
   // balcões: um desenho só para a fileira inteira, depois fatiado por quadrado (a emenda some)
@@ -4328,7 +4321,7 @@ function drawCamp() {
   $('campk').textContent = !S.cls ? 'O primeiro não cobra sinal: acerta tudo na caravana. Passe o mouse para conhecer, clique para escolher.' : `Equipe ${S.party.length}/4 · você tem ${S.gold} de ouro. Daqui em diante todos cobram sinal.`;
   const B = NPCS.find(o => o.hire), l = B.say(town()).filter(Boolean); dressHero(B.eq, B.cls, B.face); const prop = (t, x, c = '', a = PROPS[t]) => `<img class="cprop ${c}" src="${a.img}" alt="" style="left:${x}%;width:${a.w * 9.5 / 24}%">`;
   $('campk').textContent += ` Berta: "${l[(B.n = (B.n ?? -1) + 1) % l.length]}"`;
-  $('campring').innerHTML = `<div class="cwall" style="background-image:url(${TX.wface1})"></div><div class="cfloor" style="background-image:url(${TX.wood0})"></div>` + prop('cask', 4) + prop('cask', 12) + prop('books', 25)
+  $('campring').innerHTML = `<div class="cwall" style="background-image:url(${TX('cave', 'plank', 0, 1, 0).url})"></div><div class="cfloor" style="background-image:url(${TX('tomb', 'wood', 0, 0, 0).url})"></div>` + prop('cask', 4) + prop('cask', 12) + prop('books', 25)
     + `<img class="cprop" src="${HERO.imgs.d}" alt="Berta" style="left:50%;bottom:50%">` + MOVEL.run('bar', 3).map((a, i) => prop('bar', 40.5 + i * 9.5, '', a)).join('') + prop('fireplace', 77, 'lit') + prop('cask', 93)
     + f.map((m, i) => { dressHero(m.eq, m.cls, m.face);
     return `<button type="button" class="cfolk" data-f="${i}" style="left:${100 * (i + .5) / n}%"><img src="${HERO.imgs.d}" alt=""><b>${m.name}</b><span>${clsName(m.cls, genderOf(m))} · nível ${m.lvl}</span></button>`; }).join('');
