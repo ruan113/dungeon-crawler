@@ -1065,6 +1065,8 @@ const sexed = (rows, cls, g) => { const e = GX[cls]?.[g]; if (!e) return rows; c
 // O corpo ocupa 24×24 no meio da base de uma tela 32×32: a sobra em cima e dos lados é da arma, do chapéu e da pluma.
 // No mapa a classe .man mostra a tela maior que o quadrado, então 1 pixel daqui = 1 pixel do chão.
 // Letras do corpo: ABC cabelo/capuz · XYZ pele · LMN roupa · GgG cinto · PQ calça · RS bota · K contorno de dentro
+// campos desenhados só no primeiro uso: a carga não espera por monstro, vista ou folha que ainda não apareceu
+const lazy = (fns, o = {}) => { for (const k in fns) Object.defineProperty(o, k, { enumerable: true, configurable: true, get: () => { const value = fns[k](); Object.defineProperty(o, k, { value, enumerable: true, configurable: true }); return value; } }); return o; };
 const IDLE = 32, STEPS = 8; // quadros da folha: parado, andando
 const FIG = (() => {
   const K = '#17110f', WOOD = ['#26171a', '#46291f', '#6b4128', '#946038', '#c08c54'], IRON = ['#1f2430', '#3b4657', '#677484', '#9ba9b3', '#e4eceb'],
@@ -1180,14 +1182,14 @@ const SD = [
   const anim = (o, mirror) => { const poses = {}; return sheet(i => { const k = i < IDLE ? 'aaaaaaaabbbbbbbbaaacaaaabbbbbbbb'[i] : (i - IDLE) >> 1;
     const cv = poses[k] ??= person({ ...o, unlit: true, ...(i < IDLE ? { low: k === 'b', blink: k === 'c' } : { step: k }) }); if (!o.fire) return mirror ? flip(cv) : cv;
     const lit = document.createElement('canvas'); lit.width = lit.height = 32; const g = lit.getContext('2d'); g.drawImage(cv, 0, 0); blaze(g, ...cv.torch, i); return lit; }); };
-  const views = o => ({ ani: (c => v => c[v] ??= anim({ ...o, v }))({}), d: url({ ...o, v: 'd' }), u: url({ ...o, v: 'u' }), r: url({ ...o, v: 'r' }), x: url({ ...o, v: 'x' }), man: 'man' });
+  const views = o => lazy(Object.fromEntries(['d', 'u', 'r', 'x'].map(v => [v, () => url({ ...o, v })])), { ani: (c => v => c[v] ??= anim({ ...o, v }))({}), man: 'man' });
   const guard = i => ({ v: 'd', skin: i, cloth: RED, boots: IRON, pants: IRON, helm: IRON, plume: RED, main: ['spear', IRON] });
   return { ramp, views, IRON, GOLD, WOOD, K, px, draw, person, RED, CREAM, BROWN, PURP, BLACK,
-    guards: [anim(guard(0)), anim(guard(1), true)],
+    guards: lazy([() => anim(guard(0)), () => anim(guard(1), true)], []),
     brom: person({ v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] }).toDataURL(),
     odo: person({ v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] }).toDataURL(),
-    bromAni: anim({ v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] }),
-    odoAni: anim({ v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] }),
+    odd: lazy({ brom: () => anim({ v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] }),
+      odo: () => anim({ v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] }) }), // folhas do ferreiro e do mascate
     dog: draw(24, 24, g => { g.translate(0, 7); px(g, 1, 2, 2, 5, TAN[4]); px(g, 1, 6, 4, 2, TAN[3]); ball(g, 9, 8.5, 7, 3.6, TAN); for (const [x, c] of [[4, 3], [7, 1], [12, 3], [15, 1]]) px(g, x, 10, 2, 6, TAN[c]); ball(g, 17.5, 5, 4, 4, TAN); px(g, 19, 5, 4, 3, TAN[4]); px(g, 22, 5, 1, 1, K); px(g, 18, 4, 1, 1, K); px(g, 14, 2, 2, 5, TAN[1]); px(g, 14, 8, 3, 2, RED[3]); }).toDataURL(),
     hen: draw(24, 24, g => { g.translate(5, 10); ball(g, 5.5, 7, 5.5, 4, CREAM); px(g, 0, 3, 3, 4, CREAM[3]); px(g, 8, 2, 4, 5, CREAM[4]); px(g, 8, 0, 3, 2, RED[3]); px(g, 12, 4, 1, 1, GOLD[3]); px(g, 10, 3, 1, 1, K); px(g, 11, 6, 1, 2, RED[2]); px(g, 4, 11, 1, 2, GOLD[2]); px(g, 7, 11, 1, 2, GOLD[2]); }).toDataURL() };
 })();
@@ -1382,7 +1384,8 @@ const MON = (() => {
   // o retrato usa a vista de frente sem a sobra vazia, num quadrado
   const trim = cv => { const w = cv.width, d = cv.getContext('2d').getImageData(0, 0, w, w).data; let a = w, b = 0, t = w, z = 0; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y); z = Math.max(z, y); }
     const n = Math.max(b - a, z - t) + 3, o = Object.assign(document.createElement('canvas'), { width: n, height: n }); o.getContext('2d').drawImage(cv, a, t, b - a + 1, z - t + 1, (n - b + a - 1) >> 1, n - (z - t) - 2, b - a + 1, z - t + 1); return o.toDataURL(); };
-  return { look: t => { const [d, u, r] = ['d', 'u', 'r'].map(v => D[t](v)), f = FALL[t], x = f ? f[1](D[t](f[0])) : D[t]('x'); return { img: trim(d), imgs: { d: d.toDataURL(), u: u.toDataURL(), r: r.toDataURL(), x: x.toDataURL(), man: d.width === 32 ? 'man' : `man m${d.width}` } }; },
+  return { look: (t, to) => { const cvs = {}, cv = v => cvs[v] ??= D[t](v), f = FALL[t], x = () => f ? f[1](cv(f[0])) : cv('x');
+    return lazy({ img: () => trim(cv('d')), imgs: () => lazy({ d: () => cv('d').toDataURL(), u: () => cv('u').toDataURL(), r: () => cv('r').toDataURL(), x: () => x().toDataURL(), man: () => cv('d').width === 32 ? 'man' : `man m${cv('d').width}` }) }, to); },
     // ossos que ficam de um esqueleto
     bones: stage(24, g => { part(g, q => { line(q, [[3, 19], [10, 21]], 2, BONE[3]); px(q, 2, 18, 2, 1, BONE[4]); px(q, 11, 22, 2, 1, BONE[2]); }); part(g, q => line(q, [[13, 21], [20, 18]], 2, BONE[2])); part(g, q => { for (let i = 0; i < 4; i++) { px(q, 12 + i * 2, 14 + (i >> 1), 1, 5, BONE[3]); } px(q, 11, 16, 9, 1, BONE[2]); }); part(g, q => { blob(q, 7, 15, 4.4, 4, BONE); px(q, 5, 18, 5, 2, BONE[2]); }); px(g, 4, 15, 2, 2, K); px(g, 8, 15, 2, 2, K); px(g, 6, 19, 1, 1, K); px(g, 8, 19, 1, 1, K); }).toDataURL() };
 })();
@@ -1407,7 +1410,7 @@ const CLOAK = { vigia: ['#26575c', '#173a3f'], ladina: ['#4a2f5e', '#2a1a38'], m
 function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) : null, dark = eq === S?.eq && !!S.dark) { // dark: luz coberta (L), some o fogo/brilho (o do líder vem sozinho)
   const key = cls + (dark ? 'dk' : '') + (face ? `${face.s}.${face.h}.${face.g || ''}${face.look ? JSON.stringify(face.look) : ''}` : '') + ['head', 'torso', 'legs', 'feet', 'main', 'off', 'hook'].map(sl => eq[sl] ? eq[sl].id : '').join();
   if (key === heroKey) return; heroKey = key;
-  if (DRESS[key]) { HERO.imgs = DRESS[key]; HERO.img = HERO.imgs.d; return; }
+  if (DRESS[key]) { HERO.imgs = DRESS[key]; return; }
   const it = sl => eq[sl] && itemOf(eq[sl]), tint = { G: '#3d3d46', S: '', w: '', c: '#5a3d26', C: (CLOAK[cls] || CLOAK.vigia)[0], K: (CLOAK[cls] || CLOAK.vigia)[1], Y: '#c9a227', f: '#ffd84a' }, tex = {};
   const wear = (ch, dk, o, col) => { if (!o) return; tint[ch] = col; tint[dk] = shade(col); tex[ch] = [o.tex, dk]; };
   const h = it('head'), t = it('torso'), l = it('legs'), f = it('feet'), m = it('main'), sh = it('off');
@@ -1431,9 +1434,9 @@ function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) 
     hat: cls === 'mistica' && !lk.bare && !h?.tex && (h ? of(h, 'm') : cloak), cape: cls !== 'vigia' && !lk.bare && cloak,
     main: m ? [eq.main.id === 'xbow' ? 'xbow' : ['dagger', 'great', 'bow', 'wand'].includes(m.kind) ? m.kind : 'sword', m.kind === 'bow' ? ramp(m.tint?.b ?? PAL.n) : m.kind === 'wand' ? ramp(m.tint?.w ?? PAL.n) : m.tint?.w ? ramp(m.tint.w) : IRON, m.kind === 'wand' && ramp(m.tint?.k ?? '#7fd0ff')] : lk.tool && [lk.tool],
     off: lit ? lit.kind === 'torch' ? ['torch'] : ['lantern', IRON, glow] : sh ? [sh.kind === 'book' ? 'book' : eq.off.id === 'buckler' ? 'buckler' : 'shield', ramp(sh.tint?.b ?? sh.tint?.m ?? PAL.m)] : null, fire: lit?.kind === 'torch' && !dark };
-  HERO.imgs = { ...FIG.views(man),
-    f: sprite(dress(sexed(FACEPX[cls] || FACEPX.vigia, cls, face?.g)), { ...tint, H: shade(tint.h || PAL.h), z: shade(tint.s || PAL.s, 0.8), a: '#8a3b2e', r: '#c4505e' }) }; // f = retrato
-  HERO.img = HERO.imgs.d; DRESS[key] = HERO.imgs;
+  HERO.imgs = lazy({
+    f: () => sprite(dress(sexed(FACEPX[cls] || FACEPX.vigia, cls, face?.g)), { ...tint, H: shade(tint.h || PAL.h), z: shade(tint.s || PAL.s, 0.8), a: '#8a3b2e', r: '#c4505e' }) }, FIG.views(man)); // f = retrato
+  DRESS[key] = HERO.imgs;
 }
 const TYPES = {
   goblin: { name: 'Goblin', hp: 6, mv: 4, atk: [1, 3], coward: true, gear: ['dagger', 'bow', 'hood', 'pants', 'boots', 'buckler'],
@@ -1683,7 +1686,7 @@ Object.assign(TYPES, {
     lore: 'Chefe do templo, no último nível do trecho dele. Anda pela água funda. Alterna a onda em volta de você e a corrente que puxa o mais distante para perto dele (anunciadas). Com 60% da vida, chama afogados e começa o ritual: em 2 turnos a água cobre a sala inteira, menos uma ilha seca de 3×3. Com 30%, o ritual volta mais cedo. Ponto fraco: tirar 12% da vida dele durante o ritual o interrompe e tira a vez dele.' },
 });
 TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Mãe-Lodo: sai dela a cada golpe forte. Fraco, mas cerca.' };
-for (const [k, t] of Object.entries(TYPES)) Object.assign(t, MON.look(k));
+for (const [k, t] of Object.entries(TYPES)) MON.look(k, t);
 dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
 const facing = (t, dir) => { const m = t.imgs.man; return dir[1] < 0 ? [t.imgs.u, m] : dir[1] > 0 ? [t.imgs.d, m] : [t.imgs.r, dir[0] < 0 ? `${m} flip` : m]; };
@@ -3987,7 +3990,7 @@ function openMerc() {
   const full = S.party.length >= 4, short = m.price - S.gold;
   $('mrcopts').innerHTML = `<button type="button" data-mo="hire"${full || short > 0 ? ' disabled' : ''}><kbd>1</kbd>${full ? 'A equipe já está cheia (4).' : short > 0 ? `Contratar (${m.price} de ouro · faltam ${short})` : `Contratar por ${m.price} de ouro (você tem ${S.gold})`}</button>`
     + `<button type="button" data-mo="no"><kbd>2</kbd>Agora não.</button>`;
-  $('mrcsheet').innerHTML = mercCard(m, HERO.img);
+  $('mrcsheet').innerHTML = mercCard(m, HERO.imgs.d);
   mercEl.showModal();
 }
 function hireMerc() {
@@ -4456,8 +4459,8 @@ Object.assign(PROPS, Object.fromEntries(Object.entries({ // móveis da cidade (F
   bench: ['Banco', 'Banco de madeira'],
 }).map(([t, [name, title, light]]) => [t, { name, title, light, cls: ['tree', 'post', 'fountain'].includes(t) && t, ...MOVEL.one[t] }])));
 Object.assign(PROPS, {
-  brom: { name: 'Brom', verb: 'Brom, o ferreiro: armas, armaduras e consertos', title: 'Brom, o ferreiro anão', cls: 'man ani', img: FIG.bromAni },
-  odo: { name: 'Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Odo, o mascate', cls: 'odo man ani', img: FIG.odoAni },
+  brom: { name: 'Brom', verb: 'Brom, o ferreiro: armas, armaduras e consertos', title: 'Brom, o ferreiro anão', cls: 'man ani', get img() { return FIG.odd.brom; } },
+  odo: { name: 'Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Odo, o mascate', cls: 'odo man ani', get img() { return FIG.odd.odo; } },
   anvil: { name: 'Bigorna', title: 'Bigorna do Brom', ...MOVEL.one.anvil },
   wares: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: poções e pergaminhos' },
   wares2: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: mapas, tochas e bolsas' },
@@ -5738,7 +5741,7 @@ function render() {
     if (o) { const it = itemOf(o); return `<button class="slot${qc(it)}${it.broken ? ' broke' : ''}" type="button" data-slot="${s}" data-eq="${s}" ${area} aria-label="${it.name}">${img(it)}${durBar(it, o.dur)}</button>`; }
     if (s === 'off' && w?.two) return `<div class="slot ghosted" data-slot="off" ${area} title="Ocupada pela arma de duas mãos">${img(w)}</div>`;
     return `<div class="slot" data-slot="${s}" ${area}><span>${label}</span></div>`;
-  }).join('') + `<div class="slot portrait" style="grid-area:hero"><img src="${HERO.img}#boneco" alt=""></div>` // #boneco: imagem separada da do mapa, que é trocada a cada turno e reiniciaria esta junto
+  }).join('') + `<div class="slot portrait" style="grid-area:hero"><img src="${HERO.imgs.d}#boneco" alt=""></div>` // #boneco: imagem separada da do mapa, que é trocada a cada turno e reiniciaria esta junto
     + (S.pack ? `<div class="slot" style="grid-area:pack" title="${ITEMS[S.pack].name}: mochila ${ITEMS[S.pack].grid.join('×')}${S.pack === 'travel' ? ' com gancho para lanterna (ao lado)' : ''}. Troca ao comprar uma maior.">${img(itemOf({ id: S.pack }))}</div>`
       : `<div class="slot" style="grid-area:pack" title="Só os bolsos da calça (${POCKETS.join('×')}). Bolsas maiores no mercador."><span>Mochila</span></div>`);
   setHtml($('doll'), doll);
