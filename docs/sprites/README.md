@@ -45,7 +45,24 @@ Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão, galinha, 
 
 ## Animação
 
-Gente da cidade tem folha de 40 quadros lado a lado, montada por `FIG` a partir da pose: 32 parado (respira duas vezes e pisca uma, em 2,9 s) e 8 andando (4 tempos de perna; um ciclo a cada dois quadrados do mapa). Parado, o tronco desce 1 px e os pés não saem do lugar. A classe `.ani` mostra um quadro por vez e `gait()` escolhe entre parado e andando. Bichos, monstros e a equipe na masmorra ainda não têm folha.
+Gente, equipe, monstros, cão e galinhas têm folha de 40 quadros lado a lado, um por vista: 32 parado (respira duas vezes e pisca uma, em 2,9 s) e 8 andando (4 tempos; um ciclo a cada dois quadrados do mapa). Parado, o corpo desce 1 px e os pés não saem do lugar. A classe `.ani` mostra um quadro por vez e `gait()` escolhe entre parado e andando. Quem tem folha não se inclina ao andar.
+
+A folha sai de 7 poses, montadas por `FIG.film(desenha)`: `{ low }` (soltou o ar), `{ blink }`, `{ step: 0 a 3 }` (0 e 2 com o pé no chão, 1 e 3 com a perna levantada) e a pose de descanso. Em `MON`, a pose do momento está em `P`:
+
+| Corpo | Parado | Andando |
+|---|---|---|
+| Duas pernas | corpo desce | pernas alternam, braço oposto sobe |
+| Quatro patas (`paw`) | corpo desce, rabo mexe | patas em diagonal |
+| Aranha | corpo desce entre as pernas | pernas alternam de quatro em quatro |
+| Gosma | achata | achata e estica |
+| Sapo e mímico | corpo desce, tampa abre | pulam |
+| Asa (`flap`) | ponta desce | bate |
+
+`stage()` já desce o corpo: pé novo usa `paw()` ou desconta `down()`, senão afunda no chão. Olho aceso (`EYE`, `HOT`) pisca sozinho; outro olho precisa tratar `P.blink`.
+
+Móveis, chão, manchas e corpos caídos não se mexem. Monstro congelado, retrato e fila usam a imagem parada. `facing()` só entrega a folha pronta: `warm()` monta as que faltam aos poucos, no tempo livre do navegador, para não engasgar o quadro. Não chame `imgs.ani(v)` direto no desenho do mapa.
+
+Na cidade o quadrado não é múltiplo de 24, então quem tem folha usa tamanho próprio: `--fig` (32 px de arte em número inteiro de pixels da tela) para gente e ¾ dele para cão e galinhas, com os pés na base do quadrado. Folha esticada para o quadrado treme a cada quadro.
 
 ## Estilo
 
