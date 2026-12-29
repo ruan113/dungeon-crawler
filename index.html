@@ -494,6 +494,10 @@
   #dev input { flex: 1; min-width: 160px; font: inherit; padding: 6px 8px; color: var(--ink); background: #2a1f17; border: 2px solid var(--line); border-radius: 6px; }
   #dev select { font: inherit; padding: 6px 8px; color: var(--ink); background: #2a1f17; border: 2px solid var(--line); border-radius: 6px; }
   #dev input[type=checkbox] { flex: none; min-width: 0; }
+  #botses { position: absolute; top: 10px; left: 50%; translate: -50% 0; z-index: 25; max-width: min(420px, calc(100% - 24px)); background: #1c1524ee; border: 1px solid #6b5488; border-radius: 6px; color: #e6dcf2; font: 13px/1.5 ui-monospace, monospace; }
+  #botses summary { padding: 6px 12px; cursor: pointer; font-weight: 700; } #botses > div { padding: 0 12px 10px; max-height: 45vh; overflow: auto; } #botses p { margin: 0 0 6px; } #botses ul { margin: 0; padding-left: 18px; }
+  #botinfo { font: 13px/1.5 ui-monospace, monospace; color: #cbb8e0; overflow-x: auto; } #botinfo ul { margin: 0; padding-left: 18px; }
+  #botinfo th, #botinfo td { padding: 2px 12px 2px 0; text-align: left; font-weight: 400; white-space: nowrap; } #botinfo th { color: #9c8cb4; }
   #dev input.num { flex: none; min-width: 0; width: 64px; }
   #dev p { margin: 0; font: 13px/1.5 ui-monospace, monospace; color: #cbb8e0; }
   button[aria-pressed="true"] { border-color: #8f7aa8; background: #3a2c47; }
@@ -572,6 +576,8 @@
   dialog { width: min(620px, 94vw); max-height: 88vh; background: var(--panel); color: var(--ink); border: 2px solid #7a5a2a;
            border-radius: 10px; padding: 16px; }
   dialog::backdrop { background: #000b; }
+  dialog > .dx { position: absolute; top: 10px; right: 10px; z-index: 2; width: 32px; min-height: 32px; padding: 0; font-size: 20px; line-height: 1; }
+  dialog:has(> .dx) > :first-child:not(.mrc), .mrctalk { padding-right: 36px; }
   /* arena: painel sobre o mapa e tela de montar a luta */
   #arhud { position: absolute; left: 10px; top: 140px; z-index: 6; width: 220px; display: grid; gap: 4px; padding: 8px; background: #000a; border: 1px solid #7b2d26; border-radius: 6px; }
   #arhud[hidden] { display: none; } #arhud p { margin: 0 0 2px; font: 600 14px/1.2 'Pixelify Sans', monospace; color: var(--torch); }
@@ -655,6 +661,7 @@
   <section class="play" aria-label="Jogo">
    <div class="stage">
     <div class="view" id="view"><div id="map" role="grid" aria-label="Masmorra"></div><div id="feed" aria-live="polite"></div><div id="dbg"></div><div id="arhud" role="toolbar" aria-label="Arena" hidden></div><canvas id="mini" width="60" height="40" title="Minimapa (N esconde)"></canvas><div id="minil"></div><div id="bossbar" hidden><span></span><b><i></i></b></div><div id="queue"></div></div>
+    <details id="botses" hidden><summary title="Sessão do jogo automático: clique para abrir ou fechar"></summary><div></div></details>
     <!-- barra de ação: vida, atalhos e menus, colada embaixo do mapa -->
     <div id="hud">
       <div class="hl">
@@ -751,6 +758,17 @@
         <button id="dkill" type="button">Matar todos os inimigos</button>
       </div>
       <p class="keys">Shift + botão direito no mapa ou no minimapa: teleporta.</p>
+      <h4>Jogo automático</h4>
+      <div class="controls">
+        <button id="boton" type="button" aria-pressed="false" title="Liga e pausa o jogo automático (Shift+P, só com o Dev ligado)">Jogar sozinho <kbd>⇧P</kbd></button>
+        <button id="botoff" type="button" disabled>Voltar para a minha partida</button>
+        <select id="botspeed" aria-label="Velocidade"><option value="1">1×</option><option value="4" selected>4×</option><option value="1000">máxima</option></select>
+        <select id="botfrom" aria-label="De onde cada tentativa começa"><option value="here">da minha partida</option><option value="zero">do zero, na cidade</option></select>
+        <label><input id="botrep" type="checkbox" checked> morreu, tenta de novo</label>
+        <button id="botclear" type="button">Limpar medidas</button>
+      </div>
+      <p class="keys">A equipe explora, luta, saqueia, compra e desce sozinha, sem truques do dev. Sua partida fica guardada: nada do automático é salvo nela, nem se você assumir o controle na pausa.</p>
+      <div id="botinfo"></div>
       <h4>Arena de teste</h4>
       <div class="controls">
         <button id="aron" type="button">Entrar na arena</button>
@@ -937,6 +955,8 @@ const SAFE_START = 12; // raio sem inimigo em volta da entrada de cada nível
 const DETOUR = 8; // passos a mais que o inimigo aceita dar para contornar quem está na frente
 const ESIGHT = 6, CHASE = 14, CONE = 0.5; // visão do inimigo, distância máx. de perseguição, cos(60°) = cone de 120°
 const $ = id => document.getElementById(id);
+// só remonta se mudou: trocar o <img> a cada turno (300 ms) voltava a chama da tocha (GIF) ao 1º quadro
+const setHtml = (el, html) => { if (el.html !== html) el.innerHTML = el.html = html; };
 const viewEl = $('view'), feedEl = $('feed'), mapEl = $('map'), logEl = $('log'), shopEl = $('shop'), bagEl = $('bag'), talEl = $('talents'), clsEl = $('classes'), mercEl = $('merc');
 
 // ---- pixel art: cada letra é uma cor ----
@@ -2729,7 +2749,7 @@ function gasNear() { // sente o cheiro: revela o bolsão perto da equipe
   const p = S.player;
   for (const k in S.gas || {}) { const id = S.gas[k]; if (S.gasSeen[id] || Math.hypot(k % W - p.x, Math.floor(k / W) - p.y) > 2) continue;
     S.gasSeen[id] = 1; log('Cheiro forte de enxofre: gás de mina aqui (verde). Nada de fogo nem tocha acesa por perto.', 'hit'); say('Esse cheiro... gás. Nada de fogo aqui.', 'me', false); }
-  const k = key(p.x, p.y); if (S.gas?.[k] && itemOf(S.eq.off)?.kind === 'torch') { log('A chama da tocha encontra o gás!', 'hit'); gasBoom(S.gas[k]); } }
+  const k = key(p.x, p.y); if (S.gas?.[k] && S.eq.off && itemOf(S.eq.off).kind === 'torch') { log('A chama da tocha encontra o gás!', 'hit'); gasBoom(S.gas[k]); } }
 function fortTerrain({ floor, bare, spots, zone }) {
   // paliçada: parede fina (chão dos dois lados, mesma área) que queima com fogo do lado ou explosão e vira passagem
   const main = zone ? new Set(floor) : flood(S.grid, S.player.x, S.player.y); // na área especial, só ela
@@ -2894,10 +2914,10 @@ let fxEnd = 0; // quando acabam os efeitos em curso (projétil, golpe, número, 
 const fxUntil = t => { fxEnd = Math.max(fxEnd, t); };
 function afterFx(fn) { // combate: espera a animação acabar antes de trocar de vez / centralizar no próximo
   const ms = Math.min(1500, fxEnd - performance.now()); if (ms <= 0) return fn();
-  busy = true; render(); setTimeout(() => { busy = false; fn(); }, ms); }
+  busy = true; render(); setTimeout(() => { busy = false; fn(); }, botMs(ms)); }
 let fxLag = 0; // ms até o golpe chegar (projétil voando): número, flash, tremor e som esperam
 const lagged = (ms, fn) => { fxLag = ms; try { return fn(); } finally { fxLag = 0; } };
-function pop(x, y, text, cls = '') { const now = performance.now(); pops = pops.filter(p => now - p.t0 < 900); pops.push({ k: key(x, y), text, cls, t0: now + fxLag, ox: Math.round(Math.random() * 36 - 18) }); fxUntil(now + fxLag + 500); } // 500: número já deu para ler // ox: cada número sai um pouco para o lado
+function pop(x, y, text, cls = '') { if (+text < 0 && (cls === 'me' || cls === 'ps')) botHurt(-text); const now = performance.now(); pops = pops.filter(p => now - p.t0 < 900); pops.push({ k: key(x, y), text, cls, t0: now + fxLag, ox: Math.round(Math.random() * 36 - 18) }); fxUntil(now + fxLag + 500); } // 500: número já deu para ler // ox: cada número sai um pouco para o lado
 let fxs = []; // efeitos por quadrado: { k, t0, ms, c = classe do quadrado, kx/ky = recuo, h = st => html }
 function fx(x, y, o) { const now = performance.now(); fxs = fxs.filter(f => now - f.t0 < f.ms); fxs.push({ k: key(x, y), t0: now + fxLag, ms: 320, ...o }); fxUntil(fxs.at(-1).t0 + fxs.at(-1).ms); }
 function hitFx(t, from, crit = false, sl = '') { // quem apanhou pisca branco e recua para longe de quem bateu; sl = risco do golpe
@@ -2919,7 +2939,7 @@ const SFX = { hit: ['square', 220, 90, .09, .1], crit: ['square', 520, 110, .16,
   shoot: ['triangle', 1100, 300, .1, .07], door: ['sawtooth', 70, 150, .4, .06], coin: ['square', 990, 1480, .12, .06], clank: ['square', 140, 90, .05, .06],
   pick: ['triangle', 520, 880, .08, .08], unlock: ['square', 660, 1320, .25, .07], drink: ['sine', 300, 700, .25, .1] };
 function sfx(n) {
-  if (S.mute || !SFX[n]) return;
+  if (S.mute || !SFX[n] || (bot.on && bot.speed > 4)) return;
   if (fxLag) return void setTimeout(() => sfx(n), fxLag); // som do golpe quando o tiro chega
   try { actx ??= new AudioContext(); } catch { return; }
   const [type, f0, f1, dur, vol] = SFX[n], t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
@@ -3316,7 +3336,7 @@ function openCard(i) { // o dinheiro entra na hora: fechar ou recarregar a pági
 }
 const META_KEY = 'ilda-meta';
 let META = (() => { try { return JSON.parse(localStorage.getItem(META_KEY)) || {}; } catch { return {}; } })();
-const saveMeta = () => { if (S) S.meta = META; try { localStorage.setItem(META_KEY, JSON.stringify(META)); } catch {} };
+const saveMeta = () => { if (S) S.meta = META; if (!bot.back) try { localStorage.setItem(META_KEY, JSON.stringify(META)); } catch {} };
 const deathEl = $('death'), diaryEl = $('diary'), cardEl = $('card');
 function die(cause) { // morte: grava recordes e abre a tela de fim com a escolha da herança
   if (S.over) return;
@@ -3331,7 +3351,7 @@ function die(cause) { // morte: grava recordes e abre a tela de fim com a escolh
   rec.forEach(f => best[f] = run[f]);
   (META.runs ??= []).unshift(run); META.runs = META.runs.slice(0, 5);
   if (S.daily) (META.daily ??= {})[S.daily] = Math.max(META.daily[S.daily] || 0, S.depth);
-  if (S.exp) wipe(); saveMeta(); setTimeout(() => openDeath(run, rec), 900);
+  if (S.exp) wipe(); saveMeta(); if (bot.on) return botEnd(run); setTimeout(() => openDeath(run, rec), 900);
 }
 const recTable = (rec = []) => { const b = META.best || { depth: 0, gold: 0, kills: 0 }, nr = f => rec.includes(f) ? ' <span class="nr">novo recorde!</span>' : '';
   return `<table><tr><td>Nível mais fundo</td><td><b>${b.depth}</b>${nr('depth')}</td></tr><tr><td>Mais ouro</td><td><b>${b.gold}</b>${nr('gold')}</td></tr><tr><td>Mais inimigos mortos</td><td><b>${b.kills}</b>${nr('kills')}</td></tr>${META.daily?.[today()] ? `<tr><td>Masmorra de hoje</td><td><b>nível ${META.daily[today()]}</b></td></tr>` : ''}</table>`
@@ -4070,7 +4090,7 @@ function endTurn(idle = false, tick = false) { // idle = explorando sem andar (l
   render();
 }
 let busy = false; // combate: inimigos agindo (entrada travada)
-const wait = ms => new Promise(r => setTimeout(r, ms));
+const wait = ms => new Promise(r => setTimeout(r, botMs(ms)));
 const back = m => { if (!S.over) become(Math.max(0, S.party.indexOf(m))); }; // volta para quem estava ativo (se caiu, o primeiro)
 async function enemyPhase() { // combate: um inimigo por vez, com a câmera nele
   busy = true; const L = S.party[S.cur];
@@ -4912,7 +4932,7 @@ function render() {
   for (const id of ['goldhud', 'citygold']) $(id).innerHTML = `<img src="${COIN}" alt="Ouro">${S.gold}`; // na cidade, a plaquinha no lugar do indicador de modo
   $('quaff').disabled = S.over || !(lootSwap ? mem(lootSwap.b).bag : S.bag).some(o => ITEMS[o.id].heal);
   { const o = activeLight() || ['off', 'hook'].map(s => S.eq[s]).find(o => o && ITEMS[o.id].light), it = o && ITEMS[o.id];
-    $('lightimg').innerHTML = o ? img(itemOf(o)) : '<span class="ic">🌑</span>';
+    setHtml($('lightimg'), o ? img(itemOf(o)) : '<span class="ic">🌑</span>');
     $('lightn').textContent = o ? (it.hook ? `${Math.round(100 * o.fuel / it.fuel)}%` : o.fuel) : '';
     $('lightbar').style.width = o ? `${100 * o.fuel / it.fuel}%` : '0';
     $('lightsl').classList.toggle('off', !activeLight());
@@ -4946,14 +4966,15 @@ function render() {
     <div class="keyst">${[mpow() && weapon()?.bolt ? ['✨', 'Magia', `+${mpow()}`] : ['⚔', 'Dano', `${a}–${b}`], ['🛡', 'Defesa', defense()], ['❤', 'Vida', p.max]]
       .map(([ic, k, v]) => `<span><i aria-hidden="true">${ic}</i><em>${k}</em><b>${v}</b></span>`).join('')}</div>
     <button type="button" class="talmore" id="talmore">Detalhes</button><div class="goldbox" title="Ouro">${S.gold.toLocaleString('pt-BR')}<img src="${COIN}" alt="de ouro"></div></div>`;
-  $('doll').innerHTML = Object.entries(SLOT_NAMES).filter(([s]) => s !== 'hook' || S.pack === 'travel').map(([s, label]) => {
+  const doll = Object.entries(SLOT_NAMES).filter(([s]) => s !== 'hook' || S.pack === 'travel').map(([s, label]) => {
     const o = S.eq[s], area = `style="grid-area:${s}"`;
     if (o) { const it = itemOf(o); return `<button class="slot${qc(it)}${it.broken ? ' broke' : ''}" type="button" data-slot="${s}" data-eq="${s}" ${area} aria-label="${it.name}">${img(it)}${durBar(it, o.dur)}</button>`; }
     if (s === 'off' && w?.two) return `<div class="slot ghosted" data-slot="off" ${area} title="Ocupada pela arma de duas mãos">${img(w)}</div>`;
     return `<div class="slot" data-slot="${s}" ${area}><span>${label}</span></div>`;
-  }).join('') + `<div class="slot portrait" style="grid-area:hero"><img src="${HERO.img}" alt=""></div>`
+  }).join('') + `<div class="slot portrait" style="grid-area:hero"><img src="${HERO.img}#boneco" alt=""></div>` // #boneco: imagem separada da do mapa, que é trocada a cada turno e reiniciaria esta junto
     + (S.pack ? `<div class="slot" style="grid-area:pack" title="${ITEMS[S.pack].name}: mochila ${ITEMS[S.pack].grid.join('×')}${S.pack === 'travel' ? ' com gancho para lanterna (ao lado)' : ''}. Troca ao comprar uma maior.">${img(itemOf({ id: S.pack }))}</div>`
       : `<div class="slot" style="grid-area:pack" title="Só os bolsos da calça (${POCKETS.join('×')}). Bolsas maiores no mercador."><span>Mochila</span></div>`);
+  setHtml($('doll'), doll);
   const [BW, BH] = bagSize();
   $('bagn').textContent = (S.party.length > 1 ? `${mem(bagOwner(S.cur)).name} · ` : '') + (S.pack ? ITEMS[S.pack].name : 'Bolsos da calça'); // dono e nome da bolsa
   // saque: as mochilas do resto da equipe aparecem embaixo; arraste para elas para guardar com outro membro
@@ -4963,11 +4984,11 @@ function render() {
         return `<button class="bi${qc(it)}${o.rot ? ' rot' : ''}" type="button" data-m="${i}" data-muid="${o.uid}" aria-label="${it.name}, de ${m.name}" style="grid-area:${o.y + 1} / ${o.x + 1} / span ${bh} / span ${bw}">${img(it, '', ` style="${size}"`)}${durBar(it, o.dur)}${count(o)}</button>`; }).join('') + '</div></div>'; }).join('') : '';
   Object.assign(bagEl.style, { width: `${BW * 12.5}%`, aspectRatio: `${BW} / ${BH}`, backgroundSize: `${100 / BW}% ${100 / BH}%`,
     gridTemplateColumns: `repeat(${BW}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${BH}, minmax(0, 1fr))` });
-  bagEl.innerHTML = S.bag.map(o => {
+  setHtml(bagEl, S.bag.map(o => {
     const [bw, bh] = dims(o), it = itemOf(o), size = o.rot ? `width:${bh / bw * 100}%;height:${bw / bh * 100}%` : '';
     return `<button class="bi${qc(it)}${o.uid === sel ? ' sel' : ''}${o.rot ? ' rot' : ''}" type="button" data-uid="${o.uid}" aria-label="${it.name}"
       style="grid-area:${o.y + 1} / ${o.x + 1} / span ${bh} / span ${bw}">${img(it, '', ` style="${size}"`)}${durBar(it, o.dur)}${count(o)}</button>`;
-  }).join('') + '<div id="ghost" hidden></div>';
+  }).join('') + '<div id="ghost" hidden></div>');
   // chão: mesma grade da mochila (8 colunas, mesmo tamanho de quadrado), sempre visível para largar arrastando
   const lay = groundLayout(), GH = Math.max(3, ...lay.map(g => g.y + g.h)), groundEl = $('ground');
   $('groundt').textContent = S.place === 'city' ? 'Baú da cidade' : 'Chão';
@@ -4978,9 +4999,9 @@ function render() {
   $('groundn').parentElement.classList.toggle('loot', lay.length > 0); // título do Chão acende quando tem coisa
   Object.assign(groundEl.style, { aspectRatio: `${GW} / ${GH}`, backgroundSize: `${100 / GW}% ${100 / GH}%`,
     gridTemplateColumns: `repeat(${GW}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${GH}, minmax(0, 1fr))` });
-  groundEl.innerHTML = lay.map(({ l, x, y, rot, w, h }) => { const it = itemOf(l.it), size = rot ? `width:${h / w * 100}%;height:${w / h * 100}%` : '';
+  setHtml(groundEl, lay.map(({ l, x, y, rot, w, h }) => { const it = itemOf(l.it), size = rot ? `width:${h / w * 100}%;height:${w / h * 100}%` : '';
     return `<button class="bi${qc(it)}${rot ? ' rot' : ''}" type="button" data-loot="${S.loot.indexOf(l)}" data-rot="${rot}" aria-label="Pegar ${it.name}"
-      style="grid-area:${y + 1} / ${x + 1} / span ${h} / span ${w}">${img(it, '', ` style="${size}"`)}${durBar(it, l.it.dur)}${count(l.it)}</button>`; }).join('');
+      style="grid-area:${y + 1} / ${x + 1} / span ${h} / span ${w}">${img(it, '', ` style="${size}"`)}${durBar(it, l.it.dur)}${count(l.it)}</button>`; }).join(''));
   renderInfo();
   if (panel === 'inv') for (let pass = 0; pass < 2; pass++) { // inventário sem rolagem: se não couber (ficha alta + mochila + chão), encolhe os quadrados das duas grades por igual
     const over = sheet.scrollHeight - sheet.clientHeight; // o chão fica fora da coluna (janela à parte): só a mochila conta
@@ -5028,6 +5049,7 @@ function rotateDrag() {
   drag.gx = w * cw / 2; drag.gy = h * ch / 2; // segura pelo meio depois de girar
   sizeDrag(); moveDrag();
 }
+const redoGrids = () => { bagEl.html = $('ground').html = null; }; // arrastar esconde o original e mostra a sombra: o próximo render remonta as grades
 function startDrag(ev, el, b, loot) { // loot = item vindo do chão
   const r = el.getBoundingClientRect();
   drag = { b, loot, el, sx: ev.clientX, sy: ev.clientY, gx: ev.clientX - r.left, gy: ev.clientY - r.top, rot: b.rot, moved: false };
@@ -5118,7 +5140,7 @@ addEventListener('pointermove', ev => {
 });
 addEventListener('pointerup', ev => {
   if (!drag) return;
-  const d = drag; drag = null;
+  const d = drag; drag = null; if (d.moved) redoGrids();
   if (d.buy != null && !d.moved) return; // clique na loja: o click compra
   if (d.buy != null) { d.el.remove(); skipClick = true; setTimeout(() => skipClick = false); return dropBuy(d, over_(ev), ...dimsOf(d.b.id, d.rot)); }
   if (!d.moved && shopEl.open && !d.loot && !d.eq) return askSell(d.m ?? S.cur, d.b); // loja aberta: clique no item da mochila pergunta se vende
@@ -5153,7 +5175,7 @@ addEventListener('pointerup', ev => {
   if (!same && fits(d.tx, d.ty, w, h, d.b)) { Object.assign(d.b, { x: d.tx, y: d.ty, rot: d.rot }); return spend(); }
   render(); // fora da grade ou sem espaço: volta para onde estava
 });
-addEventListener('pointercancel', () => { if (drag) { if (drag.moved) drag.el?.remove(); drag = null; render(); } });
+addEventListener('pointercancel', () => { if (drag) { if (drag.moved) { drag.el?.remove(); redoGrids(); } drag = null; render(); } });
 addEventListener('contextmenu', ev => {
   if (drag?.moved) { ev.preventDefault(); return rotateDrag(); }
   if (shopEl.open) { ev.preventDefault(); const bi = ev.target.closest?.('#bag .bi[data-uid], #mates .bi[data-muid]'); // loja aberta: botão direito vende na hora (no mapa, nada)
@@ -5435,7 +5457,267 @@ $('lvlup').addEventListener('click', () => { S.lvl ||= 1; gainXp(XP_NEED(S.lvl) 
 $('god').addEventListener('click', () => { S.god = !S.god; render(); });
 $('rich').addEventListener('click', () => { S.gold += 100; render(); });
 // dev: atalhos de teste. window.dev expõe o estado para automação (console, Playwright): dev.S, dev.render()
-window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), openAltar: () => openAltar(), genLevel: side => genLevel(side), startParty: n => startParty(n), arena: o => enterArena(o), leaveArena, spawn: (t, o) => { const l = devSpawn(t, o); render(); return l; }, startCombat: a => startCombat(a), endTurn: () => endTurn(), get busy() { return busy; }, enemyTurn: e => enemyTurn(e), amb: () => AMB, act: (dx, dy) => act(dx, dy), ITEMS, TYPES, CLASSES };
+window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.merchant && openShop(), openMerc: () => openMerc(), openAltar: () => openAltar(), genLevel: side => genLevel(side), startParty: n => startParty(n), arena: o => enterArena(o), leaveArena, spawn: (t, o) => { const l = devSpawn(t, o); render(); return l; }, startCombat: a => startCombat(a), endTurn: () => endTurn(), get busy() { return busy; }, enemyTurn: e => enemyTurn(e), amb: () => AMB, act: (dx, dy) => act(dx, dy), get bot() { return bot; }, ITEMS, TYPES, CLASSES };
+// ---- dev: jogo automático. A equipe explora, luta, saqueia, compra e desce sozinha, para medir a dificuldade ----
+// joga limpo: só usa o que a equipe já viu, gasta o mesmo tempo que um jogador e não liga nenhum truque do dev. Roda numa cópia: enquanto bot.back existe, saveRun e saveMeta não gravam
+// ponytail: heurística simples (sem fugir, sem missões). Serve para comparar uma versão do jogo com outra, não para dizer até onde um jogador bom chega
+const BOT_KEY = 'ilda-auto', D4 = () => [1, -1, W, -W];
+const bot = { on: false, speed: 4, back: null, t: 0, run: null, ended: false, skip: new WeakSet(), saw: new WeakMap(), full: new WeakMap(), chase: new WeakMap(), log: (() => { try { return JSON.parse(localStorage.getItem(BOT_KEY)); } catch { return null; } })() || { runs: [], lv: {} } };
+const botMs = ms => bot.on ? ms / bot.speed : ms;
+const botSaveLog = () => { try { localStorage.setItem(BOT_KEY, JSON.stringify(bot.log)); } catch {} };
+function botToggle() { bot.on = !bot.on; clearTimeout(bot.t); auto = armed = null; held.clear(); if (bot.on) botTick(); botInfo(); render(); }
+function botTick() {
+  if (!bot.on) return;
+  let ms; const t0 = performance.now(), fight = S.combat; try { do ms = busy ? 20 : botStep(); while (bot.speed > 4 && bot.on && !busy && !fight && !S.combat && !S.over && performance.now() - t0 < 12); /* máxima: várias decisões por vez, só explorando */ } catch (err) { console.error(err); bot.on = false; log(`Automático parou por erro: ${err.message}`, 'hit'); botInfo(); return; }
+  if (bot.on) bot.t = setTimeout(botTick, ms / bot.speed);
+}
+function botLoad(zero, god = false) { // volta à cópia guardada; zero: jogo novo, cidade sem nada
+  const { dev, zoom } = S; document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  META = JSON.parse(bot.back.m); S = { ...JSON.parse(bot.back.s), meta: META }; setSize(S.w, S.h); auto = armed = heroKey = panel = lootSwap = null; held.clear(); bot.run = null; bot.ended = false;
+  const { mute } = S; if (zero || (S.over && bot.on)) reset(false, zero); Object.assign(S, { dev, zoom, mute, god }); render();
+}
+function botBack() { if (!bot.back) return; bot.on = false; clearTimeout(bot.t);
+  calm(() => { botLoad(false, JSON.parse(bot.back.s).god); bot.back = null; log('De volta à sua partida.'); render(); botInfo(); }); }
+// medidas por nível: quem chegou, quem morreu, turnos, dano (em % da vida máxima da equipe) e poções
+const botHurt = n => { if (bot.on && bot.run) bot.run.dmg += 100 * n / S.party.reduce((s, _, i) => s + mem(i).player.max, 0); };
+function botMeter() {
+  const at0 = S.place || S.arena ? null : S.depth, r = bot.run ??= { t0: S.turn, k0: S.kills || 0, at: null, dmg: 0, pot: 0, t: 0 };
+  if (r.at !== at0) { botLevel(); Object.assign(r, { at: at0, t: S.turn, dmg: 0, pot: 0 }); botInfo(); }
+  const s = bot.ses; if (!s || S.arena) return; if (S.place !== 'city' && S.depth > s.best.depth) { s.best = { depth: S.depth, n: s.runs.length + 1 }; botSes(); } else if (performance.now() - (s.shown || 0) > 500) botSes();
+}
+function botLevel(end) { const r = bot.run; if (r?.at == null) return; const l = bot.log.lv[r.at] ??= { n: 0, die: 0, stuck: 0, turn: 0, dmg: 0, pot: 0 };
+  l.n++; if (end) l[end]++; l.turn += S.turn - r.t; l.dmg += r.dmg; l.pot += r.pot; botSaveLog(); }
+function botEnd({ depth, cause }) { // chamado por die() no lugar da tela de fim
+  if (bot.run) { botLevel(cause === 'travou' ? 'stuck' : 'die'); bot.log.runs.unshift({ depth, cause, turn: S.turn - bot.run.t0, kills: (S.kills || 0) - bot.run.k0, lvl: S.lvl || 1, cls: (S.fallen || []).map(f => f.cls) }); bot.log.runs.length = Math.min(200, bot.log.runs.length); bot.ses?.runs.unshift(bot.log.runs[0]); }
+  bot.run = null; bot.ended = true; botSaveLog(); botInfo(); render();
+}
+function botSes() { // painel da sessão (do Jogar sozinho até o Voltar): o mais longe que ela foi
+  const el = $('botses'), s = bot.ses; el.hidden = !bot.back || !s; if (el.hidden) return; s.shown = performance.now();
+  el.firstElementChild.textContent = `${bot.on ? '▶' : '⏸'} Automático · mais longe: nível ${s.best.depth}`; if (!el.open) return;
+  const n = s.runs.length + (bot.ended ? 0 : 1), old = s.runs.length > 8 ? `<p>e mais ${s.runs.length - 8}</p>` : '';
+  el.lastElementChild.innerHTML = `<p>Recorde: nível ${s.best.depth}, na tentativa ${s.best.n}${s.from > 1 ? ` · começou no nível ${s.from}` : ''}</p><p>Agora: tentativa ${n} · ${S.place === 'city' ? 'na cidade' : S.place ? `caravana do nível ${S.depth}` : `nível ${S.depth}`} · equipe de ${S.party.length} · ${S.gold} de ouro</p>`
+    + (s.runs.length ? `<p>Tentativas encerradas:</p><ul>${s.runs.slice(0, 8).map((r, i) => `<li>${s.runs.length - i}ª: nível ${r.depth} · ${r.cause} · ${r.turn} turnos</li>`).join('')}</ul>${old}` : '<p>Ninguém morreu ainda.</p>');
+}
+$('botses').addEventListener('toggle', botSes); $('botses').firstElementChild.addEventListener('click', ev => ev.currentTarget.blur()); // sem foco: o Espaço continua sendo do jogo
+function botInfo() {
+  botSes();
+  $('boton').setAttribute('aria-pressed', bot.on); $('boton').firstChild.data = (bot.on ? 'Pausar' : bot.back ? 'Continuar' : 'Jogar sozinho') + ' '; $('botoff').disabled = !bot.back;
+  const { runs, lv } = bot.log, avg = (a, b) => (a / b).toFixed(a / b < 10 ? 1 : 0), ds = runs.map(r => r.depth).sort((a, b) => a - b);
+  $('botinfo').innerHTML = !Object.keys(lv).length ? '<p>Sem medidas ainda.</p>' : `<table><tr><th>Nível</th><th>Passagens</th><th>Mortes</th><th>Travou</th><th>Turnos</th><th>Dano sofrido</th><th>Poções</th></tr>${Object.entries(lv).map(([d, l]) =>
+    `<tr><td>${d}</td><td>${l.n}</td><td>${l.die} (${Math.round(100 * l.die / l.n)}%)</td><td>${l.stuck}</td><td>${avg(l.turn, l.n)}</td><td>${Math.round(l.dmg / l.n)}% da vida</td><td>${avg(l.pot, l.n)}</td></tr>`).join('')}</table>`
+    + (runs.length ? `<p>${runs.length} tentativa${runs.length > 1 ? 's' : ''} · nível final: mediana ${ds[ds.length >> 1]}, melhor ${ds.at(-1)}</p><ul>${runs.slice(0, 5).map(r => `<li>nível ${r.depth} · ${r.cause} · ${r.turn} turnos · ${r.kills} mortos · ${r.cls.map(c => CLASSES[c].ic).join('')} nv ${r.lvl}</li>`).join('')}</ul>` : '');
+}
+function botStep() { // uma decisão; devolve quanto esperar até a próxima (na velocidade 1×)
+  if (S.over) { if (!bot.ended) return 200; // vez dos inimigos encerrando ou arena recomeçando
+    if ($('botrep').checked) return botLoad($('botfrom').value === 'zero'), 600;
+    bot.on = false; botInfo(); return 0; }
+  if (!S.arena && !bot.back) { saveRun(); bot.back = { s: JSON.stringify(S), m: JSON.stringify(META) }; S.god = false; const from = $('botfrom').value === 'zero' || S.place === 'city' ? 1 : S.depth; bot.ses = { from, best: { depth: from, n: 1 }, runs: [] }; botInfo(); if ($('botfrom').value === 'zero') return botLoad(true), 300; }
+  if (dealEl.open) { const b = dealEl.querySelector('[data-deal]:not(:disabled)'); b ? deal(b.dataset.deal) : dealEl.close(); return 500; }
+  if (clsEl.open) { const { dev, zoom, mute } = S; clsEl.close(); reset(); Object.assign(S, { dev, zoom, mute }); render(); return 300; } // sem ninguém escolhido: começa pela cidade
+  for (const d of [campEl, cardEl, talEl]) if (d.open) { d.close(); return 300; }
+  if (shopEl.open) shopEl.close();
+  if (document.querySelector('dialog[open]')) return 300; // janela que o jogador abriu: espera
+  if (blocksWalk()) panel = null;
+  if (S.combat === 'auto' && !alertNear()) { endCombat('good'); render(); return 50; }
+  botMeter();
+  if (S.arena && !S.enemies.length) return 300;
+  // andou? conta como progresso quadrado visto, saque, morte, ouro, inimigo ferido, porta, lugar novo
+  const mark = [S.place, S.depth, S.side, S.kills, S.gold, S.loot.length, S.party.length, S.seen.reduce((a, b) => a + b, 0), S.enemies.reduce((a, e) => a + e.hp, 0), Object.values(S.doors || {}).join()].join();
+  if (mark !== bot.mark) { bot.mark = mark; bot.markT = S.turn; bot.same = 0; bot.been = new Map(); } else bot.same = (bot.same || 0) + 1;
+  if (!S.arena && (S.turn - bot.markT > 500 || bot.same > 3000)) return botStuck('nada mudou por muito tempo');
+  if (S.combat) return botFight();
+  return S.place === 'city' ? botCity() : botRoam();
+}
+function botStuck(why) { const p = S.player; if (S.arena) return 300;
+  console.warn('automático travou', why, { depth: S.depth, side: S.side, biome: S.biome, x: p.x, y: p.y, stairs: S.stairs }); log(`Automático travou no nível ${S.depth}, em ${p.x},${p.y}: ${why}.`, 'hit');
+  S.over = true; botEnd({ depth: S.depth, cause: 'travou' }); return 600; }
+// ---- olhos e pernas ----
+const botSees = e => inSight(e) && (S.party.some((_, i) => { const q = mem(i).player; return Math.hypot(e.x - q.x, e.y - q.y) < 1.5; }) || !(terr(e.x, e.y) === 'grass' || (terr(e.x, e.y) === 'deep' && TYPES[e.t].lurk))); // escondido no mato ou na água funda: ninguém viu
+const botOk = n => S.seen[n] && !S.grid[n] && walkable(n) && (bot.brave || !['web', 'spore'].includes(S.terrain?.[n])); // seen: no modo dev o walkable deixa passar pelo que ninguém viu
+function botMap(max = Infinity) { // quadrado → [passos, de onde veio], do mais perto para o mais longe
+  const s = key(S.player.x, S.player.y), m = new Map([[s, [0, -1]]]);
+  for (const [k, [d]] of m) if (d < max) for (const x of D4()) if (!m.has(k + x) && botOk(k + x)) m.set(k + x, [d + 1, k]);
+  return m; }
+const botFirst = (m, k) => { let n = k; while (m.get(k)[1] >= 0) { n = k; k = m.get(k)[1]; } return n; }; // primeiro passo do caminho até k
+const botRange = () => Math.max(atkRange(), rangedW()?.[0].range || 1);
+const botHits = (k, e, n) => cheb(at(k), e) === 1 || (n > 1 && shotFrom(k, e, n));
+function botWalk(n) { // explorando: 1 quadrado por turno do relógio, igual a andar com as setas (com emboscada e tudo)
+  const p = S.player, prev = { x: p.x, y: p.y }, dir = [n % W - p.x, Math.floor(n / W) - p.y];
+  if (S.webbed) return act(...dir), TICK;
+  p.dir = dir; p.x += dir[0]; p.y += dir[1]; enterTile(); follow(prev); endTurn(false, true); return TICK; }
+// ---- luta ----
+const botArea = (b, e) => { const was = armed; armed = 'it:' + b.id; try { return tossArea(e); } finally { armed = was; } };
+const botAllies = cells => S.party.some((_, i) => cells.includes(key(mem(i).player.x, mem(i).player.y)));
+function botFight() {
+  const p = S.player, here = key(p.x, p.y), sig = [S.turn, S.cur, S.mv, S.atkN, here].join(); // nada mudou desde a última decisão: passa a vez em vez de insistir
+  bot.brave = S.turn - bot.markT > 6; // luta parada (inimigo atrás de porta, do outro lado da água): vale atravessar teia, abrir porta, dar a volta
+  if (sig === bot.sig) { bot.sig = ''; endTurn(); return 250; } bot.sig = sig;
+  let foes = S.enemies.filter(e => botSees(e) && !e.sleep); if (foes.length) bot.seenT = S.turn;
+  else if (S.turn - (bot.seenT ?? S.turn) > 2) foes = S.enemies.filter(inFight); // sumiram há 3 rodadas: vai atrás
+  const low = p.hp <= p.max * .4, pot = bestPotion(), n = botRange(), kn = knifeW(), sip = () => { bot.run.pot++; drink(); return 400; };
+  if (!foes.length) { if (low && pot) return sip(); act(0, 0); return 250; }
+  const ready = id => { const i = (S.skills || []).indexOf(id); return i >= 0 && !(S.cd?.[id] > 0) ? i : -1; }, can = S.atkN > 0;
+  // onde ficar: de onde dá para acertar, fora do golpe anunciado e do fogo; quem atira prefere longe
+  const bad = new Set([...S.enemies.flatMap(e => e.tele?.cells || []).map(c => typeof c === 'number' ? c : key(c.x, c.y)), ...Object.keys(S.fires || {}).map(Number)]), m = botMap(S.mv || 0);
+  const val = (k, d) => (can && foes.some(e => botHits(k, e, n)) ? 40 : can && kn && foes.some(e => shotFrom(k, e, kn[0].range)) ? 25 : 0) - (bad.has(k) ? 60 : 0) + (n > 1 ? 4 * Math.min(n, ...foes.map(e => cheb(at(k), e))) : 0) - d * .5;
+  let best = here, bv = val(here, 0); for (const [k, [d]] of m) { const v = val(k, d); if (v > bv) { bv = v; best = k; } }
+  const go = k => { const q = at(k); act(q.x - p.x, q.y - p.y); return 200; };
+  if (best !== here) return go(botFirst(m, best));
+  if (can) {
+    const mate = S.party.findIndex((_, i) => i !== S.cur && cheb(p, mem(i).player) === 1 && mem(i).player.hp <= mem(i).player.max * .3 && !bagOf(i).some(o => ITEMS[o.id].heal));
+    if (mate >= 0 && pot && !low) { bot.run.pot++; giveTo(mate); return 400; }
+    const near = foes.filter(e => cheb(p, e) === 1), byHp = (a, b) => a.hp - b.hp, spell = foes.filter(inSpell).sort(byHp), tgt = foes.filter(e => botHits(here, e, n)).sort(byHp)[0];
+    if (!(low && pot)) { // habilidade encerra a vez: quem precisa beber só bate e bebe
+      const hot = foes.some(e => e.boss || e.elite) || foes.length > 2;
+      if (hot) for (const b of S.bag.filter(o => ITEMS[o.id].use === 'throw' && o.id !== 'smokeb')) for (const e of foes.filter(e => shotFrom(here, e, TOSS))) { const a = botArea(b, e);
+        if (!botAllies(a) && (e.boss || e.elite || foes.filter(o => a.includes(key(o.x, o.y))).length > 1)) { throwItem(b, { x: e.x, y: e.y }); return 400; } }
+      let i = ready('fire'); if (i >= 0) { const c = spell.map(e => [e, fireBlast(e)]).filter(([, a]) => !botAllies(a)).map(([e, a]) => [e, foes.filter(o => a.includes(key(o.x, o.y))).length]).sort((a, b) => b[1] - a[1])[0];
+        if (c && (c[1] > 1 || ready('bolt') < 0)) { useSkill(i, c[0]); return 400; } }
+      if ((i = ready('whirl')) >= 0 && near.length > 1) { useSkill(i); return 400; }
+      if ((i = ready('gash')) >= 0 && near.length) { useSkill(i, near.sort((a, b) => b.hp - a.hp)[0]); return 400; }
+      if ((i = ready('ice')) >= 0 && spell.length) { useSkill(i, spell.at(-1)); return 400; }
+      if ((i = ready('bolt')) >= 0 && spell.length) { useSkill(i, spell[0]); return 400; }
+      const far = !tgt && foes.find(e => dashDest(e)); if ((i = ready('dash')) >= 0 && far) { useSkill(i, far); return 400; }
+    }
+    if (tgt && attackFoe(tgt)) return 350;
+    const kt = kn && foes.filter(e => shotFrom(here, e, kn[0].range)).sort(byHp)[0]; if (kt && throwKnife(kt)) return 350;
+    const smoke = low && !pot && S.bag.find(o => o.id === 'smokeb'); if (smoke) { throwItem(smoke, { x: p.x, y: p.y }); return 400; }
+  }
+  if (low && pot) return sip();
+  if (can && S.mv > 0) { const all = botMap(), t = [...all].find(([k, [d]]) => d && foes.some(e => botHits(k, e, n))); // ninguém ao alcance neste turno: chega mais perto
+    if (t) { const k = botFirst(all, t[0]); if (!bad.has(k)) return go(k); }
+    else if (bot.brave) { const door = k => D4().map(d => k + d).find(q => S.seen[q] && S.doors?.[q] === 'closed' && !S.gate?.includes(q)), far = k => Math.min(...foes.map(e => Math.hypot(e.x - k % W, e.y - Math.floor(k / W))));
+      if (door(here) != null) return go(door(here));
+      const to = [...all.keys()].find(k => door(k) != null || D4().some(d => !S.seen[k + d])) ?? [...all.keys()].reduce((a, b) => far(b) > far(a) ? b : a); // porta ou canto não visto; sem nenhum, sai de perto até o combate soltar
+      if (to !== here) return go(botFirst(all, to)); } }
+  if (can) { guard(); return 200; }
+  act(0, 0); return 200;
+}
+// ---- equipamento, pontos, compras ----
+const botLit = m => ['off', 'hook'].some(s => m.eq?.[s] && ITEMS[m.eq[s].id].light && m.eq[s].fuel > 0);
+function botVal(o) { // quanto o item vale para quem está ativo
+  if (!o) return 0; const it = itemOf(o), mage = S.cls === 'mistica', mid = a => a ? (a[0] + a[1]) / 2 : 0;
+  if (it.light) return !(o.fuel > 0) ? 0 : S.party.some((_, j) => j !== S.cur && botLit(mem(j))) ? .5 : 8 + it.light; // uma luz basta para a equipe
+  const hit = it.slot !== 'main' || it.broken ? 0 : it.bolt ? (mage ? 4 * mid(it.bolt) : mid(it.atk)) : it.range ? (S.cls === 'ladina' && S.bag.filter(b => b.id === 'arrows').reduce((s, b) => s + b.n, 0) > 7 ? 2 * mid(it.atk) + 6 : 0) : mid(it.atk) * (mage ? .5 : 2);
+  return hit + 2 * (it.def || 0) + .5 * (it.hp || 0) + 2 * (it.atkb || 0) + .1 * (it.crit || 0) + .1 * (it.dodge || 0) + .06 * (it.parry || 0) + .5 * (it.sight || 0) + (mage ? 3 : 0) * (it.mpow || 0) + 3 * (it.leech || 0); }
+function botGain(o) { const it = itemOf(o); if (!it.slot || !strOk(it)) return -1;
+  const s = it.slot === 'ring' ? (!S.eq.ring1 ? 'ring1' : !S.eq.ring2 ? 'ring2' : 'ring1') : it.slot;
+  return botVal(o) - botVal(S.eq[s]) - (it.two ? botVal(S.eq.off) : 0) - (s === 'off' && weapon()?.two ? botVal(S.eq.main) : 0); }
+const botFor = o => S.party.map((_, i) => [i, asMember(i, () => botGain(o))]).sort((a, b) => b[1] - a[1])[0]; // [membro que mais ganha, ganho]
+const botCount = test => S.party.reduce((n, _, i) => n + bagOf(i).filter(test).length, 0);
+const botJunk = o => ITEMS[o.id].slot && !ITEMS[o.id].light && !o.own && !o.qid && botFor(o)[1] <= .5; // equipamento que não melhora ninguém: vende (ou larga)
+function botGear() { // veste o que melhora, inclusive da mochila de um colega
+  for (let i = 0; i < S.party.length; i++) for (const b of bagOf(i)) { if (!ITEMS[b.id].slot) continue; const [j, g] = botFor(b); if (g <= .5) continue;
+    if (j !== i) { if (b.own || !asMember(j, () => addToBag(b))) continue; asMember(i, () => removeFromBag(b)); render(); return true; }
+    become(i); equip(b); return true; }
+  return false; }
+const BOT_ATTR = { vigia: 'for', ladina: 'agi', mistica: 'int' };
+function botSpend() { // atributos (3 no principal para 2 em vida) e talentos: ativa nova primeiro, depois o ramo de ataque
+  if (!nearFire()) return false; const c = S.cur; let did = false;
+  S.party.forEach((_, i) => { become(i); const main = BOT_ATTR[heroCls()];
+    while (S.apts > 0 && nearFire()) { addAttr(gain(main) * 2 <= gain('vit') * 3 ? main : 'vit'); did = true; }
+    while (S.pick > 0 && nearFire()) { const was = S.pick, o = TREES[heroCls()].flatMap((b, bi) => b.rows.flatMap((row, r) => row.filter(id => canTake(b, r, id)).map(id => ({ id, v: (TALENTS[id].act && !tal(id) ? 100 : 0) - 10 * bi + r })))).sort((a, b) => b.v - a.v)[0];
+      if (o) chooseTalent(o.id); if (talEl.open) talEl.close(); if (S.pick === was) break; did = true; } });
+  become(c); if (did) render(); return did; }
+const botWorth = () => S.gold + S.party.reduce((n, _, i) => n + bagOf(i).filter(botJunk).reduce((v, b) => v + sellPrice(b), 0), 0);
+const botAgain = o => !bot.saw.has(o) || botWorth() >= bot.saw.get(o) + 30; // loja já visitada: volta quando tem mais para gastar (ouro ou sobra para vender)
+const botWorn = () => worn().filter(({ i, o }) => Object.values(mem(i).eq).includes(o) && o.dur < itemOf(o).dur * .8).sort((a, b) => (a.o.dur > 0) - (b.o.dur > 0) || fixCost(a.o) - fixCost(b.o)); // o que está vestido e gasto: quebrado primeiro, depois o mais barato
+function botTrip() { // na caravana: vale pagar a carroça? Uma viagem por ponto de descida
+  if (S.place !== 'caravan' || bot.run.trip === S.depth || S.gold < fee()) return false; const left = S.gold - fee(), lvl = Math.max(...S.party.map((_, i) => mem(i).lvl || 1)), fix = S.merchant?.smith ? [] : botWorn().filter(({ o }) => o.dur < itemOf(o).dur * .4);
+  return (S.party.length < 4 && left >= hireCost({ lvl })) || (fix.length > 0 && left >= fix.reduce((n, { o }) => n + fixCost(o), 0)) || (botCount(o => ITEMS[o.id].heal) < S.party.length && left >= 60) || left >= 250; } // vaga na equipe, equipamento acabando, sem poção ou ouro sobrando para o estoque novo
+function botShop(who) { // vende o que sobra, conserta, compra poção, luz, kit e melhoria; guarda parte do ouro para o acerto dos contratos
+  openShop(who); const smith = S.merchant.smith, owed = S.party.reduce((n, _, i) => { const c = mem(i).contract; return n + (c ? c.rest / Math.max(1, c.left) : 0); }, 0); // acerto longe pesa pouco: dá tempo de juntar
+  S.party.forEach((_, i) => [...bagOf(i)].filter(botJunk).forEach(b => sellItem(i, b)));
+  if (smith) repair(botWorn());
+  const hire = !who && S.merc && S.party.length < 4 && S.gold >= hireCost(S.merc) ? hireCost(S.merc) : 0, due = Math.max(owed, hire / .3); // mercenário por perto que dá para pagar: separa o sinal
+  const buy = (test, keep, j) => { const i = S.merchant.stock.findIndex(o => test(o) && buyPrice(o) <= S.gold - keep); if (i < 0) return false; const g = S.gold;
+    const who = j ?? S.party.map((_, q) => q).sort((a, b) => bagOf(a).filter(o => ITEMS[o.id].heal).length - bagOf(b).filter(o => ITEMS[o.id].heal).length)[0]; // poção para quem tem menos
+    const order = [who, ...S.party.map((_, q) => q).filter(q => q !== who)]; asMember(who, () => buyItem(i, o => { for (const q of order) { const r = asMember(q, () => obtain(o)); if (r) return [q, r]; } return null; })); return S.gold < g; };
+  while (botCount(o => ITEMS[o.id].heal) < 2 * S.party.length && buy(o => ITEMS[o.id].heal, due * .3)) ;
+  while (botCount(o => ITEMS[o.id].light || ITEMS[o.id].refill) < 2 && buy(o => o.id === (S.party.some((_, i) => Object.values(mem(i).eq).some(q => q && ITEMS[q.id].hook)) ? 'oil' : 'torch'), due * .3)) ;
+  for (let n = 0; n < 2 && botArrows(); n++) if (!buy(o => o.id === 'arrows', due * .3, S.party.findIndex((_, i) => mem(i).cls === 'ladina'))) break;
+  if (!botCount(o => o.id === 'kit')) buy(o => o.id === 'kit', due * .5);
+  for (let n = 0; n < 6; n++) { const up = S.merchant.stock.filter(o => ITEMS[o.id].slot && buyPrice(o) <= S.gold - due * .7).map(o => [o, ...botFor(o)]).filter(a => a[2] > .5).sort((a, b) => b[2] / buyPrice(b[0]) - a[2] / buyPrice(a[0]))[0]; if (!up || !buy(o => o === up[0], due * .7, up[1])) break; while (botGear()) if (S.over) return; }
+  S.party.forEach((_, i) => { while (buy(o => ITEMS[o.id].grid && asMember(i, () => isUpgrade(o.id)), due * .7, i)) ; });
+  bot.saw.set(who ? S.grid : S.merchant, S.gold); shopEl.close(); panel = null; render(); }
+function botCity() { const c = town();
+  if (c.mail) { USEPROP.mail(CITY.mail); return 400; }
+  const cost = i => S.cls ? hireCost(c.folk[i]) : 0, have = S.cls ? S.party.map((_, i) => mem(i).cls) : [];
+  const pickM = c.folk?.map((m, i) => i).filter(i => S.gold >= cost(i) && S.party.length < 4).shuffled().sort((a, b) => have.includes(c.folk[a].cls) - have.includes(c.folk[b].cls))[0]; // classe que falta primeiro; no empate, sorteio
+  if (pickM != null) { campSel = pickM; callIn(); return 600; }
+  if (!S.cls) return botStuck('ninguém para contratar');
+  if (botAgain(S.grid)) { botShop('brom'); botShop('odo'); return 600; }
+  if (botGear() || botSpend()) return 300;
+  const lvl = Math.max(...S.party.map((_, i) => mem(i).lvl || 1)); let cp = 0; while (cp + 5 <= c.cp && cp + 5 < lvl + 2) cp += 5;
+  askGate(); if (askEl.open) askDo(cp / 5); return 600; }
+// ---- exploração ----
+const botArrows = () => S.party.some((_, i) => mem(i).cls === 'ladina' && [...Object.values(mem(i).eq), ...bagOf(i)].some(o => o && ITEMS[o.id].range)) && S.party.reduce((n, _, i) => n + bagOf(i).reduce((v, b) => v + (b.id === 'arrows' ? b.n : 0), 0), 0) < 24; // quem tem arco está com pouca flecha
+const botWant = o => { const it = ITEMS[o.id]; return !o.qid && (it.heal || it.grid || ['gold', 'key', 'gkey', 'mapscr', 'knives'].includes(o.id) || it.use === 'throw' || (o.id === 'arrows' && botArrows()) || (o.id === 'kit' && botCount(b => b.id === 'kit') < 2) || ((it.refill || it.light) && botCount(b => ITEMS[b.id].refill || ITEMS[b.id].light) < 3)
+  || (it.slot && (botFor(o)[1] > .5 || (!o.own && sellPrice(o) >= 8)))); };
+const botBags = () => S.party.map((_, i) => bagOf(i).map(o => o.id + (o.n || '')).join()).join('|') + S.party.map((_, i) => Object.values(mem(i).eq).map(o => o && o.id + (o.fuel === 0 || o.dur === 0)).join()).join('|'); // o que há nas mochilas e no corpo: mudou, vale tentar de novo o que não coube
+const botSkips = l => bot.skip.has(l) || (bot.full.has(l) && bot.full.get(l) === botBags());
+function botSwap(l) { // melhoria que não cabe na mochila: larga o que está vestido e veste direto do chão
+  const it = itemOf(l.it), s = it.slot === 'ring' ? 'ring1' : it.slot, off = s === 'main' ? (it.two ? ['main', 'off'] : ['main']) : s === 'off' && weapon()?.two ? ['off', 'main'] : [s], old = off.filter(k => S.eq[k]).map(k => [k, S.eq[k]]);
+  if (!old.length) return false; old.forEach(([k]) => { S.eq[k] = null; });
+  if (!take(l)) { old.forEach(([k, o]) => { S.eq[k] = o; }); recalc(); return false; }
+  old.forEach(([, o]) => { const d = { x: S.player.x, y: S.player.y, it: o }; S.loot.push(d); if (o.own || sellPrice(o) < 8) bot.skip.add(d); }); recalc(); return true; }
+function botLoot() { // no quadrado: abre baú e corpo, pega o que serve
+  const c = chestHere(), body = corpseHere();
+  if ((c && !c.open && !c.stash && (c.kind !== 'ornate' || partyItem('gkey'))) || (body && !body.looted && groundHere().length)) { doE(); if (panel === 'loot') panel = null; render(); return true; }
+  if (c && !c.open) return false;
+  for (const l of groundHere()) { if (botSkips(l) || !botWant(l.it)) continue;
+    const [j, g] = botFor(l.it), who = g > .5 ? j : ITEMS[l.it.id].heal ? S.party.map((_, i) => i).sort((a, b) => bagOf(a).filter(o => ITEMS[o.id].heal).length - bagOf(b).filter(o => ITEMS[o.id].heal).length)[0] : S.cur;
+    if (asMember(who, () => take(l))) { spend(); return true; }
+    const drop = !(ITEMS[l.it.id].slot && g <= .5) && S.party.flatMap((_, i) => bagOf(i).filter(botJunk).map(b => [i, b])).sort((a, b) => sellPrice(a[1]) - sellPrice(b[1]))[0]; // mochila cheia: larga o pior para caber o que serve
+    if (!drop) { if (ITEMS[l.it.id].slot && g > .5 && asMember(j, () => botSwap(l))) { spend(); return true; } bot.full.set(l, botBags()); continue; }
+    become(drop[0]); const { x, y } = S.player, was = new Set(S.loot); discard(drop[1]); S.loot.forEach(o => was.has(o) || bot.skip.add(o)); if (x !== S.player.x || y !== S.player.y) bot.skip.add(l); return true; }
+  return false; }
+function botRoam() {
+  const all = S.party.map((_, i) => i), hpOf = i => mem(i).player.hp / mem(i).player.max, avg = all.reduce((s, i) => s + hpOf(i), 0) / all.length;
+  const worst = all.reduce((a, b) => hpOf(b) < hpOf(a) ? b : a), pts = all.some(i => (mem(i).apts || 0) > 0 || (mem(i).pick || 0) > 0);
+  if (hpOf(worst) < .5 && asMember(worst, () => potionFrom())) { become(worst); bot.run.pot++; drink(); return 400; }
+  if (botGear()) return 300;
+  become(all.reduce((a, b) => { const v = i => (mem(i).cls === 'vigia' ? 100 : 0) + mem(i).player.max; return v(b) > v(a) ? b : a; })); // na frente, quem aguenta mais
+  if (pts && botSpend()) return 300;
+  if (botLoot()) return 300;
+  const p = S.player, here = key(p.x, p.y);
+  if (shrineHere() && hpOf(worst) < .6) { pray(S.gold >= 3 * offering() ? 'heal' : 'weak', worst); return 400; }
+  const camp = () => { const o = all.map(i => bagOf(i).find(b => b.id === 'kit')).find(Boolean); if (!o || S.rested || S.place || S.arena || S.turn < (bot.campT || 0)) return false;
+    bot.campT = S.turn + 15; askRest(o); if (!askEl.open) return false; askDo(0); return true; };
+  if (bot.campT > S.turn + 15) bot.campT = 0; // partida nova: o relógio voltou
+  if (avg < .45 && camp()) return 600;
+  bot.been.set(here, (bot.been.get(here) || 0) + 1);
+  if (bot.been.get(here) > 5 && Math.random() < .3) { const f = D4().map(d => here + d).filter(botOk).shuffled()[0]; if (f != null) return botWalk(f); } // rodando em círculo (gelo, rato fugindo): sorteia um passo
+  const face = k => act(...faceTo(p, at(k))), known = k => S.seen[k], n = botRange();
+  const aim = () => { // o alvo mais perto, com o custo extra de cada tipo
+    const m = botMap(); let g = null; const want = (k, w, f) => { const e = m.get(k); if (e && (!g || e[0] + w < g.c)) g = { m, k, c: e[0] + w, f }; }, side = (k, w, f) => D4().forEach(d => want(k + d, w, f)), first = (test, w, f) => { for (const [k] of m) if (test(k)) return want(k, w, f); };
+    for (const e of S.enemies) if (botSees(e) && (bot.chase.get(e) || 0) < 80) first(k => botHits(k, e, n), 0, () => { bot.chase.set(e, (bot.chase.get(e) || 0) + 1); S.cls === 'mistica' ? mageAttack(e, false) : attackFoe(e); });
+    for (const l of S.loot) { const k = key(l.x, l.y); if (known(k) && k !== here && !botSkips(l) && (l.gold || l.page != null || (l.it && botWant(l.it))) && !S.chests.some(c => (c.stash || !c.open) && key(c.x, c.y) === k)) want(k, 0); }
+    for (const c of S.chests) if (!c.open && !c.stash && known(key(c.x, c.y)) && (c.kind !== 'ornate' || partyItem('gkey'))) want(key(c.x, c.y), 0);
+    if (hpOf(worst) < .6) for (const s of S.shrines || []) if (!s.used && known(s.k)) want(s.k, 0);
+    for (const [o, f, ok] of [[S.merchant, () => botShop(), () => botAgain(S.merchant)], [S.merc, () => hireMerc(), () => S.party.length < 4 && S.gold >= hireCost(S.merc)]]) if (o && known(key(o.x, o.y)) && ok()) first(k => cheb(at(k), o) === 1, 2, f);
+    if (pts) for (const f of [S.camp, ...(S.efires || [])]) if (f != null && known(f) && (f === S.camp || !S.enemies.some(e => botSees(e)))) first(k => Math.hypot(k % W - f % W, Math.floor(k / W) - Math.floor(f / W)) <= 3 && !bot.skip.has(S.grid), 2, () => { if (!botSpend()) bot.skip.add(S.grid); });
+    for (const k of Object.keys(S.doors || {}).map(Number)) if (known(k) && !S.gate?.includes(k) && (S.doors[k] === 'closed' || (S.doors[k] === 'locked' && partyItem('key')))) side(k, 3, () => face(k));
+    if (S.secret?.hint && S.grid[S.secret.k]) side(S.secret.k, 3, () => face(S.secret.k)); // só depois do aviso de parede oca
+    if (!all.some(i => botLit(mem(i)))) for (const t of S.torches || []) if (t.on && known(t.k) && !bot.skip.has(t)) side(t.k, 2, () => { p.dir = faceTo(p, at(t.k)); doE(); if (t.on) bot.skip.add(t); });
+    first(k => D4().some(d => !S.seen[k + d]), 4);
+    if (g) return g;
+    if (botTrip()) { const w = Object.keys(S.props).map(Number).find(k => S.props[k].t === 'wagon'); if (w != null) first(k => cheb(at(k), at(w)) <= 2, 0, () => { bot.run.trip = S.depth; goCity(); }); if (g) return g; }
+    for (const k of S.gate || []) if (known(k) && S.doors[k] === 'closed') side(k, 0, () => (avg < .8 || pts) && camp() || face(k));
+    if (!g && known(S.stairs) && exitAt(S.stairs)) want(S.stairs, 0, () => (avg < .7 || pts) && camp() || descend());
+    if (!g && bot.brave) for (const e of S.enemies) if (known(key(e.x, e.y))) side(key(e.x, e.y), 0, () => face(key(e.x, e.y))); // escondido no mato tapando a passagem: esbarra nele
+    return g; };
+  bot.brave = false; let g = aim(); if (!g) { bot.brave = true; g = aim(); } // só atravessa teia e esporo se não sobrar outro caminho
+  if (!g && Object.keys(S.fires || {}).length) { endTurn(true, true); return TICK; } // cercado de fogo: espera apagar
+  if (!g) { const o = Object.keys(S.props || {}).map(Number).find(k => ['cart', 'drum'].includes(S.props[k].t) && D4().some(d => k + d === here)); if (o != null && Math.random() < .5) { face(o); return TICK; }
+    if (S.arena) return 300;
+    if (S.turn - bot.markT < 60) { endTurn(true, true); return TICK; } // alguém tapando o corredor: espera sair
+    return botStuck('sem caminho para a saída'); }
+  if (g.k === here) { g.f ? g.f() : endTurn(true, true); return 300; }
+  return botWalk(botFirst(g.m, g.k)); }
+$('boton').addEventListener('click', botToggle); $('botoff').addEventListener('click', botBack);
+$('botspeed').addEventListener('change', ev => { bot.speed = +ev.target.value; }); $('botclear').addEventListener('click', () => { bot.log = { runs: [], lv: {} }; botSaveLog(); botInfo(); });
+botInfo();
 const devNext = () => { const k = key(S.player.x, S.player.y); return [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(d => k + d).find(q => !blocked(q % W, Math.floor(q / W))); }; // quadrado livre colado em você
 $('dheal').addEventListener('click', () => { eachMember(() => { recalc(); S.player.hp = S.player.max; S.poisonT = 0; S.burnT = 0; S.cd = {}; }); log('Dev: equipe curada, recargas zeradas.'); render(); });
 $('dapts').addEventListener('click', () => { S.apts = (S.apts || 0) + 5; render(); });
@@ -5546,8 +5828,20 @@ $('zin').addEventListener('click', () => zoom(-1));
 $('zout').addEventListener('click', () => zoom(1));
 mapEl.addEventListener('wheel', ev => { ev.preventDefault(); zoom(ev.deltaY < 0 ? -1 : 1); }, { passive: false });
 const KEYS = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+// ---- fechar janelas: × no canto e clique no fundo escuro, igual ao Esc. Ficam de fora as que exigem escolha (classe, fim da descida, acerto de contas) ----
+for (const d of document.querySelectorAll('dialog:not(#classes, #death, #deal, #shop)')) {
+  if (!d.querySelector('.shophead')) { // talentos já têm Fechar no topo
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'dx'; x.textContent = '×'; x.setAttribute('aria-label', 'Fechar');
+    x.addEventListener('click', () => d.close()); d.append(x); // no fim: o foco inicial continua na primeira opção
+  }
+  const out = ev => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); };
+  let down = false; // só fecha se apertou e soltou fora: arrastar o controle de ouro para fora não conta
+  d.addEventListener('pointerdown', ev => { down = out(ev); });
+  d.addEventListener('click', ev => { if (down && out(ev) && ev.detail < 2) d.close(); down = false; }); // detail: o 2º clique de um duplo clique que abriu a janela não a fecha
+}
 addEventListener('keydown', ev => {
   const k = ev.key.toLowerCase(), m = KEYS[k];
+  if (k === 'p' && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey && (S.dev || bot.on) && !ev.target.matches?.('input:not([type=checkbox]), textarea')) { ev.preventDefault(); if (!ev.repeat) botToggle(); return; } // dev: liga e pausa o jogo automático, mesmo com janela aberta
   if (auto) { auto = null; if (k === 'x') return; } // qualquer tecla interrompe o andar sozinho
   if (askEl.open) { if (/^[1-9]$/.test(k)) askDo(+k - 1); return; } // Esc fecha sozinho (modal)
   if (campEl.open) { if (/^[1-5]$/.test(k) && town().folk[+k - 1]) campInfo(campSel = +k - 1); else if (k === 'enter' && !ev.target.closest?.('#campbtns')) { ev.preventDefault(); callIn(); } return; }
@@ -5801,6 +6095,10 @@ function frame(t) {
   if (!S || S.over || busy || blocksWalk() || document.querySelector('dialog[open]')) return; // janela aberta: o tempo para
   if (S.place === 'city') stroll(t);
   const p = S.player;
+  if (bot.on && !S.combat) { // automático: quem anda e conta o tempo é o botTick; aqui o desenho só desliza até o quadrado
+    const d = Math.max(Math.abs(p.fx - p.x), Math.abs(p.fy - p.y)), st = SPEED * dt * bot.speed, to = (a, b) => a + Math.max(-st, Math.min(st, b - a));
+    if (p.fx == null || d > 1.5) { p.fx = p.x; p.fy = p.y; } else { p.fx = to(p.fx, p.x); p.fy = to(p.fy, p.y); }
+    return glide(); }
   if (p.fx == null || Math.round(p.fx) !== p.x || Math.round(p.fy) !== p.y) { p.fx = p.x; p.fy = p.y; } // andou por turno, desceu, teleportou: alinha
   if (S.combat === 'auto' && !alertNear()) { endCombat('good'); render(); }
   if (S.combat) return;
@@ -5836,14 +6134,14 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => S);
+hot?.snapshot?.(() => bot.back ? JSON.parse(bot.back.s) : S);
 const start = d => { if (d?.v === 2 && (d.exp || d.cls) && // sem classe e fora da expedição: ninguém escolhido ainda, começa pela cidade
    d.grid?.length === (d.w || 60) * (d.h || 40) && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; setSize(d.w, d.h); S.corpses ??= []; S.party ??= [{}]; S.loot = S.loot.filter(l => l.card == null); // cartão no chão: versão antiga
   if (S.exp && S.place === 'city' && !S.over) { syncCity(); newLevel(); } // remonta a praça com o que está no META
   else if (S.depth === 1 && !S.place && !S.over && S.entry != null && above(S.entry).some(k => !S.grid[k] && k !== S.secret?.k)) { S.combat = null; newLevel(); } // save com a escadaria solta no meio do mapa: sorteia o nível 1 de novo
    S.cur ??= 0; S.name ??= NAMES[0]; if (!META.best && d.meta) META = d.meta; eachMember(() => { S.attr ??= { ...CLASSES[heroCls()].attr }; S.apts ??= 5 * ((S.lvl || 1) - 1); signOn(); }); fitGear(); render(); } else reset(); };
 const SAVE_KEY = 'ilda-save'; // partida em andamento: grava ao sair/recarregar a página e a cada 5 s; morreu, apaga
-const saveRun = () => { syncCity(); if (S?.exp) saveMeta(); try { if (S?.arena) localStorage.setItem(SAVE_KEY, S.arena.back); else if (!S || S.over) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} };
+const saveRun = () => { if (bot.back) return; syncCity(); if (S?.exp) saveMeta(); try { if (S?.arena) localStorage.setItem(SAVE_KEY, S.arena.back); else if (!S || S.over) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} };
 addEventListener('pagehide', saveRun); setInterval(saveRun, 5000);
 const saved = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } };
 hot?.ready ? hot.ready(d => start(d ?? saved())) : start(hot?.data ?? saved());
