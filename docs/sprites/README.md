@@ -27,6 +27,10 @@
 
 O item é a única exceção de densidade: a mochila tem escala própria, e no chão ele encolhe para caber no quadrado.
 
+Gente (herói, mercenário, morador, guarda) tem corpo de 24×24 dentro de uma tela 32×32, com os pés na base: a sobra de 4 px de cada lado e 8 px em cima é da arma, do chapéu e da pluma. O bloco `FIG` do `index.html` monta o corpo com a roupa e as armas de cada um, e a classe `.man` mostra a tela na escala certa.
+
+Já no jogo em 24 px: chão e paredes da cidade, gente, cão e galinha.
+
 ## Estilo
 
 | Tema | Regra |

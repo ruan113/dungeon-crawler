@@ -230,7 +230,7 @@
   .mrcsheet dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; } .mrcsheet dt { color: var(--dim); } .mrcsheet dd { margin: 0; text-align: right; font-weight: 600; }
   .mrcsheet ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; } .mrcsheet li em { color: var(--dim); font-style: normal; }
   @media (max-width: 680px) { .mrc { grid-template-columns: 80px 1fr; } #mrcimg { width: 80px; height: 80px; } .mrcsheet { grid-template-columns: 1fr; } }
-  .c img.sit { translate: 0 10%; scale: 1 .86; } /* sentado na fogueira */
+  .c img.man { width: 133.334%; height: 133.334%; max-width: none; margin: -33.334% 0 0 -16.667%; } .c:has(> .man) { z-index: 1; } /* gente: tela 32×32 num quadrado de 24, pés na base (FIG) */
   .team { position: relative; display: grid; gap: 8px; padding: 12px 12px 12px 34px; text-align: left; background: radial-gradient(circle at 20% 20%, #3a2c1e, #15100c);
           border: 2px solid #7a5a2a; border-radius: 8px; color: var(--ink); font-size: 13px; }
   .team:hover, .team:focus-visible, .team.on { border-color: var(--torch); box-shadow: 0 0 16px #ffb34755; }
@@ -243,7 +243,7 @@
   .crew img { width: 72px; height: 72px; image-rendering: pixelated; border-radius: 6px; background: radial-gradient(circle, #3d2817, #15100c 70%); }
   .crew input { width: 100%; font: inherit; font-size: 14px; text-align: center; padding: 4px; color: var(--ink); background: #2a1f17; border: 2px solid var(--line); border-radius: 6px; }
   .crew input:focus { border-color: var(--torch); outline: none; }
-  .crew img.full { width: 48px; height: 48px; background: none; } /* corpo inteiro: dá para ver cabelo comprido ou barba */
+  .crew img.full { width: 64px; height: 64px; background: none; } /* corpo inteiro: dá para ver cabelo comprido ou barba */
   .sexes { display: flex; gap: 4px; } .crew .sexes button { display: block; min-height: 0; padding: 3px 8px; font-size: 12px; border: 2px solid var(--line); border-radius: 6px; background: #2a1f17; color: var(--dim); }
   .crew .sexes button[aria-checked="true"] { border-color: var(--torch); color: var(--ink); }
   .crew button { display: grid; justify-items: center; gap: 4px; padding: 8px 6px; font-size: 12px; } .crew button b { font-size: 14px; color: var(--ink); }
@@ -637,22 +637,22 @@
   #camp > * { max-width: 900px; margin-inline: auto; } #camp h2 { margin: 6px auto 2px; font-size: 26px; justify-content: center; }
   #campring { position: relative; height: min(46vh, 430px); overflow: hidden; border: 4px solid #2f1c0e; border-radius: 8px; image-rendering: pixelated; }
   #campring .cwall, #campring .cfloor { position: absolute; inset: 0 0 38%; background-size: 72px; image-rendering: pixelated; filter: brightness(.46) saturate(.9); } #campring .cfloor { inset: 62% 0 0; filter: brightness(.6) saturate(.9); } /* cenário um pouco mais escuro que as pessoas */
-  #campring .cprop { position: absolute; bottom: 36%; width: 11%; translate: -50% 0; image-rendering: pixelated; filter: brightness(.68) saturate(.9); } #campring .cprop.lit { filter: brightness(.9) drop-shadow(0 0 26px #ff8a3daa); } #campring .cprop[alt=Berta] { filter: brightness(.88); }
+  #campring .cprop { position: absolute; bottom: 36%; width: 11%; translate: -50% 0; image-rendering: pixelated; filter: brightness(.68) saturate(.9); } #campring .cprop.lit { filter: brightness(.9) drop-shadow(0 0 26px #ff8a3daa); } #campring .cprop[alt=Berta] { width: 14.667%; filter: brightness(.88); }
   .cfolk { position: absolute; bottom: 1%; text-shadow: 0 1px 2px #000, 0 0 4px #000; translate: -50% 0; display: grid; justify-items: center; padding: 4px; min-height: 0; background: none; border: 0; color: var(--ink); font-size: 12px; cursor: pointer; transition: translate .2s; }
   .cfolk::before { content: ''; position: absolute; z-index: -1; inset: auto -25% 0; height: 62%; background: radial-gradient(closest-side, #ffc98a26, transparent); } /* luz no chão atrás de cada um */
-  .cfolk img { width: min(16vh, 140px); image-rendering: pixelated; --o: drop-shadow(0 0 1px #0b0705) drop-shadow(0 2px 3px #0b0705cc); filter: var(--o); } /* sombra curta que solta do fundo */ .cfolk b { font: 600 17px 'Pixelify Sans', monospace; color: var(--torch); }
+  .cfolk img { width: min(20vh, 176px); image-rendering: pixelated; --o: drop-shadow(0 0 1px #0b0705) drop-shadow(0 2px 3px #0b0705cc); filter: var(--o); } /* sombra curta que solta do fundo */ .cfolk b { font: 600 17px 'Pixelify Sans', monospace; color: var(--torch); }
   .cfolk:focus-visible { outline: none; } .cfolk:is(.peek, :focus-visible) img { filter: var(--o) brightness(1.08) drop-shadow(0 0 4px #ffb34799); } .cfolk.on img { filter: var(--o) drop-shadow(0 0 7px #ffb347); } .cfolk.on { translate: -50% -10px; }
   #campinfo { min-height: 60px; } #campinfo .mrcsheet { text-align: left; max-width: 640px; margin-inline: auto; } #campinfo p { margin: 4px 0; } .cprice { color: var(--torch); font-weight: 600; } #campbtns { justify-content: center; margin: 10px auto; }
   .c:has(> img.odo) { z-index: 1; } .c:has(> img.odo)::before, .c:has(> img.odo)::after { content: ''; position: absolute; inset: auto; left: -100%; top: -50%; width: 300%; height: 250%; margin: 0; background: var(--tent) 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
-  .c:has(> img.odo)::after { z-index: 3; background-image: var(--stall); } .c img.odo { scale: 1.15; translate: 0 20%; } /* Odo entre o fundo da tenda e o toldo com o balcão */
-  .c img.pet { scale: .75; transform-origin: bottom; } .c img.kid { scale: .7; transform-origin: bottom; }
+  .c:has(> img.odo)::after { z-index: 3; background-image: var(--stall); } .c img.odo { translate: 0 15.625%; } /* Odo entre o fundo da tenda e o toldo com o balcão */
+  
   body.city #map { animation: none; } /* luz do dia: não treme como a tocha da masmorra */
   .c:has(> .maw), .c:has(> .stairup) { z-index: 1; } .c img.stairup { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; object-fit: fill; } .c img.maw { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; object-fit: fill; animation: maw 3.2s ease-in-out infinite; }
   @keyframes maw { 50% { filter: brightness(1.3) drop-shadow(0 0 14px #ff5a2a88); } } .c .ehint { z-index: 4; }
-  .c img.guard { scale: 1.3; transform-origin: bottom; translate: 0 -14%; } .c img.well { scale: 1.6; translate: 0 -18%; } .c img.tree { scale: 1.35; translate: 0 -12%; } .c img.fountain { scale: 1.9; translate: 0 -10%; } .c img.seat { position: absolute; left: -4%; bottom: -6%; width: 108%; height: 38%; }
+  .c img.well { scale: 1.6; translate: 0 -18%; } .c img.tree { scale: 1.35; translate: 0 -12%; } .c img.fountain { scale: 1.9; translate: 0 -10%; } .c img.seat { position: absolute; left: -4%; bottom: -6%; width: 108%; height: 38%; }
   .c img.post { scale: 1.35; transform-origin: bottom; } .c:has(> .post, > .fountain) { z-index: 1; }
   .c img.mural { scale: 1.4; translate: 0 -8%; }
-  .c:has(> .guard, > .well, > .tree, > .mural) { z-index: 1; }
+  .c:has(> .well, > .tree, > .mural) { z-index: 1; }
   .c img.mug { position: absolute; width: 34%; height: 34%; right: -6%; top: 48%; animation: mug 3.6s steps(1) infinite; } .c img.mug.l { right: auto; left: -6%; transform: scaleX(-1); }
   @keyframes mug { 60%, 85% { translate: 0 -55%; } } .c:nth-child(2n) img.mug { animation-delay: -1.7s; }
   .c:has(> .say) { z-index: 5; }
@@ -1052,35 +1052,114 @@ const rep = (row, n) => Array(n).fill(row);
 const HERO = {
   name: 'Ilda, a Guerreira', hp: 20,
   lore: 'Carrega a última lanterna da cidade: ilumina 6 quadrados à frente, nunca atrás nem através de paredes, e gasta óleo. Sem luz, enxerga só 2. O que já viu fica na memória.',
-  // camadas trocadas pelo equipamento (dressHero): h capuz/elmo · c torso · G pernas · b pés · w arma (nas costas) · S/l escudo ou cabo da luz · L/f fogo
-  // fixas: C/K capa e sombra, Y borda dourada, n cabelo, d/y cinto e fivela. 16×16: mais detalhe que os inimigos (10×10)
-  px: ['......hhhh......', '....hhhhhhhh....', '..whhhhhhhhhh...', '...whYnnnnYh..L.', '....hYnnnnYh.LfL', '....hYesseYh.LfL', '...ChhYssYhhC.l.', '..CCKYccccYKCSlS',
-       '..CKcccccccccsls', '..CKddddyddcCSlS', '..CKccccccccCSlS', '.CCKccccccccKSSS', '.CYKGGG..GGGKYC.', '.YY.GGG..GGG.YY.', '....bbb..bbb....', '...bbbb..bbbb...'],
-  pxU: ['......hhhh......', '....hhhhhhhh....', '...hhhhhhhhhh.w.', '.L.hhhhhhhhhhw..', 'LfLhhhhhhhhhw...', 'LfL.hhhhhhhw....', '.l.CCChhhhwCC...', 'SlSCCCCCCwCCCC..',
-        'SlSCCCCCwCCCKC..', 'SlSCCCCCCCCCKC..', 'SSSCCCCCCCCCKC..', '.CCCCCCCCCCCCKC.', '.CYCYCYCYCYCYCC.', '..YYYYYYYYYYYY..', '....bbb..bbb....', '...bbbb..bbbb...'],
-  pxR: ['......hhhh......', '....hhhhhhh.....', '...whhhhhhhh....', '....whhhYnnn....', '....hwhYnnes.L..', '....hhhYssss.LfL', '....hhhhYss..LfL', '....CChhhhc..SlS',
-        '...CCKccccsssSlS', '...CCKddydd..SSS', '...CCKcccc......', '...CCKcccc......', '...CYKGG.GG.....', '...YY.GG.GG.....', '......bb.bb.....', '......bbb.bbb...'], // de lado: cabeça, tronco e pernas na mesma coluna (antes pendia para trás)
 };
-// vigia: roupa comum, cabelo à mostra (h vira elmo se usar um) · mística: chapéu pontudo e capa · a ladina usa o capuz de HERO.px
-HERO.cls = { vigia: { px: ['................', '......hhhh......', '..w.hhhhhhhh....', '...whhhhhhhh..L.', '....hhsssshh.LfL', '....hsessesh.LfL', '......ssss....l.', '...ccccccccccSlS', '...ccccccccccsls', '...cddddydddcSlS', '...sccccccccsSlS', '....cccccccc.SSS', '....GGG..GGG....', '....GGG..GGG....', '....bbb..bbb....', '...bbbb..bbbb...'], pxU: ['................', '......hhhh......', '....hhhhhhhh..w.', '.L..hhhhhhhh.w..', 'LfL.hhhhhhhhw...', 'LfL..hhhhhhw....', '.l....ssssw.....', 'SlSccccccwccc...', 'SlScccccwcccc...', 'SlScddddddddc...', 'SSSsccccccccs...', '....cccccccc....', '....GGG..GGG....', '....GGG..GGG....', '....bbb..bbb....', '...bbbb..bbbb...'], pxR: ['................', '......hhhh......', '...w.hhhhhh.....', '....whhhhhhh....', '.....whhhsse.L..', '......hhssss.LfL', '.......sss...LfL', '......cccc...SlS', '......ccccsssSlS', '......ddydd..SSS', '......cccc......', '......cccc......', '......GG.GG.....', '......GG.GG.....', '......bb.bb.....', '......bbb.bbb...'] },
-  mistica: { px: ['........h.......', '.......hhh......', '..w...hhhhh.....', '...w.hhhYhhh..L.', '..hhhhhhhhhhhLfL', '....nsessesn.LfL', '...C.nssssn.C.l.', '..CCKYccccYKCSlS', '..CKcccccccccsls', '..CKddddyddcCSlS', '..CKccccccccCSlS', '.CCKccccccccKSSS', '.CYKGGG..GGGKYC.', '.YY.GGG..GGG.YY.', '....bbb..bbb....', '...bbbb..bbbb...'], pxU: ['........h.......', '.......hhh......', '......hhhhh...w.', '.L...hhhYhhh.w..', 'LfLhhhhhhhhhhw..', 'LfL.CnnnnnnCw...', '.l.CCCCCCCwCC...', 'SlSCCCCCCwCCCC..', 'SlSCCCCCwCCCKC..', 'SlSCCCCCCCCCKC..', 'SSSCCCCCCCCCKC..', '.CCCCCCCCCCCCKC.', '.CYCYCYCYCYCYCC.', '..YYYYYYYYYYYY..', '....bbb..bbb....', '...bbbb..bbbb...'], pxR: ['......h.........', '......hhh.......', '...w..hhhh......', '....whhYhhh.....', '...hhwhhhhhhhL..', '....CCnnsses.LfL', '....CCnnsss..LfL', '....CCCCCCc..SlS', '...CCKccccsssSlS', '...CCKddydd..SSS', '...CCKcccc......', '...CCKcccc......', '...CYKGG.GG.....', '...YY.GG.GG.....', '......bb.bb.....', '......bbb.bbb...'] } };
-// sexo no desenho: f = cabelo comprido caindo nos ombros · m = barba, as duas na cor do cabelo (n) · [linha, coluna] · d/u/r = sprite de frente/costas/lado, p = retrato
+// sexo no retrato (12×12): f = cabelo comprido e boca rosada · m = barba, na cor do cabelo (n) · [linha, coluna]
 const GX = {
-  vigia: { f: { d: [[6, 4], [6, 5], [6, 10], [6, 11], [7, 3], [7, 12], [8, 3], [8, 12]], u: [[6, 6], [6, 7], [6, 8], [6, 9], [7, 5], [7, 6], [7, 7], [7, 8]], r: [[6, 6], [7, 6]], p: [[8, 1], [8, 2], [8, 9], [8, 10], [9, 1], [9, 2], [9, 9], [9, 10], [10, 1], [10, 10]] },
-           m: { d: [[6, 6], [6, 7], [6, 8], [6, 9], [5, 5], [5, 10]], u: [], r: [[6, 7], [6, 8], [6, 9], [5, 8]], p: [[7, 3], [7, 4], [7, 7], [7, 8], [8, 4], [8, 5], [8, 6], [8, 7]] } },
-  ladina: { f: { d: [[7, 5], [7, 10], [8, 4], [8, 11]], u: [[7, 6], [7, 7], [8, 6], [8, 7]], r: [[7, 6], [7, 7]], p: [[9, 4], [9, 7], [10, 3], [10, 8]] },
-            m: { d: [[6, 7], [6, 8]], u: [], r: [[6, 9], [6, 10]], p: [[7, 4], [7, 7], [8, 5], [8, 6]] } },
-  mistica: { f: { d: [[7, 5], [7, 10], [8, 4], [8, 12]], u: [[6, 5], [6, 6], [6, 7], [6, 8], [7, 5], [7, 6], [7, 7]], r: [[7, 6], [7, 7], [8, 6]], p: [[10, 2], [10, 9], [11, 2], [11, 9]] },
-             m: { d: [[6, 6], [6, 7], [6, 8], [6, 9], [7, 6], [7, 7], [7, 8], [7, 9], [8, 7], [8, 8]], u: [], r: [[6, 9], [6, 10], [7, 10], [8, 10]], p: [[8, 3], [8, 4], [8, 7], [8, 8], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8], [10, 5], [10, 6]] } } };
-const sexed = (rows, cls, g, v) => { const e = GX[cls]?.[g]?.[v]; if (!e) return rows; const o = rows.map(r => [...r]);
-  e.forEach(([y, x]) => { o[y][x] = 'n'; }); if (v === 'p' && g === 'f') o.forEach(r => r.forEach((ch, x) => { if (ch === 'a') r[x] = 'r'; })); // retrato dela: boca rosada
+  vigia: { f: [[8, 1], [8, 2], [8, 9], [8, 10], [9, 1], [9, 2], [9, 9], [9, 10], [10, 1], [10, 10]], m: [[7, 3], [7, 4], [7, 7], [7, 8], [8, 4], [8, 5], [8, 6], [8, 7]] },
+  ladina: { f: [[9, 4], [9, 7], [10, 3], [10, 8]], m: [[7, 4], [7, 7], [8, 5], [8, 6]] },
+  mistica: { f: [[10, 2], [10, 9], [11, 2], [11, 9]], m: [[8, 3], [8, 4], [8, 7], [8, 8], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8], [10, 5], [10, 6]] } };
+const sexed = (rows, cls, g) => { const e = GX[cls]?.[g]; if (!e) return rows; const o = rows.map(r => [...r]);
+  e.forEach(([y, x]) => { o[y][x] = 'n'; }); if (g === 'f') o.forEach(r => r.forEach((ch, x) => { if (ch === 'a') r[x] = 'r'; }));
   return o.map(r => r.join('')); };
+// ---- gente em 24 px por quadrado (docs/sprites/README.md) ----
+// O corpo ocupa 24×24 no meio da base de uma tela 32×32: a sobra em cima e dos lados é da arma, do chapéu e da pluma.
+// No mapa a classe .man mostra a tela maior que o quadrado, então 1 pixel daqui = 1 pixel do chão.
+// Letras do corpo: ABC cabelo/capuz · XYZ pele · LMN roupa · GgG cinto · PQ calça · RS bota · K contorno de dentro
+const FIG = (() => {
+  const K = '#17110f', WOOD = ['#26171a', '#46291f', '#6b4128', '#946038', '#c08c54'], IRON = ['#1f2430', '#3b4657', '#677484', '#9ba9b3', '#e4eceb'],
+    GOLD = ['#4b2719', '#8a5420', '#cc8a2b', '#f0c24a', '#fff0a8'], RED = ['#35111d', '#661d28', '#9e2f31', '#cc5140', '#ec8a5c'], CREAM = ['#54403c', '#86695a', '#b89a78', '#dcc7a0', '#f6ecd0'],
+    BROWN = ['#281a1c', '#442c26', '#654433', '#8a6346', '#b48c62'], PURP = ['#1f1530', '#38234f', '#573774', '#7d5597', '#ad86b8'], BLACK = ['#141218', '#211d26', '#322c36', '#4a434c', '#6a6166'], TAN = ['#3a2018', '#6b3d22', '#a06a3a', '#c48a50', '#e4b880'];
+  const SKIN = [['#a8603f', '#d89a6a', '#f3c795'], ['#8a4a34', '#b87650', '#dba274'], ['#5c3026', '#83503a', '#a97352'], ['#b8745a', '#edbd96', '#ffe0c2']]; // mesma ordem de SKINS
+  const HAIR = [['', '#2a1a1a', '#3f2620', '#5a3828', '#7d5338'], ['', '#6b2a1c', '#a34a24', '#d07a38', '#f0ab5c'], ['', '#7e5a2c', '#b98c44', '#e0bb66', '#f8e39c'], BLACK, ['', '#77747c', '#a5a2a4', '#d2cfc8', '#f4f1e6']]; // e de HAIRS
+  const mix = (a, b, f) => '#' + [1, 3, 5].map(i => { const v = parseInt(a.slice(i, i + 2), 16); return Math.round(v + (parseInt(b.slice(i, i + 2), 16) - v) * f).toString(16).padStart(2, '0'); }).join('');
+  const ramp = c => [mix(c, '#150f24', .72), mix(c, '#1b1430', .45), c, mix(c, '#ffe9b8', .25), mix(c, '#fff3d0', .52)]; // cor de item em 5 tons: sombra fria, luz quente
+  const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const ball = (g, cx, cy, rx, ry, r) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+    const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry, q = u * u + v * v; if (q > 1) continue; const l = -u * .5 - v * .65 + Math.sqrt(1 - q) * .55; px(g, x, y, 1, 1, r[l > .95 ? 4 : l > .55 ? 3 : l > .12 ? 2 : l > -.35 ? 1 : 0]); } };
+  // desenha solto e ganha contorno de 1 px por fora, sempre igual; `after` (chama) vem sem contorno
+  function draw(w, h, fn, after) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); fn(g); g.setTransform(1, 0, 0, 1, 0, 0);
+    const im = g.getImageData(0, 0, w, h), d = im.data, op = Uint8Array.from({ length: w * h }, (_, i) => d[i * 4 + 3]);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!op[i] && ((x && op[i - 1]) || (x < w - 1 && op[i + 1]) || (y && op[i - w]) || (y < h - 1 && op[i + w]))) d.set([23, 17, 15, 255], i * 4); }
+    g.putImageData(im, 0, 0); after?.(g); return cv; }
+  const F = [
+'........................', '........BBBBBBBB........', '......BAAABBBBBBCC......', '.....BAAABBBBBBBBCC.....', '.....AAABBBBBBBBBCC.....', '.....ABBBBBBBBBBBCC.....', '.....ABXXXXYYYYYBCC.....', '.....BBXXXYYYYYYZCC.....',
+'.....BYXEXYYYYEYZYC.....', '.....BYXEXYYYYEYZYC.....', '......YXXYYZYYYYZZ......', '.......XYYZZZYYZZ.......', '........YYYYYZZZ........', '......LLMMMMMMMMNN......', '.....LLMLLMMMMNNMNN.....', '.....LMKLLMMMMNNKMN.....', '.....LMKLMMMMMNNKMN.....',
+'.....XYKGGGgGGGGKYZ.....', '.....XYKMMMMMNNNKYZ.....', '.......LMMMMMMNN........', '.......PPPP..PQQQ.......', '.......PPPQ..PQQQ.......', '......RRRRS..RRSSS......', '........................'];
+const SD = [
+'........................', '........BBBBBBB.........', '......BAAABBBBBC........', '.....BAAABBBBBBBC.......', '.....AAABBBBBBBBB.......', '.....ABBBBBBBBBBB.......', '.....ABBBBBBXXXYY.......', '.....BBBBBBXXYYYY.......', '.....BBBBYBXXYEYY.......',
+'.....CBBYYBXXYEYYY......', '.....CCBBYXXYYYYY.......', '......CCBYYYYYZZ........', '.........YYYZZ..........', '.......LLMMMMMN.........', '......LLMLLMMMNN........', '......LMMLMKMMNN........', '......LMMLMKMMNN........', '......GGGLMKGGGG........',
+'......MMMXYKMNN.........', '......MMMMMMNNN.........', '.......PPPPQQQ..........', '.......PPQ.PQQ..........', '......RRRS.RRSS.........', '........................'];
+  const HAT = ['........33........', '.......4332.......', '.......4332.......', '......443322......', '......433322......', '.....44333322.....', '.....43333322.....', '....4433333222....',
+  '...ggggggyyyyyy...', '.4443333333333222.', '443333333333332222', '.1111111111111111.'];
+
+  // o que vai na mão: (x, y) é o punho
+  const HELD = {
+    sword: (g, x, y, r) => { px(g, x, y - 13, 1, 12, r[4]); px(g, x + 1, y - 12, 1, 11, r[2]); px(g, x - 2, y - 1, 6, 1, GOLD[3]); px(g, x, y, 2, 3, WOOD[2]); },
+    dagger: (g, x, y, r) => { px(g, x, y - 7, 1, 6, r[4]); px(g, x + 1, y - 6, 1, 5, r[2]); px(g, x - 1, y - 1, 4, 1, GOLD[2]); px(g, x, y, 2, 2, WOOD[2]); },
+    great: (g, x, y, r) => { px(g, x, y - 19, 1, 17, r[4]); px(g, x + 1, y - 20, 1, 18, r[3]); px(g, x + 2, y - 19, 1, 17, r[1]); px(g, x - 2, y - 2, 7, 1, GOLD[3]); px(g, x - 2, y - 1, 7, 1, GOLD[1]); px(g, x, y, 2, 4, WOOD[2]); px(g, x, y + 4, 2, 1, GOLD[3]); },
+    bow: (g, x, y, r) => { px(g, x, y - 9, 1, 18, CREAM[4]); [0, 1, 2, 3, 4, 4, 5, 5, 5, 5, 5, 5, 4, 4, 3, 2, 1, 0].forEach((o, i) => px(g, x + o, y - 9 + i, 2, 1, r[i < 6 ? 4 : i < 12 ? 3 : 2])); px(g, x + 5, y - 2, 2, 4, WOOD[1]); },
+    xbow: (g, x, y, r) => { px(g, x, y - 5, 2, 10, r[2]); px(g, x, y - 5, 1, 10, r[4]); [2, 1, 0, 0, 0, 0, 1, 2].forEach((o, i) => px(g, x - 3 + i, y - 7 + o, 1, 2, IRON[i < 4 ? 4 : 2])); px(g, x - 3, y - 4, 8, 1, CREAM[3]); },
+    wand: (g, x, y, r, gem) => { px(g, x, y - 7, 1, 10, r[3]); px(g, x + 1, y - 7, 1, 10, r[1]); px(g, x - 1, y - 10, 4, 3, gem[2]); px(g, x - 1, y - 10, 2, 1, gem[4]); px(g, x, y - 11, 2, 1, gem[3]); },
+    spear: (g, x, y, r) => { px(g, x, y - 18, 1, 24, WOOD[3]); px(g, x + 1, y - 18, 1, 24, WOOD[1]); px(g, x, y - 22, 1, 4, r[4]); px(g, x + 1, y - 21, 1, 3, r[2]); [2, 3, 4, 3, 2].forEach((w, i) => px(g, x + 2, y - 17 + i, w, 1, r[i < 2 ? 4 : 2])); px(g, x - 2, y - 16, 2, 2, r[3]); },
+    hammer: (g, x, y, r) => { px(g, x, y - 6, 2, 9, WOOD[3]); px(g, x - 2, y - 9, 6, 4, r[2]); px(g, x - 2, y - 9, 6, 1, r[4]); px(g, x + 3, y - 8, 1, 3, r[1]); },
+    hoe: (g, x, y) => { px(g, x, y - 10, 1, 16, WOOD[3]); px(g, x - 2, y - 11, 4, 2, IRON[3]); },
+    shield: (g, x, y, r) => { ball(g, x, y, 5, 5.5, r); ball(g, x, y, 1.6, 1.6, GOLD); },
+    buckler: (g, x, y, r) => { ball(g, x, y, 4, 4, r); ball(g, x, y, 1.3, 1.3, IRON); },
+    book: (g, x, y, r) => { px(g, x - 3, y - 3, 6, 7, r[2]); px(g, x - 3, y - 3, 6, 1, r[4]); px(g, x + 2, y - 2, 1, 6, CREAM[3]); px(g, x - 1, y - 1, 2, 2, GOLD[3]); },
+    torch: (g, x, y) => { px(g, x, y - 5, 1, 9, WOOD[4]); px(g, x + 1, y - 5, 1, 9, WOOD[2]); px(g, x - 1, y - 6, 4, 2, IRON[1]); },
+    lantern: (g, x, y, r, glow) => { y -= 2; px(g, x - 1, y, 4, 1, IRON[3]); px(g, x - 2, y + 1, 6, 1, IRON[1]); px(g, x - 2, y + 2, 6, 4, glow[2]); px(g, x - 1, y + 2, 3, 3, glow[4]); px(g, x - 2, y + 2, 1, 4, IRON[1]); px(g, x + 3, y + 2, 1, 4, IRON[1]); px(g, x - 2, y + 6, 6, 1, IRON[2]); } };
+  // chama da tocha nas cores de FLAME: é por elas que toGif() acha o que se mexe
+  const blaze = (g, x, y) => ['..L...', '..LL..', '.LLLo.', '.oYLL.', 'oLYYLo', 'oYYYYo', '.oYYo.'].forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') px(g, x - 2 + i, y - 13 + j, 1, 1, FLAME[ch]); }));
+  // o: v (d/u/r) · skin, hair (índices) · long, beard · hood, cape, cloth, pants, boots, helm (5 tons) · chain/plate por peça · hat · apron · small, dwarf · main, off = [desenho, tons, brilho] · fire
+  function person(o) {
+    const side = o.v === 'r', back = o.v === 'u', c = o.cloth || BROWN, h = o.hood || HAIR[o.hair ?? 0], s = SKIN[o.skin ?? 0], p = o.pants || BROWN, b = o.boots || BLACK;
+    const pal = { A: h[4], B: h[3], C: h[2], X: s[2], Y: s[1], Z: s[0], E: K, K, L: c[4], M: c[3], N: c[2], G: '#33201c', g: GOLD[3], P: p[3], Q: p[1], R: b[3], S: b[1] };
+    const rows = (side ? SD : F).map((r, y) => !back ? r : y > 5 && y < 12 ? r.replace(/[XYZE]/g, (_, i) => y > 10 ? 'C' : i < 9 ? 'B' : i > 15 ? 'C' : 'B') : r.replace('g', 'G'));
+    const cut = o.small ? [4, 15, 16, 19, 20] : o.dwarf ? [15, 19, 20] : [], q = y => y - cut.filter(k => k < y).length, hy = q(18); // linhas tiradas de criança e anão
+    const wide = /shield|buckler|book/.test(o.off?.[0]), at = back ? [2, wide ? 19 : 20] : side ? [16, 21] : [20, wide ? 4 : 2]; // mão da arma, mão de fora: longe do rosto e do cabelo
+    const fist = (g, x) => { if (side || x === 4 || x === 19) return; px(g, x < 12 ? x + 2 : x - 2, hy - 1, 2, 2, s[1]); px(g, x, hy - 1, 2, 1, s[2]); }; // braço aberto até o cabo
+    const main = g => { if (o.main) HELD[o.main[0]](g, at[0], hy - 1, o.main[1], o.main[2]), fist(g, at[0]); }, off = g => { if (!o.off) return; if (side) px(g, 15, q(15), 5, 2, c[2]), px(g, 19, q(15), 2, 2, s[1]); HELD[o.off[0]](g, at[1], side ? q(16) : hy - 1, o.off[1], o.off[2]); fist(g, at[1]); };
+    return draw(32, 32, g => {
+      g.translate(4, 8 + cut.length);
+      if (side || back) off(g); if (back) main(g); // atrás do corpo
+      if (o.cape && !side && !back) { px(g, 4, 13, 16, 8, o.cape[1]); px(g, 4, 14, 1, 7, o.cape[3]); }
+      rows.forEach((r, y) => { if (!cut.includes(y)) [...r].forEach((ch, x) => { if (pal[ch]) px(g, x, q(y), 1, 1, pal[ch]); }); });
+      const over = (y0, y1, chars, f) => { for (let y = y0; y <= y1; y++) if (!cut.includes(y)) for (let x = 0; x < 24; x++) if (chars.includes(rows[y][x])) f(x, y, rows[y][x]); };
+      const metal = (kind, r, y0, y1, chars) => kind === 'chain' ? over(y0, y1, chars, (x, y) => (x + y) % 2 && px(g, x, q(y), 1, 1, r[1])) : kind === 'plate' && over(y0, y1, chars, (x, y) => { if (y % 3 === 2) px(g, x, q(y), 1, 1, r[1]); else if (!chars.includes(rows[y][x - 1])) px(g, x, q(y), 1, 1, r[4]); });
+      metal(o.tex, c, 13, 19, 'LMN'); metal(o.ptex, p, 20, 21, 'PQ'); metal(o.btex, b, 22, 22, 'RS');
+      if (o.apron && !back) { const x = side ? 11 : 9; px(g, x, q(14), 6, q(20) - q(14), CREAM[3]); px(g, x, q(14), 1, q(20) - q(14), CREAM[4]); px(g, x + 5, q(14), 1, q(20) - q(14), CREAM[2]); }
+      if (o.cape) { const k = o.cape; if (back) { px(g, 5, 13, 14, 8, k[2]); px(g, 5, 14, 2, 7, k[3]); px(g, 9, 15, 1, 6, k[1]); px(g, 14, 14, 1, 7, k[1]); px(g, 17, 14, 2, 7, k[1]); px(g, 5, 20, 14, 1, GOLD[2]); } else if (side) { px(g, 5, 13, 4, 8, k[2]); px(g, 5, 14, 1, 7, k[3]); px(g, 8, 14, 1, 7, k[1]); px(g, 5, 20, 4, 1, GOLD[2]); } else { px(g, 6, 13, 12, 1, k[3]); px(g, 11, 13, 2, 1, GOLD[3]); } }
+      if (o.long || o.hood) { const y = q(9); if (side) { px(g, 5, y + 1, 4, 5, pal.C); px(g, 5, y, 2, 5, pal.B); } else { px(g, 5, y, 2, 6, pal.B); px(g, 5, y, 1, 5, pal.A); px(g, 17, y, 2, 6, pal.C); if (back) { px(g, 7, y + 2, 10, 3, pal.B); px(g, 14, y + 2, 3, 3, pal.C); px(g, 8, y + 5, 7, 1, pal.C); px(g, 11, y - 3, 1, 8, pal.C); px(g, 8, y - 2, 1, 5, pal.A); px(g, 14, y - 1, 1, 5, h[1]); } } }
+      if (o.beard) { const r = HAIR[o.hair ?? 0], y = q(10), l = o.dwarf ? 3 : 0; if (side) { px(g, 11, y, 6, 3, r[3]); px(g, 12, y + 3, 4, 1 + l, r[2]); } else if (!back) { px(g, 7, y, 10, 2, r[3]); px(g, 8, y + 2, 8, 2 + l, r[3]); px(g, 13, y + 1, 3, 3 + l, r[2]); px(g, 10, y, 4, 1, s[0]); } }
+      if (o.htex === 'chain') { metal('chain', h, 1, 12, back ? 'ABCXYZE' : 'ABC'); px(g, 6, 5, side ? 9 : 12, 1, h[4]); }
+      if (o.helm) { const m = o.helm, w = side ? 12 : 14; over(1, 5, 'ABCXYZ', (x, y, ch) => px(g, x, q(y), 1, 1, m[ch === 'A' ? 4 : ch === 'B' ? 3 : 2])); const y = q(5); px(g, 5, y, w, 1, m[1]); px(g, 5, y + 1, w, 1, m[3]); for (let x = 6; x < 4 + w; x += 3) px(g, x, y + 1, 1, 1, m[4]);
+        if (!back) px(g, side ? 16 : 11, y + 1, side ? 1 : 2, 4, m[2]); if (o.plume) { const r = o.plume; px(g, 10, -4, 5, 2, r[3]); px(g, 9, -3, 4, 5, r[2]); px(g, 9, -3, 1, 4, r[4]); px(g, 12, -2, 5, 2, r[2]); px(g, 15, -1, 3, 3, r[1]); px(g, 10, 1, 3, 1, GOLD[3]); } }
+      if (o.hat) HAT.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') px(g, x + (side ? 2 : 3), y - 5, 1, 1, ch === 'g' ? GOLD[3] : ch === 'y' ? GOLD[2] : o.hat[ch]); })); // de lado a cabeça fica 1 px à esquerda
+      if (!side && !back) off(g); if (!back) main(g);
+    }, g => o.fire && blaze(g, 4 + at[1], 8 + cut.length + (side ? q(16) : hy - 1)));
+  }
+  // tocha: o desenho vira letras e passa por fire(), que faz a chama se mexer
+  const toGif = cv => { const d = cv.getContext('2d').getImageData(0, 0, 32, 32).data, abc = {}, tint = {}, hot = Object.fromEntries('oYL'.split('').map(k => [FLAME[k], k])); let n = 0x100;
+    const rows = Array.from({ length: 32 }, (_, y) => Array.from({ length: 32 }, (_, x) => { const i = (y * 32 + x) * 4; if (!d[i + 3]) return '.'; const c = '#' + [0, 1, 2].map(j => d[i + j].toString(16).padStart(2, '0')).join(''), ch = hot[c] || (abc[c] ??= String.fromCharCode(n++)); tint[ch] = c; return ch; }).join(''));
+    return fire(rows, tint, '.', 'oYL'); };
+  const url = o => { const cv = person(o); return o.fire ? toGif(cv) : cv.toDataURL(); };
+  const flip = cv => { const m = document.createElement('canvas'); m.width = cv.width; m.height = cv.height; const g = m.getContext('2d'); g.translate(m.width, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0); return m; };
+  const views = o => ({ d: url({ ...o, v: 'd' }), u: url({ ...o, v: 'u' }), r: url({ ...o, v: 'r' }), man: true });
+  const guard = i => person({ v: 'd', skin: i, cloth: RED, boots: IRON, pants: IRON, helm: IRON, plume: RED, main: ['spear', IRON] }), g2 = guard(1);
+  return { ramp, views, IRON, GOLD, WOOD,
+    guards: [guard(0).toDataURL(), flip(g2).toDataURL()],
+    brom: person({ v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] }).toDataURL(),
+    odo: person({ v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] }).toDataURL(),
+    dog: draw(24, 24, g => { g.translate(0, 7); px(g, 1, 2, 2, 5, TAN[4]); px(g, 1, 6, 4, 2, TAN[3]); ball(g, 9, 8.5, 7, 3.6, TAN); for (const [x, c] of [[4, 3], [7, 1], [12, 3], [15, 1]]) px(g, x, 10, 2, 6, TAN[c]); ball(g, 17.5, 5, 4, 4, TAN); px(g, 19, 5, 4, 3, TAN[4]); px(g, 22, 5, 1, 1, K); px(g, 18, 4, 1, 1, K); px(g, 14, 2, 2, 5, TAN[1]); px(g, 14, 8, 3, 2, RED[3]); }).toDataURL(),
+    hen: draw(24, 24, g => { g.translate(5, 10); ball(g, 5.5, 7, 5.5, 4, CREAM); px(g, 0, 3, 3, 4, CREAM[3]); px(g, 8, 2, 4, 5, CREAM[4]); px(g, 8, 0, 3, 2, RED[3]); px(g, 12, 4, 1, 1, GOLD[3]); px(g, 10, 3, 1, 1, K); px(g, 11, 6, 1, 2, RED[2]); px(g, 4, 11, 1, 2, GOLD[2]); px(g, 7, 11, 1, 2, GOLD[2]); }).toDataURL() };
+})();
 const shade = (hex, f = 0.68) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 // sprite da Ilda montado com o que ela veste. Sem nada: cabelo à mostra, túnica de pano, calça escura, sapato simples, mãos vazias
 let heroKey = null; const DRESS = {}; // sprites já montados por conjunto de equipamento
 const CLOAK = { vigia: ['#26575c', '#173a3f'], ladina: ['#4a2f5e', '#2a1a38'], mistica: ['#2f4a8a', '#1b2b55'] }; // capa por classe: dá para distinguir a equipe
 function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) : null, dark = eq === S?.eq && !!S.dark) { // dark: luz coberta (L), some o fogo/brilho (o do líder vem sozinho)
-  const key = cls + (dark ? 'dk' : '') + (face ? `${face.s}.${face.h}.${face.g || ''}` : '') + ['head', 'torso', 'legs', 'feet', 'main', 'off', 'hook'].map(sl => eq[sl] ? eq[sl].id : '').join();
+  const key = cls + (dark ? 'dk' : '') + (face ? `${face.s}.${face.h}.${face.g || ''}${face.look ? JSON.stringify(face.look) : ''}` : '') + ['head', 'torso', 'legs', 'feet', 'main', 'off', 'hook'].map(sl => eq[sl] ? eq[sl].id : '').join();
   if (key === heroKey) return; heroKey = key;
   if (DRESS[key]) { HERO.imgs = DRESS[key]; HERO.img = HERO.imgs.d; return; }
   const it = sl => eq[sl] && itemOf(eq[sl]), tint = { G: '#3d3d46', S: '', w: '', c: '#5a3d26', C: (CLOAK[cls] || CLOAK.vigia)[0], K: (CLOAK[cls] || CLOAK.vigia)[1], Y: '#c9a227', f: '#ffd84a' }, tex = {};
@@ -1098,10 +1177,16 @@ function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) 
   // malha = xadrez escuro, placas = junta escura a cada 3 linhas (igual aos ícones dos itens)
   const dress = rows => rows.map((row, y) => [...row].map((ch, x) => { const [tx, dk] = tex[ch] || [];
     return tx === 'chain' && (x + y) % 2 || tx === 'plate' && y % 3 === 2 ? dk : ch; }).join(''));
-  const R = HERO.cls[cls] || HERO, g = face?.g, sx = (rows, v) => dress(sexed(rows, cls, g, v));
-  const art = rows => sh?.light && !sh.hook && !dark ? fire(rows, tint, '.', 'Lf') : sprite(rows, tint); // tocha na mão: a chama se mexe
-  HERO.imgs = { d: art(sx(R.px, 'd')), u: art(sx(R.pxU, 'u')), r: art(sx(R.pxR, 'r')),
-    f: sprite(sx(FACEPX[cls] || FACEPX.vigia, 'p'), { ...tint, H: shade(tint.h || PAL.h), z: shade(tint.s || PAL.s, 0.8), a: '#8a3b2e', r: '#c4505e' }) }; // f = retrato
+  const lk = face?.look || {}, { ramp, IRON, GOLD } = FIG, of = (o, ch) => o && (o.tex ? IRON : ramp(o.tint?.[ch] ?? PAL[ch])), cloak = ramp((CLOAK[cls] || CLOAK.vigia)[0]); // look: roupa própria de morador (NPCS)
+  const metalHat = h?.tex === 'plate', lit = sh?.light ? sh : eq.hook && !sh ? itemOf(eq.hook) : null, glow = dark ? FIG.IRON : ramp(lit?.tint?.L ?? PAL.L);
+  const man = { skin: face?.s ?? 0, hair: face?.h ?? 0, long: face?.g === 'f', beard: face?.g === 'm' && !lk.small, small: lk.small, apron: lk.apron,
+    cloth: lk.cloth ? ramp(lk.cloth) : of(t, 'm') || ramp('#6b4a34'), tex: t?.tex, pants: of(l, 'p') || ramp('#464453'), ptex: l?.tex, boots: of(f, 'b') || ramp('#3a2a22'), btex: f?.tex,
+    helm: metalHat && IRON, htex: h?.tex, hood: metalHat || lk.bare ? null : h?.tex ? IRON : cls === 'mistica' ? null : h ? of(h, 'm') : cls === 'ladina' ? ramp(lk.hood || PAL.h) : null,
+    hat: cls === 'mistica' && !lk.bare && !h?.tex && (h ? of(h, 'm') : cloak), cape: cls !== 'vigia' && !lk.bare && cloak,
+    main: m ? [eq.main.id === 'xbow' ? 'xbow' : ['dagger', 'great', 'bow', 'wand'].includes(m.kind) ? m.kind : 'sword', m.kind === 'bow' ? ramp(m.tint?.b ?? PAL.n) : m.kind === 'wand' ? ramp(m.tint?.w ?? PAL.n) : m.tint?.w ? ramp(m.tint.w) : IRON, m.kind === 'wand' && ramp(m.tint?.k ?? '#7fd0ff')] : lk.tool && [lk.tool],
+    off: lit ? lit.kind === 'torch' ? ['torch'] : ['lantern', IRON, glow] : sh ? [sh.kind === 'book' ? 'book' : eq.off.id === 'buckler' ? 'buckler' : 'shield', ramp(sh.tint?.b ?? sh.tint?.m ?? PAL.m)] : null, fire: lit?.kind === 'torch' && !dark };
+  HERO.imgs = { ...FIG.views(man),
+    f: sprite(dress(sexed(FACEPX[cls] || FACEPX.vigia, cls, face?.g)), { ...tint, H: shade(tint.h || PAL.h), z: shade(tint.s || PAL.s, 0.8), a: '#8a3b2e', r: '#c4505e' }) }; // f = retrato
   HERO.img = HERO.imgs.d; DRESS[key] = HERO.imgs;
 }
 const TYPES = {
@@ -1311,10 +1396,6 @@ function portrait(half, tint, bg, extra) {
   extra.forEach(o => box(...o)); return cv.toDataURL(); }
 const ODO_FACE = portrait(['..............', '.........PPPPP', '.......PPPPPPP', '......PPPQQPPP', '.....PPQQPPPPP', '....PPQPPppppp', '....PPPppppppp', '...PPPpppsssss', '...PPppsssssss', '...PPpssssssss', '...PPpsgggggss', '...PPpssssssss', '...PPpsswewsnn', '...PPpssSSSsnn', '...PPpsssssnnn', '...PPpsssssNNN', '...PPpssgggggg', '...PPppsgsskkk', '...PPPpsggskkk', '....PPppsggggg', '....PPPppggggg', '..PPPPPpppgggg', '.PPPPPPPpppggg', 'PPPPPPPPPyyyyy', 'PPQPPPPPPPyyLL', 'PQPPPPPPPPPyyL', 'PQPPPPPPPPPPPy', 'PPPPPPPPPPPPPP'], { P: '#6a3d9a', Q: '#8f62c0', p: '#38205a', s: '#e0ac69', S: '#b07d45', n: '#cf9856', N: '#a06c38', g: '#5e3c1c', w: '#fff', e: '#111', k: '#3a1512', y: '#c9a227', L: '#ffe08a' }, '#1d1826', [[13, 17, 1, 1, '#ffcc33'], [15, 17, 3, 1, '#f5f0e1'], [7, 17, 1, 2, '#ffcc33'], [8, 5, 3, 1, '#8f62c0']]); // sorriso torto com dente de ouro e brinco
 const BROM_FACE = portrait(['..............', '.........mmmmm', '.......mmmmmmm', '......mmmmmmmm', '.....mmmmmmmmy', '.....mmmmmmmmy', '....mmmmmmmmmy', '....yyyyyyyyyy', '....YyYYyYYyYY', '....Ssssssssss', '....Srrrrrrsss', '...sSsRrrrrrss', '...sSsswewssnn', '...SSsssSSssnn', '....rSsssssnnn', '....rrrssrrNNN', '...rrrrrrrrrrr', '...rlrrrrllllr', '...rrrrRrrrrRk', '...rlrrrRRRkkk', '...rrlrrrrrrRR', '...rrlrrrrlrrr', 'ccc.rrlrrRrlrr', 'ccccrrrrrRrrrr', 'cccccrrlrrrrlr', 'caaccrrrrRyyyy', 'caaacccrrrYYYY', 'caaaacccrrrrrr'], { m: '#8d939a', y: '#c9a227', Y: '#8a6a16', s: '#f1c27d', S: '#c99a5e', n: '#e8a878', N: '#b87850', r: '#c0652a', R: '#8a4218', l: '#e08a48', w: '#fff', e: '#1c2a3a', k: '#3a1512', c: '#6b3a30', a: '#6b4a2c' }, '#2b1a14', [[8, 3, 3, 1, '#dfe6ea'], [7, 4, 2, 2, '#dfe6ea'], [6, 6, 1, 1, '#b8c0c8'], [18, 4, 1, 3, '#5f656d'], [8, 13, 3, 1, '#8a5a3c'], [19, 9, 1, 5, '#9a4a34']]); // elmo com brilho, fuligem e uma cicatriz
-// Brom, o ferreiro anão: elmo com aro de latão, barba ruiva trançada, avental e martelo na mão (na cidade a bigorna é um móvel)
-const DWARF = { tint: { m: '#8d939a', M: '#5f656d', w: '#dfe6ea', y: '#c9a227', s: '#f1c27d', S: '#c99a5e', e: '#111', r: '#c0652a', R: '#8a4218', l: '#e08a48', c: '#6b3a30', a: '#6b4a2c', A: '#4a3220', b: '#2e2420', n: '#8b5a2b', H: '#a5adb5', h: '#6c747c' }, px: ['................', '....mmmmmm......', '...mwwmmmmM.....', '..mwmmmmmmMM.HHH', '..yyyyyyyyyy.HhH', '..SssssssssS.HHH', '..RseesseesR..n.', '..rrssSSssrr..n.', '.crrrrrrrrrrcss.', 'ccrlrrrrrrRrcss.', 'csarlrRrrRraa.n.', 'ssaarrlrrRaaa.n.', '..aaarrrRaaaa.n.', '..aaaayyaaaAA...', '..bbbb..bbbb....', '.bbbbb..bbbbb...'] };
-// Odo, o mascate: capuz roxo, cavanhaque, mochilão com rolos e o lampião aceso na mão
-const MERCHANT = { tint: { P: '#6a3d9a', Q: '#8f62c0', p: '#432468', s: '#e0ac69', S: '#b07d45', e: '#111', g: '#5e3c1c', y: '#c9a227', n: '#8b5a2b', N: '#5a3a1e', T: '#e8dfc8', b: '#2e2420', K: '#8a6a2a', L: '#ffcc33', Y: '#fff3b0' }, px: ['................', '.....PPPPPP.....', '....PQPPPPPp....', '...PQPppppPPp...', '...PPpssssppP...', '...PpsesseSpP...', '...PpssssSSpP...', '.nnPPpggggpPP...', 'nNnnPPpggpPPPss.', 'nTnnPPyyyyPPPKKK', 'nNnnPPPQPPPpKYYK', 'nTnnPPPQPPPpKLLK', 'nNnn.PPQPPPpKLLK', '.nn..PPPPPPpKKKK', '.....PPPPPPp....', '.....bbb.bbb....'] };
 
 // chefes: um a cada 5 níveis, na arena em volta da escada. tatk = golpe anunciado · p2 = fala e aviso da fase 2 (50% da vida)
 Object.assign(TYPES, {
@@ -1440,11 +1521,11 @@ Object.assign(TYPES, {
     pxR: ['.....LL...', '....PPPP..', '...PPssssP', '...PPsses.', '...PPssss.', '..PPPPPPPP', '.LPPPPLLPP', '..PPPPPPPP', '..PPPPPPPP', '.PPP.PP.PP'] },
 });
 TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Mãe-Lodo: sai dela a cada golpe forte. Fraco, mas cerca.' };
-for (const t of [HERO, MERCHANT, DWARF, ...Object.values(TYPES)]) t.img = sprite(t.px, t.tint);
+for (const t of Object.values(TYPES)) t.img = sprite(t.px, t.tint);
 for (const t of Object.values(TYPES)) t.imgs = { d: t.img, u: sprite(t.pxU, t.tint), r: sprite(t.pxR, t.tint) };
 dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
-const facing = (t, dir) => dir[1] < 0 ? [t.imgs.u, ''] : dir[1] > 0 ? [t.imgs.d, ''] : [t.imgs.r, dir[0] < 0 ? 'flip' : ''];
+const facing = (t, dir) => { const m = t.imgs.man ? 'man' : ''; return dir[1] < 0 ? [t.imgs.u, m] : dir[1] > 0 ? [t.imgs.d, m] : [t.imgs.r, dir[0] < 0 ? `${m} flip` : m]; };
 // escada de descida: borda de pedra e degraus que escurecem até o breu lá embaixo
 const PASS = sprite(['....HHHHHHHH....', '..HHFFFFFFFFHH..', '.HFFKKKKKKKKFFH.', '.HFKKKKKKKKKKFH.', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKDDDDDDKKKFH', 'HFKKDDDDDDDDKKFH', 'HFKDDDccccDDDKFH', 'HFKDDccccccDDKFH', 'HFDDccccccccDDFH', 'HFDccccccccccDFH'], { H: '#a08e7a', F: '#5e5146', K: '#07060a', D: '#1c1712', c: '#3a2f26' }); // porta para o outro lado do nível
 const STAIRS = sprite(['.HHHHHHHHHHHHHH.', 'HFFFFFFFFFFFFFFH', 'HF1AAAAAAAAAA1FH', 'HF1AAAaAAAAAA1FH', 'HF2aaaaaaaaaa2FH', 'HF2BBBBBBBbBB2FH', 'HF2BBBBBBBBBB2FH', 'HF3bbbbbbbbbb3FH', 'HF3CCCCCCCCCC3FH', 'HF3CCcCCCCCCC3FH', 'HF4cccccccccc4FH', 'HF4DDDDDDDDDD4FH', 'HF4dddddddddd4FH', 'HF5KKKKKKKKKK5FH', 'HF5KKKKKKKKKK5FH', '.FFFFFFFFFFFFFF.'], { H: '#8d7d6c', F: '#5e5146', 1: '#4a3f36', 2: '#3d332b', 3: '#30281f', 4: '#231d17', 5: '#15110d', A: '#c2a780', a: '#6e5a44', B: '#94795a', b: '#4c3e30', C: '#6a5641', c: '#33291f', D: '#41352a', d: '#1f1913', K: '#0b0806' });
@@ -3813,43 +3894,40 @@ const SPOTS = [ // o que cada um da equipe faz enquanto você resolve as coisas
   { at: [32, 19], look: [30, 19], does: 'descansa na beira da fonte', say: ['Joguei uma moeda. Fez barulho de pedra.', 'Dizem que ela jorrava até a praça alagar.'] },
 ];
 const NPCS = [ // moradores: cada clique, uma fala; as que dependem do que aconteceu vêm primeiro
-  { name: 'Berta', role: 'mestra da guilda', hire: true, at: [25, 14], cls: 'vigia', face: { s: 1, h: 3, g: 'f' }, eq: { torso: { id: 'vest' } }, say: c => [c.quests.some(q => q.state === 'done') && 'Trabalho feito, ouro contado. Passe no mural para receber.', c.fallen && `O grupo de ${c.fallen.name} não voltou do nível ${c.fallen.depth}. Está no mural.`,
+  { name: 'Berta', role: 'mestra da guilda', hire: true, at: [25, 14], cls: 'vigia', face: { s: 1, h: 3, g: 'f', look: { cloth: '#9e2f31' } }, eq: { torso: { id: 'vest' } }, say: c => [c.quests.some(q => q.state === 'done') && 'Trabalho feito, ouro contado. Passe no mural para receber.', c.fallen && `O grupo de ${c.fallen.name} não voltou do nível ${c.fallen.depth}. Está no mural.`,
     'Os pedidos da guilda ficam no mural. Dois por vez, senão ninguém termina nada.', 'Pedido em andar conhecido paga menos. Pedido no fundo paga o enterro.', 'Resgate só vale se a pessoa chegar aqui de pé.'] },
-  { name: 'Nestor', role: 'ex-aventureiro', at: [23, 24], cls: 'vigia', face: { s: 0, h: 4, g: 'm' }, say: c => [c.cp > 0 && `Chegaram à caravana do nível ${c.cp}? No meu tempo a gente voltava a pé.`,
+  { name: 'Nestor', role: 'ex-aventureiro', at: [23, 24], cls: 'vigia', face: { s: 0, h: 4, g: 'm', look: { cloth: '#615e69' } }, say: c => [c.cp > 0 && `Chegaram à caravana do nível ${c.cp}? No meu tempo a gente voltava a pé.`,
     'Acampem em sala fechada. Em salão aberto o fogo chama visita.', 'Eu tinha dois joelhos bons. A caverna ficou com um.', 'A cada cinco andares tem um chefe, e depois dele uma caravana. Guarde ouro para a carroça.', 'Barril perto de inimigo é presente. Perto de você, não.'] },
-  { name: 'Cida', role: 'padeira', at: [19, 15], cls: 'ladina', face: { s: 2, h: 1, g: 'f' }, say: c => [c.gold < 20 && 'Sem um tostão de novo? Leva um pão, paga quando der.', 'Vendo fiado para aventureiro só uma vez. Quase nunca tem segunda.', 'O poço secou no mês em que abriram a caverna. Coincidência, dizem.', 'Seus contratados comem por oito.'] },
-  { name: 'Tina', role: 'filha da Cida', at: [21, 17], cls: 'ladina', face: { s: 3, h: 2, g: 'f' }, small: true, say: c => [c.deep > 5 && `É verdade que vocês foram até o nível ${c.deep}?`, 'Quando eu crescer vou mandar gente para a caverna também!', 'Eu joguei uma pedra na escada e alguém jogou de volta.', 'O Brom diz que não gosta de criança. Ele me deu um martelinho.'] },
+  { name: 'Cida', role: 'padeira', at: [19, 15], cls: 'ladina', face: { s: 2, h: 1, g: 'f', look: { bare: true, cloth: '#2f6163', apron: true } }, say: c => [c.gold < 20 && 'Sem um tostão de novo? Leva um pão, paga quando der.', 'Vendo fiado para aventureiro só uma vez. Quase nunca tem segunda.', 'O poço secou no mês em que abriram a caverna. Coincidência, dizem.', 'Seus contratados comem por oito.'] },
+  { name: 'Tina', role: 'filha da Cida', at: [21, 17], cls: 'ladina', face: { s: 3, h: 2, g: 'f', look: { bare: true, small: true, cloth: '#9e2f31' } }, say: c => [c.deep > 5 && `É verdade que vocês foram até o nível ${c.deep}?`, 'Quando eu crescer vou mandar gente para a caverna também!', 'Eu joguei uma pedra na escada e alguém jogou de volta.', 'O Brom diz que não gosta de criança. Ele me deu um martelinho.'] },
   { name: 'Juca', role: 'guarda da caverna', at: [29, 22], img: 0, say: c => [c.cp > 0 && `Quem já chegou à caravana do nível ${c.cp} desce direto para lá. É só pedir.`, 'Anoto quem entra. A lista de quem sai é mais curta.', 'O ouro que ficar no cofre não some. O que for no bolso, aí depende.', 'Ontem algo bateu do lado de dentro. Eu não abri.'] },
   { name: 'Marta', role: 'guarda da caverna', at: [31, 22], img: 1, say: () => ['Se sair correndo de lá, grite o nome. Eu furo primeiro e pergunto depois.', 'Os olhos lá no fundo? Já estavam acesos quando a cidade chegou.', 'O Juca conta quem entra. Eu conto os turnos até o jantar.'] },
   // guilda: quem disputa o mural (nas mesas bebe quem espera contrato: seatFolk)
   { name: 'Selma', role: 'lendo o mural', at: [31, 15], dir: [0, -1], cls: 'vigia', face: { s: 2, h: 0, g: 'f' }, eq: { head: { id: 'coif' }, torso: { id: 'mail' }, legs: { id: 'chausses' }, main: { id: 'longsw' } }, say: () => ['Este paga bem. Paga bem demais. Não gostei.', 'Meu grupo quer caçar, eu quero entregar encomenda. Encomenda não morde.'] },
-  { name: 'Duda', role: 'lendo o mural', at: [29, 15], dir: [0, -1], cls: 'ladina', face: { s: 3, h: 2, g: 'f' }, eq: { torso: { id: 'vest' }, legs: { id: 'pants' }, main: { id: 'dagger' } }, say: () => ['Você sabe ler? Finge que sim e me conta o que diz aí.', 'Arranquei um pedido ontem. A Berta me fez colar de volta.'] },
+  { name: 'Duda', role: 'lendo o mural', at: [29, 15], dir: [0, -1], cls: 'ladina', face: { s: 3, h: 2, g: 'f', look: { hood: '#573774' } }, eq: { torso: { id: 'vest' }, legs: { id: 'pants' }, main: { id: 'dagger' } }, say: () => ['Você sabe ler? Finge que sim e me conta o que diz aí.', 'Arranquei um pedido ontem. A Berta me fez colar de volta.'] },
   { name: 'Ciro', role: 'de olho no mural', at: [31, 14], dir: [-1, 0], cls: 'vigia', face: { s: 1, h: 1, g: 'm' }, eq: { head: { id: 'helm' }, torso: { id: 'plate' }, legs: { id: 'greaves' }, feet: { id: 'sabaton' }, off: { id: 'shield' }, main: { id: 'sword' } }, say: () => ['Com licença, eu vi esse primeiro.', 'Armadura de placas faz barulho, mas também faz diferença.'] },
   // padaria
-  { name: 'Tonho', role: 'ajudante de padeiro', at: [20, 15], walk: [[20, 15], [22, 15]], rest: 3, cls: 'vigia', face: { s: 2, h: 1, g: 'm' }, say: () => ['A fornada das cinco já acabou. A das seis está no caminho.', 'A Cida diz que eu queimo o pão. Eu digo que é crosta.'] },
-  { name: 'Ilma', role: 'freguesa da padaria', at: [18, 17], dir: [0, -1], cls: 'mistica', face: { s: 0, h: 4, g: 'f' }, say: () => ['Dois pães e uma notícia boa, por favor. Só tem pão? Serve.', 'Meu neto quer ser aventureiro. Estou escondendo as botas dele.'] },
+  { name: 'Tonho', role: 'ajudante de padeiro', at: [20, 15], walk: [[20, 15], [22, 15]], rest: 3, cls: 'vigia', face: { s: 2, h: 1, g: 'm', look: { cloth: '#b89a78', apron: true } }, say: () => ['A fornada das cinco já acabou. A das seis está no caminho.', 'A Cida diz que eu queimo o pão. Eu digo que é crosta.'] },
+  { name: 'Ilma', role: 'freguesa da padaria', at: [18, 17], dir: [0, -1], cls: 'mistica', face: { s: 0, h: 4, g: 'f', look: { bare: true, cloth: '#365088' } }, say: () => ['Dois pães e uma notícia boa, por favor. Só tem pão? Serve.', 'Meu neto quer ser aventureiro. Estou escondendo as botas dele.'] },
   // ferraria
-  { name: 'Nilo', role: 'aprendiz do Brom', at: [41, 15], walk: [[41, 15], [42, 15]], rest: 3, cls: 'vigia', face: { s: 3, h: 0, g: 'm' }, eq: { torso: { id: 'vest' } }, say: () => ['Um dia ele me deixa bater o martelo. Por enquanto eu varro.', 'A espada da ponta fui eu que afiei. Não conta para ninguém.'] },
+  { name: 'Nilo', role: 'aprendiz do Brom', at: [41, 15], walk: [[41, 15], [42, 15]], rest: 3, cls: 'vigia', face: { s: 3, h: 0, g: 'm', look: { cloth: '#b89a78', apron: true } }, eq: { torso: { id: 'vest' } }, say: () => ['Um dia ele me deixa bater o martelo. Por enquanto eu varro.', 'A espada da ponta fui eu que afiei. Não conta para ninguém.'] },
   { name: 'Gilda', role: 'esperando o conserto', at: [42, 17], dir: [0, -1], cls: 'vigia', face: { s: 1, h: 2, g: 'f' }, eq: { torso: { id: 'mail' }, legs: { id: 'chausses' }, off: { id: 'shield' } }, say: () => ['Deixei a espada ontem. Ele disse "amanhã". Hoje também.', 'Conserta antes de quebrar. Quebrada sai mais caro.'] },
   // rua: gente passando de um lado para o outro
-  { name: 'Zefa', role: 'indo às compras', at: [24, 18], walk: [[17, 18], [28, 18], [28, 20], [34, 20], [34, 18], [35, 18]], rest: 2, cls: 'ladina', face: { s: 1, h: 3, g: 'f' }, say: c => [c.deep > 0 && 'Desde que o seu pessoal desce, a rua anda mais calma.', 'Pão, prego e fofoca. Nessa ordem.', 'Antes da caverna essa praça tinha feira.'] },
+  { name: 'Zefa', role: 'indo às compras', at: [24, 18], walk: [[17, 18], [28, 18], [28, 20], [34, 20], [34, 18], [35, 18]], rest: 2, cls: 'ladina', face: { s: 1, h: 3, g: 'f', look: { cloth: '#2f6163' } }, say: c => [c.deep > 0 && 'Desde que o seu pessoal desce, a rua anda mais calma.', 'Pão, prego e fofoca. Nessa ordem.', 'Antes da caverna essa praça tinha feira.'] },
   { name: 'Rui', role: 'ronda da praça', at: [42, 18], walk: [[44, 18], [36, 18], [36, 19]], rest: 4, cls: 'vigia', face: { s: 2, h: 0, g: 'm' }, eq: { head: { id: 'coif' }, torso: { id: 'mail' }, legs: { id: 'chausses' }, main: { id: 'sword' } }, say: () => ['Tudo em ordem. Até a boca da caverna está de boca aberta, como sempre.', 'O Juca fica parado e ganha igual. Eu ando o dia inteiro.'] },
-  { name: 'Pipo', role: 'correndo atrás do cachorro', at: [18, 19], walk: [[17, 19], [26, 19], [26, 18], [17, 18]], cls: 'ladina', face: { s: 3, h: 1, g: 'm' }, small: true, say: () => ['Ele roubou meu pão!', 'Aposto uma pedra que eu corro mais que os seus mercenários.'] },
+  { name: 'Pipo', role: 'correndo atrás do cachorro', at: [18, 19], walk: [[17, 19], [26, 19], [26, 18], [17, 18]], cls: 'ladina', face: { s: 3, h: 1, g: 'm', look: { bare: true, small: true, cloth: '#386637' } }, say: () => ['Ele roubou meu pão!', 'Aposto uma pedra que eu corro mais que os seus mercenários.'] },
   { name: 'Farelo', role: 'cachorro da rua', at: [22, 19], walk: [[17, 19], [26, 19], [26, 18], [17, 18]], pet: 'dog', say: () => ['Au!', '(abana o rabo e cheira a sua bolsa de ouro)'] },
   // horta
-  { name: 'Lia', role: 'cuida da horta', at: [18, 24], walk: [[17, 24], [22, 24]], rest: 3, cls: 'mistica', face: { s: 2, h: 0, g: 'f' }, say: () => ['Cenoura cresce bem perto da caverna. Bem demais. Eu não pergunto.', 'Sem o poço, busco água no rio. Meia hora de ida.'] },
+  { name: 'Lia', role: 'cuida da horta', at: [18, 24], walk: [[17, 24], [22, 24]], rest: 3, cls: 'mistica', face: { s: 2, h: 0, g: 'f', look: { bare: true, cloth: '#365088', tool: 'hoe' } }, say: () => ['Cenoura cresce bem perto da caverna. Bem demais. Eu não pergunto.', 'Sem o poço, busco água no rio. Meia hora de ida.'] },
   { name: 'Pedrês', role: 'galinha', at: [21, 22], walk: [[18, 22], [23, 22], [23, 21]], rest: 1, pet: 'hen', say: () => ['Cocó.', '(cisca o chão e ignora você)'] },
   { name: 'Canjica', role: 'galinha', at: [22, 23], walk: [[21, 23], [23, 23]], rest: 2, pet: 'hen', say: () => ['Có?', 'Cocoricó! (não botou nada)'] },
   // depósito
-  { name: 'Davi', role: 'carregador do depósito', at: [37, 23], walk: [[36, 23], [38, 23], [38, 24], [41, 24], [41, 23]], rest: 2, cls: 'vigia', face: { s: 3, h: 0, g: 'm' }, eq: { torso: { id: 'vest' }, legs: { id: 'pants' } }, say: () => ['O baú dourado é seu. Ninguém mexe, nem eu.', 'Caixote para a caravana, saco para a padaria. Já troquei uma vez.'] },
+  { name: 'Davi', role: 'carregador do depósito', at: [37, 23], walk: [[36, 23], [38, 23], [38, 24], [41, 24], [41, 23]], rest: 2, cls: 'vigia', face: { s: 3, h: 0, g: 'm', look: { cloth: '#5a6b3a' } }, eq: { torso: { id: 'vest' }, legs: { id: 'pants' } }, say: () => ['O baú dourado é seu. Ninguém mexe, nem eu.', 'Caixote para a caravana, saco para a padaria. Já troquei uma vez.'] },
 ];
 function seatFolk() { // quem espera contrato bebe nas mesas da guilda; quem é da equipe fica num canto da cidade
   for (const k in S.props) if (['folk', 'mate'].includes(S.props[k].t)) delete S.props[k];
   town().folk.slice(0, SEATS.length).forEach((m, i) => { const [x, y, d] = SEATS[i]; S.props[key(x, y)] = { t: 'folk', name: m.name, dir: [d, 0] }; });
   if (S.cls) S.party.forEach((_, i) => { const o = SPOTS[(i + (town().visits || 0)) % SPOTS.length]; S.props[key(...o.at)] = { t: 'mate', i, spot: SPOTS.indexOf(o), dir: faceTo(at(key(...o.at)), at(key(...o.look))) }; }); placeNpcs(); }
-const PETS = { // bichos: de lado, viram com o passo
-  dog: sprite(['............', '............', '............', '............', '.n.......nn.', '.n......nknN', '.nnnnnnnnnnn', '..nnnnnnnn..', '..nnTTTnnn..', '..n.n..n.n..', '..n.n..n.n..', '..N.N..N.N..'], { n: '#a8703a', N: '#5a3818', T: '#d8b080', k: '#101015' }),
-  hen: sprite(['............', '............', '............', '............', '.......rr...', '.w.....wk...', '.ww...wwwL..', '.wwwwwwwr...', '..wwmmwww...', '..wwwwww....', '....L.L.....', '....L.L.....'], { w: '#efe6d4', m: '#c9b89a', r: '#d0382e', k: '#101015', L: '#e0a030' }) };
 const STROLL = 620; // ms por quadrado de quem passeia
 function placeNpcs() { // quem falta em cena entra no seu lugar (ou no ponto livre mais próximo do passeio); móvel novo também, em jogo salvo antes dele
   for (const t in FURN) FURN[t].forEach(a => { if (S.props[key(...a)]?.t !== t) S.props[key(...a)] = { t }; });
@@ -4043,8 +4121,6 @@ Object.assign(PROPS, {
   well: { name: 'Poço seco', title: 'Poço seco: a água foi puxada lá para baixo', cls: 'well', img: sprite(['.......aa.......', '.....aarraa.....', '...aarrrrrraa...', '.aarrrrrrrrrraa.', 'aaaaaaaaaaaaaaaa', '..n....T.....n..', '..nNNNNTNNNNNn..', '..n....T.....n..', '..n...nnn....n..', '..n.lmNNNml..n..', '.lmmdddnddddmml.', '.mddddddddddddm.', '.lmmddddddddmml.', '.mllmmmmmmmmllm.', '.lmmMllmmllMmml.', '..mllmMllmmllm..'], { a: '#7a3a24', r: '#a5533a', n: '#8b5a2b', N: '#5a3a1e', T: '#d8c8a0', l: '#a09ca8', m: '#77737e', M: '#55525c', d: '#0b0a10' }) },
   wagon: { name: 'Carroça', verb: 'Voltar para a cidade', title: 'Carroça: leva o grupo para a cidade', img: sprite(['............', '...tttttt...', '..tttttttt..', '.tttttttttt.', '.tTtTtTtTtt.', '.nnnnnnnnnn.', '.npnpnpnpnn.', '.nnnnnnnnnn.', '..ww....ww..', '.wllw..wllw.', '.wllw..wllw.', '..ww....ww..'], { w: '#4a3220', l: '#8b5a2b' }) },
 });
-const GUARD = (rows => [rows, rows.map(o => [...o].reverse().join(''))].map(o => sprite(o, { v: '#c0302a', V: '#7e1c1a', w: '#cfd6de', m: '#9099a5', M: '#5a626e', k: '#101015', n: '#8b5a2b', L: '#ffcc33', s: '#e0ac69' })))([ // elmo fechado com pluma, placas, tabardo e alabarda
-  '.....vvv......w.', '....vvvV......ww', '....wwwww...wwww', '...wwwwwwm..wwww', '...wkkwkkm...www', '...wwwwwwm....n.', '....wmwmm.....n.', '..wwwmmmwwm...n.', '.wwmvvLvvmwm..n.', '.wm.vLLLv.mwwsn.', '.wm.vvLvv..mmsn.', '.sM.vvvvV.....n.', '....mmMmm.....n.', '....wm.wm.....n.', '....wm.wm.....n.', '...MMm.MMm....n.']);
 const MUG = sprite(['.tttt..', 'tttttt.', 'LLLLLnn', 'LYLLLn.', 'LYLLLn.', 'LLLLLnn', 'nnnnn..'], { t: '#fff8e0', L: '#d8942a', Y: '#f0c060', n: '#8b5a2b' });
 const MAW = (() => { // a entrada da caverna vista de cima, 80×48: a mesma escadaria de STAIRUP, agora descendo para o sul. Estreita e escurece a cada degrau, até sobrarem dois olhos no breu. Cores chapadas
   const w = 80, h = 48, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), box = (x, y, bw, bh, c) => { g.fillStyle = c; g.fillRect(x, y, bw, bh); };
@@ -4105,8 +4181,8 @@ Object.assign(PROPS, Object.fromEntries(Object.entries({ // móveis da cidade (F
 }).map(([t, [name, title, rows, light]]) => [t, { name, title, light, cls: ['tree', 'post', 'fountain'].includes(t) && t, img: (FIREBG[t] != null ? fire : sprite)(rows, { m: '#77737e', M: '#5a5761', k: '#1a1210', o: '#ff8a3d', Y: '#fff3b0', L: '#ffcc33', n: '#8b5a2b', N: '#5a3a1e', w: '#cfd8dc', u: '#3f7fb0', U: '#a8d8f0', b: '#c08a4a', B: '#e0b070', r: '#c0392b', g: '#4f8a38', G: '#78b052', t: '#e8dcc0', T: '#c9b28a', a: '#7a5a34', h: '#b5aa9a', s: '#8a8074', S: '#575047', c: '#d8a040', C: '#a87828' }, FIREBG[t]) }])));
 const PROPPAL = { P: '#a8322a', p: '#7e1c1a', L: '#ffcc33', n: '#8b5a2b', N: '#5a3a1e', m: '#77737e', M: '#4a4751', w: '#cfd8dc', r: '#d0382e', u: '#4aa3df', t: '#f5f0e1', k: '#1a1210', o: '#ff8a3d', y: '#c9a227' };
 Object.assign(PROPS, {
-  brom: { name: 'Brom', verb: 'Brom, o ferreiro: armas, armaduras e consertos', title: 'Brom, o ferreiro anão', img: DWARF.img },
-  odo: { name: 'Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Odo, o mascate', cls: 'odo', img: MERCHANT.img },
+  brom: { name: 'Brom', verb: 'Brom, o ferreiro: armas, armaduras e consertos', title: 'Brom, o ferreiro anão', cls: 'man', img: FIG.brom },
+  odo: { name: 'Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Odo, o mascate', cls: 'odo man', img: FIG.odo },
   anvil: { name: 'Bigorna', title: 'Bigorna do Brom', img: sprite(['............', '............', '............', 'mmmmmmmmmm..', 'wwwwwwwwwwm.', 'mmmmmmmmm...', '...mmmm.....', '...mMMm.....', '..mmmmmm....', '..nNnnNn....', '..nNnnNn....', '..nnnnnn....'], PROPPAL) },
   wares: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: poções e pergaminhos' },
   wares2: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: mapas, tochas e bolsas' },
@@ -5229,7 +5305,7 @@ function render() {
   mapEl.classList.toggle('grid', !!S.combat);
   const looks = S.party.map((m, i) => i === S.cur ? null : (dressHero(m.eq, m.cls || 'vigia', faceOf(i), m.dark), HERO.imgs)); dressHero(S.eq); // sprite de cada colega
   render.looks = looks;
-  const mercImgs = S.merc && (dressHero(S.merc.eq, S.merc.cls, S.merc.face), HERO.imgs), folkImgs = new Map(Object.values(S.props || {}).map(folkOf).filter(m => m?.cls).map(m => (dressHero(m.eq || {}, m.cls, m.face), [m.name, HERO.imgs]))); dressHero(S.eq); // sprite do mercenário (e volta para o do líder)
+  const mercImgs = S.merc && (dressHero(S.merc.eq, S.merc.cls, S.merc.face), HERO.imgs), folkImgs = new Map(Object.values(S.props || {}).flatMap(o => { const m = folkOf(o); if (!m?.cls) return []; dressHero(m.role || m.does ? m.eq || {} : { ...m.eq, main: null, off: null, hook: null }, m.cls, m.face); return [[o, HERO.imgs]]; })); dressHero(S.eq); // sprite do mercenário (e volta para o do líder)
   const now = performance.now(), byK = (list, kOf, last) => { const m = new Map(); for (const o of list || []) { const k = kOf(o); if (last || !m.has(k)) m.set(k, o); } return m; }, groupK = list => { const m = new Map(); for (const o of list) (m.get(o.k) || m.set(o.k, []).get(o.k)).push(o); return m; };
   const xyK = o => key(o.x, o.y), foeAt = byK(S.enemies, xyK), lootK = byK(S.loot, xyK), bodyAt = byK(S.corpses, xyK, true), chestAt = byK(S.chests, xyK), shrineAt = byK(S.shrines, o => o.k), sarcAt = byK(S.sarcs, o => o.k);
   const lungeAt = byK(lunges.filter(l => now - l.t0 < 250), l => l.k), fxAt = groupK(fxs.filter(f => now - f.t0 < f.ms)), popAt = groupK(pops.filter(q => now - q.t0 < 900));
@@ -5267,14 +5343,14 @@ function render() {
       if (chest?.stash) return `<img src="${CHEST.gold[panel === 'loot' ? 1 : 0]}" alt="Baú da cidade" class="stash">`; // grande e dourado: é o baú do jogador, tem de saltar aos olhos
       if (chest) return `<img src="${CHEST[chest.kind][chest.open ? 1 : 0]}" alt="${CHEST_NAME[chest.kind]}"${chest.mimic ? ' class="tilt"' : ''}>` + (chest.open && loot ? '<i class="lm"></i>' : '');
       if (body) return (TYPES[body.t].undead ? `<img src="${BONES}" alt="Ossos de ${TYPES[body.t].name}">` : `<img src="${TYPES[body.t].img}" alt="Corpo de ${TYPES[body.t].name}" class="corpse">`) + (loot ? '<i class="lm"></i>' : '');
-      if (known && propAt(k)) { const o = PROPS[propAt(k).t], m = folkOf(propAt(k)); if (m) { const [src, flip] = m.img != null ? [GUARD[m.img], 'guard'] : m.pet ? [PETS[m.pet], (propAt(k).dir?.[0] < 0 ? 'flip' : '') + ' pet'] : facing({ imgs: folkImgs.get(m.name) }, propAt(k).dir || m.dir || [0, 1]); return `${propAt(k).t === 'folk' ? `<img src="${SEAT}" alt="" class="seat">` : ''}<img src="${src}" alt="${m.name}" title="${m.name}, ${m.role || `${clsName(m.cls, m.g)} de nível ${m.lvl}`}" class="${flip}${m.role || m.does ? m.small ? ' kid' : '' : ' sit'}">${propAt(k).t === 'folk' ? `<img src="${MUG}" alt="" class="mug${flip ? ' l' : ''}">` : ''}${bubble(`npc${k}`, x - x0)}`; }
+      if (known && propAt(k)) { const o = PROPS[propAt(k).t], m = folkOf(propAt(k)); if (m) { const [src, flip] = m.img != null ? [FIG.guards[m.img], 'man'] : m.pet ? [FIG[m.pet], (propAt(k).dir?.[0] < 0 ? 'flip' : '') + ' pet'] : facing({ imgs: folkImgs.get(propAt(k)) }, propAt(k).dir || m.dir || [0, 1]); return `${propAt(k).t === 'folk' ? `<img src="${SEAT}" alt="" class="seat">` : ''}<img src="${src}" alt="${m.name}" title="${m.name}, ${m.role || `${clsName(m.cls, m.g)} de nível ${m.lvl}`}" class="${flip}${m.role || m.does ? '' : ' sit'}">${propAt(k).t === 'folk' ? `<img src="${MUG}" alt="" class="mug${flip.includes('flip') ? ' l' : ''}">` : ''}${bubble(`npc${k}`, x - x0)}`; }
         return o.img ? `${o.cls === 'mail' ? `<img src="${CARD_IMG[0]}" alt="" class="letter">` : ''}<img src="${o.img}" alt="${o.name}" title="${o.title}"${o.cls ? ` class="${o.cls}"` : ''}>` : ''; }
       if (known && S.bombs?.some(b => b.k === k)) return `<img src="${BOMB_IMG}" alt="Bomba acesa" title="Bomba acesa: explode em ${S.bombs.find(b => b.k === k).t} turno(s), 3×3" class="campf">`;
       if (known && S.barrels?.[k]) return `<img src="${BARREL}" alt="Barril" title="Barril de pólvora: explode 3×3 com habilidade de dano em combate">`;
       if (loot) return loot.gold ? `<img src="${COINS}" alt="Ouro">` : loot.page != null ? `<img src="${PAGE_IMG}" alt="Página do diário" title="Página do diário: pisa para pegar">` : img(itemOf(loot.it));
       return ''; };
     const under = () => { const g = groundOf(); return g ? `<span class="under">${g}</span>` : ''; }; // por baixo de quem está em cima: nada some
-    if (!dx && !dy && !city) { sv = slideOf(p); const [src, flip] = S.over ? [HERO.img, 'dead'] : facing(HERO, p.dir);
+    if (!dx && !dy && !city) { sv = slideOf(p); const [src, flip] = S.over ? [HERO.img, 'man dead'] : facing(HERO, p.dir);
       inner = under() + `<span class="hero"><img src="${src}" alt="Ilda" class="${flip}${!S.over && p.hp <= p.max * 0.3 ? ' lowhp' : ''}"><span class="fc me ${DN[p.dir]}"></span></span>${S.combat && !S.over ? `<b class="hb${p.hp <= p.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, p.hp) / p.max}%"></i></b>` : ''}`
             + (act && !S.over && !panel ? `<span class="ehint"><kbd>E</kbd> ${actName}</span>` : '') // dica acima da Ilda: o que o E faz aqui
             + bubble(talk.has(S.party[S.cur]) ? S.party[S.cur] : 'me', x - x0) + (coin && performance.now() - coin.t0 < 1400 ? `<span class="gain" style="${since(coin.t0)}">+${coin.amt}${`<img src="${COIN}" alt="">`}</span>` : '') + (S.dev && clank?.turn === S.turn ? `<span class="noise" style="--r:${clank.r};${since(clank.t0)}"></span><span class="clank" style="${since(clank.t0)}">${clank.r >= 4 ? 'CLANK!' : 'clink'}</span>` : ''); }
@@ -5285,7 +5361,7 @@ function render() {
             + `<span class="fc ${DN[e.dir]}"></span><u class="lv ${lvTier(e)}">${foeLvl(e)}</u>${e.sleep ? '<em class="zz">z</em>' : e.taunt?.[1] >= S.turn ? '<em title="Provocado">📣</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn || e.noise != null ? '<em class="hq">?</em>' : ''}<b>${ghost(e)}<i style="width:${100 * Math.max(0, e.hp) / e.max}%"></i></b>${bubble(e, x - x0)}`; }
     else if (known && isMerc(x, y)) { const [src, flip] = facing({ imgs: mercImgs }, S.merc.dir), c = CLASSES[S.merc.cls];
       inner = under() + `<img src="${src}" alt="${S.merc.name}, mercenário" title="${S.merc.name}, ${c.name} de nível ${S.merc.lvl} · mercenário: esbarre para conversar" class="${flip} sit">${bubble(S.merc, x - x0)}`; }
-    else if (known && isMerchant(x, y)) inner = S.merchant.smith ? `<img src="${DWARF.img}" alt="Ferreiro anão" title="Brom, o ferreiro anão: esbarre para negociar e consertar">` : `<img src="${MERCHANT.img}" alt="Mercador" title="Mercador: esbarre para negociar">`;
+    else if (known && isMerchant(x, y)) inner = S.merchant.smith ? `<img src="${FIG.brom}" alt="Ferreiro anão" title="Brom, o ferreiro anão: esbarre para negociar e consertar" class="man">` : `<img src="${FIG.odo}" alt="Mercador" title="Mercador: esbarre para negociar" class="man">`;
     else inner += (city && propAt(k)?.t === 'npc' && (sv = slideOf(propAt(k), true)), groundOf()); // += : a chama da tocha de parede já está no inner
     const data = (adj ? ` data-d="${dx},${dy}"` : '') + (e && f && !adj ? ' data-s="1"' : '') + (shot && f?.[2] === shot.range ? ` data-n="${shot.range}"` : '');
     if (tr === 'grass' || tr === 'web') inner += `<i class="tr ${tr}${tr === 'grass' ? ' g' + (x * 7 + y * 13) % 3 : ''}"></i>`;
