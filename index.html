@@ -3933,7 +3933,7 @@ const CITYMAP = [ // 29×13, começa em (16, 13) · # muro · b padaria · g gui
 (() => {
   const T = 24, at = (c, r) => CITYMAP[r]?.[c] ?? '#', K = '#17110f';
   const WOOD = ['#26171a', '#46291f', '#6b4128', '#946038', '#c08c54'], DWOOD = ['#1e1418', '#33201c', '#4d3022', '#6b452c', '#8d623c'], STONE = ['#23212c', '#3a3843', '#565360', '#787480', '#a5a09e'],
-    SOOTB = ['#1d1a21', '#322c36', '#48404a', '#5d535a', '#776a6c'], TOP = ['#1d1b24', '#2d2a35', '#3b3843', '#4d4954', '#66606a'], CLAY = ['#3d2023', '#5e332d', '#7d4839', '#9a6048', '#b87f5e'],
+    SOOTB = ['#1d1a21', '#322c36', '#48404a', '#5d535a', '#776a6c'], TOP = ['#15131b', '#1b1922', '#1f1c27', '#24212d', '#8d8791'], CLAY = ['#3d2023', '#5e332d', '#7d4839', '#9a6048', '#b87f5e'],
     STREET = ['#2f2828', '#3c332f', '#4a3f38', '#574a40', '#675849'], ROUND = ['#33302f', '#474240', '#5a544e', '#6b645a', '#80786a'], ROCKC = ['#23212c', '#37353d', '#504c4f', '#6e6763', '#90877a'],
     GRASS = ['#2b4a2f', '#345932', '#416a36', '#567f3c', '#749844'], RED = ['#35111d', '#661d28', '#9e2f31', '#cc5140'], GOLD = ['#4b2719', '#8a5420', '#cc8a2b', '#f0c24a'];
   const mix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), B = h(b); return '#' + h(a).map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -3946,11 +3946,11 @@ const CITYMAP = [ // 29×13, começa em (16, 13) · # muro · b padaria · g gui
   const planks = (r, s) => (x, y) => { const p = Math.floor(y / 6), j = y % 6, o = Math.floor(hash(p, 1, s) * 44), i = (x + o) % 44, id = hash(Math.floor((x + o) / 44), p, s + 1);
     if (j === 5 || !i) return r[0]; if ((i === 2 || i === 42) && j === 2) return '#677484'; if (!j) return r[id > .5 ? 3 : 2]; // emenda e pregos
     return hash((x + p * 5) >> 3, y, s + 2) > .85 ? r[1] : id > .66 ? mix(r[2], r[3], .35) : id > .33 ? r[2] : mix(r[2], r[1], .4); };
-  const PX = 14.5 * T, PY = 6.35 * T; // centro da praça redonda, na fonte
-  const street = (x, y) => { const dx = x - PX, dy = (y - PY) * 1.45, d = Math.hypot(dx, dy);
-    if (d < 62) { const ring = Math.floor(d / 11), n = [1, 10, 16, 22, 28, 34][ring], a = (Math.atan2(dy, dx) / 6.2832 + .5 + ring * .031) * n, e = d % 11; if (e < 1.1 || a % 1 * 6.28 * d / n < 1.1) return ROUND[0];
-      const id = hash(Math.floor(a), ring, 5); return ROUND[e > 9.6 ? (dy < 0 ? 4 : 1) : id > .7 ? 3 : id > .25 ? 2 : 1]; }
-    if (d < 64) return ROUND[0];
+  const PX = 14.5 * T - .5, PY = 154.5; // centro da praça redonda = meio da bacia da fonte (linhas 142 a 167); achatada para caber inteira entre a guilda (120) e a terra (192)
+  const street = (x, y) => { const dx = x - PX, dy = (y - PY) * 1.9, d = Math.hypot(dx, dy), jr = 1.1 + .8 * Math.abs(dy) / (d || 1), ja = 1.1 + .8 * Math.abs(dx) / (d || 1); // junta mais larga onde o achatamento a deixaria com menos de 1 px
+    if (d < 62) { const ring = Math.floor(d / 11), n = [1, 10, 16, 22, 28, 34][ring], a = (Math.atan2(dy, dx) / 6.2832 + .5 + ring * .031) * n, e = d % 11; if (e < jr || a % 1 * 6.28 * d / n < ja) return ROUND[0];
+      const id = hash(Math.floor(a), ring, 5); return ROUND[e > 10.7 - jr ? (dy < 0 ? 4 : 1) : id > .7 ? 3 : id > .25 ? 2 : 1]; }
+    if (d < 62 + jr) return ROUND[0];
     const c = COB(x, y), l = -c.u - c.v; if (c.gap < 1.3) return hash(x >> 1, y >> 1, 7) > .9 ? '#3e4a30' : STREET[0]; return STREET[l > .5 ? 4 : c.id > .72 ? 3 : l < -.45 ? 1 : 2]; };
   const dirt = (x, y) => { const c = COB(x + 200, y), r = hash(x, y, 14); return c.id > .82 && c.gap > 3 ? (c.v < -.05 ? '#7b6a58' : '#5b4c42') : r > .93 ? '#5d4635' : r < .08 ? '#33251f' : hash(x >> 2, y >> 1, 15) > .6 ? '#4b372b' : '#432f26'; };
   const guild = planks(WOOD, 5);
@@ -3963,18 +3963,18 @@ const CITYMAP = [ // 29×13, começa em (16, 13) · # muro · b padaria · g gui
     r: (x, y) => { const i = x % T, e = Math.min(i, 23 - i), d = Math.abs(i - 11.5) + Math.abs(y % T - 11.5); return e < 1 ? GOLD[1] : e < 3 ? GOLD[i > 12 ? 2 : 3] : e < 4 ? RED[0] : Math.abs(d - 8) < 1 ? GOLD[2] : d < 4 ? RED[3] : hash(x, y, 25) > .85 ? RED[1] : RED[2]; } };
   const brick = (x, y, r) => { const row = Math.floor(y / 6), o = x + row % 2 * 6, i = o % 12, j = y % 6, id = hash(Math.floor(o / 12), row, 17); return !j || !i ? r[0] : j === 1 || i === 1 ? r[id > .4 ? 4 : 3] : j === 5 ? r[1] : r[id > .7 ? 3 : 2]; };
   // face da parede: padaria de reboco e viga, guilda de pedra, ferraria de tijolo escuro, depósito de tábua
-  const face = (x, j, c, r) => { if (j < 2) return STONE[j]; if (j > 21) return K;
+  const face = (x, j, c, r) => { if (j < 3) return j ? TOP[4] : K; if (j > 21) return K;
     if (!r && c < 7) { const i = x % 48; return j < 6 || i < 5 ? (j === 2 || !i ? WOOD[3] : j === 5 || i === 4 ? WOOD[0] : WOOD[2]) : hash(x >> 1, j, 18) > .9 ? '#a08763' : j < 8 ? '#8b7355' : '#b79c74'; }
     if (r === 8) { const i = x % 8; return !i ? DWOOD[0] : i === 1 ? DWOOD[4] : hash(x, j >> 2, 19) > .85 ? DWOOD[1] : DWOOD[i > 5 ? 2 : 3]; }
     return brick(x, j + 4, !r && c > 21 ? SOOTB : STONE); };
   const block = (x, y) => { const p = Math.floor(y / 12), i = (x + p % 2 * 12) % T, j = y % 12; return !i || !j ? TOP[0] : i === 1 || j === 1 ? TOP[3] : hash(x, y, 21) > .93 ? TOP[1] : TOP[2]; };
   const wall = (x, y, c, r) => { const i = x % T, j = y % T, open = (dc, dr) => at(c + dc, r + dr) !== '#'; if (r < 12 && open(0, 1)) return face(x, j, c, r);
-    return (!i && open(-1, 0)) || (i === 23 && open(1, 0)) || (!j && open(0, -1)) ? K : (i < 3 && open(-1, 0)) || (j < 3 && open(0, -1)) ? TOP[4] : block(x, y); };
+    return (!i && open(-1, 0)) || (i === 23 && open(1, 0)) || (!j && open(0, -1)) ? K : (i < 3 && open(-1, 0)) || (j < 3 && open(0, -1)) ? TOP[4] : i > 20 && open(1, 0) ? STONE[3] : block(x, y); }; // topo escuro e quase liso, com borda clara: não se confunde com o chão
   const cv = Object.assign(document.createElement('canvas'), { width: 29 * T, height: 13 * T }), g = cv.getContext('2d', { willReadFrequently: true }), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const im = g.createImageData(cv.width, cv.height), d32 = new Uint32Array(im.data.buffer), abgr = {}; // direto na memória: fillRect por pixel custava 0,3 s na carga
   for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) { const c = Math.floor(x / T), r = Math.floor(y / T), t = at(c, r);
     let col = t === '#' ? wall(x, y, c, r) : FLOOR[t](x, y);
-    if (t !== '#') { if (at(c, r - 1) === '#' && r && y % T < 5) col = mix(col, '#120e18', y % T < 3 ? .55 : .3); else if (c && at(c - 1, r) === '#' && x % T < 4) col = mix(col, '#120e18', .35); } // sombra da parede no chão
+    if (t !== '#') { if (at(c, r - 1) === '#' && r && y % T < 8) col = mix(col, '#120e18', y % T < 5 ? .55 : .3); else if (c && at(c - 1, r) === '#' && x % T < 6) col = mix(col, '#120e18', .4); } // sombra da parede no chão
     d32[y * cv.width + x] = abgr[col] ??= parseInt('ff' + col.slice(5) + col.slice(3, 5) + col.slice(1, 3), 16); }
   g.putImageData(im, 0, 0);
   // tufos na beira da rua e flores
