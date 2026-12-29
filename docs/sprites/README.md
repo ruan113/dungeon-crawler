@@ -23,7 +23,7 @@
 | Prop de vários quadrados (banca, balcão, boca da caverna) | 24 px × quadrados ocupados, mais até 8 px de sobra | conforme o objeto | uma | varia |
 | Fonte da praça | 48×48 | grade toda | uma | 24×24, scale 1.9 |
 | Item | 12 px por quadrado da mochila: 1×1 = 12×12, 1×3 = 12×36, 2×2 = 24×24, 2×4 = 24×48 | margem de 1 px | uma | 5 px por quadrado |
-| Retrato | 48×48 | rosto e ombros | uma | 12×12 |
+| Retrato | 40×40 | rosto e ombros | uma | 12×12 e 28×28 |
 
 O item é a única exceção de densidade: a mochila tem escala própria, e no chão ele encolhe para caber no quadrado.
 
@@ -33,9 +33,15 @@ Monstro fica no bloco `MON` do `index.html`, em tela 8 px maior que o corpo (32,
 
 Corpo caído é a vista `x`: deitado, de olhos fechados, braços e pernas largados e **sem arma na mão**. Bicho cai de patas para o ar e gosma murcha. Esqueleto vira pilha de ossos.
 
+Retrato tem 40×40 e só aparece em múltiplo inteiro: 40 px (fila de combate, equipe, altar, arena), 80 px (escolha da equipe, loja, fichas de personagem) e 120 px (contratar mercenário). Caixa de outro tamanho ganha `padding`, nunca `width` quebrado. Ele é desenhado na primeira vez que aparece e fica guardado.
+
+- **Gente e monstro de porte humano:** `FIG.bust`, que recebe as mesmas opções de `FIG.person` (pele, cabelo, barba, capuz, elmo, chapéu, roupa). Trocou a peça no sprite, troca no retrato. O rosto do monstro vem do `mug` dele, no bloco `MON`.
+- **Bicho pequeno:** a mesma figura desenhada maior (gosma, aranha) ou só a cabeça (rato, lobo, sapo), na tabela `CLOSE`.
+- **Monstro grande e chefe:** o alto da vista de frente, sem ampliar.
+
 Mancha no chão (sangue, gosma, lasca de osso) não tem contorno e usa tom escuro, para não competir com os personagens. Cresce a cada golpe no mesmo quadrado: respingo, mancha, poça.
 
-Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão, galinha e os monstros.
+Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão, galinha, os monstros e os retratos.
 
 ## Animação
 
