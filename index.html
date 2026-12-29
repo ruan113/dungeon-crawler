@@ -281,6 +281,7 @@
   .c img.tilt { rotate: -6deg; animation: chomp 4s steps(1) infinite; } @keyframes chomp { 0%, 92% { translate: 0; } 94% { translate: 0 -2px; } 96% { translate: 1px 0; } }
   .c img.campf { filter: drop-shadow(0 0 6px #ffb347); }
   .c.crk { --ck: linear-gradient(115deg, transparent 44%, #000c 45% 50%, transparent 51%), linear-gradient(65deg, transparent 58%, #000b 59% 63%, transparent 64%), linear-gradient(160deg, transparent 30%, #000a 31% 34%, transparent 35%); } /* parede falsa: rachadura (em qualquer lado da sala, não só na face de cima) */
+  .hlab { position: absolute; z-index: 8; width: var(--cell); height: var(--cell); pointer-events: none; } /* rótulo do mouse: fora do quadrado, senão a camada dele prende o texto atrás do vizinho */
   .ehint { position: absolute; left: 50%; bottom: 100%; z-index: 8; translate: -50% -2px; white-space: nowrap; pointer-events: none;
            font: 600 13px/1 'Pixelify Sans', monospace; color: var(--ink); background: #000c; border: 1px solid #7a5a2a; border-radius: 4px; padding: 3px 6px 3px 3px;
            animation: bob 1.2s ease-in-out infinite alternate; }
@@ -631,8 +632,7 @@
   .c img.mug { position: absolute; width: 34%; height: 34%; right: -6%; top: 48%; animation: mug 3.6s steps(1) infinite; } .c img.mug.l { right: auto; left: -6%; transform: scaleX(-1); }
   @keyframes mug { 60%, 85% { translate: 0 -55%; } } .c:nth-child(2n) img.mug { animation-delay: -1.7s; }
   .c:has(> .say) { z-index: 5; }
-  .c:has(> .ehint):has(> .odo, > .maw, > .stairup, > .post, > .fountain, > .guard, > .well, > .tree, > .mural, > .sign, > .stash) { z-index: 5; } /* quem tem camada própria prende o rótulo nela: sobe junto, senão o guarda ao lado cobre o nome */
-  .c img.sign { scale: 1.15; transform-origin: top; } .c:has(> .sign) { z-index: 2; } .c:has(> .sign) .ehint { top: 112%; bottom: auto; }
+  .c img.sign { scale: 1.15; transform-origin: top; } .c:has(> .sign) { z-index: 2; } .hlab.dn .ehint { top: 112%; bottom: auto; } .hlab.up .ehint { bottom: 156%; }
   .c:has(> img.stash) { z-index: 2; } .c img.stash { scale: 1.35; translate: 0 -10%; filter: brightness(1.25) drop-shadow(0 0 1px #fff3b0) drop-shadow(0 0 6px #ffcc33); }
   .c img.mbox, .c img.mail { scale: 1.3; transform-origin: 50% 100%; }
   .c img.mail { animation: mailShake 2.4s ease-in-out infinite; filter: drop-shadow(0 0 10px #ffcc3399); }
@@ -3547,7 +3547,7 @@ const SIGNS = Object.fromEntries([ // tabuleta de madeira pendurada na parede de
 ].map(([x, y, name, to, art]) => [key(x, y), { name, to, img: sprite(['kkkkkkkkkkkkkkkk', '..k..........k..', '..k..........k..', 'NNNNNNNNNNNNNNNN', 'NTTTTTTTTTTTTTTN', ...art.map(o => `NT${o.replace(/\./g, 'T')}TN`), 'NTTTTTTTTTTTTTTN', 'NNNNNNNNNNNNNNNN', '................', '................', '................', '................'],
   { k: '#1a1310', N: '#2f1c0e', T: '#5a3c22', b: '#e0a95c', B: '#8a5426', a: '#a8692f', w: '#e4eaee', y: '#ffcc33', n: '#c0302a', m: '#c3cad2' }) }]));
 const FURN = { // móveis de cada área: só cenário (o balcão da guilda, bar, também contrata; brom e odo são os mercadores)
-  brom: [[40, 15]], anvil: [[39, 15]], odo: [[38, 19]], wares: [[37, 20], [39, 20]], wares2: [[38, 20]],
+  brom: [[40, 15]], anvil: [[39, 15]], odo: [[38, 19]], wares: [[37, 19], [39, 19], [37, 20], [39, 20]], wares2: [[38, 20]],
   fountain: [[30, 19]], bench: [[27, 19], [24, 23]], post: [[20, 20], [25, 20], [35, 20], [40, 20]],
   oven: [[18, 14]], bread: [[20, 14], [21, 14], [22, 14], [17, 16], [18, 16], [20, 16], [21, 16], [22, 16]],
   cask: [[24, 14], [26, 14], [36, 16]], bar: [[24, 15], [25, 15], [26, 15]], table: [[26, 17], [34, 15], [34, 17]], fireplace: [[34, 14]], books: [[35, 14], [36, 14]],
@@ -3860,8 +3860,8 @@ Object.assign(PROPS, {
   brom: { name: 'Brom', verb: 'Brom, o ferreiro: armas, armaduras e consertos', title: 'Brom, o ferreiro anão', img: DWARF.img },
   odo: { name: 'Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Odo, o mascate', cls: 'odo', img: MERCHANT.img },
   anvil: { name: 'Bigorna', title: 'Bigorna do Brom', img: sprite(['............', '............', '............', 'mmmmmmmmmm..', 'wwwwwwwwwwm.', 'mmmmmmmmm...', '...mmmm.....', '...mMMm.....', '..mmmmmm....', '..nNnnNn....', '..nNnnNn....', '..nnnnnn....'], PROPPAL) },
-  wares: { name: 'Banca do Odo', verb: 'Ver a banca do Odo', title: 'Banca do Odo: poções e pergaminhos' },
-  wares2: { name: 'Banca do Odo', verb: 'Ver a banca do Odo', title: 'Banca do Odo: mapas, tochas e bolsas' },
+  wares: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: poções e pergaminhos' },
+  wares2: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: mapas, tochas e bolsas' },
 });
 { // banca do Odo, em duas camadas de 36×30 (12 por quadrado, começa meio quadrado acima dele): --tent atrás (pano e estacas), --stall na frente (toldo sobre o capuz e balcão sobre as pernas). wares só ocupam o chão e recebem o clique
   const side = ['............', '..w.....n...', '.www...nun..', '.rrr.tt.uuu.', '.rrr.tt.uuu.', 'PPPPPPPPPPPP', 'PLPPLPPLPPLP', 'PPPPPPPPPPPP', 'pPPpPPpPPpPP', '.n........n.', '.n........n.', '............'], mid = ['............', '......o.....', '.tttt.L..nn.', '.tkkt.n.nnnn', '.tttt.n.nnyn', 'PPPPPPPPPPPP', 'PLPPLPPLPPLP', 'PPPPPPPPPPPP', 'pPPpPPpPPpPP', '.n........n.', '.n........n.', '............'];
@@ -4803,7 +4803,7 @@ function render() {
   const now = performance.now(), byK = (list, kOf, last) => { const m = new Map(); for (const o of list || []) { const k = kOf(o); if (last || !m.has(k)) m.set(k, o); } return m; }, groupK = list => { const m = new Map(); for (const o of list) (m.get(o.k) || m.set(o.k, []).get(o.k)).push(o); return m; };
   const xyK = o => key(o.x, o.y), foeAt = byK(S.enemies, xyK), lootK = byK(S.loot, xyK), bodyAt = byK(S.corpses, xyK, true), chestAt = byK(S.chests, xyK), shrineAt = byK(S.shrines, o => o.k), sarcAt = byK(S.sarcs, o => o.k);
   const lungeAt = byK(lunges.filter(l => now - l.t0 < 250), l => l.k), fxAt = groupK(fxs.filter(f => now - f.t0 < f.ms)), popAt = groupK(pops.filter(q => now - q.t0 < 900));
-  let html = '', foes = [], slid = []; // slid: deslizes deste render (data-sl aponta aqui)
+  let html = '', hlab = '', foes = [], slid = []; // slid: deslizes deste render (data-sl aponta aqui)
   stacked = 0;
   for (let y = y0; y < y0 + rows; y++) for (let x = x0; x < x0 + cols; x++) {
     if (x < 0 || y < 0 || x >= W || y >= H) { html += '<div class="c f"></div>'; continue; }
@@ -4867,13 +4867,16 @@ function render() {
     if (e && vis) foes.push(e);
     const lab = k === hk && (dx || dy) && !auto && !S.over && S.combat ? (hf ? (mage ? mageLabel() : 'Atacar') : known && S.loot.some(l => l.it && l.x === x && l.y === y) ? 'Saquear' : '') : ''; // o que o clique faz ali
     const ia = k === hk && !S.combat && !auto && !S.over && !lab && iaLabel(k, x, y, actName); // explorando: o que dá para fazer ali com um clique agora
-    if (lab) inner += `<i class="ptgt${hf ? ' atk' : ''}${pathSet.size || hAdj || hitNow ? '' : ' no'}"></i><span class="ehint ptag">${lab}</span>`;
-    else if (ia) inner += `<i class="ptgt ia"></i>${inner.includes('class="say') ? '' : `<span class="ehint ptag">${ia}</span>`}`; // falando: o rótulo sai da frente do balão
+    if (lab) inner += `<i class="ptgt${hf ? ' atk' : ''}${pathSet.size || hAdj || hitNow ? '' : ' no'}"></i>`;
+    else if (ia) inner += '<i class="ptgt ia"></i>';
     else if (pathSet.has(k)) inner += k === hoverK ? '<i class="ptgt"></i>' : '<i class="pdot"></i>';
     else if (k === hoverK && S.combat && !pathSet.size && !hAdj) inner += '<i class="ptgt no"></i>';
+    if (lab || (ia && !inner.includes('class="say'))) { const tent = /^(odo|wares2?)$/.test(S.props?.[k]?.t), o = at(tent ? +(Object.keys(S.props).find(q => S.props[q].t === 'odo') ?? k) : k); // a banca é uma coisa só: rótulo fixo acima do toldo
+      hlab = `<div class="hlab${tent ? ' up' : city && SIGNS[k] ? ' dn' : ''}" style="left:calc(${o.x - x0} * var(--cell));top:calc(${o.y - y0} * var(--cell))"><span class="ehint ptag">${lab || ia}</span></div>`; } // falando: o rótulo sai da frente do balão
     const sty = (lg ? `--lx:${lg.dx};--ly:${lg.dy};${since(lg.t0)};` : '') + (fc ? `--kx:${fc.kx};--ky:${fc.ky};--d:${Math.round(fc.t0 - performance.now())}ms` : '');
     html += `<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || k === S.entry || torchOn.has(k) || (city && SIGNS[k]) || (S.doors?.[k] && S.doors[k] !== 'open')) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${slid.push(sv) - 1}"` : ''}>${inner}</div>`;
   }
+  html += hlab;
   if (html !== render.html) { mapEl.innerHTML = (render.html = html) + '<svg class="wpath"></svg>'; slideIn(slid, cell);
     for (const a of mapEl.getAnimations({ subtree: true })) if (a.effect.getTiming().iterations === Infinity && a.playState !== 'paused') a.startTime = 0; } // animação em laço segue o relógio da página: redesenhar não a reinicia // igual ao anterior: mantém o DOM (e as animações CSS seguem sem reiniciar)
   render.cell = cell; render.vis = visSet; glide(); renderQueue();
