@@ -33,6 +33,8 @@ Monstro fica no bloco `MON` do `index.html`, em tela 8 px maior que o corpo (32,
 
 Corpo caído é a vista `x`: deitado, de olhos fechados, braços e pernas largados e **sem arma na mão**. Bicho cai de patas para o ar e gosma murcha. Esqueleto vira pilha de ossos.
 
+Mancha no chão (sangue, gosma, lasca de osso) não tem contorno e usa tom escuro, para não competir com os personagens. Cresce a cada golpe no mesmo quadrado: respingo, mancha, poça.
+
 Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão, galinha e os monstros.
 
 ## Estilo
