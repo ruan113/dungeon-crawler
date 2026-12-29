@@ -637,28 +637,30 @@
   #camp > * { max-width: 900px; margin-inline: auto; } #camp h2 { margin: 6px auto 2px; font-size: 26px; justify-content: center; }
   #campring { position: relative; height: min(46vh, 430px); overflow: hidden; border: 4px solid #2f1c0e; border-radius: 8px; image-rendering: pixelated; }
   #campring .cwall, #campring .cfloor { position: absolute; inset: 0 0 38%; background-size: 72px; image-rendering: pixelated; filter: brightness(.46) saturate(.9); } #campring .cfloor { inset: 62% 0 0; filter: brightness(.6) saturate(.9); } /* cenário um pouco mais escuro que as pessoas */
-  #campring .cprop { position: absolute; bottom: 36%; width: 11%; translate: -50% 0; image-rendering: pixelated; filter: brightness(.68) saturate(.9); } #campring .cprop.lit { filter: brightness(.9) drop-shadow(0 0 26px #ff8a3daa); } #campring .cprop[alt=Berta] { filter: brightness(.88); }
+  #campring .cprop { position: absolute; bottom: 36%; translate: -50% 0; image-rendering: pixelated; filter: brightness(.68) saturate(.9); } #campring .cprop.lit { filter: brightness(.9) drop-shadow(0 0 26px #ff8a3daa); } #campring .cprop[alt=Berta] { filter: brightness(.88); }
   .cfolk { position: absolute; bottom: 1%; text-shadow: 0 1px 2px #000, 0 0 4px #000; translate: -50% 0; display: grid; justify-items: center; padding: 4px; min-height: 0; background: none; border: 0; color: var(--ink); font-size: 12px; cursor: pointer; transition: translate .2s; }
   .cfolk::before { content: ''; position: absolute; z-index: -1; inset: auto -25% 0; height: 62%; background: radial-gradient(closest-side, #ffc98a26, transparent); } /* luz no chão atrás de cada um */
   .cfolk img { width: min(16vh, 140px); image-rendering: pixelated; --o: drop-shadow(0 0 1px #0b0705) drop-shadow(0 2px 3px #0b0705cc); filter: var(--o); } /* sombra curta que solta do fundo */ .cfolk b { font: 600 17px 'Pixelify Sans', monospace; color: var(--torch); }
   .cfolk:focus-visible { outline: none; } .cfolk:is(.peek, :focus-visible) img { filter: var(--o) brightness(1.08) drop-shadow(0 0 4px #ffb34799); } .cfolk.on img { filter: var(--o) drop-shadow(0 0 7px #ffb347); } .cfolk.on { translate: -50% -10px; }
   #campinfo { min-height: 60px; } #campinfo .mrcsheet { text-align: left; max-width: 640px; margin-inline: auto; } #campinfo p { margin: 4px 0; } .cprice { color: var(--torch); font-weight: 600; } #campbtns { justify-content: center; margin: 10px auto; }
-  .c:has(> img.odo) { z-index: 1; } .c:has(> img.odo)::before, .c:has(> img.odo)::after { content: ''; position: absolute; inset: auto; left: -100%; top: -50%; width: 300%; height: 250%; margin: 0; background: var(--tent) 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
+  .c:has(> img.odo) { z-index: 2; } .c:has(> img.odo)::before, .c:has(> img.odo)::after { content: ''; position: absolute; inset: auto; left: -112.5%; top: -70.83%; width: 325%; height: 266.67%; margin: 0; background: var(--tent) 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
   .c:has(> img.odo)::after { z-index: 3; background-image: var(--stall); } .c img.odo { scale: 1.15; translate: 0 20%; } /* Odo entre o fundo da tenda e o toldo com o balcão */
   .c img.pet { scale: .75; transform-origin: bottom; } .c img.kid { scale: .7; transform-origin: bottom; }
   body.city #map { animation: none; } /* luz do dia: não treme como a tocha da masmorra */
-  .c:has(> .maw), .c:has(> .stairup) { z-index: 1; } .c img.stairup { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; object-fit: fill; } .c img.maw { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; object-fit: fill; animation: maw 3.2s ease-in-out infinite; }
+  .c:has(> .maw), .c:has(> .stairup) { z-index: 1; } .c img.stairup { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; object-fit: fill; } .c img.maw { animation: maw 3.2s ease-in-out infinite; }
+  /* móvel da cidade: 24 px de arte = 1 quadrado, apoiado na base e centrado (--w, --h e --y vêm do desenho) */
+  .c img.mv { position: absolute; left: calc((24 - var(--w)) * 100% / 48); bottom: calc(var(--y) * -100% / 24); width: calc(var(--w) * 100% / 24); height: calc(var(--h) * 100% / 24); max-width: none; }
+  .c:has(> .mv) { z-index: 1; } .c:has(> .guard, > img[alt=Braseiro], > img[alt=Barricada]) { z-index: 2; } /* guardas, braseiros e estacas por cima da rocha da caverna */
   @keyframes maw { 50% { filter: brightness(1.3) drop-shadow(0 0 14px #ff5a2a88); } } .c .ehint { z-index: 4; }
-  .c img.guard { scale: 1.3; transform-origin: bottom; translate: 0 -14%; } .c img.well { scale: 1.6; translate: 0 -18%; } .c img.tree { scale: 1.35; translate: 0 -12%; } .c img.fountain { scale: 1.9; translate: 0 -10%; } .c img.seat { position: absolute; left: -4%; bottom: -6%; width: 108%; height: 38%; }
-  .c img.post { scale: 1.35; transform-origin: bottom; } .c:has(> .post, > .fountain) { z-index: 1; }
-  .c img.mural { scale: 1.4; translate: 0 -8%; }
+  .c img.guard { scale: 1.3; transform-origin: bottom; translate: 0 -14%; } .c img.seat { position: absolute; left: -4%; bottom: -6%; width: 108%; height: 38%; }
+  .c:has(> .post, > .fountain) { z-index: 1; }
   .c:has(> .guard, > .well, > .tree, > .mural) { z-index: 1; }
   .c img.mug { position: absolute; width: 34%; height: 34%; right: -6%; top: 48%; animation: mug 3.6s steps(1) infinite; } .c img.mug.l { right: auto; left: -6%; transform: scaleX(-1); }
   @keyframes mug { 60%, 85% { translate: 0 -55%; } } .c:nth-child(2n) img.mug { animation-delay: -1.7s; }
   .c:has(> .say) { z-index: 5; }
-  .c img.sign { scale: 1.15; transform-origin: top; } .c:has(> .sign) { z-index: 2; } .hlab.dn .ehint { top: 112%; bottom: auto; } .hlab.up .ehint { bottom: 156%; }
-  .c:has(> img.stash) { z-index: 2; } .c img.stash { scale: 1.35; translate: 0 -10%; filter: brightness(1.25) drop-shadow(0 0 1px #fff3b0) drop-shadow(0 0 6px #ffcc33); }
-  .c img.mbox, .c img.mail { scale: 1.3; transform-origin: 50% 100%; }
+  .c:has(> .sign) { z-index: 2; } .hlab.dn .ehint { top: 112%; bottom: auto; } .hlab.up .ehint { bottom: 156%; }
+  .c:has(> img.stash) { z-index: 2; } .c img.stash { filter: brightness(1.08) drop-shadow(0 0 1px #fff3b0) drop-shadow(0 0 6px #ffcc33); }
+  .c img.mbox, .c img.mail { transform-origin: 50% 100%; }
   .c img.mail { animation: mailShake 2.4s ease-in-out infinite; filter: drop-shadow(0 0 10px #ffcc3399); }
   .c img.letter { position: absolute; z-index: 1; left: 17%; top: 0; width: 66%; height: 66%; animation: mailPop 2.4s ease-in-out infinite; filter: drop-shadow(0 0 6px #fff3b0); }
   /* carta à espera: a caixa treme e a carta salta para fora, espia e volta */
@@ -2823,6 +2825,129 @@ function sporePuff(k) { const x = k % W, y = Math.floor(k / W), p = S.player; de
     if (i === p.x && j === p.y && !S.god) { S.poisonT = 3; log(`${S.name} respira os esporos: envenenado (${dot()} por turno, 3 turnos).`, 'hit'); } }
   ambPuff(x, y); log('O cogumelo estoura numa nuvem de esporos!', 'hit'); }
 // ---- objetos grandes no chão: ocupam o quadrado. verb = o que o clique/esbarrão faz (rótulo do mouse) ----
+const MOVEL = (() => { // móveis da cidade em 24 px por quadrado (estudo: docs/sprites/cidade.html)
+  const K = '#17110f', FOGO = ['#c2391f', '#ee7a26', '#ffc04a', '#fff3b8'];
+  const WOOD = ['#26171a', '#46291f', '#6b4128', '#946038', '#c08c54'], DWOOD = ['#1e1418', '#33201c', '#4d3022', '#6b452c', '#8d623c'],
+    STONE = ['#23212c', '#3a3843', '#565360', '#787480', '#a5a09e'], IRON = ['#1f2430', '#3b4657', '#677484', '#9ba9b3', '#e4eceb'], GOLD = ['#4b2719', '#8a5420', '#cc8a2b', '#f0c24a', '#fff0a8'],
+    RED = ['#35111d', '#661d28', '#9e2f31', '#cc5140', '#ec8a5c'], LEAF = ['#14272a', '#20432f', '#386637', '#5e8c3f', '#9dbb55'],
+    BLUE = ['#161c38', '#24325c', '#365088', '#5479b0', '#8db0d2'], PURP = ['#1f1530', '#38234f', '#573774', '#7d5597', '#ad86b8'],
+    BROWN = ['#281a1c', '#442c26', '#654433', '#8a6346', '#b48c62'], GREY = ['#262530', '#403e4a', '#615e69', '#8b8788', '#bdb8ae'], CREAM = ['#54403c', '#86695a', '#b89a78', '#dcc7a0', '#f6ecd0'],
+    CRUST = ['#4a2418', '#7d4320', '#b46f30', '#dca052', '#f6d38c'], CLAY = ['#3d2023', '#5e332d', '#7d4839', '#9a6048', '#b87f5e'], BLACK = ['#141218', '#211d26', '#322c36', '#4a434c', '#6a6166'],
+    ROCHA = ['#23212c', '#37353d', '#504c4f', '#6e6763', '#90877a'];
+  const rnd = (x, y, s = 0) => { const v = Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
+  const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const tom = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  // objeto: desenha solto e ganha contorno de 1 px por fora
+  const obj = (w, h, fn) => { const a = document.createElement('canvas'); a.width = w + 2; a.height = h + 2; const g = a.getContext('2d', { willReadFrequently: true }); g.translate(1, 1); fn(g);
+    const W = w + 2, im = g.getImageData(0, 0, W, h + 2), d = im.data, op = new Uint8Array(W * (h + 2)); for (let i = 0; i < op.length; i++) op[i] = d[i * 4 + 3] > 0;
+    for (let i = 0; i < op.length; i++) { const x = i % W; if (!op[i] && ((x && op[i - 1]) || (x < W - 1 && op[i + 1]) || op[i - W] || op[i + W])) d.set([23, 17, 15, 255], i * 4); }
+    g.putImageData(im, 0, 0); return a; };
+  // tamanho em px de arte; y = quantos px passam da base do quadrado (negativo: acima dela)
+  const art = (cv, y = 0, img = cv.toDataURL()) => ({ img, w: cv.width, h: cv.height, st: `--w:${cv.width};--h:${cv.height};--y:${y}` });
+  // fogo vivo: passa o canvas para letras e usa o fire() do jogo. bg = cor atrás da chama ('.' = vazado, '' = só cintila)
+  const live = (cv, y, bg, cores = FOGO) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, pal = {}, ch = {};
+    const rows = Array.from({ length: cv.height }, (_, j) => Array.from({ length: cv.width }, (_, i) => { const p = (j * cv.width + i) * 4; if (!d[p + 3]) return '.';
+      const c = '#' + [0, 1, 2].map(n => d[p + n].toString(16).padStart(2, '0')).join(''); if (!ch[c]) pal[ch[c] = String.fromCharCode(256 + Object.keys(ch).length)] = c; return ch[c]; }));
+    return art(cv, y, fire(rows, pal, ch[bg] || bg, cores.map(c => ch[c] || '').join(''))); };
+  const ball = (g, cx, cy, rx, ry, r, n = 0, s = 1) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+    const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry, q = u * u + v * v; if (q > 1) continue;
+    const l = -u * .5 - v * .65 + Math.sqrt(1 - q) * .55 + (rnd(x >> 1, y >> 1, s) - .5) * n; px(g, x, y, 1, 1, r[l > .95 ? 4 : l > .55 ? 3 : l > .12 ? 2 : l > -.35 ? 1 : 0]); } };
+  const cyl = (g, x, y, w, h, r) => { for (let i = 0; i < w; i++) { const u = i / Math.max(1, w - 1); px(g, x + i, y, 1, h, r[u < .12 ? 2 : u < .32 ? 4 : u < .6 ? 3 : u < .85 ? 2 : 1]); } };
+  const box = (g, x, y, w, h, r, b = 2) => { px(g, x, y, w, h, r[b]); px(g, x, y, w, 1, r[b + 1]); px(g, x, y, 1, h, r[b + 1]); px(g, x, y + h - 1, w, 1, r[b - 1]); px(g, x + w - 1, y + 1, 1, h - 1, r[b - 1]); };
+  const plank = (g, x, y, w, h, r, s = 1, ph = 6) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(j / ph), k = j % ph, n = rnd((i + p * 7) >> 3, j, s);
+    px(g, x + i, y + j, 1, 1, r[k === ph - 1 ? 0 : k === 0 ? 3 : n > .82 ? 1 : 2]); } };
+  const flame = (g, cx, by, h, s = 0) => FOGO.forEach((c, i) => { const hh = Math.round(h * (1 - i * .24)), ww = h * .34 * (1 - i * .26);
+    for (let j = 0; j < hh; j++) { const t = j / hh, w = Math.max(0, Math.round(ww * Math.sin(Math.PI * (t * .72 + .28)) * (1 - t * .25))), o = Math.round(Math.sin(j * .9 + s) * t * 1.3); if (w || j < hh - 1) px(g, Math.round(cx - w + o), by - j - 1, Math.max(1, w * 2), 1, c); } });
+  const brick = (x, y, r) => { const row = Math.floor(y / 6), o = x + (row & 1) * 6, i = o % 12, j = y % 6, id = rnd(Math.floor(o / 12), row, 17); return !j || !i ? r[0] : j === 1 || i === 1 ? r[id > .4 ? 4 : 3] : j === 5 ? r[1] : r[id > .7 ? 3 : 2]; };
+  const loaf = (g, x, y, w = 6) => { ball(g, x + w / 2, y + 2.5, w / 2, 2.6, CRUST); for (let i = 1; i < w - 1; i += 2) px(g, x + i, y + 1, 1, 1, CRUST[4]); };
+
+  // balcões: um desenho só para a fileira inteira, depois fatiado por quadrado (a emenda some)
+  const counter = (w, deco) => obj(w, 23, g => { px(g, 0, 7, w, 5, WOOD[3]); px(g, 0, 7, w, 1, WOOD[4]); px(g, 0, 11, w, 1, WOOD[1]);
+    for (let x = 0; x < w; x++) px(g, 1 + x % (w - 2), 12, 1, 11, WOOD[x % 6 === 5 ? 0 : x % 6 ? 2 : 3]); px(g, 1, 21, w - 2, 2, WOOD[1]); deco(g, w); });
+  const RUN = {
+    bread: w => counter(w, g => { for (let i = 0, x = 3; x + 8 < w; i++, x += 10) loaf(g, x, 3 - i % 2, i % 3 ? 8 : 9); }),
+    bar: w => counter(w, g => { for (let x = 5; x + 9 < w; x += 22) { px(g, x, 1, 6, 7, WOOD[2]); px(g, x, 1, 2, 7, WOOD[4]); px(g, x - 1, 0, 8, 2, CREAM[4]); px(g, x + 6, 3, 2, 3, WOOD[1]); } if (w > 40) { loaf(g, 15, 3, 8); ball(g, w - 27, 5, 4, 3, RED); } }),
+    bench2: w => counter(w, g => { for (let x = 3; x + 19 <= w; x += 23) { px(g, x + 5, 7, 14, 2, IRON[3]); px(g, x + 5, 7, 13, 1, IRON[4]); px(g, x + 4, 5, 1, 6, GOLD[3]); px(g, x, 7, 4, 2, WOOD[1]); } }),
+    books: w => obj(w, 24, g => { box(g, 0, 0, w, 24, DWOOD, 2); for (const y of [2, 9, 16]) { px(g, 2, y, w - 4, 6, DWOOD[0]); let x = 2, n = 0; while (x < w - 4) { const l = 2 + Math.floor(rnd(n, y, 41) * 2), h = 4 + Math.floor(rnd(n, y, 42) * 3), r = [RED, LEAF, BLUE, BROWN, PURP, GOLD][Math.floor(rnd(n, y, 43) * 6)]; if (rnd(n, y, 44) > .1) { px(g, x, y + 6 - h, l, h, r[2]); px(g, x, y + 6 - h, 1, h, r[3]); px(g, x, y + 7 - h, l, 1, r[4]); } x += l; n++; } px(g, 0, y + 6, w, 1, DWOOD[4]); } }),
+    tools: w => obj(w, 22, g => { box(g, 0, 0, w, 22, DWOOD, 2); px(g, 2, 4, w - 4, 1, DWOOD[4]);
+      const hm = x => { px(g, x + 3, 5, 2, 12, WOOD[3]); px(g, x, 4, 8, 4, IRON[2]); px(g, x, 4, 8, 1, IRON[4]); }, sw = x => { px(g, x + 1, 3, 3, 1, GOLD[2]); px(g, x + 2, 1, 1, 2, WOOD[4]); px(g, x + 1, 4, 3, 13, IRON[3]); px(g, x + 1, 4, 1, 13, IRON[4]); px(g, x + 2, 17, 1, 2, IRON[3]); }, tg = x => { for (let i = 0; i < 13; i++) { px(g, x + (i >> 2), 4 + i, 1, 1, IRON[3]); px(g, x + 6 - (i >> 2), 4 + i, 1, 1, IRON[2]); } };
+      hm(4); sw(16); tg(24); hm(35); sw(47); sw(54); tg(60); }),
+  };
+  const RY = { tools: -3 };
+  const run = (t, n) => { const cv = RUN[t](24 * n - 2); return Array.from({ length: n }, (_, i) => { const c = document.createElement('canvas'); c.width = 24; c.height = cv.height; c.getContext('2d').drawImage(cv, -24 * i, 0); return art(c, RY[t]); }); };
+
+  const hearth = r => { let c; const cv = obj(26, 24, g => { for (let y = 0; y < 24; y++) for (let x = 0; x < 26; x++) px(g, x, y, 1, 1, brick(x + 2, y, r)); px(g, 0, 0, 26, 3, r[3]); px(g, 0, 0, 26, 1, r[4]);
+    for (let y = 8; y < 23; y++) { const a = Math.min(9, 3 + (y - 7) * 1.6); px(g, Math.round(13 - a), y, Math.round(a * 2), 1, y === 8 ? K : '#1c0f10'); } px(g, 5, 21, 16, 2, '#8a2a1a'); px(g, 6, 21, 13, 1, '#ff9a3a'); flame(g, 13, 22, 12); }); return live(cv, 0, '#1c0f10'); };
+  const tree = s => art(obj(42, 44, g => { cyl(g, 18, 28, 6, 15, WOOD); px(g, 15, 41, 4, 2, WOOD[2]); px(g, 23, 41, 4, 2, WOOD[1]); for (const [x, y, r] of [[12, 22, 11], [30, 22, 11], [21, 25, 11], [14, 13, 11], [28, 13, 11], [21, 11, 11]]) ball(g, x, y, r, r * .9, LEAF, .75, s + x); for (let i = 0; i < 9; i++) { const x = 6 + Math.floor(rnd(i, s, 1) * 30), y = 7 + Math.floor(rnd(i, s, 2) * 24); px(g, x, y, 3, 3, RED[2]); px(g, x, y, 1, 1, RED[4]); px(g, x + 2, y + 2, 1, 1, RED[1]); } }));
+  const veg = k => art(obj(22, 20, g => { px(g, 0, 12, 22, 8, '#4a3024'); px(g, 0, 12, 22, 1, '#6d4a34'); px(g, 0, 16, 22, 1, '#33201b'); for (const x of [5, 16]) { if (k) { ball(g, x, 10, 5, 4.4, LEAF, .5, x); ball(g, x, 9.5, 2.4, 2, [LEAF[2], LEAF[3], LEAF[4], LEAF[4], '#d4e08a']); } else { px(g, x - 1, 11, 4, 3, '#e07a2c'); px(g, x - 1, 11, 1, 3, '#f4a652'); for (const [i, h] of [[-3, 6], [-1, 9], [1, 10], [3, 7]]) { px(g, x + i, 11 - h, 1, h, LEAF[i < 0 ? 4 : 3]); px(g, x + i + 1, 12 - h, 1, h - 2, LEAF[2]); } } } }), -1);
+
+  const poste = obj(14, 40, g => { box(g, 2, 36, 10, 4, STONE, 2); cyl(g, 5, 14, 4, 22, BLACK); px(g, 6, 14, 1, 22, BLACK[4]); px(g, 1, 13, 12, 2, IRON[1]); px(g, 1, 13, 12, 1, IRON[2]); px(g, 2, 4, 10, 9, '#ffb83e'); px(g, 4, 5, 6, 7, '#ffe48a'); px(g, 6, 6, 2, 5, '#fffbe0'); px(g, 2, 4, 1, 9, IRON[1]); px(g, 11, 4, 1, 9, IRON[1]); px(g, 1, 2, 12, 2, IRON[2]); px(g, 3, 1, 8, 1, IRON[1]); px(g, 6, 0, 2, 1, IRON[3]); });
+  const braseiro = obj(20, 28, g => { px(g, 9, 18, 2, 9, IRON[1]); for (let i = 0; i < 8; i++) { px(g, 7 - (i >> 1), 19 + i, 2, 1, IRON[2]); px(g, 11 + (i >> 1), 19 + i, 2, 1, IRON[1]); } px(g, 2, 12, 16, 3, '#e0602a'); px(g, 5, 12, 5, 1, '#ffd25a'); cyl(g, 1, 14, 18, 2, IRON); cyl(g, 3, 16, 14, 3, IRON); });
+  flame(braseiro.getContext('2d'), 10, 12, 12, 1); // chama por fora do contorno, para poder dançar
+
+  const one = {
+    oven: hearth(CLAY), fireplace: hearth(STONE), forge: hearth(BLACK),
+    post: live(poste, -2, '', ['#ffb83e', '#ffe48a', '#fffbe0']), brazier: live(braseiro, 2, '.'),
+    cask: art(obj(18, 22, g => { for (let j = 0; j < 22; j++) { const w = 14 + Math.round(4 * Math.sin(Math.PI * j / 21)); cyl(g, 9 - (w >> 1), j, w, 1, WOOD); } for (let i = 3; i < 18; i += 4) px(g, i, 3, 1, 17, WOOD[1]); for (const j of [4, 16]) cyl(g, 0, j, 18, 2, IRON); px(g, 3, 0, 12, 2, WOOD[1]); px(g, 4, 0, 10, 1, WOOD[4]); })),
+    crate: art(obj(20, 20, g => { plank(g, 0, 0, 20, 20, WOOD, 3, 5); for (let i = 0; i < 14; i++) px(g, 3 + i, 3 + i, 2, 1, WOOD[4]), px(g, 3 + i, 4 + i, 2, 1, WOOD[1]); box(g, 0, 0, 20, 3, WOOD, 3); box(g, 0, 17, 20, 3, WOOD, 3); box(g, 0, 0, 3, 20, WOOD, 3); box(g, 17, 0, 3, 20, WOOD, 3); for (const [x, y] of [[1, 1], [18, 1], [1, 18], [18, 18]]) px(g, x, y, 1, 1, IRON[1]); }), -1),
+    sack: art(obj(18, 19, g => { ball(g, 9, 12, 8.5, 7, CREAM, .5, 4); px(g, 6, 3, 6, 3, CREAM[2]); px(g, 5, 0, 8, 3, CREAM[3]); px(g, 5, 0, 3, 1, CREAM[4]); px(g, 6, 5, 6, 1, WOOD[1]); px(g, 7, 11, 4, 1, CREAM[1]); px(g, 8, 10, 2, 4, CREAM[1]); }), -2),
+    bench: art(obj(28, 13, g => { for (const x of [2, 23]) px(g, x, 5, 3, 8, WOOD[1]); box(g, 0, 0, 28, 3, WOOD, 3); box(g, 0, 5, 28, 4, WOOD, 3); px(g, 0, 8, 28, 1, WOOD[1]); })),
+    table: art(obj(26, 19, g => { for (const x of [3, 20]) px(g, x, 10, 3, 9, WOOD[1]); px(g, 1, 3, 24, 8, WOOD[3]); px(g, 1, 3, 24, 1, WOOD[4]); px(g, 1, 6, 24, 1, WOOD[2]); px(g, 1, 9, 24, 1, WOOD[2]); px(g, 0, 11, 26, 2, WOOD[1]); ball(g, 9, 4.5, 4, 2.4, IRON); loaf(g, 6, 1, 6); px(g, 17, 0, 4, 5, WOOD[2]); px(g, 17, 0, 1, 5, WOOD[4]); px(g, 17, -1, 4, 1, CREAM[4]); }), -1),
+    spikes: art(obj(24, 20, g => { px(g, 0, 13, 24, 3, WOOD[2]); px(g, 0, 13, 24, 1, WOOD[4]); for (let i = 0; i < 4; i++) { const x = 1 + i * 6; for (let j = 0; j < 20; j++) { const o = Math.round(j * .12); px(g, x + o + (j < 3 ? 1 : 0), j, j < 2 ? 1 : 3, 1, j < 4 ? WOOD[4] : WOOD[2]); if (j > 2) px(g, x + o, j, 1, 1, WOOD[4]); } } })),
+    board: art(obj(30, 26, g => { box(g, 0, 0, 30, 26, WOOD, 2); px(g, 3, 3, 24, 20, '#7a5a3a'); for (const [x, y, w, h, c] of [[4, 4, 7, 9, 4], [13, 4, 6, 7, 3], [21, 5, 5, 8, 4], [5, 15, 6, 7, 3], [13, 13, 7, 9, 4], [21, 15, 5, 6, 3]]) { px(g, x + 1, y + 1, w, h, '#4b3322'); px(g, x, y, w, h, CREAM[c]); for (let j = 3; j < h - 1; j += 2) px(g, x + 1, y + j, w - 3 + j % 2, 1, CREAM[1]); px(g, x + (w >> 1), y, 1, 2, RED[3]); } })),
+    shields: art(obj(22, 22, g => { ball(g, 6, 6, 5.5, 5.5, RED); ball(g, 6, 6, 1.6, 1.6, GOLD); ball(g, 16, 8, 5, 5.5, BLUE); ball(g, 16, 8, 1.6, 1.6, IRON); ball(g, 9, 16, 5.5, 5.5, IRON); px(g, 8, 12, 2, 9, RED[2]); px(g, 5, 15, 9, 2, RED[2]); }), -2),
+    suit: art(obj(20, 28, g => { px(g, 9, 24, 2, 3, WOOD[2]); px(g, 5, 26, 10, 2, WOOD[2]); ball(g, 10, 5, 4.5, 5, IRON); px(g, 7, 5, 6, 1, K); px(g, 10, 6, 1, 3, IRON[1]); ball(g, 4, 12, 3.5, 3, IRON); ball(g, 16, 12, 3.5, 3, IRON); ball(g, 10, 14, 5.5, 5, IRON); px(g, 2, 14, 3, 7, IRON[2]); px(g, 15, 14, 3, 7, IRON[1]); px(g, 6, 19, 8, 1, GOLD[2]); px(g, 6, 20, 3, 5, IRON[3]); px(g, 11, 20, 3, 5, IRON[2]); })),
+    anvil: art(obj(22, 19, g => { ball(g, 11, 15, 7, 4, WOOD); px(g, 4, 13, 14, 5, WOOD[2]); px(g, 4, 13, 14, 1, WOOD[4]); px(g, 7, 7, 8, 6, IRON[1]); px(g, 7, 7, 2, 6, IRON[2]); px(g, 3, 2, 17, 5, IRON[2]); px(g, 0, 3, 4, 2, IRON[2]); px(g, 1, 2, 19, 1, IRON[4]); px(g, 9, 0, 9, 2, '#ff9a3a'); px(g, 11, 0, 5, 1, '#fff0a0'); })),
+    quench: art(obj(20, 17, g => { cyl(g, 0, 5, 20, 12, WOOD); cyl(g, 0, 8, 20, 2, IRON); cyl(g, 0, 14, 20, 1, IRON); ball(g, 10, 4.5, 10, 4, WOOD); ball(g, 10, 4.5, 8, 2.8, BLUE); px(g, 5, 3, 5, 1, BLUE[4]); }), -2),
+    rack: art(obj(20, 24, g => { for (let i = 0; i < 4; i++) { const x = 2 + i * 5; px(g, x, 1, 2, 16, IRON[3]); px(g, x, 1, 1, 16, IRON[4]); px(g, x - 1, 15, 4, 1, GOLD[2]); px(g, x, 16, 1, 4, WOOD[2]); } px(g, 0, 8, 20, 2, WOOD[3]); px(g, 0, 9, 20, 1, WOOD[1]); px(g, 0, 20, 20, 4, WOOD[2]); px(g, 0, 20, 20, 1, WOOD[4]); })),
+    well: art(obj(38, 40, g => { px(g, 5, 12, 3, 16, WOOD[3]); px(g, 7, 12, 1, 16, WOOD[1]); px(g, 30, 12, 3, 16, WOOD[2]); px(g, 32, 12, 1, 16, WOOD[1]); for (let j = 0; j < 12; j++) { const w = 12 + j * 2.2; for (let i = 0; i < w; i++) px(g, Math.round(19 - w / 2 + i), j, 1, 1, RED[j % 4 === 3 ? 0 : (i + (j >> 2) * 3) % 6 === 0 ? 1 : i < w * .35 ? 3 : 2]); } px(g, 6, 14, 26, 2, WOOD[2]); px(g, 6, 14, 26, 1, WOOD[4]); px(g, 18, 16, 1, 7, CREAM[2]);
+      for (let y = 24; y < 40; y++) for (let x = 0; x < 38; x++) { const u = (x - 18.5) / 19, e = Math.sqrt(1 - u * u) * 5; if (Math.abs(u) > 1 || y - 26 > 8 + e || y < 28 - e) continue; px(g, x, y, 1, 1, brick(x + 3, y, STONE)); } ball(g, 18.5, 28.5, 18.5, 5, STONE); ball(g, 18.5, 28.5, 14, 3.2, ['#0b0a10', '#0b0a10', '#0b0a10', '#12111a', '#1c1b26']); box(g, 15, 21, 7, 5, WOOD, 3); })),
+    fountain: art(obj(48, 46, g => { for (let x = 0; x < 48; x++) { const u = (x - 23.5) / 24, e = Math.sqrt(Math.max(0, 1 - u * u)) * 9; for (let y = 30; y < 37 + e; y++) px(g, x, y, 1, 1, brick(x, y, u > .5 ? [STONE[0], STONE[0], STONE[1], STONE[2], STONE[3]] : STONE)); } ball(g, 23.5, 30, 24, 10, [STONE[1], STONE[2], STONE[3], STONE[3], STONE[4]]);
+      ball(g, 23.5, 30.5, 20, 7.6, ['#1a1514', '#241d1b', '#2f2725', '#3a302c', '#4a3f38']); // seca: fundo de pedra rachada, folhas e limo
+      for (const [x, y, w] of [[10, 31, 7], [15, 32, 1], [16, 33, 5], [28, 34, 8], [33, 32, 1], [34, 31, 4], [29, 27, 5]]) px(g, x, y, w, 1, '#120e0e');
+      for (const [x, y, c] of [[12, 28, 3], [22, 35, 2], [31, 29, 3], [36, 33, 2], [18, 36, 3]]) px(g, x, y, 2, 1, BROWN[c]);
+      cyl(g, 20, 14, 7, 19, STONE); px(g, 18, 31, 11, 2, STONE[2]); ball(g, 23.5, 15, 11, 4.5, STONE); ball(g, 23.5, 14, 9, 2.6, ['#1a1514', '#241d1b', '#2f2725', '#3a302c', '#4a3f38']); cyl(g, 22, 4, 4, 10, STONE); ball(g, 23.5, 3.5, 3.5, 3.5, STONE); px(g, 22, 22, 1, 4, STONE[0]); px(g, 23, 25, 1, 3, STONE[0]);
+      for (let i = 0; i < 12; i++) px(g, 3 + Math.floor(rnd(i, 2, 51) * 40), 38 + Math.floor(rnd(i, 3, 51) * 4), 2, 1, LEAF[3]); }), 8),
+  };
+  one.books = art(RUN.books(46)); one.tools = art(RUN.tools(70), -3); for (const t of ['bread', 'bar', 'bench2']) one[t] = run(t, 1)[0];
+  one.tree = tree(1); one.veg = veg(0);
+
+  const correio = up => art(obj(24, 28, g => { g.translate(2, 0); px(g, 8, 17, 4, 11, WOOD[2]); px(g, 8, 17, 1, 11, WOOD[4]); ball(g, 10, 8, 9.5, 8, RED); px(g, 1, 8, 18, 9, RED[2]); px(g, 1, 8, 2, 9, RED[3]); px(g, 17, 8, 2, 9, RED[1]); px(g, 4, 7, 12, 2, K); px(g, 6, 9, 8, 5, CREAM[4]); px(g, 6, 9, 8, 1, CREAM[2]); px(g, 9, 11, 2, 2, RED[2]); px(g, 1, 16, 18, 1, RED[0]);
+    if (up) { px(g, 20, 0, 1, 11, IRON[3]); px(g, 17, 0, 3, 5, GOLD[3]); } else { px(g, 19, 11, 2, 6, GOLD[2]); } })); // bandeirinha em pé = tem carta
+  const bau = open => art(obj(32, 26, g => { if (open) { ball(g, 16, 8, 16, 8, GOLD); px(g, 2, 6, 28, 6, '#1c0f10'); for (let i = 0; i < 22; i++) ball(g, 5 + rnd(i, 1, 71) * 22, 10 + rnd(i, 2, 71) * 2, 2, 1.6, GOLD); } else ball(g, 16, 10, 16, 10, GOLD);
+    px(g, 0, open ? 12 : 10, 32, open ? 14 : 16, GOLD[2]); px(g, 0, open ? 12 : 10, 32, 1, GOLD[4]); if (!open) px(g, 0, 12, 32, 2, K); px(g, 0, 23, 32, 3, GOLD[1]); for (const x of [3, 25]) { px(g, x, open ? 1 : 2, 4, open ? 6 : 24, IRON[2]); px(g, x, open ? 12 : 2, 1, open ? 14 : 24, IRON[4]); px(g, x, 12, 4, 14, IRON[2]); px(g, x + 3, 12, 1, 14, IRON[1]); } px(g, 0, 14, 32, 1, GOLD[4]); box(g, 12, open ? 13 : 9, 8, 9, IRON, 3); px(g, 15, open ? 16 : 12, 2, 3, K); }), 2);
+
+  const placa = fn => art(obj(34, 20, g => { px(g, 5, 0, 1, 4, IRON[2]); px(g, 28, 0, 1, 4, IRON[2]); box(g, 0, 3, 34, 17, WOOD, 2); px(g, 2, 5, 30, 13, DWOOD[1]); fn(g); }), -2);
+  const signs = {
+    pao: placa(g => { ball(g, 17, 12, 10, 4.6, CRUST); for (const x of [11, 16, 21]) { px(g, x, 9, 1, 4, CRUST[4]); px(g, x + 1, 9, 1, 4, CRUST[1]); } }),
+    caneca: placa(g => { px(g, 11, 7, 10, 10, GOLD[2]); px(g, 11, 7, 2, 10, GOLD[4]); px(g, 18, 7, 3, 10, GOLD[1]); px(g, 21, 9, 3, 5, GOLD[1]); px(g, 21, 10, 2, 3, DWOOD[1]); px(g, 10, 5, 12, 3, CREAM[4]); }),
+    bigorna: placa(g => { px(g, 9, 6, 16, 4, IRON[3]); px(g, 9, 6, 16, 1, IRON[4]); px(g, 6, 7, 4, 2, IRON[3]); px(g, 14, 10, 6, 3, IRON[2]); px(g, 11, 13, 12, 4, IRON[2]); px(g, 11, 13, 12, 1, IRON[3]); }),
+    bau: placa(g => { px(g, 9, 6, 16, 11, GOLD[2]); px(g, 9, 6, 16, 1, GOLD[4]); px(g, 9, 10, 16, 1, K); px(g, 15, 9, 4, 4, IRON[4]); }),
+  };
+
+  // boca da caverna: rocha em volta, degraus que afundam no escuro, 7 quadrados de largura
+  const rocha = (x, y) => { let a = 1e9, b = 1e9, id = 0, sx = 0, sy = 0; const cx = Math.floor(x / 13), cy = Math.floor(y / 13);
+    for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const qx = (cx + i + .15 + rnd(cx + i, cy + j, 23) * .7) * 13, qy = (cy + j + .15 + rnd(cx + i, cy + j, 24) * .7) * 13, d = Math.hypot(x - qx, y - qy);
+      if (d < a) { b = a; a = d; id = rnd(cx + i, cy + j, 25); sx = x - qx; sy = y - qy; } else if (d < b) b = d; }
+    const l = -sx / 13 * .8 - sy / 13 + (id - .5) * .7; return b - a < 1.3 ? STONE[0] : ROCHA[l > .5 ? 4 : l > .12 ? 3 : l > -.3 ? 2 : 1]; };
+  const maw = art(obj(168, 86, g => {
+    for (let y = 0; y < 86; y++) for (let x = 0; x < 168; x++) if (y >= 12 + rnd(x >> 3, 1, 61) * 8 - (Math.abs(x - 84) < 62 ? 8 : 0)) px(g, x, y, 1, 1, rocha(x + 31, y + 90));
+    for (let s = 0; s < 8; s++) { const y = 14 + s * 8, a = 47 - s * 3.6, v = 1 - s / 8, l = Math.round(84 - a), w = Math.round(a * 2), c = (k, f) => tom('#0b090e', k, f); px(g, l - 3, y, w + 6, 9, '#120f15'); px(g, l, y, w, 3, c('#8d8478', v * v)); px(g, l, y, w, 1, c('#b3a894', v * v)); px(g, l, y + 3, w, 5, c('#4c484a', v * v)); for (let i = 0; i < 4; i++) px(g, Math.round(84 - a + rnd(i, s, 62) * a * 2), y + 3, 1, 4, c('#2c292d', v)); }
+    px(g, 55, 78, 58, 8, '#0b090e'); for (const x of [73, 89]) { px(g, x, 78, 6, 3, '#d5341f'); px(g, x + 1, 78, 3, 2, '#ffc04a'); }
+    for (const x of [26, 128]) { for (let y = 0; y < 62; y++) for (let i = 0; i < 14; i++) px(g, x + i, y + 6, 1, 1, brick(i + 2, y + 4, STONE)); box(g, x - 2, 2, 18, 5, STONE, 3); px(g, x + 4, 14, 6, 9, IRON[1]); px(g, x + 5, 15, 4, 7, '#ffc04a'); px(g, x + 6, 16, 2, 5, '#fff3b8'); }
+    for (let i = 0; i < 26; i++) { const x = Math.floor(rnd(i, 1, 63) * 160), y = 26 + Math.floor(rnd(i, 2, 63) * 52); if (Math.abs(x - 84) > 64) px(g, x, y, 4, 2, LEAF[2]), px(g, x + 1, y - 1, 2, 1, LEAF[4]); }
+  }), 4);
+
+  // banca do Odo, 78×64: tenda atrás, toldo e balcão na frente
+  const tenda = obj(76, 62, g => { px(g, 3, 16, 3, 44, WOOD[3]); px(g, 70, 16, 3, 44, WOOD[1]); px(g, 6, 20, 64, 26, '#241820'); for (let x = 8; x < 68; x += 10) px(g, x, 20, 1, 24, '#33232b');
+    for (const [x, r] of [[12, BLUE], [20, RED], [54, LEAF], [62, PURP]]) { px(g, x - 1, 30, 7, 1, WOOD[3]); ball(g, x + 2, 27, 2.6, 2.8, r); px(g, x + 1, 23, 2, 2, CREAM[3]); } });
+  const toldo = obj(76, 62, g => { px(g, 0, 44, 76, 4, WOOD[3]); px(g, 0, 44, 76, 1, WOOD[4]); px(g, 1, 48, 74, 13, RED[2]); for (let x = 1; x < 75; x++) { px(g, x, 48, 1, 13 - (x % 8 ? 0 : 1), RED[x % 8 < 2 ? 1 : x % 8 < 5 ? 3 : 2]); if (x % 8 === 4) px(g, x, 52, 2, 2, GOLD[3]); } px(g, 1, 57, 74, 1, GOLD[2]);
+    for (const [x, r] of [[4, RED], [13, GREY], [50, BLUE], [59, LEAF], [67, GOLD]]) { ball(g, x + 3, 41, 3.4, 3.6, r); px(g, x + 2, 35, 2, 3, CREAM[3]); px(g, x + 2, 34, 2, 1, WOOD[2]); } px(g, 20, 41, 8, 3, CREAM[3]); px(g, 20, 41, 8, 1, CREAM[4]);
+    for (let x = 0; x < 76; x++) { const s = Math.floor(x / 9.5), r = s % 2 ? CREAM : RED; for (let y = 0; y < 20 + (Math.abs((x % 9.5) - 4.5) < 3 ? 3 : 1); y++) { if (y < 6 && (x < 6 - y || x > 69 + y)) continue; px(g, x, y, 1, 1, r[y < 2 ? 4 : y < 13 ? 3 : y === 13 ? 1 : 2]); } } });
+  document.documentElement.style.setProperty('--tent', `url(${tenda.toDataURL()})`); document.documentElement.style.setProperty('--stall', `url(${toldo.toDataURL()})`);
+
+  return { one, run, tree, veg, signs, maw, mail: correio(true), mbox: correio(false), chest: [bau(false), bau(true)] };
+})();
 const PROPS = {
   cart: { name: 'Vagonete', verb: 'Empurrar', title: 'Vagonete: empurre ao longo do trilho; dispara até bater e atropela quem estiver no caminho',
     img: sprite(['..........', '..........', '.mmmmmmmm.', '.mppppppm.', '.mpPpPpPm.', '.mppppppm.', '.mmmmmmmm.', '..nn..nn..', '..nn..nn..', '..........'], { p: '#6b4a2e', P: '#4a3220', m: '#7d8288', n: '#26221f' }) },
@@ -3788,12 +3913,11 @@ const CITYMAP = [ // 29×13, começa em (16, 13) · # muro · b padaria · g gui
 })();
 const CITY = { hire: 25 + 15 * W, board: 30 + 14 * W, shop: 40 + 15 * W, chest: 39 + 23 * W, mail: 33 + 19 * W };
 const SIGNS = Object.fromEntries([ // tabuleta de madeira pendurada na parede de cada casa: o desenho diz o que é, o nome sai no hover e o clique leva a quem atende
-  [19, 13, 'Padaria da Cida', key(19, 15), ['....bbbbb...', '..bbBbbBbbb.', '.bbBbbBbbBbb', '.bbbbbbbbbbb', '..aaaaaaaaa.']],
-  [30, 13, 'Guilda', CITY.hire, ['...wwwwww...', '..wwwwwwww..', '...yywyyyaa.', '...yyyyyy.a.', '...yyyyyyaa.']],
-  [40, 13, 'Ferraria do Brom', CITY.shop, ['.mmmmmmmmm..', '..mmmmmmmmmm', '....mmmm....', '....mmmm....', '..mmmmmmmm..']],
-  [39, 21, 'Depósito', CITY.chest, ['.yyyyyyyyyy.', 'yyyyyyyyyyyy', 'mmmmmkkmmmmm', 'yyyyykkyyyyy', 'yyyyyyyyyyyy']],
-].map(([x, y, name, to, art]) => [key(x, y), { name, to, img: sprite(['kkkkkkkkkkkkkkkk', '..k..........k..', '..k..........k..', 'NNNNNNNNNNNNNNNN', 'NTTTTTTTTTTTTTTN', ...art.map(o => `NT${o.replace(/\./g, 'T')}TN`), 'NTTTTTTTTTTTTTTN', 'NNNNNNNNNNNNNNNN', '................', '................', '................', '................'],
-  { k: '#1a1310', N: '#2f1c0e', T: '#5a3c22', b: '#e0a95c', B: '#8a5426', a: '#a8692f', w: '#e4eaee', y: '#ffcc33', n: '#c0302a', m: '#c3cad2' }) }]));
+  [19, 13, 'Padaria da Cida', key(19, 15), 'pao'],
+  [30, 13, 'Guilda', CITY.hire, 'caneca'],
+  [40, 13, 'Ferraria do Brom', CITY.shop, 'bigorna'],
+  [39, 21, 'Depósito', CITY.chest, 'bau'],
+].map(([x, y, name, to, art]) => [key(x, y), { name, to, ...MOVEL.signs[art] }]));
 const FURN = { // móveis de cada área: só cenário (o balcão da guilda, bar, também contrata; brom e odo são os mercadores)
   brom: [[40, 15]], anvil: [[39, 15]], odo: [[38, 19]], wares: [[37, 19], [39, 19], [37, 20], [39, 20]], wares2: [[38, 20]],
   fountain: [[30, 19]], bench: [[27, 19], [24, 23]], post: [[20, 20], [25, 20], [35, 20], [40, 20]],
@@ -3802,6 +3926,9 @@ const FURN = { // móveis de cada área: só cenário (o balcão da guilda, bar,
   forge: [[38, 14]], tools: [[39, 14], [40, 14], [41, 14]], shields: [[42, 14]], suit: [[43, 14]], quench: [[38, 15]], rack: [[43, 15]], bench2: [[38, 16], [39, 16], [41, 16], [42, 16], [43, 16]],
   crate: [[37, 22], [41, 22], [42, 22], [43, 22], [43, 23], [43, 24]], sack: [[35, 22], [35, 24], [36, 24], [42, 24]], brazier: [[28, 22], [32, 22]], spikes: [[27, 22], [33, 22]],
   tree: [[16, 21], [25, 21], [16, 25]], veg: [[18, 25], [19, 25], [20, 25], [21, 25], [22, 25], [23, 25]] };
+const PART = {}; // desenho próprio de um quadrado da cidade: fatia de balcão/estante/painel, ou variação de árvore e canteiro
+for (const t of ['bread', 'bar', 'bench2', 'books', 'tools']) for (const [x, y] of FURN[t]) { const tem = i => FURN[t].some(([a, b]) => a === i && b === y); if (tem(x - 1)) continue; let n = 1; while (tem(x + n)) n++; MOVEL.run(t, n).forEach((a, i) => { PART[key(x + i, y)] = a; }); }
+FURN.tree.forEach((a, i) => { PART[key(...a)] = MOVEL.tree([1, 7, 4][i]); }); FURN.veg.forEach(a => { PART[key(...a)] = MOVEL.veg(a[0] % 2); });
 const SEATS = [[33, 15, 1], [35, 15, -1], [33, 17, 1], [35, 17, -1], [25, 17, 1], [27, 17, -1]]; // lugares nas mesas da guilda: x, y, para que lado olha
 const SPOTS = [ // o que cada um da equipe faz enquanto você resolve as coisas
   { at: [20, 23], look: [19, 23], does: 'joga pedrinhas no poço', say: ['Contei até nove antes de bater no fundo.', 'Dizem que a água foi parar lá embaixo.'] },
@@ -3952,10 +4079,10 @@ function drawCamp() {
   const f = town().folk, n = f.length;
   $('campt').textContent = !S.cls ? 'Quem você contrata primeiro?' : n ? 'Mais alguém?' : 'Ninguém à espera de contrato';
   $('campk').textContent = !S.cls ? 'O primeiro não cobra sinal: acerta tudo na caravana. Passe o mouse para conhecer, clique para escolher.' : `Equipe ${S.party.length}/4 · você tem ${S.gold} de ouro. Daqui em diante todos cobram sinal.`;
-  const B = NPCS.find(o => o.hire), l = B.say(town()).filter(Boolean); dressHero(B.eq, B.cls, B.face); const prop = (t, x, c = '') => `<img class="cprop ${c}" src="${PROPS[t].img}" alt="" style="left:${x}%">`;
+  const B = NPCS.find(o => o.hire), l = B.say(town()).filter(Boolean); dressHero(B.eq, B.cls, B.face); const prop = (t, x, c = '', a = PROPS[t]) => `<img class="cprop ${c}" src="${a.img}" alt="" style="left:${x}%;width:${a.w * 9.5 / 24}%">`;
   $('campk').textContent += ` Berta: "${l[(B.n = (B.n ?? -1) + 1) % l.length]}"`;
-  $('campring').innerHTML = `<div class="cwall" style="background-image:url(${TX.wface1})"></div><div class="cfloor" style="background-image:url(${TX.wood0})"></div>` + prop('cask', 6) + prop('cask', 17) + prop('books', 28)
-    + `<img class="cprop" src="${HERO.imgs.d}" alt="Berta" style="left:50%;bottom:50%">` + prop('bar', 39.5) + prop('bar', 50) + prop('bar', 60.5) + prop('fireplace', 77, 'lit') + prop('cask', 93)
+  $('campring').innerHTML = `<div class="cwall" style="background-image:url(${TX.wface1})"></div><div class="cfloor" style="background-image:url(${TX.wood0})"></div>` + prop('cask', 4) + prop('cask', 12) + prop('books', 25)
+    + `<img class="cprop" src="${HERO.imgs.d}" alt="Berta" style="left:50%;bottom:50%">` + MOVEL.run('bar', 3).map((a, i) => prop('bar', 40.5 + i * 9.5, '', a)).join('') + prop('fireplace', 77, 'lit') + prop('cask', 93)
     + f.map((m, i) => { dressHero(m.eq, m.cls, m.face);
     return `<button type="button" class="cfolk" data-f="${i}" style="left:${100 * (i + .5) / n}%"><img src="${HERO.imgs.d}" alt=""><b>${m.name}</b><span>${clsName(m.cls, genderOf(m))} · nível ${m.lvl}</span></button>`; }).join('');
   heroKey = null; $('campclassic').hidden = !!S.cls; campInfo(campSel);
@@ -4031,39 +4158,19 @@ function takeLost(k) { const q = town().quests.find(o => o.id === S.props[k].q);
   delete S.props[k]; q.got = true; S.party.push({ ...newMember({ ...q.m, hired: false, ...at(k) }), guest: q.id }); asMember(S.party.length - 1, () => gearUp()); heroKey = null; computeLit();
   log(`${q.m.name} se junta ao grupo. Chegue à cidade com ${q.m.name} de pé para cumprir a missão.`, 'good'); say('Achei que ninguém vinha. Me tirem daqui.', S.party.at(-1), false); }
 const SEAT = sprite(['.nnnnnnnnnnnn.', 'nbbbbbbbbbbbNn', 'nNNbNNNbNNNNbn', 'nnnnnnnnnnnnNn', '.NN........NN.'], { n: '#6b4526', b: '#a8743e', N: '#4a2c16' });
-const mailbox = up => sprite([ // bandeirinha em pé = tem carta
-  '................', '....hhhhhhhh....', '...hrrrrrrrrR...', '..hrrrrrrrrrrR..', '..hrkkkkkkkkrR..', '..hrrrrrrrrrrR..', '..hrttttttttrR..', '..hrtnttttntrR..', '..hrttnttnttrR..', '..hrtttnntttrR..', '..RRRRRRRRRRRR..', '......bnnN......', '......bnnN......', '......bnnN......', '......bnnN......', '....gGgnnNGg....'
-].map((o, y) => o.slice(0, 14) + ((up ? ['yy', 'yy', 'yy', 'm.', 'm.', 'm.', 'm.'] : { 6: 'm.', 7: 'm.', 8: 'yy', 9: 'yy' })[y] || '..')), { h: '#e8685a', r: '#c0302a', R: '#7e1c1a', k: '#1a1010', t: '#f5ecd2', n: '#8b5a2b', N: '#5a3517', b: '#b07a3e', y: '#ffcc33', m: '#cfd6de', g: '#5d9a3c', G: '#3f7028' });
 Object.assign(PROPS, {
   npc: { name: 'Morador', verb: 'Conversar', title: 'Morador' }, mate: { name: 'Da equipe', verb: 'Conversar', title: 'Da equipe' },
   folk: { name: 'Mercenário à espera', verb: 'Conversar', title: 'Gente procurando trabalho' }, lost: { name: 'Pessoa perdida', verb: 'Resgatar', title: 'Pessoa perdida: esbarre para levar com o grupo' },
-  mail: { name: 'Caixa de correio', verb: 'Abrir a carta', title: 'Caixa de correio: chegou carta', cls: 'mail', img: mailbox(true), light: 3 },
-  mbox: { name: 'Caixa de correio', verb: 'Caixa de correio', title: 'Caixa de correio vazia. Quando a guilda fica sem dinheiro, alguém costuma escrever', cls: 'mbox', img: mailbox(false) },
-  board: { name: 'Mural da guilda', verb: 'Ver os pedidos da guilda', title: 'Mural de pedidos da guilda', cls: 'mural', img: sprite(['............', '.nnnnnnnnnn.', '.nppppppppn.', '.nptttpttpn.', '.nptrtpttpn.', '.nptttppppn.', '.npppptttpn.', '.npttpttrpn.', '.nppppppppn.', '.nnnnnnnnnn.', '..n......n..', '..n......n..'], { p: '#6b4f2e', n: '#8b5a2b' }) },
-  well: { name: 'Poço seco', title: 'Poço seco: a água foi puxada lá para baixo', cls: 'well', img: sprite(['.......aa.......', '.....aarraa.....', '...aarrrrrraa...', '.aarrrrrrrrrraa.', 'aaaaaaaaaaaaaaaa', '..n....T.....n..', '..nNNNNTNNNNNn..', '..n....T.....n..', '..n...nnn....n..', '..n.lmNNNml..n..', '.lmmdddnddddmml.', '.mddddddddddddm.', '.lmmddddddddmml.', '.mllmmmmmmmmllm.', '.lmmMllmmllMmml.', '..mllmMllmmllm..'], { a: '#7a3a24', r: '#a5533a', n: '#8b5a2b', N: '#5a3a1e', T: '#d8c8a0', l: '#a09ca8', m: '#77737e', M: '#55525c', d: '#0b0a10' }) },
+  mail: { name: 'Caixa de correio', verb: 'Abrir a carta', title: 'Caixa de correio: chegou carta', cls: 'mail', ...MOVEL.mail, light: 3 },
+  mbox: { name: 'Caixa de correio', verb: 'Caixa de correio', title: 'Caixa de correio vazia. Quando a guilda fica sem dinheiro, alguém costuma escrever', cls: 'mbox', ...MOVEL.mbox },
+  board: { name: 'Mural da guilda', verb: 'Ver os pedidos da guilda', title: 'Mural de pedidos da guilda', cls: 'mural', ...MOVEL.one.board },
+  well: { name: 'Poço seco', title: 'Poço seco: a água foi puxada lá para baixo', cls: 'well', ...MOVEL.one.well },
   wagon: { name: 'Carroça', verb: 'Voltar para a cidade', title: 'Carroça: leva o grupo para a cidade', img: sprite(['............', '...tttttt...', '..tttttttt..', '.tttttttttt.', '.tTtTtTtTtt.', '.nnnnnnnnnn.', '.npnpnpnpnn.', '.nnnnnnnnnn.', '..ww....ww..', '.wllw..wllw.', '.wllw..wllw.', '..ww....ww..'], { w: '#4a3220', l: '#8b5a2b' }) },
 });
 const GUARD = (rows => [rows, rows.map(o => [...o].reverse().join(''))].map(o => sprite(o, { v: '#c0302a', V: '#7e1c1a', w: '#cfd6de', m: '#9099a5', M: '#5a626e', k: '#101015', n: '#8b5a2b', L: '#ffcc33', s: '#e0ac69' })))([ // elmo fechado com pluma, placas, tabardo e alabarda
   '.....vvv......w.', '....vvvV......ww', '....wwwww...wwww', '...wwwwwwm..wwww', '...wkkwkkm...www', '...wwwwwwm....n.', '....wmwmm.....n.', '..wwwmmmwwm...n.', '.wwmvvLvvmwm..n.', '.wm.vLLLv.mwwsn.', '.wm.vvLvv..mmsn.', '.sM.vvvvV.....n.', '....mmMmm.....n.', '....wm.wm.....n.', '....wm.wm.....n.', '...MMm.MMm....n.']);
 const MUG = sprite(['.tttt..', 'tttttt.', 'LLLLLnn', 'LYLLLn.', 'LYLLLn.', 'LLLLLnn', 'nnnnn..'], { t: '#fff8e0', L: '#d8942a', Y: '#f0c060', n: '#8b5a2b' });
-const MAW = (() => { // a entrada da caverna vista de cima, 80×48: a mesma escadaria de STAIRUP, agora descendo para o sul. Estreita e escurece a cada degrau, até sobrarem dois olhos no breu. Cores chapadas
-  const w = 80, h = 48, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), box = (x, y, bw, bh, c) => { g.fillStyle = c; g.fillRect(x, y, bw, bh); };
-  const both = (x, y, bw, bh, c) => { box(x, y, bw, bh, c); box(w - x - bw, y, bw, bh, c); };
-  const edge = y => { const i = Math.min(7, y / 5 | 0); return 14 + i * 2; }; // onde começa o corte em cada degrau
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { // rocha em volta, pedra por pedra: clara na borda de cima, na sombra perto do buraco
-    let a = 99, b = 99, cx = 0, cy = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const X = Math.floor(x / 10) + u, Y = Math.floor(y / 9) + v, px = (X + .2 + hash(X, Y, 92) * .6) * 10, py = (Y + .2 + hash(X, Y, 93) * .6) * 9, d = Math.hypot(x - px, (y - py) * 1.15); if (d < a) { b = a; a = d; cx = px; cy = py; } else if (d < b) b = d; }
-    const lit = y < cy - 2; box(x, y, 1, 1, b - a < 1 ? '#231e1a' : lit ? '#7a7067' : y > cy + 2.5 ? '#4b443e' : '#615850'); }
-  const top = ['#a39a8f', '#8f867c', '#7a7168', '#655c55', '#4f4742', '#3a332f', '#28221f'], face = ['#857b71', '#736a61', '#605750', '#4d4540', '#3a332f', '#292321', '#1a1614'];
-  for (let y = 0; y < h; y++) { const e = edge(y); box(e - 1, y, w - 2 * e + 2, 1, '#0b0908'); }
-  for (let i = 0; i < 7; i++) { const y = i * 5, e = edge(y) + 5; // sete degraus: quina clara, piso, espelho escuro
-    both(edge(y), y, 4, 4, top[Math.min(6, i + 1)]); both(edge(y), y, 4, 1, top[i]); // mureta que desce junto
-    box(e, y, w - 2 * e, 4, face[i]); box(e, y, w - 2 * e, 1, top[i]);
-    for (const x of i % 2 ? [30, 49] : [39]) box(x, y + 1, 1, 3, face[Math.min(6, i + 1)]); }
-  both(33, 39, 5, 3, '#8f2a16'); both(34, 39, 4, 2, '#ff8a3d'); both(35, 40, 2, 1, '#fff3b0'); both(33, 39, 2, 1, '#0b0908'); // olhos no fundo
-  for (const X of [11, 63]) { // pilares da chegada, com o lampião da cidade
-    box(X - 1, 0, 8, 17, '#14100e'); box(X, 0, 6, 15, '#6e665f'); box(X, 0, 2, 15, '#857b71'); box(X, 0, 6, 2, '#a39a8f'); box(X, 12, 6, 3, '#4b443e');
-    box(X, 3, 6, 7, '#1a1210'); box(X + 1, 4, 4, 5, '#ffcc33'); box(X + 2, 5, 2, 3, '#fff3b0'); }
-  return cv.toDataURL(); })();
+const MAW = MOVEL.maw; // a boca da caverna, 7 quadrados de largura
 const STAIRUP = (() => { // vista de cima, 80×48: um corte na rocha com degraus subindo para o norte. Cores chapadas, no mesmo nível de detalhe das paredes: sem degradê nem ruído
   const w = 80, h = 48, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), box = (x, y, bw, bh, c) => { g.fillStyle = c; g.fillRect(x, y, bw, bh); };
   const rock = ['#443e39', '#2a2623', '#181513'], cut = [24, 32, 40]; // pedra dos dois lados, em 3 faixas até o escuro do maciço
@@ -4077,48 +4184,38 @@ const STAIRUP = (() => { // vista de cima, 80×48: um corte na rocha com degraus
     box(X, 27, 5, 21, '#1a1714'); box(X, 28, 4, 19, '#6e665f'); box(X, 27, 5, 2, '#9a9088'); box(X, 46, 5, 2, '#4a4440');
     box(X, 22, 5, 5, '#1a1210'); box(X + 1, 23, 3, 3, '#ffcc33'); box(X + 2, 23, 1, 3, '#fff3b0'); }
   return cv.toDataURL(); })();
-const FIREBG = { brazier: '.', fireplace: 'k', oven: 'k', forge: 'k', post: '' }; // móveis com fogo: a letra do que há atrás da chama
-Object.assign(PROPS, Object.fromEntries(Object.entries({ // móveis da cidade (FURN)
-  oven: ['Forno', 'Forno da Cida: pão desde antes do sol', ['..mmmmmmmm..', '.mmMMmmMMmm.', 'mmmmmmmmmmmm', 'mMMmmmmmmMMm', 'mmmkkkkkkmmm', 'mmkkkookkkmm', 'mMkkoYYokkMm', 'mmkoYYYYokmm', 'mmkooYYookmm', 'mmmmmmmmmmmm', 'mMMmmMMmmMMm', 'mmmmmmmmmmmm'], 3],
-  bread: ['Balcão de pães', 'Balcão da padaria', ['............', '............', '..bb....bb..', '.bBBb..bBBb.', 'bBBBBbbBBBBb', 'nnnnnnnnnnnn', 'NNNNNNNNNNNN', 'nNnnnNnnnNnn', 'nNnnnNnnnNnn', 'nNnnnNnnnNnn', 'NNNNNNNNNNNN', '............']],
-  books: ['Estante', 'Estante da guilda: registros de quem desceu', ['nnnnnnnnnnnn', 'nrrggrbbtrgn', 'nrrggrbbtrgn', 'nrrggrbbtrgn', 'nnnnnnnnnnnn', 'nbtrrgg.rbbn', 'nbtrrgg.rbbn', 'nbtrrggrrbbn', 'nnnnnnnnnnnn', 'nggbrttbbrrn', 'nggbrttbbrrn', 'nnnnnnnnnnnn']],
-  table: ['Mesa', 'Mesa da guilda: canecas e um mapa rabiscado', ['............', '............', '...tttt.cc..', '..ttrttt.cC.', 'nnnnnnnnnnnn', 'nNnnnnNnnnnn', 'NNNNNNNNNNNN', '.nn......nn.', '.nn......nn.', '.nn......nn.', '............', '............']],
-  cask: ['Barril de cerveja', 'Barril de cerveja: da guilda, não seu', ['............', '..nnnnnnnn..', '.nnNnnnNnnn.', '.mmmmmmmmmm.', '.nnNnnnNnnn.', '.nnNnyynnnn.', '.nnNnyyNnnn.', '.nnNnnnNnnn.', '.mmmmmmmmmm.', '.nnNnnnNnnn.', '..nnnnnnnn..', '............']],
-  forge: ['Forja', 'Forja do Brom: não ponha a mão', ['...mmmmmm...', '...mMMMMm...', '...mmmmmm...', '..mmMMMMmm..', '.mmmmmmmmmm.', 'mmkkkkkkkkmm', 'mkkooYYookkm', 'mkoYYYYYYokm', 'mrroYYYYorrm', 'mmmmmmmmmmmm', 'mMMmmMMmmMMm', 'mmmmmmmmmmmm'], 4],
-  rack: ['Suporte de armas', 'Suporte de armas', ['............', '.w...w..mm..', '.w...w..mmm.', '.w...w..mm..', '.w...w..n...', 'nnnnnnnnnnnn', '.w...w..n...', 'yyy.yyy.n...', '.n...n..n...', 'nnnnnnnnnnnn', 'n..........n', 'n..........n']],
-  post: ['Lampião da rua', 'Lampião da rua', ['....kkkk....', '...kLLLLk...', '...kLYYLk...', '...kLYYLk...', '....kkkk....', '.....kk.....', '.....kk.....', '.....kk.....', '.....kk.....', '.....kk.....', '....kkkk....', '...mmmmmm...'], 3],
-  bar: ['Balcão da guilda', 'Balcão da guilda: contrate mercenários aqui', ['............', '...tt.......', '..tLLt..tt..', '..cLLtt.LLc.', 'bbbbbbbbbbbb', 'nnnnnnnnnnnn', 'NNNNNNNNNNNN', 'nNnnnNnnnNnn', 'nNnnnNnnnNnn', 'nNnnnNnnnNnn', 'nNnnnNnnnNnn', 'NNNNNNNNNNNN']],
-  fireplace: ['Lareira', 'Lareira da guilda', ['nnnnnnnnnnnn', 'bbbbbbbbbbbb', 'NNNNNNNNNNNN', 'mmMmmmmMmmmm', 'mMkkkkkkkkMm', 'mmkkkokkkkmm', 'mMkkooLokkMm', 'mmkoLYYLokmm', 'mMkoYYYYokMm', 'mmknnnnnnkmm', 'mMMMMMMMMMMm', 'mmmmmmmmmmmm'], 4],
-  fountain: ['Fonte seca', 'Fonte seca: parou no mesmo mês que o poço', ['...........hh...........', '..........hssh..........', '.........hssSSh.........', '..........sSSS..........', '........hhhsshhh........', '.......hssssssSSS.......', '........SSSSSSSS........', '..........hsS...........', '..........hsk...........', '..........hsS...........', '......hhhhhsShhhhh......', '...hhhkkkkhkSkkkkhhh....', '..hskkkkkkhsSkkkkkkSsh..', '.hskkkgkkkhsSkkkkkkkkSh.', '.hskkkkkkkssSSkkkgkkkSh.', '.hsskkkkkkkkkkkkkkkkSSh.', '.Shssskkkkkkkkkkkkssshs.', '.SShhhsssssssssssshhhSS.', '.SssShhhhhhhhhkhhhsSssS.', '.SssssSssssSskssSsssssS.', '.SSSSSSSSSSSkSSSSSSSSSS.', '.sssSsssssSsskssSsssSss.', '..SSSssssSSssssSsssSSS..', '....SSSSSSSSSSSSSSSS....']],
-  tools: ['Painel de ferramentas', 'Ferramentas do Brom: martelo, pá, picareta e serra', ['NNNNNNNNNNNN', 'NmmmNwwwNmNN', 'NmmmNwwwmnmN', 'NNnNNwwmNnNm', 'NNnNNNnNNnNN', 'NNnNNNnNNnNN', 'NNnNNNnNNnNN', 'NNNNNNNNNNNN', 'NnwwwwwwwwNN', 'nnwwwwwwwNNN', 'NnmNmNmNNNNN', 'nnnnnnnnnnnn']],
-  shields: ['Escudos à venda', 'Escudos à venda', ['NNNNNNNNNNNN', 'NrrrrNmmmmNN', 'rrLLrrmwwmNN', 'rLLLLrmwwmNN', 'rrLLrrmmmmNN', 'NrrrrNNmmNNN', 'NNNNNNNNNNNN', 'NNmmmmNuuuuN', 'NNmLLmNuttuN', 'NNmLLmNuttuN', 'NNNmmNNNuuNN', 'nnnnnnnnnnnn']],
-  suit: ['Armadura à venda', 'Armadura de placas no manequim', ['....rr......', '...wwwww....', '...wkkkw....', '...wwwww....', '.wwmwwwmww..', '.wwwwwwwww..', '.ww.wmw.ww..', '.w..www..w..', '...wwwww....', '...ww.ww....', '...ww.ww....', '..nnnnnnn...']],
-  quench: ['Tina de têmpera', 'Tina de têmpera: a água chia', ['............', '...t....t...', '....t..t....', '...t....t...', '.nnnnnnnnnn.', 'nuuUuuuuUuun', 'nnnnnnnnnnnn', 'mmmmmmmmmmmm', 'nnNnnNnnNnnn', 'mmmmmmmmmmmm', '.nnNnnNnnNn.', '............']],
-  bench2: ['Balcão da ferraria', 'Balcão da ferraria: ferramentas e lâminas prontas', ['............', '............', '.mmm....w...', '.mmm...ww.y.', '..n.wwwwwwyn', '..n....ww.y.', 'nnnnnnnnnnnn', 'NNNNNNNNNNNN', 'mNnnNmmNnnNm', 'nNnnNnnNnnNn', 'nNnnNnnNnnNn', 'NNNNNNNNNNNN']],
-  crate: ['Caixote', 'Caixote: carga da próxima caravana', ['............', 'nnnnnnnnnnnn', 'nNbbbbbbbbNn', 'nbNbbbbbbNbn', 'nbbNbbbbNbbn', 'nbbbNbbNbbbn', 'nbbbbNNbbbbn', 'nbbbNbbNbbbn', 'nbbNbbbbNbbn', 'nbNbbbbbbNbn', 'nnnnnnnnnnnn', '............']],
-  sack: ['Sacos', 'Sacos de farinha', ['............', '............', '....TT......', '....aa......', '...TTTT.....', '..TTTTTT.TT.', '..TtTTTT.aa.', '..TtTTTTTTTT', '..TTTTTTTtTT', '..TTTTTTTtTT', '...TTTT.TTT.', '............']],
-  brazier: ['Braseiro', 'Braseiro: aceso dia e noite', ['.....L......', '....LL..L...', '...LLYLLL...', '...oYYYLo...', '..ooYYYYoo..', '..roYYYYor..', '.mmmmmmmmmm.', '..mMMMMMMm..', '...mmmmmm...', '....m..m....', '...m....m...', '..mm....mm..'], 4],
-  spikes: ['Barricada', 'Barricada: aponta para dentro da caverna', ['............', '.b...b...b..', '.bb..bb..bb.', '..n...n...n.', '..nn..nn..nn', 'NNNnNNNnNNNn', 'nnnnnnnnnnnn', '...n...n...n', '..n...n...n.', '.n...n...n..', 'n...n...n...', '............']],
-  tree: ['Macieira', 'Macieira do Nestor', ['...gggggg...', '..gGGggggg..', '.gGGgrggggg.', '.gGgggggGgg.', 'ggggGggggrgg', 'gGrgggggGGgg', '.gggggrgggg.', '..ggggggGg..', '....gnng....', '.....nN.....', '.....nN.....', '....nnNN....']],
-  veg: ['Canteiro', 'Canteiro de cenouras', ['............', '.g.g..g.g...', '..gg...gg.g.', '..o.....o.g.', 'NNNNNNNNNNNN', 'NkNNkNNNkNNk', '.g.g..g.g..g', '..gg...gg.gg', '..o.....o..o', 'NNNNNNNNNNNN', 'NNkNNNkNNkNN', '............']],
-  bench: ['Banco', 'Banco de madeira', ['............', '............', '............', 'nnnnnnnnnnnn', 'NNNNNNNNNNNN', '.n........n.', 'nnnnnnnnnnnn', 'nnnnnnnnnnnn', 'NNNNNNNNNNNN', '.n........n.', '.n........n.', '............']],
-}).map(([t, [name, title, rows, light]]) => [t, { name, title, light, cls: ['tree', 'post', 'fountain'].includes(t) && t, img: (FIREBG[t] != null ? fire : sprite)(rows, { m: '#77737e', M: '#5a5761', k: '#1a1210', o: '#ff8a3d', Y: '#fff3b0', L: '#ffcc33', n: '#8b5a2b', N: '#5a3a1e', w: '#cfd8dc', u: '#3f7fb0', U: '#a8d8f0', b: '#c08a4a', B: '#e0b070', r: '#c0392b', g: '#4f8a38', G: '#78b052', t: '#e8dcc0', T: '#c9b28a', a: '#7a5a34', h: '#b5aa9a', s: '#8a8074', S: '#575047', c: '#d8a040', C: '#a87828' }, FIREBG[t]) }])));
-const PROPPAL = { P: '#a8322a', p: '#7e1c1a', L: '#ffcc33', n: '#8b5a2b', N: '#5a3a1e', m: '#77737e', M: '#4a4751', w: '#cfd8dc', r: '#d0382e', u: '#4aa3df', t: '#f5f0e1', k: '#1a1210', o: '#ff8a3d', y: '#c9a227' };
+Object.assign(PROPS, Object.fromEntries(Object.entries({ // móveis da cidade (FURN); o desenho vem do MOVEL
+  oven: ['Forno', 'Forno da Cida: pão desde antes do sol', 3],
+  bread: ['Balcão de pães', 'Balcão da padaria'],
+  books: ['Estante', 'Estante da guilda: registros de quem desceu'],
+  table: ['Mesa', 'Mesa da guilda: canecas e um mapa rabiscado'],
+  cask: ['Barril de cerveja', 'Barril de cerveja: da guilda, não seu'],
+  forge: ['Forja', 'Forja do Brom: não ponha a mão', 4],
+  rack: ['Suporte de armas', 'Suporte de armas'],
+  post: ['Lampião da rua', 'Lampião da rua', 3],
+  bar: ['Balcão da guilda', 'Balcão da guilda: contrate mercenários aqui'],
+  fireplace: ['Lareira', 'Lareira da guilda', 4],
+  fountain: ['Fonte seca', 'Fonte seca: parou no mesmo mês que o poço'],
+  tools: ['Painel de ferramentas', 'Ferramentas do Brom: martelo, pá, picareta e serra'],
+  shields: ['Escudos à venda', 'Escudos à venda'],
+  suit: ['Armadura à venda', 'Armadura de placas no manequim'],
+  quench: ['Tina de têmpera', 'Tina de têmpera: a água chia'],
+  bench2: ['Balcão da ferraria', 'Balcão da ferraria: ferramentas e lâminas prontas'],
+  crate: ['Caixote', 'Caixote: carga da próxima caravana'],
+  sack: ['Sacos', 'Sacos de farinha'],
+  brazier: ['Braseiro', 'Braseiro: aceso dia e noite', 4],
+  spikes: ['Barricada', 'Barricada: aponta para dentro da caverna'],
+  tree: ['Macieira', 'Macieira do Nestor'],
+  veg: ['Canteiro', 'Canteiro de cenouras'],
+  bench: ['Banco', 'Banco de madeira'],
+}).map(([t, [name, title, light]]) => [t, { name, title, light, cls: ['tree', 'post', 'fountain'].includes(t) && t, ...MOVEL.one[t] }])));
 Object.assign(PROPS, {
   brom: { name: 'Brom', verb: 'Brom, o ferreiro: armas, armaduras e consertos', title: 'Brom, o ferreiro anão', img: DWARF.img },
   odo: { name: 'Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Odo, o mascate', cls: 'odo', img: MERCHANT.img },
-  anvil: { name: 'Bigorna', title: 'Bigorna do Brom', img: sprite(['............', '............', '............', 'mmmmmmmmmm..', 'wwwwwwwwwwm.', 'mmmmmmmmm...', '...mmmm.....', '...mMMm.....', '..mmmmmm....', '..nNnnNn....', '..nNnnNn....', '..nnnnnn....'], PROPPAL) },
+  anvil: { name: 'Bigorna', title: 'Bigorna do Brom', ...MOVEL.one.anvil },
   wares: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: poções e pergaminhos' },
   wares2: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: mapas, tochas e bolsas' },
 });
-{ // banca do Odo, em duas camadas de 36×30 (12 por quadrado, começa meio quadrado acima dele): --tent atrás (pano e estacas), --stall na frente (toldo sobre o capuz e balcão sobre as pernas). wares só ocupam o chão e recebem o clique
-  const side = ['............', '..w.....n...', '.www...nun..', '.rrr.tt.uuu.', '.rrr.tt.uuu.', 'PPPPPPPPPPPP', 'PLPPLPPLPPLP', 'PPPPPPPPPPPP', 'pPPpPPpPPpPP', '.n........n.', '.n........n.', '............'], mid = ['............', '......o.....', '.tttt.L..nn.', '.tkkt.n.nnnn', '.tttt.n.nnyn', 'PPPPPPPPPPPP', 'PLPPLPPLPPLP', 'PPPPPPPPPPPP', 'pPPpPPpPPpPP', '.n........n.', '.n........n.', '............'];
-  const layer = (name, paint) => { const cv = document.createElement('canvas'); cv.width = 36; cv.height = 30; const g = cv.getContext('2d'); paint((x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }); document.documentElement.style.setProperty(name, `url(${cv.toDataURL()})`); };
-  layer('--tent', box => { box(2, 6, 32, 18, '#3a2418'); for (let x = 6; x < 33; x += 5) box(x, 6, 1, 18, '#2a190f'); for (const x of [1, 33]) { box(x, 6, 2, 21, '#8b5a2b'); box(x + 1, 6, 1, 21, '#5a3a1e'); } });
-  layer('--stall', box => {
-    for (let i = 0; i < 9; i++) { const x = i * 4, [c, d, l] = i % 2 ? ['#e8dfc8', '#b5a98d', '#fff8e6'] : ['#b8392e', '#7e1c1a', '#d85a48']; box(x, 0, 4, 8, c); box(x, 0, 4, 1, l); box(x, 7, 4, 2, d); box(x + 1, 9, 2, 1, d); }
-    box(0, 10, 36, 1, '#1a100a66'); // sombra do toldo no rosto e no pano
-    side.map((o, i) => o + mid[i] + o).forEach((o, y) => [...o].forEach((ch, x) => PROPPAL[ch] && box(x, y + 15, 1, 1, PROPPAL[ch]))); }); }
 const USEPROP = { brom: () => openShop('brom'), odo: () => openShop('odo'), wares: () => openShop('odo'), wares2: () => openShop('odo'), npc: k => NPCS[S.props[k].i].hire ? openCamp() : talkNpc(k), bar: () => openCamp(), mate: k => talkMate(k), folk: k => openCamp(town().folk.findIndex(m => m.name === S.props[k].name)), board: () => openBoard(), wagon: () => askWagon(), lost: k => { takeLost(k); render(); },
   mail: k => { S.props[k] = { t: 'mbox' }; computeLit(); town().mail = false; let left = CARDS.map((_, i) => i).filter(i => !META.cards?.includes(i)); if (!left.length) { META.cards = []; left = CARDS.map((_, i) => i); }
     const i = left.includes(0) ? 0 : pick(left); (META.cards ??= []).push(i); render(); openCard(i); saveRun(); } }; // o primeiro cartão é sempre o da mãe; os outros saem sem repetir
@@ -5258,17 +5355,17 @@ function render() {
       if (known && S.pass && S.gate?.includes(k)) return `<img src="${GATE[S.gate.indexOf(k)]}" alt="Porta grande" title="Sala do chefe">`;
       if (known && crossAt(k)) return `<img src="${PASS}" alt="Porta para o outro lado">`;
       if (known && k === S.entry) return `<img src="${STAIRUP}" alt="Escadaria da cidade" class="stairup">`;
-      if (city && k === S.stairs) return `<img src="${MAW}" alt="Boca da caverna" class="maw">`;
+      if (city && k === S.stairs) return `<img src="${MAW.img}" alt="Boca da caverna" class="maw mv" style="${MAW.st}">`;
       if (k === S.stairs && known && !bossAlive()) return `<img src="${STAIRS}" alt="Escada">`;
       if (door && known) return `<img src="${door === 'open' ? DOOR_OPEN : door === 'locked' ? DOOR_LOCK : DOOR}" alt="${door === 'open' ? 'Porta aberta' : door === 'locked' ? 'Porta trancada' : 'Porta'}">`;
       if (known && fireAt(k)) return `<img src="${CAMPFIRE}" alt="Fogueira" title="${S.camp === k ? 'Fogueira: ali dentro ninguém te ataca, e dá para gastar pontos' : 'Fogueira: sem inimigo perto, dá para gastar pontos aqui'}" class="campf">`;
       if (shrine) return `<img src="${ALTAR[shrine.used ? 1 : 0]}" alt="Altar" title="${shrine.used ? 'Altar (já usado)' : 'Altar: E para orar (cura total ou bênção)'}">`;
       if (sarc && !loot) return `<img src="${SARC[sarc.open ? 1 : 0]}" alt="Sarcófago">`;
-      if (chest?.stash) return `<img src="${CHEST.gold[panel === 'loot' ? 1 : 0]}" alt="Baú da cidade" class="stash">`; // grande e dourado: é o baú do jogador, tem de saltar aos olhos
+      if (chest?.stash) return ((a) => `<img src="${a.img}" alt="Baú da cidade" class="stash mv" style="${a.st}">`)(MOVEL.chest[panel === 'loot' ? 1 : 0]); // grande e dourado: é o baú do jogador, tem de saltar aos olhos
       if (chest) return `<img src="${CHEST[chest.kind][chest.open ? 1 : 0]}" alt="${CHEST_NAME[chest.kind]}"${chest.mimic ? ' class="tilt"' : ''}>` + (chest.open && loot ? '<i class="lm"></i>' : '');
       if (body) return (TYPES[body.t].undead ? `<img src="${BONES}" alt="Ossos de ${TYPES[body.t].name}">` : `<img src="${TYPES[body.t].img}" alt="Corpo de ${TYPES[body.t].name}" class="corpse">`) + (loot ? '<i class="lm"></i>' : '');
       if (known && propAt(k)) { const o = PROPS[propAt(k).t], m = folkOf(propAt(k)); if (m) { const [src, flip] = m.img != null ? [GUARD[m.img], 'guard'] : m.pet ? [PETS[m.pet], (propAt(k).dir?.[0] < 0 ? 'flip' : '') + ' pet'] : facing({ imgs: folkImgs.get(m.name) }, propAt(k).dir || m.dir || [0, 1]); return `${propAt(k).t === 'folk' ? `<img src="${SEAT}" alt="" class="seat">` : ''}<img src="${src}" alt="${m.name}" title="${m.name}, ${m.role || `${clsName(m.cls, m.g)} de nível ${m.lvl}`}" class="${flip}${m.role || m.does ? m.small ? ' kid' : '' : ' sit'}">${propAt(k).t === 'folk' ? `<img src="${MUG}" alt="" class="mug${flip ? ' l' : ''}">` : ''}${bubble(`npc${k}`, x - x0)}`; }
-        return o.img ? `${o.cls === 'mail' ? `<img src="${CARD_IMG[0]}" alt="" class="letter">` : ''}<img src="${o.img}" alt="${o.name}" title="${o.title}"${o.cls ? ` class="${o.cls}"` : ''}>` : ''; }
+        const a = (city && PART[k]) || o; return a.img ? `${o.cls === 'mail' ? `<img src="${CARD_IMG[0]}" alt="" class="letter">` : ''}<img src="${a.img}" alt="${o.name}" title="${o.title}"${a.st ? ` class="${o.cls || ''} mv" style="${a.st}"` : o.cls ? ` class="${o.cls}"` : ''}>` : ''; }
       if (known && S.bombs?.some(b => b.k === k)) return `<img src="${BOMB_IMG}" alt="Bomba acesa" title="Bomba acesa: explode em ${S.bombs.find(b => b.k === k).t} turno(s), 3×3" class="campf">`;
       if (known && S.barrels?.[k]) return `<img src="${BARREL}" alt="Barril" title="Barril de pólvora: explode 3×3 com habilidade de dano em combate">`;
       if (loot) return loot.gold ? `<img src="${COINS}" alt="Ouro">` : loot.page != null ? `<img src="${PAGE_IMG}" alt="Página do diário" title="Página do diário: pisa para pegar">` : img(itemOf(loot.it));
@@ -5293,7 +5390,7 @@ function render() {
     if (known && (S.fires?.[k] || blazing(k))) inner += '<i class="burn"></i>';
     if (known && S.mist?.[k]) inner += '<i class="gas mist"></i>';
     if (known && S.gas?.[k] && S.gasSeen?.[S.gas[k]]) inner += '<i class="gas"></i>';
-    if (city && SIGNS[k]) inner += `<img src="${SIGNS[k].img}" alt="${SIGNS[k].name}" class="sign">`;
+    if (city && SIGNS[k]) inner += `<img src="${SIGNS[k].img}" alt="${SIGNS[k].name}" class="sign mv" style="${SIGNS[k].st}">`;
     inner += (popAt.get(k) || []).map(q => `<span class="pop ${q.cls}" style="--ox:${q.ox}%;${since(q.t0)}">${q.text}</span>`).join('');
     if (S.dev) inner += brawls.filter(b => b.k === k && performance.now() - b.t0 < 900).map(b => `<span class="noise brawl" style="--r:${Math.floor(b.r)};${since(b.t0)}"></span>`).join(''); // dev: até onde a briga foi ouvida
     inner += fl.map(f => f.h ? f.h(since(f.t0)) : '').join('');
