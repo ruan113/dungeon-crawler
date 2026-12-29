@@ -428,10 +428,10 @@
   /* chama viva: o brilho da luz quente oscila. --fh = luz na mão (lanterna/lampião: menos), --fw = tocha de parede/fogueira (fora de compasso) */
   @property --fh { syntax: '<number>'; inherits: true; initial-value: 1; }
   @property --fw { syntax: '<number>'; inherits: true; initial-value: 1; }
-  @keyframes flick { 0% { --fh: 1; } 11% { --fh: .92; } 19% { --fh: 1.04; } 30% { --fh: .96; } 42% { --fh: 1.07; } 51% { --fh: .9; } 63% { --fh: 1.02; } 72% { --fh: .95; } 86% { --fh: 1.05; } 100% { --fh: 1; } }
-  @keyframes flickW { 0% { --fw: 1; } 14% { --fw: 1.06; } 25% { --fw: .93; } 37% { --fw: 1.01; } 49% { --fw: .91; } 60% { --fw: 1.05; } 74% { --fw: .96; } 88% { --fw: 1.03; } 100% { --fw: 1; } }
-  @keyframes flickL { 0% { --fh: 1; } 30% { --fh: .97; } 55% { --fh: 1.02; } 80% { --fh: .98; } 100% { --fh: 1; } }
-  #map { animation: flick 2.3s linear infinite, flickW 1.9s linear infinite; } #map.lamp { animation: flickL 3.1s ease-in-out infinite, flickW 1.9s linear infinite; }
+  /* em degraus (umas 12 trocas por segundo, as duas luzes juntas): cada troca repinta todos os quadrados iluminados, e a curva contínua fazia isso em todo quadro da tela */
+  @keyframes flick { 0% { --fh: 1; --fw: 1; } 11% { --fh: .92; --fw: 1.05; } 19% { --fh: 1.04; --fw: 1; } 30% { --fh: .96; --fw: .96; } 42% { --fh: 1.07; --fw: .97; } 51% { --fh: .9; --fw: .94; } 63% { --fh: 1.02; --fw: 1.03; } 72% { --fh: .95; --fw: .97; } 86% { --fh: 1.05; --fw: 1.02; } 100% { --fh: 1; --fw: 1; } }
+  @keyframes flickL { 0% { --fh: 1; --fw: 1; } 11% { --fh: .99; --fw: 1.05; } 19% { --fh: .98; --fw: 1; } 30% { --fh: .97; --fw: .96; } 42% { --fh: .99; --fw: .97; } 51% { --fh: 1.01; --fw: .94; } 63% { --fh: 1.01; --fw: 1.03; } 72% { --fh: .99; --fw: .97; } 86% { --fh: .99; --fw: 1.02; } 100% { --fh: 1; --fw: 1; } }
+  #map { animation: flick 2.3s steps(3) infinite; } #map.lamp { animation: flickL 3.1s steps(3) infinite; }
   @media (prefers-reduced-motion: reduce) { #map, #map.lamp { animation: none; } }
   #map.devm, #map.devm.lamp { animation: none; } /* dev: sem camadas de luz, e a oscilação recalculava o estilo dos ~2400 quadrados a cada quadro (34 fps no zoom máximo) */
   .c.gl.l1 { filter: brightness(calc(.3 * var(--fh))) sepia(.6) saturate(.8); } .c.gl.gw.l1 { filter: brightness(calc(.3 * var(--fw))) sepia(.6) saturate(.8); }
@@ -590,7 +590,7 @@
            border-radius: 10px; padding: 16px; }
   dialog::backdrop { background: #000b; }
   dialog > .dx { position: absolute; top: 10px; right: 10px; z-index: 2; width: 32px; min-height: 32px; padding: 0; font-size: 20px; line-height: 1; }
-  dialog:has(> .dx) > :first-child:not(.mrc), .mrctalk { padding-right: 36px; }
+  dialog.comx > :first-child:not(.mrc), .mrctalk { padding-right: 36px; } /* classe, e não dialog:has(> .dx): com :has, cada texto trocado na página refazia o estilo de tudo */
   /* arena: painel sobre o mapa e tela de montar a luta */
   #arhud { position: absolute; left: 10px; top: 140px; z-index: 6; width: 220px; display: grid; gap: 4px; padding: 8px; background: #000a; border: 1px solid #7b2d26; border-radius: 6px; }
   #arhud[hidden] { display: none; } #arhud p { margin: 0 0 2px; font: 600 14px/1.2 'Pixelify Sans', monospace; color: var(--torch); }
@@ -1060,6 +1060,8 @@ const HERO = {
 // O corpo ocupa 24×24 no meio da base de uma tela 32×32: a sobra em cima e dos lados é da arma, do chapéu e da pluma.
 // No mapa a classe .man mostra a tela maior que o quadrado, então 1 pixel daqui = 1 pixel do chão.
 // Letras do corpo: ABC cabelo/capuz · XYZ pele · LMN roupa · GgG cinto · PQ calça · RS bota · K contorno de dentro
+// campos desenhados só no primeiro uso: a carga não espera por monstro, vista ou folha que ainda não apareceu
+const lazy = (fns, o = {}) => { for (const k in fns) Object.defineProperty(o, k, { enumerable: true, configurable: true, get: () => { const value = fns[k](); Object.defineProperty(o, k, { value, enumerable: true, configurable: true }); return value; } }); return o; };
 const IDLE = 32, STEPS = 8; // quadros da folha: parado, andando
 const FIG = (() => {
   const K = '#17110f', WOOD = ['#26171a', '#46291f', '#6b4128', '#946038', '#c08c54'], IRON = ['#1f2430', '#3b4657', '#677484', '#9ba9b3', '#e4eceb'],
@@ -1220,16 +1222,15 @@ const SD = [
   const strips = make => { const c = {}, at = v => c[v] ??= make(v), ani = v => at(v)(); ani.at = at; return ani; }; // uma folha por vista, só quando pedida
   const anim = (o, mirror) => film(p => person({ ...o, unlit: true, ...p }), (cv, i) => { if (!o.fire) return mirror ? flip(cv) : cv;
     const lit = document.createElement('canvas'); lit.width = lit.height = 32; const g = lit.getContext('2d'); g.drawImage(cv, 0, 0); blaze(g, ...cv.torch, i); return lit; });
-  const views = o => ({ get f() { return face(o); }, ani: strips(v => anim({ ...o, v })), d: url({ ...o, v: 'd' }), x: url({ ...o, v: 'x' }), man: 'man' });
+  const views = o => lazy({ f: () => face(o), d: () => url({ ...o, v: 'd' }), x: () => url({ ...o, v: 'x' }) }, { ani: strips(v => anim({ ...o, v })), man: 'man' });
   const BROM = { v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] },
     ODO = { v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] };
   const guard = i => ({ v: 'd', skin: i, cloth: RED, boots: IRON, pants: IRON, helm: IRON, plume: RED, main: ['spear', IRON] });
   return { ramp, views, bust, face, BROM, ODO, film, strips, ball, TAN, IRON, GOLD, WOOD, K, px, draw, person, RED, CREAM, BROWN, PURP, BLACK,
-    guards: [anim(guard(0))(), anim(guard(1), true)()],
+    guards: lazy([anim(guard(0)), anim(guard(1), true)], []),
     brom: person(BROM).toDataURL(),
     odo: person(ODO).toDataURL(),
-    bromAni: anim(BROM)(),
-    odoAni: anim(ODO)() };
+    odd: lazy({ brom: anim(BROM), odo: anim(ODO) }) }; // folhas do ferreiro e do mascate
 })();
 // ---- monstros em 24 px por quadrado (docs/sprites/README.md) ----
 // Corpo de 24 (comum), 32 (grande) ou 40 px (chefe) numa tela 8 px maior, com os pés na base: a sobra é de arma, chifre e asa.
@@ -1456,8 +1457,9 @@ const MON = (() => {
   const posed = (pose, fn) => { P = pose; const cv = fn(); P = {}; return cv; }, pet = fn => film(pose => posed(pose, () => draw(24, 24, fn)))(), bare = (g, fn) => fn(g); // bicho da cidade: cabe no quadrado, só de lado
   return { dog: pet(g => { g.translate(0, 7 + down()); const w = down(); px(g, 1 - w, 2, 2, 5, TAN[4]); px(g, 1, 6, 4, 2, TAN[3]); ball(g, 9, 8.5, 7, 3.6, TAN); [[4, 3], [7, 1], [12, 3], [15, 1]].forEach(([x, c], i) => paw(g, i === 1 || i === 2 ? 1 : 0, 2, q => px(q, x, 10, 2, 6, TAN[c]), bare)); ball(g, 17.5, 5, 4, 4, TAN); px(g, 19, 5, 4, 3, TAN[4]); px(g, 22, 5, 1, 1, K); px(g, 18, 4, 1, 1, P.blink ? TAN[3] : K); px(g, 14, 2, 2, 5, TAN[1]); px(g, 14, 8, 3, 2, RED[3]); }),
     hen: pet(g => { g.translate(5, 10 + down()); const h = down(); /* a cabeça vai e volta */ ball(g, 5.5, 7, 5.5, 4, CREAM); px(g, 0, 3, 3, 4, CREAM[3]); [4, 7].forEach((x, i) => paw(g, i, 1, q => px(q, x, 11, 1, 2, GOLD[2]), bare)); px(g, 8, 2, 4, 5, CREAM[4]); g.translate(h, 0); px(g, 8, 0, 3, 2, RED[3]); px(g, 8, 2, 4, 3, CREAM[4]); px(g, 12, 4, 1, 1, GOLD[3]); px(g, 10, 3, 1, 1, P.blink ? CREAM[2] : K); px(g, 11, 6, 1, 2, RED[2]); }),
-    look: t => { const [d, u, r] = ['d', 'u', 'r'].map(v => D[t](v)), f = FALL[t], x = f ? f[1](D[t](f[0])) : D[t]('x'); let img; return { get img() { return img ??= portrait(t, d).toDataURL(); }, imgs: { d: d.toDataURL(), u: u.toDataURL(), r: r.toDataURL(), x: x.toDataURL(), man: d.width === 32 ? 'man' : `man m${d.width}`,
-      ani: strips(v => film(pose => { const cv = posed(pose, () => D[t](v)); return pose.blink ? shut(cv) : cv; })) } }; }, // folha de quadros: só quando o mapa pede
+    look: (t, to) => { const cvs = {}, cv = v => cvs[v] ??= D[t](v), f = FALL[t], x = () => f ? f[1](cv(f[0])) : cv('x');
+    return lazy({ img: () => portrait(t, cv('d')).toDataURL(), imgs: () => lazy({ d: () => cv('d').toDataURL(), u: () => cv('u').toDataURL(), r: () => cv('r').toDataURL(), x: () => x().toDataURL(), man: () => cv('d').width === 32 ? 'man' : `man m${cv('d').width}` },
+      { ani: strips(v => film(pose => { const c = posed(pose, () => D[t](v)); return pose.blink ? shut(c) : c; })) }) }, to); }, // tudo só quando o mapa ou a janela pede
     // ossos que ficam de um esqueleto
     bones: stage(24, g => { part(g, q => { line(q, [[3, 19], [10, 21]], 2, BONE[3]); px(q, 2, 18, 2, 1, BONE[4]); px(q, 11, 22, 2, 1, BONE[2]); }); part(g, q => line(q, [[13, 21], [20, 18]], 2, BONE[2])); part(g, q => { for (let i = 0; i < 4; i++) { px(q, 12 + i * 2, 14 + (i >> 1), 1, 5, BONE[3]); } px(q, 11, 16, 9, 1, BONE[2]); }); part(g, q => { blob(q, 7, 15, 4.4, 4, BONE); px(q, 5, 18, 5, 2, BONE[2]); }); px(g, 4, 15, 2, 2, K); px(g, 8, 15, 2, 2, K); px(g, 6, 19, 1, 1, K); px(g, 8, 19, 1, 1, K); }).toDataURL() };
 })();
@@ -1482,7 +1484,7 @@ const CLOAK = { vigia: ['#26575c', '#173a3f'], ladina: ['#4a2f5e', '#2a1a38'], m
 function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) : null, dark = eq === S?.eq && !!S.dark) { // dark: luz coberta (L), some o fogo/brilho (o do líder vem sozinho)
   const key = cls + (dark ? 'dk' : '') + (face ? `${face.s}.${face.h}.${face.g || ''}${face.look ? JSON.stringify(face.look) : ''}` : '') + ['head', 'torso', 'legs', 'feet', 'main', 'off', 'hook'].map(sl => eq[sl] ? eq[sl].id : '').join();
   if (key === heroKey) return; heroKey = key;
-  if (DRESS[key]) { HERO.imgs = DRESS[key]; HERO.img = HERO.imgs.d; return; }
+  if (DRESS[key]) { HERO.imgs = DRESS[key]; return; }
   const it = sl => eq[sl] && itemOf(eq[sl]), tint = { G: '#3d3d46', S: '', w: '', c: '#5a3d26', C: (CLOAK[cls] || CLOAK.vigia)[0], K: (CLOAK[cls] || CLOAK.vigia)[1], Y: '#c9a227', f: '#ffd84a' }, tex = {};
   const wear = (ch, dk, o, col) => { if (!o) return; tint[ch] = col; tint[dk] = shade(col); tex[ch] = [o.tex, dk]; };
   const h = it('head'), t = it('torso'), l = it('legs'), f = it('feet'), m = it('main'), sh = it('off');
@@ -1506,8 +1508,7 @@ function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) 
     hat: cls === 'mistica' && !lk.bare && !h?.tex && (h ? of(h, 'm') : cloak), cape: cls !== 'vigia' && !lk.bare && cloak,
     main: m ? [eq.main.id === 'xbow' ? 'xbow' : ['dagger', 'great', 'bow', 'wand'].includes(m.kind) ? m.kind : 'sword', m.kind === 'bow' ? ramp(m.tint?.b ?? PAL.n) : m.kind === 'wand' ? ramp(m.tint?.w ?? PAL.n) : m.tint?.w ? ramp(m.tint.w) : IRON, m.kind === 'wand' && ramp(m.tint?.k ?? '#7fd0ff')] : lk.tool && [lk.tool],
     off: lit ? lit.kind === 'torch' ? ['torch'] : ['lantern', IRON, glow] : sh ? [sh.kind === 'book' ? 'book' : eq.off.id === 'buckler' ? 'buckler' : 'shield', ramp(sh.tint?.b ?? sh.tint?.m ?? PAL.m)] : null, fire: lit?.kind === 'torch' && !dark };
-  HERO.imgs = FIG.views(man);
-  HERO.img = HERO.imgs.d; DRESS[key] = HERO.imgs;
+  HERO.imgs = FIG.views(man); DRESS[key] = HERO.imgs;
 }
 const TYPES = {
   goblin: { name: 'Goblin', hp: 6, mv: 4, atk: [1, 3], coward: true, gear: ['dagger', 'bow', 'hood', 'pants', 'boots', 'buckler'],
@@ -1739,7 +1740,7 @@ Object.assign(TYPES, {
     lore: 'Chefe do templo, no último nível do trecho dele. Anda pela água funda. Alterna a onda em volta de você e a corrente que puxa o mais distante para perto dele (anunciadas). Com 60% da vida, chama afogados e começa o ritual: em 2 turnos a água cobre a sala inteira, menos uma ilha seca de 3×3. Com 30%, o ritual volta mais cedo. Ponto fraco: tirar 12% da vida dele durante o ritual o interrompe e tira a vez dele.' },
 });
 TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Mãe-Lodo: sai dela a cada golpe forte. Fraco, mas cerca.' };
-for (const [k, t] of Object.entries(TYPES)) Object.defineProperties(t, Object.getOwnPropertyDescriptors(MON.look(k))); // sem Object.assign: ele desenharia todos os retratos na carga
+for (const [k, t] of Object.entries(TYPES)) MON.look(k, t);
 dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
 // adianta as folhas de quem está no mapa, um pedaço por vez no tempo livre do navegador: desenhar tudo no primeiro passo engasgava o quadro
@@ -4051,7 +4052,7 @@ function openMerc() {
   const full = S.party.length >= 4, short = m.price - S.gold;
   $('mrcopts').innerHTML = `<button type="button" data-mo="hire"${full || short > 0 ? ' disabled' : ''}><kbd>1</kbd>${full ? 'A equipe já está cheia (4).' : short > 0 ? `Contratar (${m.price} de ouro · faltam ${short})` : `Contratar por ${m.price} de ouro (você tem ${S.gold})`}</button>`
     + `<button type="button" data-mo="no"><kbd>2</kbd>Agora não.</button>`;
-  $('mrcsheet').innerHTML = mercCard(m, HERO.img);
+  $('mrcsheet').innerHTML = mercCard(m, HERO.imgs.d);
   mercEl.showModal();
 }
 function hireMerc() {
@@ -4520,8 +4521,8 @@ Object.assign(PROPS, Object.fromEntries(Object.entries({ // móveis da cidade (F
   bench: ['Banco', 'Banco de madeira'],
 }).map(([t, [name, title, light]]) => [t, { name, title, light, cls: ['tree', 'post', 'fountain'].includes(t) && t, ...MOVEL.one[t] }])));
 Object.assign(PROPS, {
-  brom: { name: 'Brom', verb: 'Brom, o ferreiro: armas, armaduras e consertos', title: 'Brom, o ferreiro anão', cls: 'man ani', img: FIG.bromAni },
-  odo: { name: 'Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Odo, o mascate', cls: 'odo man ani', img: FIG.odoAni },
+  brom: { name: 'Brom', verb: 'Brom, o ferreiro: armas, armaduras e consertos', title: 'Brom, o ferreiro anão', cls: 'man ani', get img() { return FIG.odd.brom; } },
+  odo: { name: 'Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Odo, o mascate', cls: 'odo man ani', get img() { return FIG.odd.odo; } },
   anvil: { name: 'Bigorna', title: 'Bigorna do Brom', ...MOVEL.one.anvil },
   wares: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: poções e pergaminhos' },
   wares2: { name: 'Banca do Odo', verb: 'Odo, o mascate: poções, magia e novidades', title: 'Banca do Odo: mapas, tochas e bolsas' },
@@ -5692,7 +5693,7 @@ function render() {
             + `<span class="fc ${DN[e.dir]}"></span><u class="lv ${lvTier(e)}">${foeLvl(e)}</u>${e.sleep ? '<em class="zz">z</em>' : e.taunt?.[1] >= S.turn ? '<em title="Provocado">📣</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn || e.noise != null ? '<em class="hq">?</em>' : ''}<b>${ghost(e)}<i style="width:${100 * Math.max(0, e.hp) / e.max}%"></i></b>${bubble(e, x - x0)}`; }
     else if (known && isMerc(x, y)) { const [src, flip] = facing({ imgs: mercImgs }, S.merc.dir), c = CLASSES[S.merc.cls];
       inner = under() + `<img src="${src}" alt="${S.merc.name}, mercenário" title="${S.merc.name}, ${c.name} de nível ${S.merc.lvl} · mercenário: esbarre para conversar" class="${flip} sit">${bubble(S.merc, x - x0)}`; }
-    else if (known && isMerchant(x, y)) inner = S.merchant.smith ? `<img src="${FIG.bromAni}" alt="Ferreiro anão" title="Brom, o ferreiro anão: esbarre para negociar e consertar" class="man ani">` : `<img src="${FIG.odoAni}" alt="Mercador" title="Mercador: esbarre para negociar" class="man ani">`;
+    else if (known && isMerchant(x, y)) inner = S.merchant.smith ? `<img src="${FIG.odd.brom}" alt="Ferreiro anão" title="Brom, o ferreiro anão: esbarre para negociar e consertar" class="man ani">` : `<img src="${FIG.odd.odo}" alt="Mercador" title="Mercador: esbarre para negociar" class="man ani">`;
     else inner += (city && propAt(k)?.t === 'npc' && (sv = slideOf(propAt(k), true)), groundOf()); // += : a chama da tocha de parede já está no inner
     const data = (adj ? ` data-d="${dx},${dy}"` : '') + (e && f && !adj ? ' data-s="1"' : '') + (shot && f?.[2] === shot.range ? ` data-n="${shot.range}"` : '');
     if (tr === 'grass' || tr === 'web') inner += `<i class="tr ${tr}${tr === 'grass' ? ' g' + (x * 7 + y * 13) % 3 : ''}"></i>`;
@@ -5722,7 +5723,9 @@ function render() {
     const tail = hlab + '<svg class="wpath"></svg>', old = city && render.cells?.length === cells.length && render.cells; let fresh = [mapEl];
     if (old) { // cidade: troca só os quadrados que mudaram; recriar a praça a cada passo dos moradores engasgava o quadro e todos tremiam
       const kids = [...mapEl.children]; kids.slice(cells.length).forEach(el => el.remove());
-      fresh = cells.flatMap((h, i) => { if (h === old[i]) return []; const b = document.createElement('template'); b.innerHTML = h; const el = b.content.firstChild; kids[i].replaceWith(el); return [el]; });
+      fresh = cells.flatMap((h, i) => { if (h === old[i]) return []; const b = document.createElement('template'); b.innerHTML = h; const n = b.content.firstChild, el = kids[i]; // o quadrado fica e só o conteúdo muda: trocar o elemento refaz o :nth-child de todos os seguintes
+        for (const { name } of [...el.attributes]) if (!n.hasAttribute(name)) el.removeAttribute(name);
+        for (const { name, value } of n.attributes) el.setAttribute(name, value); el.replaceChildren(...n.childNodes); return [el]; });
       mapEl.insertAdjacentHTML('beforeend', tail); }
     else mapEl.innerHTML = cells.join('') + tail;
     render.html = html; render.cells = cells;
@@ -5803,7 +5806,7 @@ function render() {
     if (o) { const it = itemOf(o); return `<button class="slot${qc(it)}${it.broken ? ' broke' : ''}" type="button" data-slot="${s}" data-eq="${s}" ${area} aria-label="${it.name}">${img(it)}${durBar(it, o.dur)}</button>`; }
     if (s === 'off' && w?.two) return `<div class="slot ghosted" data-slot="off" ${area} title="Ocupada pela arma de duas mãos">${img(w)}</div>`;
     return `<div class="slot" data-slot="${s}" ${area}><span>${label}</span></div>`;
-  }).join('') + `<div class="slot portrait" style="grid-area:hero"><img src="${HERO.img}#boneco" alt=""></div>` // #boneco: imagem separada da do mapa, que é trocada a cada turno e reiniciaria esta junto
+  }).join('') + `<div class="slot portrait" style="grid-area:hero"><img src="${HERO.imgs.d}#boneco" alt=""></div>` // #boneco: imagem separada da do mapa, que é trocada a cada turno e reiniciaria esta junto
     + (S.pack ? `<div class="slot" style="grid-area:pack" title="${ITEMS[S.pack].name}: mochila ${ITEMS[S.pack].grid.join('×')}${S.pack === 'travel' ? ' com gancho para lanterna (ao lado)' : ''}. Troca ao comprar uma maior.">${img(itemOf({ id: S.pack }))}</div>`
       : `<div class="slot" style="grid-area:pack" title="Só os bolsos da calça (${POCKETS.join('×')}). Bolsas maiores no mercador."><span>Mochila</span></div>`);
   setHtml($('doll'), doll);
@@ -6736,7 +6739,7 @@ const KEYS = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrow
 for (const d of document.querySelectorAll('dialog:not(#classes, #death, #deal, #shop)')) {
   if (!d.querySelector('.shophead')) { // talentos já têm Fechar no topo
     const x = document.createElement('button'); x.type = 'button'; x.className = 'dx'; x.textContent = '×'; x.setAttribute('aria-label', 'Fechar');
-    x.addEventListener('click', () => d.close()); d.append(x); // no fim: o foco inicial continua na primeira opção
+    x.addEventListener('click', () => d.close()); d.append(x); d.classList.add('comx'); // no fim: o foco inicial continua na primeira opção
   }
   const out = ev => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); };
   let down = false; // só fecha se apertou e soltou fora: arrastar o controle de ouro para fora não conta
