@@ -640,6 +640,9 @@
   #campinfo { min-height: 60px; } #campinfo .mrcsheet { text-align: left; max-width: 640px; margin-inline: auto; } #campinfo p { margin: 4px 0; } .cprice { color: var(--torch); font-weight: 600; } #campbtns { justify-content: center; margin: 10px auto; }
   .c:has(> img.odo) { z-index: 2; } .c:has(> img.odo)::before, .c:has(> img.odo)::after { content: ''; position: absolute; inset: auto; left: -112.5%; top: -70.83%; width: 325%; height: 266.67%; margin: 0; background: var(--tent) 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; }
   .c:has(> img.odo)::after { z-index: 3; background-image: var(--stall); } .c img.odo { translate: 0 15.625%; } /* Odo entre o fundo da tenda e o toldo com o balcão */
+  #fps { position: fixed; z-index: 99; left: 8px; top: 8px; padding: 3px 8px; border-radius: 4px; background: #000b; color: #9ccc65; font: 12px/1.4 monospace; pointer-events: none; } #fps.bad { color: #ff8a65; }
+  /* gente da cidade: tamanho próprio, com cada pixel da arte em um número inteiro de pixels da tela. No tamanho do quadrado (66 px = 2,75 por pixel) as linhas saíam com 2 ou 3 px e trocavam de grossura a cada respiro: tremia */
+  body.city .c img.man.ani { width: var(--fig); height: var(--fig); margin: calc(var(--cell) - var(--fig)) 0 0 calc((var(--cell) - var(--fig)) / 2); }
   body.city #map { animation: none; } /* luz do dia: não treme como a tocha da masmorra */
   .c:has(> .maw), .c:has(> .stairup) { z-index: 1; } .c img.stairup { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; object-fit: fill; } .c img.maw { animation: maw 3.2s ease-in-out infinite; }
   /* móvel da cidade: 24 px de arte = 1 quadrado, apoiado na base e centrado (--w, --h e --y vêm do desenho) */
@@ -672,7 +675,7 @@
 <main>
   <section class="play" aria-label="Jogo">
    <div class="stage">
-    <div class="view" id="view"><div id="map" role="grid" aria-label="Masmorra"></div><div id="feed" aria-live="polite"></div><div id="dbg"></div><div id="arhud" role="toolbar" aria-label="Arena" hidden></div><canvas id="mini" width="60" height="40" title="Minimapa (N esconde)"></canvas><div id="minil"></div><div id="bossbar" hidden><span></span><b><i></i></b></div><div id="queue"></div></div>
+    <div class="view" id="view"><div id="map" role="grid" aria-label="Masmorra"></div><div id="feed" aria-live="polite"></div><div id="dbg"></div><div id="fps" hidden></div><div id="arhud" role="toolbar" aria-label="Arena" hidden></div><canvas id="mini" width="60" height="40" title="Minimapa (N esconde)"></canvas><div id="minil"></div><div id="bossbar" hidden><span></span><b><i></i></b></div><div id="queue"></div></div>
     <aside id="botinv" aria-label="Inventário da equipe, só para ver" hidden><h3>Equipe <span class="keys">só para ver</span><button id="botinvx" type="button" aria-label="Fechar">×</button></h3><div></div></aside>
     <details id="botses" hidden><summary title="Sessão do jogo automático: clique para abrir ou fechar"></summary><div><div></div><div></div></div></details>
     <!-- barra de ação: vida, atalhos e menus, colada embaixo do mapa -->
@@ -680,7 +683,7 @@
       <div class="hl">
         <div><button id="eqbtn" class="mb" type="button" aria-pressed="false" title="Inventário (I ou Tab)">🎒 Inventário<kbd>I</kbd></button>
         <button id="talbtn" class="mb" type="button" title="Talentos (P)">⭐ Talentos<kbd>P</kbd></button></div>
-        <div><button id="devbtn" class="mb" type="button" aria-pressed="false" title="Modo dev (')">Dev</button>
+        <div><button id="devbtn" class="mb" type="button" aria-pressed="false" title="Modo dev (') · F3 mostra os quadros por segundo">Dev</button>
         <button id="mute" class="mb" type="button" title="Som (M)">🔊</button>
         <button id="restart" class="mb" type="button" title="Recomeçar">↺</button>
         <button id="diarybtn" class="mb" type="button" title="Diário da Ilda e recordes">📖</button></div>
@@ -5569,11 +5572,11 @@ function render() {
   if (S.entry != null && visSet.has(S.entry)) for (let d = -3; d <= 3; d++) { const k = S.entry + d; if (S.grid[k] && !S.grid[k + W]) { visSet.add(k); S.seen[k] = 1; } } // a parede dos dois lados aparece junto com a escadaria
   // câmera centrada na Ilda; fora do mapa = escuro. Zoom máximo do dev mostra o mapa inteiro
   // câmera: quantos quadrados cabem na tela (ímpar, para a Ilda ficar no meio); zoom 0 do dev = mapa inteiro encaixado
-  const vw = viewSize.w || innerWidth, vh = viewSize.h || innerHeight - 100, dpr = devicePixelRatio || 1, z = city ? 3 * Math.max(6, Math.floor(Math.min(vw / 29, vh / 13) * dpr / 3)) / dpr : ZOOMS[zoomIdx()] && crisp(ZOOMS[zoomIdx()]), whole = !z; // cidade: a praça inteira cabe na tela, em múltiplo de 3 px: a folha de 32 px (4/3 do quadrado) cai em pixel inteiro e o desenho não muda de largura de um quadro para outro
+  const vw = viewSize.w || innerWidth, vh = viewSize.h || innerHeight - 100, dpr = devicePixelRatio || 1, z = city ? 2 * Math.max(8, Math.floor(Math.min(vw / 29, vh / 13) * dpr / 2)) / dpr : ZOOMS[zoomIdx()] && crisp(ZOOMS[zoomIdx()]), whole = !z; // cidade: a praça inteira cabe na tela, então o quadrado não é múltiplo de 24 (é par, para o --fig centralizar em pixel inteiro)
   const cell = whole ? Math.floor(Math.min(vw / W, vh / H)) : z, odd = n => n | 1;
   const cols = whole ? W : odd(Math.ceil(vw / cell)) + 2 * CAM_PAD, rows = whole ? H : odd(Math.ceil(vh / cell)) + 2 * CAM_PAD; // sem grade entre os quadrados · com a margem fora da tela
   const cam = city ? { x: 30, y: 19 } : S.combat && S.cam || p, x0 = whole ? 0 : cam.x - (cols >> 1), y0 = whole ? 0 : cam.y - (rows >> 1); // combate: câmera livre (arrastar, fila)
-  mapEl.style.setProperty('--cell', `${cell}px`);
+  mapEl.style.setProperty('--cell', `${cell}px`); if (city) mapEl.style.setProperty('--fig', `${32 * Math.max(1, Math.round(cell * dpr / 24)) / dpr}px`);
   mapEl.classList.toggle('tomb', BIOMES[S.biome]?.look === 'tomb');
   mapEl.classList.toggle('dark', !city && !activeLight() && !S.dev); mapEl.classList.toggle('devm', !!S.dev);
   mapEl.classList.toggle('lamp', !!activeLight() && !!ITEMS[activeLight().id].hook); // lanterna/lampião: chama mais firme que a tocha
@@ -6698,6 +6701,7 @@ for (const d of document.querySelectorAll('dialog:not(#classes, #death, #deal, #
   d.addEventListener('click', ev => { if (down && out(ev) && ev.detail < 2) d.close(); down = false; }); // detail: o 2º clique de um duplo clique que abriu a janela não a fecha
 }
 addEventListener('keydown', ev => {
+  if (ev.key === 'F3') { ev.preventDefault(); $('fps').hidden = !$('fps').hidden; $('fps').textContent = '… fps'; return; }
   const k = ev.key.toLowerCase(), m = KEYS[k];
   if (k === 'p' && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey && (S.dev || bot.on) && !ev.target.matches?.('input:not([type=checkbox]), textarea')) { ev.preventDefault(); if (!ev.repeat) botToggle(); return; } // dev: liga e pausa o jogo automático, mesmo com janela aberta
   if (auto) { auto = null; if (k === 'x') return; } // qualquer tecla interrompe o andar sozinho
@@ -6952,8 +6956,16 @@ function ambFrame(t, dt) {
   if (AMB.fog) for (const f of AMB.fog) { f.x = (f.x + f.v * dt + W) % W; const cx = X(f.x), cy = Y(f.y), r = f.r * c;
     const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(190,200,205,${b.fog})`); gr.addColorStop(1, 'rgba(190,200,205,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); }
 }
+const fps = { t0: 0, last: 0, n: 0, worst: 0, slow: 0 }; // contador do F3: média, pior quadro e travadas (mais de 25 ms) de cada segundo
+function fpsTick(t) {
+  if ($('fps').hidden) { fps.t0 = 0; return; }
+  if (!fps.t0) { Object.assign(fps, { t0: t, last: t, n: 0, worst: 0, slow: 0 }); return; }
+  const d = t - fps.last; fps.last = t; fps.n++; fps.worst = Math.max(fps.worst, d); if (d > 25) fps.slow++;
+  if (t - fps.t0 < 1000) return;
+  $('fps').textContent = `${Math.round(fps.n * 1000 / (t - fps.t0))} fps · pior ${Math.round(fps.worst)} ms · travadas ${fps.slow}`; $('fps').classList.toggle('bad', fps.slow > 2);
+  Object.assign(fps, { t0: t, n: 0, worst: 0, slow: 0 }); }
 function frame(t) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); fpsTick(t);
   try { ambFrame(t, Math.min(100, t - (frame.at ?? t))); } catch (err) { console.error(err); } frame.at = t;
   const dt = Math.min(100, t - lastT); lastT = t;
   if (!S || S.over || busy || blocksWalk() || document.querySelector('dialog[open]')) return; // janela aberta: o tempo para
