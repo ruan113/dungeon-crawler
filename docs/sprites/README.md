@@ -31,6 +31,8 @@ Gente (herói, mercenário, morador, guarda) tem corpo de 24×24 dentro de uma t
 
 Monstro fica no bloco `MON` do `index.html`, em tela 8 px maior que o corpo (32, 40 ou 48). **Monstro de porte humano (goblin, orc, esqueleto, afogado, kobold, diabrete) usa o mesmo corpo do herói**, `FIG.person`, e só troca pele, orelha, focinho e roupa: desenhado à parte, ele destoa. Bicho, monstro grande e chefe são montados com `blob`, `limb` e `part`. Confira sempre ao lado do herói. Elite tem o tamanho normal e um brilho laranja.
 
+Corpo caído é a vista `x`: deitado, de olhos fechados, braços e pernas largados e **sem arma na mão**. Bicho cai de patas para o ar e gosma murcha. Esqueleto vira pilha de ossos.
+
 Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão, galinha e os monstros.
 
 ## Estilo
