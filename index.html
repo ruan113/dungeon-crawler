@@ -3933,7 +3933,7 @@ const CITYMAP = [ // 29×13, começa em (16, 13) · # muro · b padaria · g gui
 (() => {
   const T = 24, at = (c, r) => CITYMAP[r]?.[c] ?? '#', K = '#17110f';
   const WOOD = ['#26171a', '#46291f', '#6b4128', '#946038', '#c08c54'], DWOOD = ['#1e1418', '#33201c', '#4d3022', '#6b452c', '#8d623c'], STONE = ['#23212c', '#3a3843', '#565360', '#787480', '#a5a09e'],
-    SOOTB = ['#1d1a21', '#322c36', '#48404a', '#5d535a', '#776a6c'], TOP = ['#15131b', '#1b1922', '#1f1c27', '#24212d', '#8d8791'], CLAY = ['#3d2023', '#5e332d', '#7d4839', '#9a6048', '#b87f5e'],
+    SOOTB = ['#1d1a21', '#322c36', '#48404a', '#5d535a', '#776a6c'], TOP = ['#4d4a56', '#605d69', '#676470', '#716e7a', '#a5a0ab'], CLAY = ['#3d2023', '#5e332d', '#7d4839', '#9a6048', '#b87f5e'],
     STREET = ['#2f2828', '#3c332f', '#4a3f38', '#574a40', '#675849'], ROUND = ['#33302f', '#474240', '#5a544e', '#6b645a', '#80786a'], ROCKC = ['#23212c', '#37353d', '#504c4f', '#6e6763', '#90877a'],
     GRASS = ['#2b4a2f', '#345932', '#416a36', '#567f3c', '#749844'], RED = ['#35111d', '#661d28', '#9e2f31', '#cc5140'], GOLD = ['#4b2719', '#8a5420', '#cc8a2b', '#f0c24a'];
   const mix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), B = h(b); return '#' + h(a).map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -3953,6 +3953,8 @@ const CITYMAP = [ // 29×13, começa em (16, 13) · # muro · b padaria · g gui
     if (d < 62 + jr) return ROUND[0];
     const c = COB(x, y), l = -c.u - c.v; if (c.gap < 1.3) return hash(x >> 1, y >> 1, 7) > .9 ? '#3e4a30' : STREET[0]; return STREET[l > .5 ? 4 : c.id > .72 ? 3 : l < -.45 ? 1 : 2]; };
   const dirt = (x, y) => { const c = COB(x + 200, y), r = hash(x, y, 14); return c.id > .82 && c.gap > 3 ? (c.v < -.05 ? '#7b6a58' : '#5b4c42') : r > .93 ? '#5d4635' : r < .08 ? '#33251f' : hash(x >> 2, y >> 1, 15) > .6 ? '#4b372b' : '#432f26'; };
+  const DIM = { '.': .4, g: .36, d: .36, b: .42, f: .25, c: .35, m: .35, h: .22, r: .12 }; // regra: chão sempre mais escuro que a parede (a rocha da caverna, R, é parede)
+  const dimmed = {}, dim = (c, k) => dimmed[c + k] ??= mix(c, '#120e18', k); // são poucas cores: guardar evita refazer a conta por pixel
   const guild = planks(WOOD, 5);
   const FLOOR = { '.': street, m: dirt, g: guild, d: planks(DWOOD, 8),
     c: (x, y) => y - 8 * T < 2 + hash(x >> 2, 4, 26) * 7 ? street(x, y) : dirt(x, y), // a rua acaba irregular na terra
@@ -3969,16 +3971,16 @@ const CITYMAP = [ // 29×13, começa em (16, 13) · # muro · b padaria · g gui
     return brick(x, j + 4, !r && c > 21 ? SOOTB : STONE); };
   const block = (x, y) => { const p = Math.floor(y / 12), i = (x + p % 2 * 12) % T, j = y % 12; return !i || !j ? TOP[0] : i === 1 || j === 1 ? TOP[3] : hash(x, y, 21) > .93 ? TOP[1] : TOP[2]; };
   const wall = (x, y, c, r) => { const i = x % T, j = y % T, open = (dc, dr) => at(c + dc, r + dr) !== '#'; if (r < 12 && open(0, 1)) return face(x, j, c, r);
-    return (!i && open(-1, 0)) || (i === 23 && open(1, 0)) || (!j && open(0, -1)) ? K : (i < 3 && open(-1, 0)) || (j < 3 && open(0, -1)) ? TOP[4] : i > 20 && open(1, 0) ? STONE[3] : block(x, y); }; // topo escuro e quase liso, com borda clara: não se confunde com o chão
+    return (!i && open(-1, 0)) || (i === 23 && open(1, 0)) || (!j && open(0, -1)) ? K : (i < 3 && open(-1, 0)) || (j < 3 && open(0, -1)) ? TOP[4] : i > 20 && open(1, 0) ? STONE[3] : block(x, y); }; // topo claro e quase liso, com borda mais clara ainda
   const cv = Object.assign(document.createElement('canvas'), { width: 29 * T, height: 13 * T }), g = cv.getContext('2d', { willReadFrequently: true }), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const im = g.createImageData(cv.width, cv.height), d32 = new Uint32Array(im.data.buffer), abgr = {}; // direto na memória: fillRect por pixel custava 0,3 s na carga
   for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) { const c = Math.floor(x / T), r = Math.floor(y / T), t = at(c, r);
-    let col = t === '#' ? wall(x, y, c, r) : FLOOR[t](x, y);
+    let col = t === '#' ? wall(x, y, c, r) : dim(FLOOR[t](x, y), DIM[t] ?? 0);
     if (t !== '#') { if (at(c, r - 1) === '#' && r && y % T < 8) col = mix(col, '#120e18', y % T < 5 ? .55 : .3); else if (c && at(c - 1, r) === '#' && x % T < 6) col = mix(col, '#120e18', .4); } // sombra da parede no chão
     d32[y * cv.width + x] = abgr[col] ??= parseInt('ff' + col.slice(5) + col.slice(3, 5) + col.slice(1, 3), 16); }
   g.putImageData(im, 0, 0);
   // tufos na beira da rua e flores
-  for (let x = 0; x < 10 * T; x++) { const h = 1 + Math.floor(hash(x >> 1, 3, 22) * 5); px(x, 8 * T - h, 1, h + 1, GRASS[h > 3 ? 3 : 2]); px(x, 8 * T - h - 1, 1, 1, '#22301f'); }
+  for (let x = 0; x < 10 * T; x++) { const h = 1 + Math.floor(hash(x >> 1, 3, 22) * 5); px(x, 8 * T - h, 1, h + 1, dim(GRASS[h > 3 ? 3 : 2], DIM.h)); px(x, 8 * T - h - 1, 1, 1, '#22301f'); }
   for (let n = 0; n < 60; n++) { const x = Math.floor(hash(n, 1, 24) * 234), y = 8 * T + 6 + Math.floor(hash(n, 2, 24) * 108); if (n % 2) { px(x, y, 1, 2, GRASS[4]); px(x + 2, y - 1, 1, 3, GRASS[3]); } else { px(x, y, 2, 2, ['#f0d060', '#e8e0d0', '#d8788a'][n % 3]); px(x, y + 2, 1, 1, GRASS[0]); } }
   // estandartes da guilda e janelas acesas, presos na parede
   for (const c of [11, 17]) { const x = c * T + 5; px(x, 1, 14, 20, K); px(x + 1, 2, 12, 1, GOLD[3]); for (let i = 0; i < 12; i++) { px(x + 1 + i, 3, 1, 12 + Math.floor(Math.min(i, 11 - i) * .8), RED[i < 3 ? 3 : i < 9 ? 2 : 1]); } px(x + 5, 6, 4, 5, GOLD[3]); px(x + 6, 11, 2, 2, GOLD[2]);

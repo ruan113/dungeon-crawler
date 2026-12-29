@@ -38,6 +38,7 @@ Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão e galinha.
 | Contorno | 1 px por fora, `#17110f`, sem buraco. Por dentro, só entre partes que se sobrepõem. Chão e parede não têm |
 | Tons | 3 a 4 por material; sombra puxa para o frio, luz para o quente |
 | Luz | de cima, à esquerda |
+| Chão e parede | o chão é sempre mais escuro que a parede, tanto a frente quanto o topo. Única exceção: o lado escuro da parede da caverna |
 | Proporção de personagem | cabeça com uns 45% da altura, corpo curto, mãos e arma grandes |
 | Transparência | pixel cheio ou vazio, sem meio-termo |
 
