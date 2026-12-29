@@ -230,7 +230,7 @@
   .mrcsheet dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; } .mrcsheet dt { color: var(--dim); } .mrcsheet dd { margin: 0; text-align: right; font-weight: 600; }
   .mrcsheet ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; } .mrcsheet li em { color: var(--dim); font-style: normal; }
   @media (max-width: 680px) { .mrc { grid-template-columns: 80px 1fr; } #mrcimg { width: 80px; height: 80px; } .mrcsheet { grid-template-columns: 1fr; } }
-  .c img.man { width: 133.334%; height: 133.334%; max-width: none; margin: -33.334% 0 0 -16.667%; } .c:has(> .man) { z-index: 1; } .c img.man, .c img.mv:not(.maw) { pointer-events: none; } /* o clique vale pelo quadrado, não pela sobra do desenho */ .c > b.hb { z-index: 4; } .c .hero > img.dead { transform-origin: 50% 62.5%; } /* gente: tela 32×32 num quadrado de 24, pés na base (FIG) */
+  .c img.man { width: 133.334%; height: 133.334%; max-width: none; margin: -33.334% 0 0 -16.667%; } .c:has(> .man) { z-index: 1; } .c img.man, .c img.mv:not(.maw) { pointer-events: none; } /* o clique vale pelo quadrado, não pela sobra do desenho */ .c img.m40 { width: 166.667%; height: 166.667%; margin: -66.667% 0 0 -33.334%; } .c img.m48 { width: 200%; height: 200%; margin: -100% 0 0 -50%; } .c > b { z-index: 4; } .c > u.lv, .c > em { z-index: 5; } .c .hero > img.dead { transform-origin: 50% 62.5%; } /* gente: tela 32×32 num quadrado de 24, pés na base (FIG) */
   .team { position: relative; display: grid; gap: 8px; padding: 12px 12px 12px 34px; text-align: left; background: radial-gradient(circle at 20% 20%, #3a2c1e, #15100c);
           border: 2px solid #7a5a2a; border-radius: 8px; color: var(--ink); font-size: 13px; }
   .team:hover, .team:focus-visible, .team.on { border-color: var(--torch); box-shadow: 0 0 16px #ffb34755; }
@@ -284,7 +284,7 @@
   .wpath circle { fill: #ffffff26; stroke: #ffffff; filter: drop-shadow(0 0 4px #fff8); } .wpath circle.atk { fill: #ff8a6533; stroke: #ff8a65; filter: drop-shadow(0 0 4px #ff5a3d); } .wpath .wd { fill: #ffffff; } .wpath .wd.atk { fill: #ff8a65; }
   .ptgt.no { --cc: #e5533d; } /* visto, mas sem caminho conhecido até lá */
   .c em.zz { color: #9fb8ff; font-size: 13px; animation: zz 1.6s ease-in-out infinite; } @keyframes zz { 50% { translate: 3px -4px; opacity: .5; } }
-  .c img.elite { filter: drop-shadow(0 0 3px #ff8a3d) saturate(1.3); }
+  .c img.elite { filter: drop-shadow(0 0 2px #ff8a3d) drop-shadow(0 0 5px #ff8a3d) saturate(1.3); }
   .c img.tilt { rotate: -6deg; animation: chomp 4s steps(1) infinite; } @keyframes chomp { 0%, 92% { translate: 0; } 94% { translate: 0 -2px; } 96% { translate: 1px 0; } }
   .c img.campf { filter: drop-shadow(0 0 6px #ffb347); }
   .c.crk { --ck: linear-gradient(115deg, transparent 44%, #000c 45% 50%, transparent 51%), linear-gradient(65deg, transparent 58%, #000b 59% 63%, transparent 64%), linear-gradient(160deg, transparent 30%, #000a 31% 34%, transparent 35%); } /* parede falsa: rachadura (em qualquer lado da sala, não só na face de cima) */
@@ -357,7 +357,7 @@
   #bossbar i { display: block; height: 100%; background: linear-gradient(#ff5a4f, #b71c1c); transition: width .2s; }
   .c.tg { box-shadow: inset 0 0 0 3px #e53935, inset 0 0 18px rgba(229,57,53,.7); animation: tgp .45s infinite alternate; }
   @keyframes tgp { to { box-shadow: inset 0 0 0 3px #ff8a80, inset 0 0 28px rgba(229,57,53,.95); } }
-  .c img.huge { scale: 1.6; translate: 0 -12%; } .c img.boss { filter: drop-shadow(0 0 4px #e53935); }
+  .c img.boss { filter: drop-shadow(0 0 4px #e53935); }
   /* fila de vez (combate) ou equipe (explorando): canto superior direito. Clique foca a câmera / troca o líder */
   #queue.inv { right: calc(min(430px, 100%) + 10px); z-index: 23; } /* inventário aberto: a lista fica ao lado do painel */
   #queue button[draggable="true"] { cursor: grab; } /* explorando: arraste para mudar a ordem da equipe */
@@ -472,7 +472,6 @@
   .c.dv { filter: brightness(.8) saturate(.6); }
   .c.ev { --ov: linear-gradient(#e5533d38, #e5533d38); }
   img.flip { transform: scaleX(-1); }
-  .c img.big { scale: 1.3; } .c img.small { scale: .7; translate: 0 12%; } /* ogro maior, rato menor */
   .fc { position: absolute; width: 0; height: 0; border: 6px solid transparent; pointer-events: none; }
   .fc.u { top: -1px; left: calc(50% - 6px); border-top: 0; border-bottom-color: #fff; }
   .fc.d { bottom: -1px; left: calc(50% - 6px); border-bottom: 0; border-top-color: #fff; }
@@ -554,7 +553,7 @@
           font: 700 19px/1 'Pixelify Sans', monospace; color: #ffd54f; text-shadow: 0 1px 0 #000, 0 0 3px #000; animation: gain 1.4s ease-out forwards; }
   .gain img { width: 16px; height: 16px; margin-left: 3px; filter: drop-shadow(0 1px 0 #000); image-rendering: pixelated; }
   @keyframes gain { 0% { opacity: 0; translate: 0 6px; } 20%, 65% { opacity: 1; } 100% { opacity: 0; translate: 0 -20px; } }
-  .c img.corpse { transform: rotate(90deg) scale(.8); filter: grayscale(.6) sepia(.3) brightness(.55); }
+  .c img.corpse { transform: rotate(90deg); transform-origin: 50% 62.5%; filter: grayscale(.6) sepia(.3) brightness(.55); }
   .c i.lm { position: absolute; right: 3px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: #ffd54f; box-shadow: 0 0 5px #ffd54f; }
   .c b { position: absolute; left: 2px; right: 2px; bottom: 1px; height: 3px; background: #000; }
   .c b i { position: relative; display: block; height: 100%; background: var(--blood); }
@@ -649,7 +648,7 @@
   .c:has(> .maw), .c:has(> .stairup) { z-index: 1; } .c img.stairup { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; object-fit: fill; } .c img.maw { animation: maw 3.2s ease-in-out infinite; }
   /* móvel da cidade: 24 px de arte = 1 quadrado, apoiado na base e centrado (--w, --h e --y vêm do desenho) */
   .c img.mv { position: absolute; left: calc((24 - var(--w)) * 100% / 48); bottom: calc(var(--y) * -100% / 24); width: calc(var(--w) * 100% / 24); height: calc(var(--h) * 100% / 24); max-width: none; }
-  .c:has(> .mv) { z-index: 1; } .c:has(> .guard, > img[alt=Braseiro], > img[alt=Barricada]) { z-index: 2; } /* guardas, braseiros e estacas por cima da rocha da caverna */
+  .c:has(> .mv) { z-index: 1; } body.city .c:has(> .guard, > img[alt=Braseiro], > img[alt=Barricada]) { z-index: 2; } /* guardas, braseiros e estacas por cima da rocha da caverna */
   @keyframes maw { 50% { filter: brightness(1.3) drop-shadow(0 0 14px #ff5a2a88); } } .c .ehint { z-index: 4; }
   .c img.seat { position: absolute; left: -4%; bottom: -6%; width: 108%; height: 38%; }
   .c img.mug { position: absolute; width: 34%; height: 34%; right: -6%; top: 48%; animation: mug 3.6s steps(1) infinite; } .c img.mug.l { right: auto; left: -6%; transform: scaleX(-1); }
@@ -1110,18 +1109,18 @@ const SD = [
     lantern: (g, x, y, r, glow) => { y -= 2; px(g, x - 1, y, 4, 1, IRON[3]); px(g, x - 2, y + 1, 6, 1, IRON[1]); px(g, x - 2, y + 2, 6, 4, glow[2]); px(g, x - 1, y + 2, 3, 3, glow[4]); px(g, x - 2, y + 2, 1, 4, IRON[1]); px(g, x + 3, y + 2, 1, 4, IRON[1]); px(g, x - 2, y + 6, 6, 1, IRON[2]); } };
   // chama da tocha nas cores de FLAME: é por elas que toGif() acha o que se mexe
   const blaze = (g, x, y) => ['..L...', '..LL..', '.LLLo.', '.oYLL.', 'oLYYLo', 'oYYYYo', '.oYYo.'].forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') px(g, x - 2 + i, y - 13 + j, 1, 1, FLAME[ch]); }));
-  // o: v (d/u/r) · skin, hair (índices) · long, beard · hood, cape, cloth, pants, boots, helm (5 tons) · chain/plate por peça · hat · apron · small, dwarf · main, off = [desenho, tons, brilho] · fire
+  // o: v (d/u/r) · skin, hair (índices) · long, beard · hood, cape, cloth, pants, boots, helm (5 tons) · chain/plate por peça · hat · apron · small, dwarf · monstro: tone (3 tons de pele), bald (5 tons), behind e face (desenho extra atrás e por cima) · main, off = [desenho, tons, brilho] · fire
   function person(o) {
-    const side = o.v === 'r', back = o.v === 'u', c = o.cloth || BROWN, h = o.hood || HAIR[o.hair ?? 0], s = SKIN[o.skin ?? 0], p = o.pants || BROWN, b = o.boots || BLACK;
+    const side = o.v === 'r', back = o.v === 'u', c = o.cloth || BROWN, h = o.hood || o.bald || HAIR[o.hair ?? 0], s = o.tone || SKIN[o.skin ?? 0], p = o.pants || BROWN, b = o.boots || BLACK;
     const pal = { A: h[4], B: h[3], C: h[2], X: s[2], Y: s[1], Z: s[0], E: K, K, L: c[4], M: c[3], N: c[2], G: '#33201c', g: GOLD[3], P: p[3], Q: p[1], R: b[3], S: b[1] };
     const rows = (side ? SD : F).map((r, y) => !back ? r : y > 5 && y < 12 ? r.replace(/[XYZE]/g, (_, i) => y > 10 ? 'C' : i < 9 ? 'B' : i > 15 ? 'C' : 'B') : r.replace('g', 'G'));
     const cut = o.small ? [4, 15, 16, 19, 20] : o.dwarf ? [15, 19, 20] : [], q = y => y - cut.filter(k => k < y).length, hy = q(18); // linhas tiradas de criança e anão
-    const wide = /shield|buckler|book/.test(o.off?.[0]), at = back ? [2, wide ? 19 : 20] : side ? [16, 21] : [20, wide ? 4 : 2]; // mão da arma, mão de fora: longe do rosto e do cabelo
+    const wide = /shield|buckler|book/.test(o.off?.[0]), at = back ? [2, wide ? 19 : 20] : side ? [o.tone ? 19 : 16, 21] : [20, wide ? 4 : 2]; // mão da arma, mão de fora: longe do rosto e do cabelo
     const fist = (g, x) => { if (side || x === 4 || x === 19) return; px(g, x < 12 ? x + 2 : x - 2, hy - 1, 2, 2, s[1]); px(g, x, hy - 1, 2, 1, s[2]); }; // braço aberto até o cabo
-    const main = g => { if (o.main) HELD[o.main[0]](g, at[0], hy - 1, o.main[1], o.main[2]), fist(g, at[0]); }, off = g => { if (!o.off) return; if (side) px(g, 15, q(15), 5, 2, c[2]), px(g, 19, q(15), 2, 2, s[1]); HELD[o.off[0]](g, at[1], side ? q(16) : hy - 1, o.off[1], o.off[2]); fist(g, at[1]); };
+    const main = g => { if (o.main && side && o.tone) px(g, 12, hy - 2, 7, 2, c[3]), px(g, 18, hy - 2, 2, 2, s[1]); if (o.main) (HELD[o.main[0]] || o.main[0])(g, at[0], hy - 1, o.main[1], o.main[2]), fist(g, at[0]); }, off = g => { if (!o.off) return; if (side) px(g, 15, q(15), 5, 2, c[2]), px(g, 19, q(15), 2, 2, s[1]); HELD[o.off[0]](g, at[1], side ? q(16) : hy - 1, o.off[1], o.off[2]); fist(g, at[1]); };
     return draw(32, 32, g => {
       g.translate(4, 8 + cut.length);
-      if (side || back) off(g); if (back) main(g); // atrás do corpo
+      o.behind?.(g, q); if (side || back) off(g); if (back) main(g); // atrás do corpo
       if (o.cape && !side && !back) { px(g, 4, 13, 16, 8, o.cape[1]); px(g, 4, 14, 1, 7, o.cape[3]); }
       rows.forEach((r, y) => { if (!cut.includes(y)) [...r].forEach((ch, x) => { if (pal[ch]) px(g, x, q(y), 1, 1, pal[ch]); }); });
       const over = (y0, y1, chars, f) => { for (let y = y0; y <= y1; y++) if (!cut.includes(y)) for (let x = 0; x < 24; x++) if (chars.includes(rows[y][x])) f(x, y, rows[y][x]); };
@@ -1135,7 +1134,7 @@ const SD = [
       if (o.helm) { const m = o.helm, w = side ? 12 : 14; over(1, 5, 'ABCXYZ', (x, y, ch) => px(g, x, q(y), 1, 1, m[ch === 'A' ? 4 : ch === 'B' ? 3 : 2])); const y = q(5); px(g, 5, y, w, 1, m[1]); px(g, 5, y + 1, w, 1, m[3]); for (let x = 6; x < 4 + w; x += 3) px(g, x, y + 1, 1, 1, m[4]);
         if (!back) px(g, side ? 16 : 11, y + 1, side ? 1 : 2, 4, m[2]); if (o.plume) { const r = o.plume; px(g, 10, -4, 5, 2, r[3]); px(g, 9, -3, 4, 5, r[2]); px(g, 9, -3, 1, 4, r[4]); px(g, 12, -2, 5, 2, r[2]); px(g, 15, -1, 3, 3, r[1]); px(g, 10, 1, 3, 1, GOLD[3]); } }
       if (o.hat) HAT.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') px(g, x + (side ? 2 : 3), y - 5, 1, 1, ch === 'g' ? GOLD[3] : ch === 'y' ? GOLD[2] : o.hat[ch]); })); // de lado a cabeça fica 1 px à esquerda
-      if (!side && !back) off(g); if (!back) main(g);
+      o.face?.(g, q); if (!side && !back) off(g); if (!back) main(g);
     }, g => o.fire && blaze(g, 4 + at[1], 8 + cut.length + (side ? q(16) : hy - 1)));
   }
   // tocha: o desenho vira letras e passa por fire(), que faz a chama se mexer
@@ -1144,14 +1143,200 @@ const SD = [
     return fire(rows, tint, '.', 'oYL'); };
   const url = o => { const cv = person(o); return o.fire ? toGif(cv) : cv.toDataURL(); };
   const flip = cv => { const m = document.createElement('canvas'); m.width = cv.width; m.height = cv.height; const g = m.getContext('2d'); g.translate(m.width, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0); return m; };
-  const views = o => ({ d: url({ ...o, v: 'd' }), u: url({ ...o, v: 'u' }), r: url({ ...o, v: 'r' }), man: true });
+  const views = o => ({ d: url({ ...o, v: 'd' }), u: url({ ...o, v: 'u' }), r: url({ ...o, v: 'r' }), man: 'man' });
   const guard = i => person({ v: 'd', skin: i, cloth: RED, boots: IRON, pants: IRON, helm: IRON, plume: RED, main: ['spear', IRON] }), g2 = guard(1);
-  return { ramp, views, IRON, GOLD, WOOD,
+  return { ramp, views, IRON, GOLD, WOOD, K, px, draw, person, RED, CREAM, BROWN, PURP, BLACK,
     guards: [guard(0).toDataURL(), flip(g2).toDataURL()],
     brom: person({ v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] }).toDataURL(),
     odo: person({ v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] }).toDataURL(),
     dog: draw(24, 24, g => { g.translate(0, 7); px(g, 1, 2, 2, 5, TAN[4]); px(g, 1, 6, 4, 2, TAN[3]); ball(g, 9, 8.5, 7, 3.6, TAN); for (const [x, c] of [[4, 3], [7, 1], [12, 3], [15, 1]]) px(g, x, 10, 2, 6, TAN[c]); ball(g, 17.5, 5, 4, 4, TAN); px(g, 19, 5, 4, 3, TAN[4]); px(g, 22, 5, 1, 1, K); px(g, 18, 4, 1, 1, K); px(g, 14, 2, 2, 5, TAN[1]); px(g, 14, 8, 3, 2, RED[3]); }).toDataURL(),
     hen: draw(24, 24, g => { g.translate(5, 10); ball(g, 5.5, 7, 5.5, 4, CREAM); px(g, 0, 3, 3, 4, CREAM[3]); px(g, 8, 2, 4, 5, CREAM[4]); px(g, 8, 0, 3, 2, RED[3]); px(g, 12, 4, 1, 1, GOLD[3]); px(g, 10, 3, 1, 1, K); px(g, 11, 6, 1, 2, RED[2]); px(g, 4, 11, 1, 2, GOLD[2]); px(g, 7, 11, 1, 2, GOLD[2]); }).toDataURL() };
+})();
+// ---- monstros em 24 px por quadrado (docs/sprites/README.md) ----
+// Corpo de 24 (comum), 32 (grande) ou 40 px (chefe) numa tela 8 px maior, com os pés na base: a sobra é de arma, chifre e asa.
+// Cada parte do corpo é desenhada com part(), que põe contorno em volta dela: é o que separa braço de tronco e cabeça de ombro.
+const MON = (() => {
+  const { K, px, draw, person, ramp, IRON, GOLD, WOOD, RED, CREAM, BROWN, PURP, BLACK } = FIG;
+  const GOB = ['#1c3028', '#34503a', '#527443', '#76964c', '#a4bc68'], ORC = ['#232c24', '#3d4c30', '#627440', '#8a9a54', '#bcc67e'], FLESH = ['#3f2a2c', '#6a463c', '#9c6c50', '#c69468', '#e8c090'],
+    BONE = ['#4a3f44', '#8a7c70', '#c0b296', '#e4dabc', '#fbf6e2'], ROCK = ['#1d1a20', '#37313a', '#544c50', '#75696a', '#9c8e88'], LAVA = ['#7a1f16', '#c8401e', '#f07a28', '#ffc04a', '#fff3b8'],
+    TEAL = ['#0e2230', '#17404e', '#256a72', '#3f9a94', '#8fdcc8'], PALE = ['#25383a', '#42605a', '#6c8f82', '#9ab8a4', '#cfe0c8'], IMP = ['#3a0f18', '#6e1c22', '#b0322c', '#dc5a3c', '#f69468'],
+    FUR = ['#2a2229', '#4a3e44', '#75656a', '#9c8a88', '#c8b8ac'], WOLF = ['#4a5a70', '#7e93a8', '#b4c4d0', '#dfe8ee', '#ffffff'], CHIT = ['#17111c', '#2c2234', '#483a50', '#6c5a72', '#9c88a0'],
+    ICE = ['#1d3a5c', '#2f6a98', '#5aa4cc', '#98d6ee', '#e4f8ff'], GOO = ['#1c3a63', '#2c6496', '#4a9ed4', '#86ccee', '#dcf6ff'], LEAF = ['#14272a', '#20432f', '#386637', '#5e8c3f', '#9dbb55'],
+    FROG = ['#25331c', '#3e5a1e', '#5b7a2e', '#86a43e', '#bcd066'], YEL = ['#6e5a2c', '#a08a48', '#cdbf6c', '#e8de94', '#fbf6c8'], PINK = ['#6a2a3a', '#a04858', '#d47888', '#eca8a8', '#f8d0c8'], ORE = ['#24232c', '#3f3e48', '#62616a', '#8c8a8e', '#bcb8b4'], KOB = ['#4a2018', '#7c3a22', '#b5652e', '#dc9448', '#f4c67c'];
+  const EYE = '#ffd23e', HOT = '#ff5a3c';
+  // bola (p = 2) a caixa de canto redondo (p = 4), com a luz de cima à esquerda
+  const blob = (g, cx, cy, rx, ry, r, p = 2) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry, q = Math.abs(u) ** p + Math.abs(v) ** p; if (q > 1) continue;
+    const l = -u * .5 - v * .65 + Math.sqrt(1 - q) * .55; px(g, x, y, 1, 1, r[l > .95 ? 4 : l > .55 ? 3 : l > .12 ? 2 : l > -.35 ? 1 : 0]); } };
+  const limb = (g, x, y, w, h, r) => { for (let i = 0; i < w; i++) px(g, x + i, y, 1, h, r[i === w - 1 ? 1 : i < Math.ceil(w / 3) ? 3 : 2]); };
+  const poly = (g, pts, r, top = -99) => { const ys = pts.map(q => q[1]), xs = pts.map(q => q[0]); for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.max(...xs); x++) { let c = false; const X = x + .5, Y = y + .5;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if (b > Y !== e > Y && X < (d - a) * (Y - b) / (e - b) + a) c = !c; } if (c) px(g, x, y, 1, 1, Array.isArray(r) ? r[(x + y) % 7 < 1 ? 1 : y < top ? 3 : 2] : r); } };
+  const line = (g, pts, w, c) => { for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [d, e] = pts[i], n = Math.max(1, Math.ceil(Math.max(Math.abs(d - a), Math.abs(e - b)))); for (let k = 0; k <= n; k++) px(g, Math.round(a + (d - a) * k / n), Math.round(b + (e - b) * k / n), w, w, c); } };
+  const part = (g, fn) => { const m = g.getTransform(), cv = draw(g.canvas.width, g.canvas.height, q => { q.setTransform(m); fn(q); }); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv, 0, 0); g.restore(); };
+  const stage = (B, fn) => draw(B + 8, B + 8, g => { g.translate(4, 8); fn(g); });
+  const sym = (cx, f) => { f(-1, x => cx - x); f(1, x => cx + x - 1); }; // detalhe repetido dos dois lados: x = distância do meio
+
+  // corpo de duas pernas. d: [y da cabeça, meia largura do tronco, meia altura, y do tronco, braço (largura, comprimento), perna (largura, comprimento)]
+  function biped(o, v) {
+    const B = o.B || 24, s = v === 'r', u = v === 'u', cx = B / 2, [hy, tw, th, ty, aw, al, lw, ll] = o.d, skin = o.skin, sl = o.sleeve || skin, foot = B - 1, sy = ty - th + 1, hand = o.hand || skin;
+    return stage(B, g => {
+      const w = s ? tw * .78 : tw, ax = Math.round(tw + (o.wide ?? 0)), hx = s ? Math.round(cx + w + aw * .4 + (o.reach ?? 0)) : 0;
+      const arm = (side, held) => { const x = side < 0 ? cx - ax - aw + 2 : cx + ax - 2, h = sy + al; if (held && u) part(g, q => held(q, x + (aw >> 1) - 1, h));
+        part(g, q => { limb(q, x, sy + 1, aw, al - 1, sl); if (o.wide) px(q, side < 0 ? x : x - o.wide, sy + 1, o.wide + aw, 2, sl[side < 0 ? 3 : 2]); }); if (held && !u) part(g, q => held(q, x + (aw >> 1) - 1, h)); part(g, q => blob(q, x + aw / 2, h, aw / 2 + 1, aw / 2 + 1, hand, 3)); };
+      if (u) { arm(-1, o.main); arm(1, o.off); } // de costas, a arma fica do outro lado e atrás
+      if (o.back && !u) part(g, q => o.back(q, cx, sy, v));
+      if (s && o.off) part(g, q => o.off(q, B > 24 ? hx + 1 : cx - 5, sy + al - 2)); // pequeno: o escudo aparece atrás das costas, longe da espada
+      const leg = x => part(g, q => { limb(q, x, foot - ll, lw, ll - 2, o.pants || skin); limb(q, x - (s ? 0 : x < cx ? 1 : 0), foot - 3, lw + 1, 3, o.boots || skin); });
+      if (s) { leg(Math.round(cx - lw + .5)); leg(Math.round(cx + 1)); } else { leg(Math.round(cx - 1 - lw)); leg(Math.round(cx + 1)); }
+      part(g, q => { blob(q, cx, ty, w, th, o.cloth || skin, o.box ?? 4); o.torso?.(q, cx, ty, v, w, th); });
+      if (o.back && u) part(g, q => o.back(q, cx, sy, v));
+      if (s) { const x = Math.round(cx - aw / 2), y = sy + Math.round(al * .55); part(g, q => { limb(q, x, sy + 1, aw, y - sy, sl); px(q, x, y, hx - x, Math.max(2, aw - 1), sl[2]); px(q, x, y, hx - x, 1, sl[3]); }); if (o.main) part(g, q => o.main(q, hx, y + 2)); part(g, q => blob(q, hx + 1, y + aw / 2, aw / 2 + 1, aw / 2 + 1, hand, 3)); }
+      else if (!u) { arm(-1, o.off); arm(1, o.main); }
+      o.head(g, s ? Math.round(cx + tw * .22) : cx, hy, v);
+    });
+  }
+
+  // --- cabeças: (g, x, y, vista); x e y são o meio
+  const orcHead = (R, helm) => (g, x, y, v) => { const s = v === 'r', k = R / 6.5, n = i => Math.round(i * k);
+    if (!s) part(g, q => sym(x, (a, X) => { for (let i = 0; i < n(3); i++) px(q, X(n(6) + i), y - 1 + (i >> 1), 1, n(3) - i, ORC[a < 0 ? 3 : 1]); }));
+    part(g, q => { blob(q, x, y, R, R * .86, ORC, 2.4); if (v !== 'u') blob(q, x + (s ? n(2) : 0), y + n(3), R * .8, R * .5, ORC, 3); });
+    if (s) { px(g, x + n(1), y - 1, n(5), 1, K); px(g, x + n(3), y, n(2), n(1), HOT); px(g, x + n(1), y + n(4), n(5), 1, K); px(g, x + n(4), y + n(2), n(1), n(2), BONE[4]); part(g, q => poly(q, [[x - n(1), y - 1], [x - n(5), y - n(2)], [x - n(2), y + n(3)]], ORC[3])); }
+    else if (v === 'd') { sym(x, (a, X) => { for (let i = 0; i < n(4); i++) px(g, X(i + 1 + (a > 0 ? 1 : 0)), y - 1 - (i > n(2) ? 1 : 0), 1, 1, K); for (let i = 0; i < n(2); i++) { px(g, X(n(2) + i + 1), y, 1, n(1), HOT); } for (let i = 0; i < n(1); i++) px(g, X(n(3) + i + 1), y + n(2), 1, n(2) + 1, BONE[4]); }); px(g, x - 1, y + n(1), 2, n(1), ORC[1]); px(g, x - n(3), y + n(4), n(6), 1, K); }
+    helm?.(g, x, y, v, k); };
+  const cap = (r, horn) => (g, x, y, v, k) => { const w = Math.round(6.5 * k), h = Math.round(4 * k), t = Math.round(y - 5.8 * k);
+    if (horn) part(g, q => { const c = a => { line(q, [[x + a * w, t + h - 1], [x + a * (w + 3 * k), t + h - 3 * k], [x + a * (w + 3 * k), t - 2 * k]], Math.round(1.6 * k), BONE[a < 0 ? 3 : 2]); }; if (v !== 'r') c(-1); else { line(q, [[x - 1, t + h - 1], [x - 4 * k, t], [x - 3 * k, t - 4 * k]], Math.round(1.6 * k), BONE[3]); return; } c(1); });
+    part(g, q => { blob(q, x, t + h, w, h + .5, r); px(q, x - w, t + h - 1, w * 2, 2, r[1]); px(q, x - w, t + h - 1, w * 2, 1, r[3]); q.clearRect(x - w - 2, t + h + 1, w * 2 + 4, 20); for (let i = 1 - w; i < w; i += 3) px(q, x + i, t + h - 1, 1, 1, r[4]); }); };
+  const skull = (R, hat) => (g, x, y, v) => { const s = v === 'r', k = R / 6, n = i => Math.max(1, Math.round(i * k));
+    part(g, q => { blob(q, x, y - k, R, R * .85, BONE); if (v !== 'u') { const w = n(s ? 6 : 7), X = x - (w >> 1) + (s ? n(2) : 0); px(q, X, y + n(3), w, n(3), BONE[2]); px(q, X, y + n(3), w, 1, BONE[3]); for (let i = 1; i < w; i += 2) px(q, X + i, y + n(4), 1, n(2), BONE[0]); } });
+    if (s) { px(g, x + n(2), y - n(1), n(3), n(3), K); px(g, x + n(3), y, n(1), n(1), HOT); px(g, x + n(5), y + n(2), 1, n(1), K); }
+    else if (v === 'd') { sym(x, (a, X) => { for (let i = 0; i < n(3); i++) px(g, X(n(1) + i + 1), y - n(1), 1, n(3), K); for (let i = 0; i < n(1); i++) px(g, X(n(2) + i + 1), y, 1, n(1), HOT); }); px(g, x - 1, y + n(2), 2, n(1), K); }
+    else { px(g, x, y - n(4), 1, n(4), BONE[1]); px(g, x + 1, y - 1, n(2), 1, BONE[1]); }
+    hat?.(g, x, y, v, k); };
+
+  // --- armas grandes: (x, y) é o punho
+  const axe = (L, r, w = 6) => (g, x, y) => { px(g, x, y - L, 1, L + 6, WOOD[3]); px(g, x + 1, y - L, 1, L + 6, WOOD[1]); for (let i = 0; i < w; i++) { const h = 3 + i * 2 - (i > w - 2 ? 1 : 0); px(g, x + 2 + i, y - L + 4 - (h >> 1), 1, h, r[i === w - 1 ? 4 : i > w - 3 ? 3 : 2]); if (i < w - 2) px(g, x - 1 - i, y - L + 4 - (h >> 1), 1, h, r[i === w - 3 ? 4 : 2]); } px(g, x, y - L - 2, 2, 2, r[3]); };
+  const club = (L, r) => (g, x, y) => { limb(g, x, y - 3, 2, 7, r); for (let i = 0; i < L; i++) { const w = 3 + Math.round(i / L * 4); limb(g, x + 1 - (w >> 1), y - 4 - i, w, 1, r); } for (let i = 2; i < L; i += 4) { px(g, x - 1 - (i % 8 ? 1 : 0), y - 5 - i, 1, 1, IRON[4]); px(g, x + 3, y - 6 - i, 1, 1, IRON[4]); } };
+  const maul = (L, r, hot) => (g, x, y) => { px(g, x, y - L, 1, L + 5, WOOD[3]); px(g, x + 1, y - L, 1, L + 5, WOOD[1]); blob(g, x + 1, y - L, 7, 4.5, r, 6); if (hot) { px(g, x - 6, y - L - 2, 2, 5, LAVA[3]); px(g, x + 6, y - L - 2, 2, 5, LAVA[2]); } };
+  const spear = L => (g, x, y) => { px(g, x, y - L, 1, L + 8, WOOD[3]); px(g, x + 1, y - L, 1, L + 8, WOOD[1]); [1, 2, 3, 4, 4, 2].forEach((w, i) => { px(g, x + 1 - (w >> 1), y - L - 6 + i, w, 1, IRON[3]); px(g, x + 1 - (w >> 1), y - L - 6 + i, 1, 1, IRON[4]); }); px(g, x - 1, y - L, 4, 2, RED[3]); };
+  const staff = (L, gem) => (g, x, y) => { px(g, x, y - L, 1, L + 7, WOOD[3]); px(g, x + 1, y - L, 1, L + 7, WOOD[1]); px(g, x - 2, y - L - 1, 1, 3, WOOD[3]); px(g, x + 3, y - L - 1, 1, 3, WOOD[1]); blob(g, x + 1, y - L - 2, 2.4, 2.4, gem); };
+  const flame = (g, x, y, k = 1) => { blob(g, x, y, 3.2 * k, 3.2 * k, [LAVA[1], LAVA[1], LAVA[2], LAVA[3], LAVA[4]]); px(g, x - 1, y - 5 * k, 1, 2, LAVA[2]); px(g, x + 1, y - 4 * k, 1, 1, LAVA[3]); };
+  const cloak = r => (g, x, y, v) => { const s = v === 'r', B = g.canvas.width - 8, w = Math.round(B * .36), h = B - y - 3; if (s) { limb(g, x - w + 1, y, w - 3, h, r); return; } limb(g, x - w, y, w * 2, h, r); for (let i = 3; i < w * 2; i += 4) px(g, x - w + i, y + 3, 1, h - 3, r[1]); };
+
+  // --- porte de gente: o mesmo corpo do herói (FIG.person), com outra pele, orelha, focinho e roupa. É o que mantém todos no mesmo estilo
+  const pale = { tone: BONE.slice(2), bald: [BONE[0], BONE[1], ...BONE.slice(2)] };
+  const folk = (skin, o, face) => v => person({ v, tone: [skin[1], skin[2], skin[3]], bald: [skin[0], skin[0], skin[1], skin[2], skin[3]], ...o, face: (g, q) => face?.(g, v, q) });
+  const ears = (g, v, r, y, l = 5, up = 2) => { if (v === 'r') { for (let i = 0; i < l + 3; i++) { const h = Math.max(1, 4 - Math.round(i * 3 / (l + 2))), Y = y - Math.round(i * up / l); px(g, 9 - i, Y, 1, h, r[i ? 4 : 1]); if (i < 5) px(g, 9 - i, Y + h, 1, 1, r[0]); } return; } // de lado, a orelha aponta para trás
+    for (let i = 0; i < l; i++) { const h = Math.max(1, 4 - Math.round(i * 3 / l)), Y = y - Math.round(i * up / l); px(g, 5 - i, Y, 1, h, r[3]); px(g, 18 + i, Y, 1, h, r[1]); if (v === 'd' && h > 2) { px(g, 5 - i, Y + 1, 1, h - 2, r[1]); px(g, 18 + i, Y + 1, 1, h - 2, r[0]); } } };
+  const eyes = (g, v, y, c, brow = K) => { if (v === 'u') return; if (v === 'r') { px(g, 13, y, 2, 2, c); px(g, 14, y, 1, 2, K); px(g, 12, y - 1, 4, 1, brow); return; } for (const x of [8, 14]) px(g, x, y, 2, 2, c); px(g, 9, y, 1, 2, K); px(g, 14, y, 1, 2, K); px(g, 7, y - 1, 3, 1, brow); px(g, 14, y - 1, 3, 1, brow); };
+  const gobFace = (g, v, q) => { const y = q(8); ears(g, v, GOB, y - 1); if (v === 'u') return; eyes(g, v, y, EYE, GOB[0]); if (v === 'r') { px(g, 16, y + 1, 3, 2, GOB[3]); px(g, 16, y + 2, 3, 1, GOB[1]); px(g, 13, y + 4, 4, 1, GOB[0]); px(g, 15, y + 3, 1, 1, BONE[4]); } else { px(g, 11, y + 1, 2, 2, GOB[4]); px(g, 11, y + 3, 2, 1, GOB[1]); px(g, 9, y + 4, 6, 1, GOB[0]); px(g, 9, y + 3, 1, 1, BONE[4]); px(g, 14, y + 3, 1, 1, BONE[4]); } };
+  const veil = (g, v, q) => { gobFace(g, v, q); const y = q(10); if (v === 'd') { px(g, 7, y, 10, 3, RED[2]); px(g, 7, y, 10, 1, RED[3]); px(g, 14, y + 1, 3, 2, RED[1]); } else if (v === 'r') { px(g, 11, y, 8, 3, RED[2]); px(g, 11, y, 8, 1, RED[3]); } };
+  const feathers = (g, v, q) => { gobFace(g, v, q); const x = v === 'r' ? 11 : 12; for (const [i, h, r] of [[-5, 5, RED], [-1, 8, TEAL], [3, 5, GOLD]]) { px(g, x + i, 1 - h, 2, h + 1, r[3]); px(g, x + i, 1 - h, 1, h + 1, r[4]); } px(g, x - 6, 1, 12, 3, BONE[2]); px(g, x - 6, 1, 12, 1, BONE[4]); for (let i = -5; i < 6; i += 3) px(g, x + i, 3, 1, 1, BONE[0]); };
+  const orcFace = (g, v, q) => { const y = q(8); ears(g, v, ORC, y, 3, 1); if (v === 'u') return; eyes(g, v, y, HOT, ORC[0]); if (v === 'r') { px(g, 15, y + 2, 3, 3, ORC[3]); px(g, 13, y + 4, 5, 1, ORC[0]); px(g, 16, y + 2, 1, 2, BONE[4]); } else { px(g, 7, y + 3, 10, 2, ORC[2]); px(g, 7, y + 3, 4, 1, ORC[3]); px(g, 11, y + 2, 2, 1, ORC[1]); px(g, 8, y + 4, 8, 1, ORC[0]); px(g, 8, y + 2, 1, 2, BONE[4]); px(g, 15, y + 2, 1, 2, BONE[4]); }
+    px(g, 4, 13, 3, 2, IRON[3]); px(g, 4, 13, 3, 1, IRON[4]); if (v !== 'r') { px(g, 17, 13, 3, 2, IRON[2]); px(g, 17, 13, 3, 1, IRON[3]); } };
+  const boneFace = (bare, extra) => (g, v, q) => { const D = '#2a1f24'; if (bare) { const x = v === 'r' ? 8 : 8, w = v === 'r' ? 6 : 8; px(g, x, 14, w, 6, D); for (const y of [14, 16, 18]) px(g, x, y, w, 1, BONE[y > 15 ? 2 : 3]); px(g, v === 'r' ? 9 : 11, 13, 2, 7, BONE[v === 'u' ? 4 : 3]); if (v === 'r') px(g, 10, 14, 3, 4, BONE[3]); }
+    if (v === 'd') { for (const x of [7, 13]) { px(g, x, 7, 4, 3, K); px(g, x + (x < 9 ? 2 : 1), 8, 1, 1, HOT); } px(g, 11, 10, 2, 1, K); px(g, 8, 11, 8, 2, BONE[3]); for (let x = 9; x < 16; x += 2) px(g, x, 11, 1, 2, BONE[0]); } else if (v === 'r') { px(g, 12, 7, 4, 3, K); px(g, 14, 8, 1, 1, HOT); px(g, 11, 11, 6, 2, BONE[3]); for (let x = 12; x < 17; x += 2) px(g, x, 11, 1, 2, BONE[0]); } extra?.(g, v); };
+  const band = (g, v) => { const w = v === 'r' ? 12 : 14; px(g, 5, 4, w, 2, RED[2]); px(g, 5, 4, w, 1, RED[3]); if (v !== 'd') { px(g, 3, 5, 2, 5, RED[2]); px(g, 3, 5, 1, 4, RED[3]); } };
+  const drownFace = (g, v, q) => { if (v === 'u') return; const e = x => { px(g, x, 8, 2, 2, '#d8fff0'); px(g, x, 10, 2, 1, PALE[0]); }; if (v === 'r') { e(13); px(g, 13, 11, 3, 1, K); } else { e(8); e(14); px(g, 10, 11, 4, 1, K); px(g, 13, 12, 1, 2, TEAL[4]); } px(g, 8, 19, 2, 1, PALE[1]); px(g, 13, 18, 3, 1, PALE[1]); px(g, 8, 15, 1, 3, LEAF[3]); };
+  const kobFace = (g, v, q) => { const y = q(8); ears(g, v, KOB, y - 3, 5, 3); px(g, v === 'r' ? 14 : 11, y - 5, 2, 2, v === 'u' ? GOLD[1] : LAVA[4]); if (v === 'u') return; if (v === 'r') { px(g, 15, y + 1, 6, 3, KOB[3]); px(g, 15, y + 3, 5, 1, KOB[1]); px(g, 20, y + 1, 1, 1, K); px(g, 17, y + 4, 1, 1, BONE[4]); } else { px(g, 9, y + 1, 6, 4, KOB[3]); px(g, 13, y + 2, 2, 3, KOB[2]); px(g, 11, y + 1, 2, 1, K); px(g, 10, y + 4, 4, 1, KOB[0]); px(g, 10, y + 5, 1, 1, BONE[4]); } };
+  const impFace = (g, v, q) => { const y = q(8); ears(g, v, IMP, y, 4, 1); const h = (x, a, c) => { px(g, x, -1, 2, 3, c); px(g, x + a, -4, 2, 3, c); px(g, x + a + (a > 0 ? 1 : 0), -5, 1, 1, c); }; if (v === 'r') h(11, -1, BONE[3]); else { h(6, -1, BONE[4]); h(16, 1, BONE[2]); } if (v === 'u') return; eyes(g, v, y, EYE, IMP[0]); if (v === 'r') { px(g, 13, y + 3, 4, 1, K); px(g, 15, y + 3, 1, 2, '#fff'); } else { px(g, 9, y + 3, 6, 1, K); px(g, 9, y + 3, 1, 2, '#fff'); px(g, 14, y + 3, 1, 2, '#fff'); } };
+  const wings = v => (g, q) => { const w = a => { const x = v === 'r' ? 9 : 12, y = q(14); poly(g, [[x + a * 4, y + 2], [x + a * 8, y - 7], [x + a * 14, y - 6], [x + a * 15, y + 4], [x + a * 11, y + 2], [x + a * 9, y + 6], [x + a * 6, y + 3]], [IMP[0], IMP[0], IMP[1], IMP[2]], y - 3); line(g, [[x + a * 5, y], [x + a * 8, y - 7], [x + a * 13, y - 6]], 1, IMP[3]); }; w(-1); if (v !== 'r') w(1); };
+  const quiver = (g, q, v) => { if (v === 'd') return; const x = v === 'u' ? 13 : 3; px(g, x, 12, 4, 7, BROWN[2]); px(g, x, 12, 1, 7, BROWN[3]); for (const i of [0, 2]) { px(g, x + i, 9, 1, 3, WOOD[4]); px(g, x + i, 8, 2, 2, RED[3]); } };
+  const bomb = (g, x, y) => { blob(g, x + 1, y - 3, 3.4, 3.4, BLACK); px(g, x, y - 5, 1, 1, '#c8c0c8'); px(g, x + 1, y - 7, 1, 1, CREAM[3]); px(g, x + 2, y - 8, 1, 1, LAVA[2]); px(g, x + 2, y - 9, 2, 1, LAVA[4]); };
+
+  // --- quatro patas
+  const rat = v => stage(24, g => { if (v === 'r') { part(g, q => line(q, [[4, 18], [1, 16], [0, 12], [2, 10]], 1, PINK[2])); part(g, q => { for (const x of [5, 13]) px(q, x, 20, 3, 3, PINK[1]); }); part(g, q => blob(q, 9, 17, 7, 4.8, FUR)); part(g, q => { blob(q, 17, 17, 4.6, 3.6, FUR); px(q, 20, 17, 3, 2, FUR[3]); px(q, 23, 17, 1, 1, PINK[2]); }); part(g, q => blob(q, 14.5, 13.5, 2.4, 2.6, PINK)); px(g, 18, 16, 1, 2, HOT); px(g, 20, 20, 2, 2, BONE[4]); part(g, q => { px(q, 8, 21, 3, 2, PINK[2]); px(q, 16, 21, 3, 2, PINK[2]); }); return; }
+    const u = v === 'u'; part(g, q => blob(q, 12, 16, 6.5, 5.5, FUR)); if (!u) part(g, q => line(q, [[18, 19], [21, 17], [21, 12], [19, 10]], 1, PINK[2]));
+    part(g, q => sym(12, (a, X) => { blob(q, 12 + a * 5, u ? 12 : 12.5, 2.8, 2.8, u ? FUR : PINK); })); part(g, q => sym(12, (a, X) => { for (let i = 0; i < 3; i++) px(q, X(3 + i), 21, 1, 2, PINK[2]); }));
+    if (u) { part(g, q => blob(q, 12, 17, 6, 5, FUR)); part(g, q => line(q, [[12, 18], [11, 20], [13, 22]], 1, PINK[2])); return; }
+    part(g, q => { blob(q, 12, 17, 4.8, 4.2, FUR); px(q, 10, 18, 4, 3, FUR[3]); }); px(g, 9, 16, 2, 2, HOT); px(g, 13, 16, 2, 2, HOT); px(g, 11, 18, 2, 1, PINK[2]); px(g, 11, 20, 2, 2, BONE[4]); });
+  const wolf = v => stage(24, g => { if (v === 'r') { part(g, q => { blob(q, 1, 11, 4, 2.6, WOLF); blob(q, -1, 13, 2.4, 2.4, WOLF); }); part(g, q => { limb(q, 6, 16, 3, 7, WOLF.map((_, i) => WOLF[Math.max(0, i - 1)])); limb(q, 16, 16, 3, 7, WOLF.map((_, i) => WOLF[Math.max(0, i - 1)])); }); part(g, q => blob(q, 10, 13.5, 8, 4.6, WOLF)); part(g, q => { limb(q, 3, 15, 3, 8, WOLF); px(q, 3, 21, 4, 2, WOLF[3]); limb(q, 13, 16, 3, 7, WOLF); px(q, 13, 21, 4, 2, WOLF[3]); });
+      part(g, q => { px(q, 15, 1, 2, 4, WOLF[2]); px(q, 18, 1, 2, 4, WOLF[3]); }); part(g, q => { blob(q, 16, 10.5, 5, 5.6, WOLF); blob(q, 18.5, 7.5, 4.4, 4, WOLF); px(q, 21, 8, 5, 3, WOLF[3]); px(q, 21, 10, 4, 1, WOLF[1]); }); px(g, 25, 8, 1, 1, K); px(g, 21, 6, 2, 1, K); px(g, 20, 7, 2, 1, '#3fa8ff'); px(g, 22, 11, 1, 1, BONE[4]); px(g, 24, 11, 1, 1, BONE[4]); return; }
+    const u = v === 'u'; if (!u) part(g, q => { blob(q, 19, 11, 2.6, 4, WOLF); }); part(g, q => sym(12, (a, X) => { for (let i = 0; i < 3; i++) px(q, X(3 + i), 16, 1, 7, WOLF[a < 0 ? 3 : 1]); })); part(g, q => blob(q, 12, 14.5, 6.2, 5.8, WOLF));
+    part(g, q => sym(12, (a, X) => { [3, 5, 5].forEach((h, i) => px(q, X(4 + i), 6 - h, 1, h, WOLF[a < 0 ? 3 : 1])); if (!u) px(q, X(5), 3, 1, 3, PINK[2]); }));
+    part(g, q => { blob(q, 12, 8, 6, 5, WOLF); if (!u) blob(q, 12, 11, 3.2, 2.8, WOLF); }); if (u) { part(g, q => { blob(q, 12, 16, 2.8, 5, WOLF); px(q, 11, 20, 2, 1, WOLF[1]); }); return; }
+    sym(12, (a, X) => { px(g, X(3), 6, 1, 1, K); px(g, X(4), 6, 1, 1, K); px(g, X(3), 7, 1, 1, '#3fa8ff'); px(g, X(4), 7, 1, 1, '#3fa8ff'); px(g, X(2), 13, 1, 2, BONE[4]); }); px(g, 11, 10, 2, 1, K); px(g, 10, 12, 4, 1, K); });
+
+  // --- aranhas: k = tamanho em relação ao desenho de 24
+  const spider = (B, k, o = {}) => v => stage(B, g => { const cx = B / 2, X = x => cx + (x - 12) * k, w = k > 1.2 ? 2 : 1, Y = y => B - 1 - w - (22 - y) * k, s = v === 'r', r = o.r || CHIT, L = (pts, c) => part(g, q => line(q, pts.map(([x, y]) => [X(x), Y(y)]), w, c)), B2 = (x, y, a, b, q, rr = r) => blob(q, X(x), Y(y), a * k, b * k, rr);
+    const legs = [[-9, 5, -11, 12], [-10, 9, -11, 17], [-9, 12, -10, 22], [-6, 15, -6, 22]];
+    if (s) for (const [a, b, c] of [[4, 1, 0], [9, 7, 6], [15, 16, 17], [18, 21, 22]]) L([[a < 12 ? 11 : 14, 15], [b, 8], [c, 22]], r[2]);
+    else for (const [a, b, c, d] of legs) for (const m of [-1, 1]) L([[12 + m * 3, 14], [12 + m * -a, b], [12 + m * -c, d]], r[m < 0 ? 3 : 2]);
+    const crown = (x, y) => o.crown && part(g, q => { const a = Math.round(X(x)), b = Math.round(Y(y)); px(q, a - 6, b, 12, 3, GOLD[2]); px(q, a - 6, b, 12, 1, GOLD[4]); for (const i of [-6, -1, 4]) px(q, a + i, b - (i === -1 ? 5 : 3), 2, 5, GOLD[i < 0 ? 4 : 3]); px(q, a - 1, b + 1, 2, 1, RED[4]); });
+    const mark = (q, x, y) => { const c = o.mark || RED; for (let j = -2; j < 3; j++) { const W = Math.round((Math.abs(j) + .5) * k); px(q, Math.round(X(x)) - W, Math.round(Y(y) + j * k), W * 2, Math.ceil(k), c[j < 0 ? 4 : 3]); } };
+    const eyes = (x, y, n) => { for (let i = 0; i < n; i++) px(g, Math.round(X(x) + (i - (n - 1) / 2) * 2 * Math.max(1, k) - .5), Math.round(Y(y) - (i % 3 ? 1 : 0)), Math.max(1, Math.round(k)), Math.max(1, Math.round(k * 1.4)), HOT); };
+    if (s) { part(g, q => { B2(6.5, 11.5, 6.6, 5.8, q); px(q, Math.round(X(4)), Math.round(Y(9)), Math.round(4 * k), Math.ceil(k), (o.mark || RED)[3]); px(q, Math.round(X(3)), Math.round(Y(12)), Math.round(4 * k), Math.ceil(k), (o.mark || RED)[2]); }); part(g, q => B2(15.5, 15, 4.4, 3.8, q)); eyes(17.5, 14, 2); part(g, q => px(q, Math.round(X(18)), Math.round(Y(17)), Math.ceil(k), Math.round(3 * k), BONE[3])); crown(15, 10.5); }
+    else if (v === 'u') { part(g, q => B2(12, 9, 4, 3.4, q)); crown(12, 5.5); part(g, q => { B2(12, 15, 7, 6.6, q); mark(q, 12, 15); }); }
+    else { part(g, q => { B2(12, 9.5, 7, 6.4, q); mark(q, 12, 7); }); crown(12, 11); part(g, q => { px(q, Math.round(X(10)) - 1, Math.round(Y(18)), Math.ceil(k), Math.round(3.4 * k), BONE[3]); px(q, Math.round(X(13)), Math.round(Y(18)), Math.ceil(k), Math.round(3.4 * k), BONE[3]); }); part(g, q => B2(12, 16, 4.6, 3.8, q)); eyes(12, 16, 4); } });
+
+  // --- gosma: k estica o desenho; `in` = o que ela engoliu
+  const goo = (B, rx, ry, o = {}) => v => stage(B, g => { const r = o.r || GOO, cx = B / 2 + (v === 'r' ? 1 : 0), cy = B - 1 - ry * .72; part(g, q => { blob(q, cx, cy, rx, ry, r, 2.3); blob(q, B / 2 - rx * .45, B - 3, rx * .55, 2.6, r); blob(q, B / 2 + rx * .5, B - 3, rx * .5, 2.4, r); q.clearRect(-4, B - 1, B + 8, 9); });
+      const n = i => Math.max(1, Math.round(i * rx / 10)); px(g, Math.round(cx - rx * .5), Math.round(cy - ry * .6), n(3), n(1), r[4]); px(g, Math.round(cx - rx * .62), Math.round(cy - ry * .42), n(1), n(2), r[4]);
+      if (o.bones) { px(g, Math.round(cx + rx * .3), Math.round(cy + ry * .28), n(4), 1, BONE[3]); px(g, Math.round(cx + rx * .3) - 1, Math.round(cy + ry * .28) - 1, 1, 3, BONE[4]); px(g, Math.round(cx - rx * .55), Math.round(cy + ry * .45), 2, 2, BONE[2]); }
+      if (o.brood) for (const [x, y] of [[-.6, .35], [.55, .42], [.2, -.62]]) { blob(g, cx + rx * x, cy + ry * y, 3.4, 2.8, PINK); px(g, Math.round(cx + rx * x) - 2, Math.round(cy + ry * y), 1, 1, K); px(g, Math.round(cx + rx * x) + 1, Math.round(cy + ry * y), 1, 1, K); }
+      if (v === 'u') return; const e = (x, y) => { px(g, x, y, n(2), n(3), K); px(g, x, y, 1, 1, '#fff'); }, y = Math.round(cy - ry * .15);
+      if (v === 'r') { e(Math.round(cx + rx * .3), y); e(Math.round(cx + rx * .68), y); px(g, Math.round(cx + rx * .4), y + n(4), n(4), n(1), r[0]); } else { e(Math.round(cx - rx * .38) - 1, y); e(Math.round(cx + rx * .25), y); px(g, cx - n(2), y + n(4), n(4), n(o.brood ? 2 : 1), r[0]); if (o.brood) { px(g, cx - n(2), y + n(4), 2, 3, BONE[4]); px(g, cx + n(2) - 2, y + n(4), 2, 3, BONE[4]); } } });
+
+  const frog = v => stage(24, g => { const s = v === 'r', u = v === 'u', cx = s ? 11 : 12;
+    part(g, q => { if (s) { blob(q, 5, 18, 4.5, 4.4, FROG); px(q, 4, 21, 7, 2, FROG[2]); } else sym(12, (a, X) => { blob(q, 12 + a * 8.5, 18.5, 3.2, 3.8, FROG); for (let i = 0; i < 5; i++) px(q, X(6 + i), 21, 1, 2, FROG[a < 0 ? 3 : 1]); }); });
+    part(g, q => { blob(q, cx, 15, 9.4, 7, FROG, 2.4); if (!u) blob(q, cx + (s ? 3 : 0), 19, 6.6, 3.2, YEL, 2.4); for (const [x, y] of [[-6, -2], [-2, -5], [4, -4], [6, 0]]) if (u || y < -3) px(q, cx + x, 15 + y, 2, 2, FROG[1]); if (u) px(q, 11, 10, 2, 10, FROG[1]); });
+    part(g, q => { if (s) blob(q, 15, 8, 3.4, 3.4, FROG); else sym(12, a => blob(q, 12 + a * 5.5, 8, 3.4, 3.4, FROG)); }); if (u) return;
+    const eye = x => { px(g, x, 6, 4, 4, EYE); px(g, x + 1, 7, 2, 2, K); px(g, x, 6, 1, 1, '#fff'); }; if (s) { eye(15); px(g, 9, 16, 12, 1, K); px(g, 19, 17, 2, 4, PINK[2]); part(g, q => px(q, 14, 21, 6, 2, FROG[3])); } else { eye(5); eye(15); px(g, 4, 15, 16, 1, K); px(g, 3, 14, 1, 1, K); px(g, 20, 14, 1, 1, K); part(g, q => { px(q, 11, 16, 3, 6, PINK[2]); px(q, 11, 16, 1, 6, PINK[3]); }); } });
+
+  const mimic = v => stage(24, g => { const s = v === 'r', u = v === 'u', x = s ? 3 : 2, w = s ? 17 : 20, box = (q, y, h) => { for (let j = 0; j < h; j++) px(q, x, y + j, w, 1, WOOD[j % 4 === 3 ? 1 : j % 4 ? 2 : 3]); px(q, x, y, 2, h, IRON[3]); px(q, x + w - 2, y, 2, h, IRON[1]); };
+    if (u) { part(g, q => { px(q, x + 1, 3, w - 2, 1, WOOD[4]); box(q, 4, 7); }); part(g, q => box(q, 12, 11)); px(g, 6, 11, 3, 3, GOLD[2]); px(g, 15, 11, 3, 3, GOLD[2]); return; }
+    part(g, q => { px(q, x + 1, 1, w - 2, 1, WOOD[4]); box(q, 2, 6); }); part(g, q => px(q, x + 1, 8, w - 2, 7, '#3a0f18')); const eye = X => { px(g, X, 9, 3, 3, EYE); px(g, X + 1, 10, 1, 2, K); }; if (s) eye(13); else { eye(5); eye(16); }
+    part(g, q => box(q, 15, 8)); for (let i = x + 1; i < x + w - 2; i += 3) { px(g, i, 8, 2, 1, BONE[4]); px(g, i, 9, 1, 1, BONE[3]); px(g, i + 1, 14, 2, 1, BONE[4]); px(g, i + 1, 13, 1, 1, BONE[4]); }
+    part(g, q => { const X = s ? 15 : 9; px(q, X, 13, 5, 7, PINK[1]); px(q, X, 13, 2, 7, PINK[2]); px(q, X + 1, 20, 4, 2, PINK[2]); }); if (!s) px(g, 16, 17, 2, 3, GOLD[3]); });
+
+  // --- wyrm: dragão de asa aberta
+  const wing = (g, x, y, a, r, k = 1) => { const p = (i, j) => [x + a * i * k, y + j * k]; part(g, q => { poly(q, [p(0, 0), p(5, -11), p(13, -14), p(17, -6), p(18, 5), p(14, 2), p(12, 8), p(8, 4), p(5, 10), p(1, 8)], r, y - 5 * k); line(q, [p(0, 0), p(5, -11), p(13, -14)], Math.ceil(k * 1.4), r[4]); line(q, [p(5, -11), p(14, 2)], 1, r[1]); line(q, [p(5, -11), p(8, 4)], 1, r[1]); }); };
+  const wyrm = v => stage(40, g => { const s = v === 'r', u = v === 'u', r = ICE, horn = (q, x, y, a) => line(q, [[x, y], [x + a * 3, y - 4], [x + a * 3, y - 8]], 2, BONE[a < 0 ? 4 : 2]);
+    if (s) { wing(g, 16, 17, -1, ICE.map((_, i) => ICE[Math.max(0, i - 1)]), .9); part(g, q => { line(q, [[10, 32], [3, 34], [-1, 30], [-2, 25]], 3, r[2]); poly(q, [[-4, 25], [-1, 19], [3, 25]], BONE[3]); }); part(g, q => { limb(q, 21, 31, 5, 7, r.map((_, i) => r[Math.max(0, i - 1)])); }); part(g, q => { blob(q, 16, 28, 11, 8, r); blob(q, 19, 32, 7, 4, WOLF); }); part(g, q => { limb(q, 9, 30, 6, 8, r); px(q, 9, 36, 8, 2, r[3]); });
+      part(g, q => { for (let i = 0; i < 12; i++) blob(q, 22 + i * .45, 25 - i, 5 - i * .12, 3, r); }); part(g, q => { horn(q, 24, 6, -1); horn(q, 28, 5, -1); }); part(g, q => { blob(q, 29, 9, 6.4, 5.4, r); px(q, 32, 9, 10, 5, r[3]); px(q, 32, 9, 10, 1, r[4]); px(q, 32, 13, 9, 2, r[1]); }); px(g, 30, 7, 3, 2, EYE); px(g, 32, 7, 1, 2, K); px(g, 40, 10, 1, 1, K); for (let i = 34; i < 41; i += 2) px(g, i, 13, 1, 2, '#fff'); wing(g, 14, 22, -1, r, .95); for (let i = 0; i < 4; i++) part(g, q => px(q, 22 - (i >> 1), 12 + i * 4, 2, 2, BONE[4])); return; }
+    wing(g, 13, 21, -1, r, .88); wing(g, 26, 21, 1, r.map((_, i) => r[Math.max(0, i - 1)]), .88); part(g, q => sym(20, (a, X) => { for (let i = 0; i < 6; i++) px(q, X(5 + i), 31, 1, 7, r[a < 0 ? 3 : 1]); }));
+    part(g, q => { blob(q, 20, 28, 9.5, 9, r); if (!u) { blob(q, 20, 30, 5.6, 7, WOLF, 2.6); for (let j = 25; j < 37; j += 3) px(q, 16, j, 8, 1, WOLF[1]); } }); if (u) part(g, q => { line(q, [[19, 30], [18, 33], [23, 35], [28, 34]], 3, r[2]); });
+    part(g, q => { horn(q, 15, 5, -1); horn(q, 24, 5, 1); }); part(g, q => { px(q, 16, 14, 8, 7, r[2]); px(q, 16, 14, 2, 7, r[3]); px(q, 22, 14, 2, 7, r[1]); }); part(g, q => blob(q, 20, 9, 7.4, 6.4, r));
+    if (u) { for (let i = 0; i < 6; i++) part(g, q => px(q, 19, 4 + i * 5, 2, 3, BONE[4])); return; } part(g, q => { blob(q, 20, 14, 5, 3.8, r, 3); }); sym(20, (a, X) => { for (let i = 0; i < 3; i++) { px(g, X(3 + i), 7 - (i > 1 ? 1 : 0), 1, 1, K); px(g, X(3 + i), 8, 1, 2, EYE); } px(g, X(3), 9, 1, 1, K); px(g, X(2), 13, 1, 1, K); px(g, X(3), 17, 1, 2, '#fff'); px(g, X(1), 17, 1, 1, '#fff'); }); px(g, 16, 16, 8, 1, K); });
+
+  const cracks = (g, x, y, n, c = LAVA) => { for (let i = 0; i < n; i++) { const a = x + Math.round((hash(i, 3, 41) - .5) * 14), b = y + Math.round((hash(i, 5, 42) - .5) * 9); px(g, a, b, 2, 1, c[3]); px(g, a + 2, b + 1, 1, 2, c[2]); px(g, a - 1, b + 1, 1, 1, c[2]); } };
+  const belt = (r, buckle) => (g, x, y, v, w, h) => { px(g, Math.round(x - w), Math.round(y + h * .45), Math.round(w * 2), h > 6 ? 3 : 2, r[0]); if (v !== 'u') px(g, x - 1, Math.round(y + h * .45), 3, h > 6 ? 3 : 2, buckle); };
+  const plates = (r, buckle = GOLD[3]) => (g, x, y, v, w, h) => { for (let j = -2; j < h; j += 3) px(g, Math.round(x - w) + 1, Math.round(y + j), Math.round(w * 2) - 2, 1, r[1]); px(g, Math.round(x - w * .5), Math.round(y - h) + 2, Math.round(w * .5), 1, r[4]); belt(BLACK, buckle)(g, x, y, v, w, h); };
+  const orc = { skin: ORC, pants: BROWN, boots: BLACK };
+  const golemHead = (r, eye, top) => (g, x, y, v) => { part(g, q => { blob(q, x, y, 7, 5.6, r, 4); }); if (v === 'r') { px(g, x + 1, y, 6, 2, K); px(g, x + 3, y, 3, 2, eye); } else if (v === 'd') { px(g, x - 5, y, 10, 2, K); px(g, x - 4, y, 3, 2, eye); px(g, x + 1, y, 3, 2, eye); } top?.(g, x, y, v); };
+  const D = {
+    goblin: folk(GOB, { dwarf: true, cloth: BROWN, pants: BROWN, boots: GOB, main: ['dagger', IRON] }, gobFace), assassin: folk(GOB, { dwarf: true, hood: BLACK, cloth: BLACK, pants: PURP, cape: PURP, main: ['dagger', IRON], off: ['dagger', IRON] }, veil),
+    archer: folk(GOB, { dwarf: true, hood: LEAF, cloth: LEAF, boots: BROWN, main: ['bow', WOOD] }, (g, v, q) => { gobFace(g, v, q); quiver(g, q, v); }),
+    shaman: folk(GOB, { dwarf: true, cloth: PURP, pants: PURP, boots: GOB, main: [staff(13, [GOB[1], GOB[2], '#4fd06a', '#9cf08a', '#eaffd8'])] }, feathers),
+    chief: v => biped({ B: 40, d: [12, 11.5, 8.5, 25, 6, 11, 6, 9], skin: GOB, cloth: BROWN, box: 2.6, boots: GOB, pants: GOB, main: spear(26), back: cloak(RED), torso: (g, x, y, V, w, h) => { if (V !== 'u') blob(g, x + (V === 'r' ? 3 : 0), y - 1, w * .62, h * .72, GOB); belt(BLACK, GOLD[3])(g, x, y, V, w, h); for (let i = -9; i < 9; i += 3) px(g, x + i, Math.round(y + h) - 2, 2, 2, BONE[3]); },
+      head: (g, x, y, V) => { const s = V === 'r'; part(g, q => { const e = a => poly(q, [[x + a * 6, y - 3], [x + a * 17, y - 7], [x + a * 15, y], [x + a * 7, y + 5]], a < 0 ? [GOB[2], GOB[3], GOB[3], GOB[4]] : [GOB[0], GOB[1], GOB[2], GOB[3]], y - 2); if (!s) e(1); e(-1); });
+        part(g, q => { blob(q, x, y, 10, 8.6, GOB, 2.3); if (V !== 'u') blob(q, x + (s ? 4 : 0), y + 4, s ? 7 : 8, 4.4, GOB, 2.6); }); part(g, q => { px(q, x - 8, y - 8, 16, 4, GOLD[2]); px(q, x - 8, y - 8, 16, 1, GOLD[4]); px(q, x + 4, y - 7, 4, 3, GOLD[1]); for (let i = -8; i < 8; i += 5) { px(q, x + i, y - 12, 2, 4, GOLD[i < 0 ? 4 : 2]); } px(q, x - 1, y - 7, 2, 2, RED[4]); }); if (V === 'u') return;
+        const eye = X => { px(g, X, y - 2, 4, 3, EYE); px(g, X + 1, y - 1, 2, 2, RED[2]); px(g, X - 1, y - 3, 6, 1, K); }, X0 = s ? x : x - 6, W0 = s ? 11 : 13; if (s) eye(x + 2); else { eye(x - 6); eye(x + 2); part(g, q => px(q, x - 1, y, 3, 3, GOB[3])); } px(g, X0, y + 4, W0, 3, K); for (let i = 1; i < W0; i += 3) { px(g, X0 + i, y + 4, 2, 2, BONE[4]); px(g, X0 + i + 1, y + 6, 1, 1, BONE[3]); } part(g, q => { px(q, s ? x + 8 : x - 3, y + 5, 2, 5, BONE[4]); if (!s) px(q, x + 2, y + 5, 2, 5, BONE[3]); }); } }, v),
+    orc: folk(ORC, { cloth: RED, helm: IRON, boots: BLACK, main: [axe(11, IRON, 4)] }, orcFace),
+    warlord: v => biped({ ...orc, B: 40, d: [12, 11.5, 8.5, 24, 6, 11, 6, 9], cloth: BLACK, sleeve: ORC, boots: IRON, main: axe(24, IRON, 9), back: cloak(RED), torso: (g, x, y, V, w, h) => { plates(BLACK)(g, x, y, V, w, h); if (V === 'd') { px(g, x - 3, y - 5, 6, 5, RED[3]); px(g, x - 2, y - 4, 1, 2, BONE[4]); px(g, x + 1, y - 4, 1, 2, BONE[4]); px(g, x - 1, y - 1, 2, 1, BONE[4]); } }, head: orcHead(9.6, cap(IRON, true)) }, v),
+    ogre: v => biped({ B: 32, d: [8, 10, 8, 19, 5, 10, 5, 7], wide: 1, reach: 3, skin: FLESH, cloth: FLESH, box: 2.3, pants: BROWN, main: club(13, WOOD), torso: (g, x, y, V, w, h) => { px(g, Math.round(x - w) + 1, y + 4, Math.round(w * 2) - 2, 4, BROWN[2]); px(g, Math.round(x - w) + 1, y + 4, Math.round(w * 2) - 2, 1, BROWN[4]); if (V !== 'u') px(g, x + (V === 'r' ? 4 : 0), y + 1, 1, 2, FLESH[0]); line(g, [[x - 6, y - 7], [x + 6, y + 3]], 2, BROWN[1]); },
+      head: (g, x, y, V) => { const s = V === 'r'; if (!s) part(g, q => sym(x, a => blob(q, x + a * 7, y + 1, 2, 2.4, FLESH))); part(g, q => { blob(q, x, y, 7, 6, FLESH, 2.4); if (V !== 'u') blob(q, x + (s ? 3 : 0), y + 4, 5.8, 3.4, FLESH, 3); }); part(g, q => { px(q, x - 2, y - 9, 3, 4, BLACK[3]); px(q, x - 3, y - 7, 6, 2, BLACK[2]); }); if (V === 'u') return;
+        if (s) { px(g, x + 1, y - 2, 6, 1, K); px(g, x + 3, y - 1, 2, 2, EYE); px(g, x + 4, y - 1, 1, 2, K); part(g, q => px(q, x + 6, y, 3, 2, FLESH[3])); px(g, x + 1, y + 5, 7, 1, K); px(g, x + 5, y + 3, 2, 2, BONE[4]); } else { px(g, x - 5, y - 2, 10, 1, K); for (const X of [x - 5, x + 2]) { px(g, X, y - 1, 3, 2, EYE); px(g, X + 1, y - 1, 1, 2, K); } px(g, x - 1, y, 2, 2, FLESH[4]); px(g, x - 1, y + 2, 3, 1, FLESH[1]); px(g, x - 4, y + 5, 8, 1, K); px(g, x - 4, y + 3, 2, 2, BONE[4]); px(g, x + 2, y + 3, 2, 2, BONE[4]); } } }, v),
+    skel: folk(BONE, { ...pale, cloth: BONE, pants: BONE, boots: BONE, main: ['sword', IRON] }, boneFace(true)), skelarch: folk(BONE, { ...pale, cloth: BONE, pants: BONE, boots: BONE, main: ['bow', WOOD] }, boneFace(true, band)),
+    skelarm: folk(BONE, { ...pale, cloth: IRON, tex: 'plate', pants: IRON, boots: IRON, helm: IRON, main: ['sword', IRON], off: ['shield', RED] }, boneFace(false)),
+    guard: v => biped({ B: 40, d: [11, 10.5, 8.5, 24, 5, 11, 5, 9], skin: BONE, cloth: IRON, sleeve: IRON, pants: IRON, boots: IRON, main: axe(24, IRON, 9), off: (g, x, y) => { blob(g, x, y - 2, 7, 9, PURP, 3); blob(g, x, y - 3, 2.6, 2.6, GOLD); }, back: cloak(PURP), torso: plates(IRON), head: skull(8.5, (g, x, y, V) => { cap(IRON, true)(g, x, y - 1, V, 1.34); part(g, q => { px(q, x - 1, y - 14, 3, 7, PURP[3]); px(q, x - 1, y - 14, 1, 7, PURP[4]); }); }) }, v),
+    drowned: folk(PALE, { hood: LEAF, cloth: TEAL, pants: TEAL, boots: PALE }, drownFace),
+    priest: v => biped({ B: 40, d: [12, 10, 10, 27, 5, 10, 6, 4], skin: PALE, cloth: TEAL, sleeve: TEAL, pants: TEAL, boots: TEAL, box: 5, main: staff(25, [TEAL[1], TEAL[2], '#4fd8c0', '#a0fbe0', '#ffffff']), torso: (g, x, y, V, w, h) => { for (let i = -7; i < 9; i += 5) px(g, x + i, y - 2, 1, 11, TEAL[1]); px(g, Math.round(x - w), y + 6, Math.round(w * 2), 2, GOLD[2]); if (V === 'd') { px(g, x - 2, y - 9, 4, 18, TEAL[1]); px(g, x - 3, y - 9, 1, 18, GOLD[3]); px(g, x + 2, y - 9, 1, 18, GOLD[2]); } },
+      head: (g, x, y, V) => { const s = V === 'r'; part(g, q => { px(q, x - 2, y - 13, 4, 6, GOLD[3]); px(q, x - 2, y - 13, 1, 6, GOLD[4]); px(q, x - 7, y - 11, 2, 5, GOLD[3]); px(q, x + 5, y - 11, 2, 5, GOLD[2]); }); part(g, q => { blob(q, x, y, 9.4, 9.6, TEAL, 2.4); px(q, x - 7, y - 7, 14, 2, GOLD[2]); }); if (V === 'u') return; part(g, q => blob(q, x + (s ? 3 : 0), y + 1, 6, 5.6, [K, K, K, '#0e1a22', '#0e1a22'])); const e = X => { px(g, X, y - 1, 3, 2, '#a0fbe0'); px(g, X + 1, y - 1, 1, 2, '#fff'); }; if (s) e(x + 4); else { e(x - 4); e(x + 1); }
+        part(g, q => { for (const [i, h] of s ? [[1, 7], [4, 9], [7, 6]] : [[-6, 7], [-3, 10], [0, 8], [3, 10], [6, 6]]) { px(q, x + i - 1, y + 4, 2, h, PALE[3]); px(q, x + i, y + 4, 1, h, PALE[1]); px(q, x + i - 2, y + 3 + h, 2, 1, PALE[2]); } }); } }, v),
+    imp: v => folk(IMP, { small: true, cloth: IMP, pants: IMP, boots: BLACK, behind: wings(v), main: [(g, x, y) => flame(g, x + 1, y - 3)] }, impFace)(v),
+    kobold: folk(KOB, { small: true, cloth: BROWN, boots: KOB, helm: GOLD, main: [bomb] }, kobFace),
+    foreman: v => biped({ B: 40, d: [11, 12, 8.5, 24, 8, 12, 7, 9], skin: ORE, box: 5, hand: KOB, torso: (g, x, y, V, w, h) => { cracks(g, x, y, 9, KOB); for (const i of [-8, 7]) px(g, x + i, y - 5, 2, 2, IRON[4]); if (V === 'd') { blob(g, x, y + 1, 4, 4, [K, K, LAVA[2], LAVA[3], LAVA[4]]); for (let i = -3; i < 4; i += 2) px(g, x + i, y - 3, 1, 8, ORE[0]); } }, head: golemHead(ORE, LAVA[3], (g, x, y, V) => { part(g, q => { blob(q, x, y - 4, 8.5, 6, GOLD); q.clearRect(x - 12, y - 3, 24, 9); px(q, x - 9, y - 4, 18, 2, GOLD[2]); px(q, x - 9, y - 4, 18, 1, GOLD[4]); }); part(g, q => blob(q, V === 'r' ? x + 6 : x, y - 7, 2.8, 2.8, V === 'u' ? GOLD : [LAVA[2], LAVA[3], LAVA[4], '#fff', '#fff'])); }) }, v),
+    magma: v => biped({ B: 32, d: [8, 9.5, 7, 18, 6, 10, 5, 7], skin: ROCK, box: 4, hand: [LAVA[0], LAVA[1], LAVA[2], LAVA[3], LAVA[4]], torso: (g, x, y, V) => { cracks(g, x, y, 9); if (V === 'd') { blob(g, x, y, 3, 3, [LAVA[1], LAVA[2], LAVA[3], LAVA[4], '#fff']); } }, head: golemHead(ROCK, LAVA[4], (g, x, y, V) => part(g, q => { for (const [i, h] of [[-5, 3], [-2, 6], [1, 4], [4, 5]]) { px(q, x + i, y - 5 - h, 2, h + 1, LAVA[2]); px(q, x + i, y - 4 - (h >> 1), 1, h >> 1, LAVA[4]); } })) }, v),
+    smithlord: v => biped({ B: 40, d: [11, 12, 8.5, 24, 7, 12, 6, 9], skin: FLESH, sleeve: FLESH, hand: BLACK, cloth: BLACK, pants: BLACK, boots: IRON, main: maul(21, IRON, true), torso: (g, x, y, V, w, h) => { if (V !== 'u') { const X = V === 'r' ? x + 1 : x - 7; px(g, X, y - 7, V === 'r' ? 8 : 14, 15, BROWN[2]); px(g, X, y - 7, 2, 15, BROWN[3]); cracks(g, x, y, 5); } else { px(g, x - 8, y - 7, 2, 14, BROWN[2]); px(g, x + 6, y - 7, 2, 14, BROWN[2]); } belt(BLACK, GOLD[3])(g, x, y, V, w, h); },
+      head: (g, x, y, V) => { const s = V === 'r'; cap(IRON, true)(g, x, y, V, 1.36); part(g, q => { px(q, x - 9, y - 1, 18, 7, IRON[2]); px(q, x - 9, y - 1, 3, 7, IRON[3]); px(q, x + 6, y - 1, 3, 7, IRON[1]); }); if (V === 'u') { for (let i = -6; i < 8; i += 4) px(g, x + i, y, 1, 5, IRON[1]); return; } if (s) { px(g, x + 1, y, 8, 3, K); px(g, x + 4, y, 4, 2, LAVA[3]); } else { px(g, x - 7, y, 14, 3, K); px(g, x - 6, y, 4, 2, LAVA[3]); px(g, x + 2, y, 4, 2, LAVA[3]); px(g, x - 1, y - 1, 2, 6, IRON[3]); }
+        part(g, q => { const X = s ? x + 5 : x; blob(q, X, y + 8, s ? 5 : 7.5, 5, LAVA, 2.6); for (const i of s ? [0, 3] : [-4, -1, 2]) px(q, X + i, y + 11, 2, 4, LAVA[2]); }); } }, v),
+    rat, wolf, frog, mimic, wyrm, slime: goo(24, 10, 8.5, { bones: true }), slimelet: goo(24, 6.4, 6), mother: goo(40, 18.5, 17, { r: ['#2a1a4a', '#4a3080', '#7a54b8', '#ac88dc', '#eadcff'], brood: true, bones: true }),
+    spider: spider(24, 1), spiderling: spider(24, .62, { r: BROWN, mark: GOLD }), queen: spider(40, 1.6, { r: ['#1c1020', '#3a1c38', '#5e2c50', '#8a4670', '#c47c9c'], mark: GOLD, crown: true }) };
+  // retrato e corpo usam a vista de frente sem a sobra vazia, num quadrado
+  const trim = cv => { const w = cv.width, d = cv.getContext('2d').getImageData(0, 0, w, w).data; let a = w, b = 0, t = w, z = 0; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y); z = Math.max(z, y); }
+    const n = Math.max(b - a, z - t) + 3, o = Object.assign(document.createElement('canvas'), { width: n, height: n }); o.getContext('2d').drawImage(cv, a, t, b - a + 1, z - t + 1, (n - b + a - 1) >> 1, n - (z - t) - 2, b - a + 1, z - t + 1); return o.toDataURL(); };
+  return { look: t => { const [d, u, r] = ['d', 'u', 'r'].map(v => D[t](v)); return { img: trim(d), imgs: { d: d.toDataURL(), u: u.toDataURL(), r: r.toDataURL(), man: d.width === 32 ? 'man' : `man m${d.width}` } }; },
+    // ossos que ficam de um esqueleto
+    bones: stage(24, g => { part(g, q => { line(q, [[3, 19], [10, 21]], 2, BONE[3]); px(q, 2, 18, 2, 1, BONE[4]); px(q, 11, 22, 2, 1, BONE[2]); }); part(g, q => line(q, [[13, 21], [20, 18]], 2, BONE[2])); part(g, q => { for (let i = 0; i < 4; i++) { px(q, 12 + i * 2, 14 + (i >> 1), 1, 5, BONE[3]); } px(q, 11, 16, 9, 1, BONE[2]); }); part(g, q => { blob(q, 7, 15, 4.4, 4, BONE); px(q, 5, 18, 5, 2, BONE[2]); }); px(g, 4, 15, 2, 2, K); px(g, 8, 15, 2, 2, K); px(g, 6, 19, 1, 1, K); px(g, 8, 19, 1, 1, K); }).toDataURL() };
 })();
 const shade = (hex, f = 0.68) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 // sprite da Ilda montado com o que ela veste. Sem nada: cabelo à mostra, túnica de pano, calça escura, sapato simples, mãos vazias
@@ -1191,67 +1376,34 @@ function dressHero(eq, cls = S?.cls || 'vigia', face = S?.party ? faceOf(S.cur) 
 const TYPES = {
   goblin: { name: 'Goblin', hp: 6, mv: 4, atk: [1, 3], coward: true, gear: ['dagger', 'bow', 'hood', 'pants', 'boots', 'buckler'],
     hear: ['Quê foi isso?', 'Hm? Barulho!', 'Quem tá aí? Aparecê!'],
-    shout: ['Humano! Humano aqui!', 'Hihihi! Mim ver tu!', 'Tu brilhoso! Mim pegá brilhoso!', 'Tu num escondê de goblin!', 'Pega ela! Pega! Pega!', 'Tu achá que goblin num via?!'], lore: 'Frágil, mas vem em bando e cerca rápido (4 quadrados por turno).',
-    px: ['..........', 'g..gggg..g', 'gg.gggg.gg', '.gggggggg.', '..grggrg..', '..gggggg..', '..gwwwwg..', '..bbbbbb..', '..bb..bb..', '..gg..gg..'],
-    pxU: ['..........', 'g..gggg..g', 'gg.gggg.gg', '.gggggggg.', '..gggggg..', '..gggggg..', '..bbbbbb..', '..bbbbbb..', '..bb..bb..', '..gg..gg..'],
-    pxR: ['..........', 'g..gggg...', 'gggggggg..', '.ggggrggg.', '..gggggwg.', '...gggg...', '..bbbbbb..', '..bbbbbgg.', '...bb.bb..', '...gg.gg..'] },
-  slime: { name: 'Lodo', hp: 8, mv: 2, atk: [2, 3], slow: true, hear: ['Blub?', '*treme*'], shout: ['Blurp?!', 'Glub glub glub!', '*borbulha com fome*', 'Sluuurp...'], lore: 'Lento: em combate rasteja 2 quadrados por turno, mas só bate turno sim, turno não. Bate forte.',
-    px: ['..........', '..........', '....uu....', '...uuuu...', '..ukuuuuu.', '.uueuueuu.', 'uuuuuuuuuu', 'uuuuuuuuuu', '.uuuuuuuu.', '..........'],
-    pxU: ['..........', '..........', '....uu....', '...uuuu...', '..ukuuuuu.', '.uuuuuuuu.', 'uuuuuuuuuu', 'uuuuuuuuuu', '.uuuuuuuu.', '..........'],
-    pxR: ['..........', '..........', '.....uu...', '...uuuuu..', '..ukuuuuu.', '.uuuuuueu.', 'uuuuuuuuuu', 'uuuuuuuuuu', '.uuuuuuuu.', '..........'] },
+    shout: ['Humano! Humano aqui!', 'Hihihi! Mim ver tu!', 'Tu brilhoso! Mim pegá brilhoso!', 'Tu num escondê de goblin!', 'Pega ela! Pega! Pega!', 'Tu achá que goblin num via?!'], lore: 'Frágil, mas vem em bando e cerca rápido (4 quadrados por turno).' },
+  slime: { name: 'Lodo', hp: 8, mv: 2, atk: [2, 3], slow: true, hear: ['Blub?', '*treme*'], shout: ['Blurp?!', 'Glub glub glub!', '*borbulha com fome*', 'Sluuurp...'], lore: 'Lento: em combate rasteja 2 quadrados por turno, mas só bate turno sim, turno não. Bate forte.' },
   orc: { name: 'Orc', hp: 11, mv: 3, atk: [2, 4], gear: ['sword', 'great', 'shield', 'coif', 'helm', 'mail', 'chausses', 'greaves', 'mboots'],
     hear: ['Hã? Quem tá aí?', 'Orc ouvi lata batendo!', 'Barulho de ferro... hmm.'],
-    shout: ['GRAAH! Mim esmagá tu!', 'Humana fraca! Morrê agora!', 'Tu achá que orc num vê? Orc vê!', 'Carne fresca! Hoje orc comê bem!', 'Orc quebrá teus osso!', 'Vem cá, coisinha! Orc batê!'], lore: 'Surge a partir do nível 3. Aguenta muito castigo.',
-    px: ['..mmmmmm..', '.mmmmmmmm.', '.oooooooo.', '.orooooro.', '.oooooooo.', '.otooooto.', 'aaaaaaaaaa', 'o.aaaaaa.o', '..aa..aa..', '.bbb..bbb.'],
-    pxU: ['..mmmmmm..', '.mmmmmmmm.', '.mmmmmmmm.', '.oooooooo.', '.oooooooo.', '..oooooo..', 'aaaaaaaaaa', 'o.aaaaaa.o', '..aa..aa..', '.bbb..bbb.'],
-    pxR: ['..mmmmmm..', '.mmmmmmmm.', '.mmoooooo.', '.mooooroo.', '.oooooooo.', '..oooooot.', '.aaaaaaaa.', '.aaaaaaao.', '..aa.aa...', '.bbb.bbb..'] },
+    shout: ['GRAAH! Mim esmagá tu!', 'Humana fraca! Morrê agora!', 'Tu achá que orc num vê? Orc vê!', 'Carne fresca! Hoje orc comê bem!', 'Orc quebrá teus osso!', 'Vem cá, coisinha! Orc batê!'], lore: 'Surge a partir do nível 3. Aguenta muito castigo.' },
   // rato: pequeno e fraco (size small = desenhado menor) · arqueiro: range/ratk = atira em linha reta · ogro: grande, lento, bate muito
   // mv = passos por turno no combate (anda e ainda ataca, como a equipe) · slow = explorando só age nos turnos pares; em combate anda todo turno, mas só bate nos pares
   rat: { name: 'Rato gigante', hp: 3, mv: 4, atk: [1, 2], poison: 0.3, size: 'small', hear: ['*fareja*', 'Squik?'], shout: ['SQUIIIK!', '*chia e mostra os dentes*', 'Squik squik!'], // mordida: 30% de envenenar
-    lore: 'Pequeno e fraco: cai com um ou dois golpes. Mais comum nos primeiros níveis. Rápido: corre 4 quadrados e morde no mesmo turno.',
-    px: ['..........', '..........', '..........', '...l..l...', '..llllll..', '..lellel..', '..llrrll..', '...llll...', '..l....l..', '..........'],
-    pxU: ['..........', '..........', '..........', '...l..l...', '..llllll..', '..llllll..', '..llllll..', '...llll...', '....ss....', '.....s....'],
-    pxR: ['..........', '..........', '..........', '......l...', '...lllll..', 's.llllllel', '.slllllllr', '..llllll..', '..l...l...', '..........'] },
+    lore: 'Pequeno e fraco: cai com um ou dois golpes. Mais comum nos primeiros níveis. Rápido: corre 4 quadrados e morde no mesmo turno.' },
   archer: { name: 'Goblin arqueiro', hp: 5, mv: 2, atk: [1, 2], hunter: true, range: 4, ratk: [1, 3], coward: true, gear: ['bow', 'hood', 'pants'],
     hear: ['Quê? Quem tá aí?', 'Mim ouvi passo...'], shout: ['Mim acertá tu de longe! Hihi!', 'Flecha pra humana!', 'Fica paradinha, alvo!', 'Mim mirá no olho!'],
-    lore: 'Surge a partir do nível 2. Quando te vê em linha reta, atira de até 4 quadrados. Se você chega perto, recua um passo e atira; encurralado, bate fraco.',
-    px: ['..........', 'g.nnnnnn.g', 'gnnggggnng', '.nggggggn.', '..grggrg..', '..gggggg..', '..nwwwwnl.', '..nnnnnnl.', '..nn..nnl.', '..gg..gg..'],
-    pxU: ['..........', 'g.nnnnnn.g', 'gnnnnnnnng', '.nnnnnnnn.', '..nnnnnn..', '..nbbbbn..', '..nbbbbn..', '..nnnnnn..', '..nn..nn..', '..gg..gg..'],
-    pxR: ['..........', '..nnnnnn..', '.nnnggggg.', '.nngggrgg.', '..nggggg..', '...gggg.l.', '..nnnnnnlb', '..nnnnnnl.', '...nn.nn..', '...gg.gg..'] },
+    lore: 'Surge a partir do nível 2. Quando te vê em linha reta, atira de até 4 quadrados. Se você chega perto, recua um passo e atira; encurralado, bate fraco.' },
   // xamã: fica longe, cura os outros a cada 3 turnos e foge de você. Mate primeiro
   shaman: { name: 'Xamã goblin', hp: 5, mv: 2, atk: [1, 2], healer: true, coward: true, gear: ['hood', 'dagger', 'wand'],
     hear: ['Espíritos dizê... barulho!', 'Hm? Quem perturba xamã?'], shout: ['Espíritos, protegê goblins!', 'Xamã curá, vocês batê!', 'Humana má! Espíritos vê tu!'],
-    lore: 'Surge a partir do nível 3. Fica atrás, cura quem está ferido (+3 HP a cada 3 turnos) e foge de você. Prioridade de alvo.',
-    px: ['....k.....', 'g.PPPP...g', 'gPPggggP.g', '.PggggggPn', '..grggrg.n', '..gggggg.n', '.PPPPPPPPn', '.PPPPPPPPn', '..PP..PP.n', '..gg..gg..'],
-    pxU: ['....k.....', 'g.PPPP...g', 'gPPPPPPP.g', '.PPPPPPPPn', '..PPPPPP.n', '..PPPPPP.n', '.PPPPPPPPn', '.PPPPPPPPn', '..PP..PP.n', '..gg..gg..'],
-    pxR: ['.......k..', '..PPPP..n.', '.PPPggggn.', '.PPgggrgn.', '..Pggggn..', '...gggg...', '.PPPPPPPP.', '.PPPPPPPP.', '...PP.PP..', '...gg.gg..'] },
+    lore: 'Surge a partir do nível 3. Fica atrás, cura quem está ferido (+3 HP a cada 3 turnos) e foge de você. Prioridade de alvo.' },
   mimic: { name: 'Mímico', hp: 12, mv: 2, atk: [3, 5], slow: true, hear: ['*range*'], shout: ['*CHOMP*', '*a tampa bate*'],
-    lore: 'Nível 4+. Parece baú, mas está um pouco torto e às vezes a tampa treme. Morde quem tenta abrir. Morto, larga o que um baú de ferro daria.',
-    px: ['..........', '.nnnnnnnn.', 'nppppppppn', 'nrppppprpn', 'wwwwwwwwww', 'w.w.w.w.ww', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'],
-    pxU: ['..........', '.nnnnnnnn.', 'nppppppppn', 'nppppppppn', 'mmmmLLmmmm', 'nppppLpppn', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'],
-    pxR: ['..........', '.nnnnnnnn.', 'nppppppppn', 'npppppprpn', 'wwwwwwwwww', 'w.w.w.w.ww', 'nppppppppn', 'nppppppppn', 'nppppppppn', 'nnnnnnnnnn'] },
+    lore: 'Nível 4+. Parece baú, mas está um pouco torto e às vezes a tampa treme. Morde quem tenta abrir. Morto, larga o que um baú de ferro daria.' },
   ogre: { name: 'Ogro', hp: 22, mv: 2, atk: [4, 7], slow: true, solo: true, size: 'big', gear: ['great'],
     hear: ['Hrrm?', 'OGRO OUVIU.'], shout: ['OGRO ESMAGA!', 'COMIDA PEQUENA! OGRO COMÊ!', 'HRRRAAAAH!', 'Tu... virá... PASTA!'],
-    lore: 'Da caverna, a partir do nível 6. Enorme e lento (age a cada 2 turnos), com muita vida e pancada pesada.',
-    px: ['.OOOOOOOO.', 'OOOOOOOOOO', 'OOeOOOOeOO', 'OOOOOOOOOO', 'OOtwwwwtOO', 'OOOOOOOOOO', 'aaaaaaaaaa', 'OppppppppO', '.ppp..ppp.', '.OOO..OOO.'],
-    pxU: ['.OOOOOOOO.', 'OOOOOOOOOO', 'OOOOOOOOOO', 'OOOOOOOOOO', 'OOOOOOOOOO', '.OOOOOOOO.', 'aaaaaaaaaa', 'OppppppppO', '.ppp..ppp.', '.OOO..OOO.'],
-    pxR: ['.OOOOOOOO.', 'OOOOOOOOOO', 'OOOOOOOeOO', 'OOOOOOOOOO', 'OOOOOOOwtO', '.OOOOOOOO.', 'aaaaaaaaab', 'pppppppppb', '.ppp.ppp.b', '.OOO.OOO..'] },
+    lore: 'Da caverna, a partir do nível 6. Enorme e lento (age a cada 2 turnos), com muita vida e pancada pesada.' },
   // esqueletos (undead): não falam, só fazem barulho de osso, nunca perdem você de vista e viram pilha de ossos · def = desconta do seu dano
   skel: { name: 'Esqueleto guerreiro', hp: 7, mv: 3, atk: [2, 4], undead: true, gear: ['sword'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
-    lore: 'Morto-vivo da tumba. Não fala, não cansa e nunca perde você de vista.',
-    px: ['...tttt...', '..tttttt..', '..tettet..', '..tttttt..', '...tttt..w', '....tt...w', '.ttttttttw', 't.t.tt.t.L', '...t..t...', '..tt..tt..'],
-    pxU: ['...tttt...', '..tttttt..', '..tttttt..', '..tttttt..', '...tttt...', '....tt....', '.tttttttt.', 't.t.tt.t.t', '...t..t...', '..tt..tt..'],
-    pxR: ['...tttt...', '..tttttt..', '..tttttet.', '..tttttt..', '....tttt..', '....tt....', '...tttttw.', '...t.tt.w.', '....t.t...', '...tt.tt..'] },
+    lore: 'Morto-vivo da tumba. Não fala, não cansa e nunca perde você de vista.' },
   skelarch: { name: 'Esqueleto arqueiro', hp: 6, mv: 2, atk: [1, 2], hunter: true, range: 5, ratk: [2, 3], undead: true, gear: ['bow'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
-    lore: 'Morto-vivo da tumba. Atira em linha reta de até 5 quadrados e não para de perseguir.',
-    px: ['...tttt...', '..tttttt..', '..tettet..', 'b.tttttt..', 'bl.tttt...', 'bl..tt....', 'bltttttt..', 'b.t.tt.t..', '...t..t...', '..tt..tt..'],
-    pxU: ['...tttt...', '..tttttt..', '..tttttt..', '..tttttt..', '...tttt...', '....ttn...', '.tttttntt.', 't.t.tn.t.t', '...t..t...', '..tt..tt..'],
-    pxR: ['...tttt...', '..tttttt..', '..tttttet.', '..tttttt.b', '....tttt.b', '....tt..lb', '...tttttlb', '...t.tt..b', '....t.t...', '...tt.tt..'] },
+    lore: 'Morto-vivo da tumba. Atira em linha reta de até 5 quadrados e não para de perseguir.' },
   skelarm: { name: 'Esqueleto blindado', hp: 9, mv: 1, atk: [2, 4], def: 2, undead: true, gear: ['sword', 'shield', 'helm', 'mail'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
-    lore: 'Morto-vivo da tumba. Escudo e armadura: cada golpe seu perde 2 de dano (mínimo 1).',
-    px: ['..mmmmmm..', '.mmmmmmmm.', '..tettet..', '..tttttt..', '...tttt..w', 'mm..tt...w', 'mmmmmmmmmw', 'mmt.mm.t.L', '...t..t...', '..tt..tt..'],
-    pxU: ['..mmmmmm..', '.mmmmmmmm.', '..tttttt..', '..tttttt..', '...tttt...', '....tt....', '.mmmmmmmm.', 't.mmmmm.t.', '...t..t...', '..tt..tt..'],
-    pxR: ['..mmmmmm..', '.mmmmmmmm.', '..tttttet.', '..tttttt..', '....tttt..', '....tt....', '..mmmmmmw.', '..mmmmm.w.', '....t.t...', '...tt.tt..'] },
+    lore: 'Morto-vivo da tumba. Escudo e armadura: cada golpe seu perde 2 de dano (mínimo 1).' },
 };
 // sprites no formato do item na mochila: 5 px de largura por quadrado
 const KIND = {
@@ -1402,26 +1554,17 @@ Object.assign(TYPES, {
     hear: ['QUEM ACORDÁ CHEFE?!'], shout: ['Moleques! Pegá ela!', 'Chefe manda! Goblin obedece!', 'Tu entrá na casa do chefe!'],
     p2: ['CHEFE MESMO VAI ESMAGÁ TU!', 'O Chefe Dentuço desce do trono, furioso, e chama os moleques!'],
     p3: ['QUEIMÁ TUDO! TUDO!', 'O Chefe Dentuço chuta as fogueiras: o chão da arena inteira pega fogo aos pedaços!'],
-    lore: 'Chefe da caverna, no fim do 1º trecho (nível 5). Fica no trono, entre dois barris de pólvora: chama goblins, arremessa lança em linha reta e aponta onde um goblin vai jogar o molotov (tudo anunciado; se o goblin cair antes, não sai). Com 60% da vida, desce e investe: quem estiver no caminho segura, e se ele bater na parede fica tonto. Com 30%, ele mesmo joga molotov. Dos 60% da vida em diante, o chão pega fogo em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: explosão corta o golpe e tira a vez dele.',
-    px: ['..L.LL.L..', '..LLLLLL..', '.gggggggg.', 'ggrggggrgg', 'gggwwwwggg', 'gggggggggg', 'gyyyyyyyyg', 'gyyyyyyyyg', '.gg....gg.', '.bb....bb.'],
-    pxU: ['..L.LL.L..', '..LLLLLL..', '.gggggggg.', 'gggggggggg', 'gggggggggg', 'gggggggggg', 'gyyyyyyyyg', 'gyyyyyyyyg', '.gg....gg.', '.bb....bb.'],
-    pxR: ['...L.LL.L.', '...LLLLLL.', '..gggggggg', '.ggggggrgg', '.gggggggww', '.ggggggggg', '.gyyyyyyyy', '.gyyyyyyyy', '..gg...gg.', '..bb...bb.'] },
+    lore: 'Chefe da caverna, no fim do 1º trecho (nível 5). Fica no trono, entre dois barris de pólvora: chama goblins, arremessa lança em linha reta e aponta onde um goblin vai jogar o molotov (tudo anunciado; se o goblin cair antes, não sai). Com 60% da vida, desce e investe: quem estiver no caminho segura, e se ele bater na parede fica tonto. Com 30%, ele mesmo joga molotov. Dos 60% da vida em diante, o chão pega fogo em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: explosão corta o golpe e tira a vez dele.' },
   guard: { name: 'Guardião da Cripta', hp: 90, atk: [4, 7], tatk: [8, 12], def: 3, undead: true, boss: true, biome: 'tomb', size: 'huge',
     hear: ['*metal arrastando*'], shout: ['*o elmo vira devagar*', '*um rangido de armadura velha*'],
     p2: ['*os ossos do chão respondem*', 'O Guardião bate o machado no chão: esqueletos se levantam!'],
     p3: ['*o elmo racha e solta uma fumaça verde*', 'Os sarcófagos das paredes se abrem: a névoa brota do chão por toda a sala!'],
-    lore: 'Chefe da tumba, no último nível do trecho dela. DEF 3: adaga quase não passa. Alterna o giro do machado em volta dele e a névoa dos sarcófagos em cima de vocês (os dois anunciados). Com 60% da vida, levanta 3 esqueletos, e os que caírem ele levanta de novo. Com 30%, o giro alcança 2 quadrados. Dos 60% da vida em diante, a névoa brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: fogo nos ossos caídos, que viram cinza e não levantam mais.',
-    px: ['...mLLm...', '..mmmmmm..', '..mrmmrm..', '..mmmmmm..', 'mmmmmmmmmm', 'mLmmmmmmLm', 'mmmmmmmmmm', '..mm..mm..', '..mm..mm..', '.mmm..mmm.'],
-    pxU: ['...mLLm...', '..mmmmmm..', '..mmmmmm..', '..mmmmmm..', 'mmmmmmmmmm', 'mLmmmmmmLm', 'mmmmmmmmmm', '..mm..mm..', '..mm..mm..', '.mmm..mmm.'],
-    pxR: ['....mLLm..', '...mmmmmm.', '...mmmmrm.', '...mmmmmm.', '.mmmmmmmmm', '.mLmmmmmmm', '.mmmmmmmmm', '...mm.mm..', '...mm.mm..', '..mmm.mmm.'] },
+    lore: 'Chefe da tumba, no último nível do trecho dela. DEF 3: adaga quase não passa. Alterna o giro do machado em volta dele e a névoa dos sarcófagos em cima de vocês (os dois anunciados). Com 60% da vida, levanta 3 esqueletos, e os que caírem ele levanta de novo. Com 30%, o giro alcança 2 quadrados. Dos 60% da vida em diante, a névoa brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: fogo nos ossos caídos, que viram cinza e não levantam mais.' },
   mother: { name: 'Mãe-Lodo', hp: 90, atk: [4, 7], tatk: [7, 11], slow: true, boss: true, biome: 'cave', size: 'huge',
     hear: ['*glub... GLUB*'], shout: ['*a gosma inteira treme*', '*BLUUURP*'],
     p2: ['*borbulha mais rápido*', 'A Mãe-Lodo ferve: três lodinhos se soltam dela!'],
     p3: ['*GLUUUUB*', 'A Mãe-Lodo transborda: o veneno brota do chão por toda a sala!'],
-    lore: 'Chefe da caverna funda, no último nível do trecho dela. Lenta, deixa veneno por onde passa. Cada golpe forte (4 ou mais) solta um lodinho. Alterna uma onda de gosma em volta dela e o bote que engole um de vocês por 2 turnos (os dois anunciados). Dos 60% da vida em diante, o veneno brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: fogo. Queimando ela não divide, e quem está engolido é cuspido.',
-    px: ['....PP....', '..PPPPPP..', '.PPPkkPPP.', 'PPePPPPePP', 'PPPPPPPPPP', 'PPPrrrrPPP', 'PPPPPPPPPP', 'PPPPPPPPPP', '.PPPPPPPP.', 'PP.PP.PP.P'],
-    pxU: ['....PP....', '..PPPPPP..', '.PPPkkPPP.', 'PPPPPPPPPP', 'PPPPPPPPPP', 'PPPPPPPPPP', 'PPPPPPPPPP', 'PPPPPPPPPP', '.PPPPPPPP.', 'PP.PP.PP.P'],
-    pxR: ['.....PP...', '...PPPPPP.', '..PPPkkPPP', '.PPPPPPePP', '.PPPPPPPPP', '.PPPPPrrrP', '.PPPPPPPPP', '.PPPPPPPPP', '..PPPPPPPP', '.PP.PP.PP.'] },
+    lore: 'Chefe da caverna funda, no último nível do trecho dela. Lenta, deixa veneno por onde passa. Cada golpe forte (4 ou mais) solta um lodinho. Alterna uma onda de gosma em volta dela e o bote que engole um de vocês por 2 turnos (os dois anunciados). Dos 60% da vida em diante, o veneno brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: fogo. Queimando ela não divide, e quem está engolido é cuspido.' },
 });
 // assassino: caça o mais frágil da equipe (TYPES.hunter), contornando quem está na frente. Mesmo desenho do goblin, de roupa escura e faixa no rosto
 TYPES.assassin = { ...TYPES.goblin, name: 'Goblin assassino', hp: 6, mv: 5, atk: [2, 4], coward: false, hunter: true, gear: ['dagger', 'hood'], tint: { g: '#5d7a3a', b: '#2a1f3a', w: '#7a1f2e' },
@@ -1430,101 +1573,58 @@ TYPES.assassin = { ...TYPES.goblin, name: 'Goblin assassino', hp: 6, mv: 5, atk:
 Object.assign(TYPES, {
   kobold: { name: 'Kobold sapador', hp: 5, mv: 3, atk: [1, 2], coward: true, sapper: true, size: 'small', tint: { K: '#b5652e', b: '#4a3324' },
     hear: ['Ksss? Quem mexe?', '*fareja pólvora*'], shout: ['Intrusa! Bum nela!', 'Ksss! Pavio! Pavio!', 'Mina é nossa!'],
-    lore: 'Da mina. Quando você chega a 3 quadrados, larga uma bomba acesa (explode em 2 turnos, 3×3) e foge. Saia de perto do pavio.',
-    px: ['..........', '...mmm....', '..mmLmm...', '..KKKKKK..', '..KeKKeK..', '...KKKKK..', '...bbbb...', '..KbbbbK..', '...b..b...', '..KK..KK..'],
-    pxU: ['..........', '...mmm....', '..mmmmm...', '..KKKKKK..', '..KKKKKK..', '...KKKK...', '...bbbb...', '..KbbbbK..', '...b..b...', '..KK..KK..'],
-    pxR: ['..........', '...mmm....', '..mmLmm...', '..KKKKKK..', '..KKKKeK..', '...KKKKKKK', '...bbbb...', '...bbbbK..', '...b..b...', '...KK.KK..'] },
+    lore: 'Da mina. Quando você chega a 3 quadrados, larga uma bomba acesa (explode em 2 turnos, 3×3) e foge. Saia de perto do pavio.' },
   foreman: { name: 'Capataz de ferro', hp: 130, atk: [7, 11], tatk: [11, 15], def: 5, boss: true, blast: true, weak: 'crack', size: 'huge', tint: { m: '#6f6a66', M: '#4a4643', o: '#c77d2e' },
     hear: ['*pedra rangendo*'], shout: ['*os olhos acendem, cor de brasa*', '*TUM. TUM. TUM.*'],
     p2: ['*rachaduras brilham no peito*', 'O Capataz bate no peito: kobolds saem dos túneis e o teto cede em cima de cada um de vocês!'],
     p3: ['*o teto inteiro range*', 'O Capataz soca o chão com toda a força: agora o murro alcança 2 quadrados!'],
-    lore: 'Chefe da mina, no último nível do trecho dela. Golem de minério: DEF 5, a arma quase não entra. Alterna o murro no chão em volta dele e as pedras que caem do teto (os dois anunciados). Com 60% da vida, chama kobolds com bombas. Com 30%, caem pedras em cima de cada um da equipe. Ponto fraco: explosão e vagonete dão dano dobrado e racham a armadura por 4 turnos (DEF 0). Há barris de pólvora na sala, e as bombas dos kobolds também servem.',
-    px: ['..mmmmmm..', '.mMmmmmMm.', '.mmrmmrmm.', '.mmmmmmmm.', 'mmommmmMmm', 'mmmmommmmm', 'mMmmmmmomm', '.mmm..mmm.', '.mmM..Mmm.', 'mmmm..mmmm'],
-    pxU: ['..mmmmmm..', '.mMmmmmMm.', '.mmmmmmmm.', '.mmmmmmmm.', 'mmMmmmmMmm', 'mmmmMmmmmm', 'mMmmmmmMmm', '.mmm..mmm.', '.mmM..Mmm.', 'mmmm..mmmm'],
-    pxR: ['...mmmmmm.', '..mMmmmmMm', '..mmmmrmmr', '..mmmmmmmm', '.mmommmmMm', '.mmmmommmm', '.mMmmmmmom', '..mmm.mmm.', '..mmM.Mmm.', '.mmmm.mmmm'] },
+    lore: 'Chefe da mina, no último nível do trecho dela. Golem de minério: DEF 5, a arma quase não entra. Alterna o murro no chão em volta dele e as pedras que caem do teto (os dois anunciados). Com 60% da vida, chama kobolds com bombas. Com 30%, caem pedras em cima de cada um da equipe. Ponto fraco: explosão e vagonete dão dano dobrado e racham a armadura por 4 turnos (DEF 0). Há barris de pólvora na sala, e as bombas dos kobolds também servem.' },
 });
 // esgoto: sapo-boca puxa com a língua
 TYPES.frog = { name: 'Sapo-boca', hp: 10, solo: true, mv: 2, atk: [2, 3], tongue: 3, tint: { g: '#5b7a2e', G: '#3e5a1e', y: '#d8d070' },
   hear: ['*croac?*'], shout: ['*CROOOAC*', '*a papada infla*'],
-  lore: 'Do esgoto. Em linha reta a até 3 quadrados, estica a língua, te puxa para colado nele e morde (de 4 em 4 turnos).',
-  px: ['..........', '..........', '.gg....gg.', 'geeg..geeg', 'gggggggggg', 'gGGGGGGGGg', 'gggyyyyggg', '.gggggggg.', 'gg.gggg.gg', 'g........g'],
-  pxU: ['..........', '..........', '.gg....gg.', 'gggg..gggg', 'gggggggggg', 'gggggggggg', 'gggggggggg', '.gggggggg.', 'gg.gggg.gg', 'g........g'],
-  pxR: ['..........', '..........', '...gg..gg.', '..gggggeeg', '.ggggggggg', '.gggggGGGG', '.gggggyyyg', '..ggggggg.', '.gg.gggg.g', '.g.......g'] };
+  lore: 'Do esgoto. Em linha reta a até 3 quadrados, estica a língua, te puxa para colado nele e morde (de 4 em 4 turnos).' };
 // fortaleza: o Senhor da guerra (orcs a até 4 dele batem +1)
 TYPES.warlord = { name: 'Senhor da guerra', hp: 95, atk: [4, 7], tatk: [8, 12], def: 2, boss: true, size: 'huge', tint: { o: '#6a7f4a', m: '#3a3434', a: '#8a1c1c', L: '#d8c070' },
   hear: ['QUEM OUSA?'], shout: ['ORCS! À GUERRA!', 'Tua cabeça vai pro meu estandarte!', 'Ninguém entra na minha fortaleza!'],
   p2: ['SANGUE! MAIS SANGUE!', 'O Senhor da guerra urra: orcs entram pelo portão!'],
   p3: ['O CHÃO VAI QUEIMAR COMIGO!', 'O Senhor da guerra finca outro estandarte e o chão da sala se abre em fogo!'],
-  lore: 'Chefe da fortaleza, no último nível do trecho dela. Luta ao lado do estandarte: com ele de pé, tem +3 de DEF, chama orcs de tempos em tempos e os orcs a até 4 quadrados batem +2 (sem ele, +1). Alterna o machado em volta dele e a investida, que deixa um rastro de fogo (anunciados). Com 30% da vida, finca outro estandarte. Dos 60% da vida em diante, o chão pega fogo em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: quebrar o estandarte (esbarrar, fogo ou explosão) tira a vez dele. Batendo na parede, também fica tonto.',
-  px: ['m.mmmmmm.m', 'mmmmmmmmmm', '.oooooooo.', '.orooooro.', '.oooooooo.', '.oLooooLo.', 'aaaaaaaaaa', 'oaaammaaao', '..aa..aa..', '.mmm..mmm.'],
-  pxU: ['m.mmmmmm.m', 'mmmmmmmmmm', '.mmmmmmmm.', '.oooooooo.', '.oooooooo.', '..oooooo..', 'aaaaaaaaaa', 'oaaaaaaaao', '..aa..aa..', '.mmm..mmm.'],
-  pxR: ['.m.mmmmmm.', '.mmmmmmmmm', '..oooooooo', '..oooooroo', '..oooooooo', '...ooooooL', '.aaaaaaaaa', '.aaammaaao', '..aa.aa...', '.mmm.mmm..'] };
+  lore: 'Chefe da fortaleza, no último nível do trecho dela. Luta ao lado do estandarte: com ele de pé, tem +3 de DEF, chama orcs de tempos em tempos e os orcs a até 4 quadrados batem +2 (sem ele, +1). Alterna o machado em volta dele e a investida, que deixa um rastro de fogo (anunciados). Com 30% da vida, finca outro estandarte. Dos 60% da vida em diante, o chão pega fogo em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: quebrar o estandarte (esbarrar, fogo ou explosão) tira a vez dele. Batendo na parede, também fica tonto.' };
 // ninho: aranhas · gruta: lobo e wyrm · forja: diabrete, golem de magma e Mestre-forja · templo: afogado e Sacerdote abissal
 Object.assign(TYPES, {
   spider: { name: 'Aranha caçadora', hp: 9, solo: true, mv: 3, atk: [2, 4], poison: 0.3, leap: 3, hunter: true, tint: { d: '#2a2226', D: '#4a3a40' },
-    hear: ['*tic tic tic*'], shout: ['*sibila*', '*oito olhos brilham*'], lore: 'Do ninho. A até 3 quadrados em linha reta, salta e morde no mesmo turno (de 4 em 4). Mordida pode envenenar.',
-    px: ['..........', 'd..dddd..d', '.d.dddd.d.', '..dDDDDd..', 'ddddrrdddd', '..dDDDDd..', '.ddddddd..', 'd.dddddd.d', '.d......d.', 'd........d'],
-    pxU: ['..........', 'd..dddd..d', '.d.dddd.d.', '..dDDDDd..', 'dddddddddd', '..dDDDDd..', '.ddddddd..', 'd.dddddd.d', '.d......d.', 'd........d'],
-    pxR: ['..........', '.d.dddd..d', '..ddddddd.', '..dDDDDdd.', '.dddddddrd', '..dDDDDd..', '..dddddd..', '.ddddddd.d', '..d.....d.', '.d.......d'] },
-  spiderling: { name: 'Aranhinha', hp: 3, mv: 4, atk: [1, 2], size: 'small', tint: { d: '#3a3036' }, hear: ['*tic*'], shout: ['*tic tic*'], lore: 'Sai dos ovos do ninho quando tem barulho perto. Fraca, mas vem em bando.',
-    px: ['..........', '..........', 'd...dd...d', '.d.dddd.d.', '..dddddd..', 'dddrddrddd', '..dddddd..', '.d.dddd.d.', 'd........d', '..........'],
-    pxU: ['..........', '..........', 'd...dd...d', '.d.dddd.d.', '..dddddd..', 'dddddddddd', '..dddddd..', '.d.dddd.d.', 'd........d', '..........'],
-    pxR: ['..........', '..........', '.d...dd..d', '..d.dddd.d', '...dddddd.', '.ddddddrdd', '...dddddd.', '..d.dddd.d', '.d.......d', '..........'] },
+    hear: ['*tic tic tic*'], shout: ['*sibila*', '*oito olhos brilham*'], lore: 'Do ninho. A até 3 quadrados em linha reta, salta e morde no mesmo turno (de 4 em 4). Mordida pode envenenar.' },
+  spiderling: { name: 'Aranhinha', hp: 3, mv: 4, atk: [1, 2], size: 'small', tint: { d: '#3a3036' }, hear: ['*tic*'], shout: ['*tic tic*'], lore: 'Sai dos ovos do ninho quando tem barulho perto. Fraca, mas vem em bando.' },
   queen: { name: 'Rainha-tecelã', hp: 80, atk: [2, 4], tatk: [5, 8], poison: 0.35, boss: true, size: 'huge', tint: { d: '#2a2226', D: '#6a2a4a', r: '#ff5252' },
     hear: ['*fios vibram*'], shout: ['*a teia inteira treme*', '*sibilo longo*'], p2: ['*sibilo agudo*', 'A Rainha-tecelã guincha: os ovos do ninho se rompem!'],
     p3: ['*as patas batem no chão, todas juntas*', 'A Rainha-tecelã rasga as bolsas de veneno: a névoa brota por toda a sala!'],
-    lore: 'Chefe do ninho, no último nível do trecho dele. Alterna a teia em volta de você, que prende, e o casulo, que enrola um de vocês por 2 turnos (anunciados). Com 60% da vida, choca os ovos e a teia dela passa a soltar névoa de veneno. Dos 60% da vida em diante, a névoa brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: fogo dá 50% a mais nela, limpa a teia e abre o casulo (mas queima quem está dentro).',
-    px: ['d.d.dd.d.d', '.d.dddd.d.', '..dDDDDd..', 'ddDrDDrDdd', '..dDDDDd..', 'dddddddddd', '.dDDDDDDd.', 'd.dDDDDd.d', '.d.dddd.d.', 'd..d..d..d'],
-    pxU: ['d.d.dd.d.d', '.d.dddd.d.', '..dDDDDd..', 'ddDDDDDDdd', '..dDDDDd..', 'dddddddddd', '.dDDDDDDd.', 'd.dDDDDd.d', '.d.dddd.d.', 'd..d..d..d'],
-    pxR: ['.d.d.dd.d.', '..d.dddd.d', '...dDDDDd.', '.ddDDDDrDr', '...dDDDDd.', '.ddddddddd', '..dDDDDDDd', '.d.dDDDDd.', '..d.dddd.d', '.d..d..d..'] },
+    lore: 'Chefe do ninho, no último nível do trecho dele. Alterna a teia em volta de você, que prende, e o casulo, que enrola um de vocês por 2 turnos (anunciados). Com 60% da vida, choca os ovos e a teia dela passa a soltar névoa de veneno. Dos 60% da vida em diante, a névoa brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: fogo dá 50% a mais nela, limpa a teia e abre o casulo (mas queima quem está dentro).' },
   wolf: { name: 'Lobo branco', hp: 8, mv: 4, atk: [2, 3], pack: true, tint: { w: '#e8eef2', W: '#a8b4bc' },
-    hear: ['*fareja o ar*'], shout: ['AUUUUUU!', '*rosna*'], lore: 'Da gruta gelada. Anda em matilha de 3 e cerca: ataca mais forte (+1) com outro lobo colado em você.',
-    px: ['..........', 'w.......w.', 'ww.....ww.', 'wwwwwwwww.', 'wewwwwwew.', '.wwWWWww..', '..wwkwww..', 'WwwwwwwwwW', 'w.w....w.w', 'w.w....w.w'],
-    pxU: ['..........', 'w.......w.', 'ww.....ww.', 'wwwwwwwww.', 'wwwwwwwww.', '.wwwwwww..', '..wwwwww..', 'WwwwwwwwwW', 'w.w....w.w', 'w.w....w.w'],
-    pxR: ['..........', '.w......w.', '.ww....ww.', '.wwwwwwwww', '.wwwwwwwew', '..wwwwWWWk', '...wwwww..', 'WwwwwwwwwW', 'w.w....w.w', 'w.w....w.w'] },
+    hear: ['*fareja o ar*'], shout: ['AUUUUUU!', '*rosna*'], lore: 'Da gruta gelada. Anda em matilha de 3 e cerca: ataca mais forte (+1) com outro lobo colado em você.' },
   wyrm: { name: 'Wyrm de gelo', hp: 95, atk: [4, 7], tatk: [8, 12], boss: true, size: 'huge', tint: { u: '#8fd3ff', U: '#4a90b8', k: '#e0f7ff' },
     hear: ['*o gelo estala*'], shout: ['*um sopro frio enche a gruta*', '*KRRRAAA*'], p2: ['*as escamas se arrepiam*', 'O Wyrm uiva: lobos respondem do fundo da gruta!'],
     p3: ['*KRRRAAAAAA*', 'O Wyrm abre as asas inteiras: o sopro e o pouso alcançam mais longe!'],
-    lore: 'Chefe da gruta, no último nível do trecho dela. Alterna o sopro em cone, que congela no lugar e deixa o chão escorregadio, e o voo: pousa em cima do mais distante de vocês (anunciados). Com 60% da vida, chama lobos. Com 30%, os dois golpes alcançam mais longe. Dos 60% da vida em diante, caem estacas de gelo em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: fogo derrete o gelo do chão, e acertar fogo nele enquanto puxa o ar corta o sopro e tira a vez dele.',
-    px: ['u........u', 'uu.uuuu.uu', '.uuuuuuuu.', '.ukuuuuku.', '.uuuuuuuu.', '..uUUUUu..', 'uuuuuuuuuu', 'uUuuuuuuUu', '.uu.uu.uu.', 'uu..uu..uu'],
-    pxU: ['u........u', 'uu.uuuu.uu', '.uuuuuuuu.', '.uuuuuuuu.', '.uuuuuuuu.', '..uuuuuu..', 'uuuuuuuuuu', 'uUuuuuuuUu', '.uu.uu.uu.', 'uu..uu..uu'],
-    pxR: ['.u......u.', '.uu.uuuu.u', '..uuuuuuuu', '..uuuuukuu', '..uuuuuuuu', '...uUUUUuk', '.uuuuuuuuu', '.uUuuuuuuU', '..uu.uu.uu', '.uu..uu..u'] },
+    lore: 'Chefe da gruta, no último nível do trecho dela. Alterna o sopro em cone, que congela no lugar e deixa o chão escorregadio, e o voo: pousa em cima do mais distante de vocês (anunciados). Com 60% da vida, chama lobos. Com 30%, os dois golpes alcançam mais longe. Dos 60% da vida em diante, caem estacas de gelo em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: fogo derrete o gelo do chão, e acertar fogo nele enquanto puxa o ar corta o sopro e tira a vez dele.' },
   imp: { name: 'Diabrete', hp: 6, mv: 3, atk: [1, 3], hunter: true, range: 4, ratk: [2, 3], over: ['lava'], tint: { a: '#c0392b', A: '#7a1f16', L: '#ffcc33' },
-    hear: ['Hihihi?'], shout: ['Queima, queima!', 'Hihihi! Fogo!'], lore: 'Da forja. Voa por cima da lava e atira bolas de fogo de até 4 quadrados.',
-    px: ['..........', '.a......a.', '.aa.aa.aa.', '..aaaaaa..', '..aLaaLa..', 'AA.aaaa.AA', 'AAAaaaaAAA', '...aaaa...', '...a..a...', '..aa..aa..'],
-    pxU: ['..........', '.a......a.', '.aa.aa.aa.', '..aaaaaa..', '..aaaaaa..', 'AA.aaaa.AA', 'AAAaaaaAAA', '...aaaa...', '...a..a...', '..aa..aa..'],
-    pxR: ['..........', '..a.....a.', '..aa.aa.a.', '...aaaaaa.', '...aaaaLa.', '.AA.aaaa..', '.AAAaaaa..', '....aaaa..', '....a..a..', '...aa..aa.'] },
+    hear: ['Hihihi?'], shout: ['Queima, queima!', 'Hihihi! Fogo!'], lore: 'Da forja. Voa por cima da lava e atira bolas de fogo de até 4 quadrados.' },
   magma: { name: 'Golem de magma', hp: 14, mv: 2, solo: true, atk: [3, 5], slow: true, burst: true, size: 'big', tint: { m: '#3a2a26', o: '#ff8a3d', L: '#ffcc33' },
-    hear: ['*borbulha*'], shout: ['*a rocha racha e brilha*'], lore: 'Da forja. Lento. Ao morrer, explode (3×3, dano 5–8): mate de longe ou saia de perto.',
-    px: ['..mmmmmm..', '.mmommomm.', '.mLmmmmLm.', '.mmmoommm.', 'mmommmmomm', 'mmmmoommmm', 'momommmomm', '.mmm..mmm.', '.mom..mom.', 'mmmm..mmmm'],
-    pxU: ['..mmmmmm..', '.mmommomm.', '.mmmmmmmm.', '.mmmoommm.', 'mmommmmomm', 'mmmmoommmm', 'momommmomm', '.mmm..mmm.', '.mom..mom.', 'mmmm..mmmm'],
-    pxR: ['...mmmmmm.', '..mmommomm', '..mmmmmmLm', '..mmmoommm', '.mmommmmom', '.mmmmoommm', '.momommmom', '..mmm.mmm.', '..mom.mom.', '.mmmm.mmmm'] },
+    hear: ['*borbulha*'], shout: ['*a rocha racha e brilha*'], lore: 'Da forja. Lento. Ao morrer, explode (3×3, dano 5–8): mate de longe ou saia de perto.' },
   smithlord: { name: 'Mestre-forja', hp: 95, atk: [4, 7], tatk: [8, 12], def: 3, boss: true, size: 'huge', tint: { m: '#4a4040', o: '#ff8a3d', a: '#6b2a1a', L: '#ffcc33' },
     hear: ['*martelo na bigorna*'], shout: ['Mais metal para a forja!', '*TANG! TANG!*'], p2: ['*o martelo fica em brasa*', 'O Mestre-forja bate na bigorna: o chão pega fogo em volta e a armadura fica em brasa!'],
     p3: ['A FORJA INTEIRA É MINHA BIGORNA!', 'O Mestre-forja abre os foles: o fogo brota do chão por toda a sala!'],
-    lore: 'Chefe da forja, no último nível do trecho dela. DEF 3. Alterna a martelada em volta dele e o fogo em cruz (anunciados). Com 60% da vida, a armadura fica em brasa: +3 de DEF, magia tira 30% menos e quem bate corpo a corpo pega fogo. Com 30%, o fogo sai em 8 direções. Dos 60% da vida em diante, o chão pega fogo em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: água. Faça ele pisar numa poça de têmpera, ou use gelo: a armadura racha e fica com DEF 0 por 4 turnos.',
-    px: ['..mmmmmm..', '.mmmmmmmm.', '.moommoom.', '.mmmmmmmm.', 'aaaaaaaaaa', 'aaLaaaaLaa', 'aaaaaaaaaa', '.aa....aa.', '.mm....mm.', 'mmm....mmm'],
-    pxU: ['..mmmmmm..', '.mmmmmmmm.', '.mmmmmmmm.', '.mmmmmmmm.', 'aaaaaaaaaa', 'aaaaaaaaaa', 'aaaaaaaaaa', '.aa....aa.', '.mm....mm.', 'mmm....mmm'],
-    pxR: ['...mmmmmm.', '..mmmmmmmm', '..mmmmoomm', '..mmmmmmmm', '.aaaaaaaaa', '.aaaaaaaLa', '.aaaaaaaaa', '..aa...aa.', '..mm...mm.', '.mmm...mmm'] },
+    lore: 'Chefe da forja, no último nível do trecho dela. DEF 3. Alterna a martelada em volta dele e o fogo em cruz (anunciados). Com 60% da vida, a armadura fica em brasa: +3 de DEF, magia tira 30% menos e quem bate corpo a corpo pega fogo. Com 30%, o fogo sai em 8 direções. Dos 60% da vida em diante, o chão pega fogo em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Ponto fraco: água. Faça ele pisar numa poça de têmpera, ou use gelo: a armadura racha e fica com DEF 0 por 4 turnos.' },
   drowned: { name: 'Afogado', hp: 12, solo: true, mv: 2, atk: [3, 5], undead: true, over: ['deep'], lurk: true, tint: { s: '#7a9a90', z: '#4a6a60', c: '#2a3a40' },
-    hear: ['*glub*'], shout: ['*água escorre da boca*', '*um gemido molhado*'], lore: 'Do templo. Morto-vivo que anda pela água funda e fica invisível nela até estar colado em você.',
-    px: ['..cccccc..', '.csssssc..', '.sesssess.', '.ssszssss.', '..ssssss..', 'cccccccccc', 's.cccccc.s', '..cccccc..', '..cc..cc..', '..ss..ss..'],
-    pxU: ['..cccccc..', '.cccccccc.', '.cccccccc.', '.ssssssss.', '..ssssss..', 'cccccccccc', 's.cccccc.s', '..cccccc..', '..cc..cc..', '..ss..ss..'],
-    pxR: ['...cccccc.', '..csssssc.', '..ssssses.', '..sssszss.', '...ssssss.', '.ccccccccc', '.s.cccccc.', '...cccccc.', '...cc.cc..', '...ss.ss..'] },
+    hear: ['*glub*'], shout: ['*água escorre da boca*', '*um gemido molhado*'], lore: 'Do templo. Morto-vivo que anda pela água funda e fica invisível nela até estar colado em você.' },
   priest: { name: 'Sacerdote abissal', hp: 90, atk: [4, 7], tatk: [8, 12], undead: true, boss: true, size: 'huge', over: ['deep'], tint: { P: '#1e4a5a', L: '#7fe0d0', s: '#9ab0a8' },
     hear: ['*cântico abafado*'], shout: ['As águas te reclamam.', 'Ajoelhe-se diante do abismo.'], p2: ['A maré obedece a mim!', 'O Sacerdote ergue o cajado: a maré sobe e afogados se levantam!'],
     p3: ['O abismo está com fome!', 'O Sacerdote abissal não para mais de cantar: o ritual volta mais cedo!'],
-    lore: 'Chefe do templo, no último nível do trecho dele. Anda pela água funda. Alterna a onda em volta de você e a corrente que puxa o mais distante para perto dele (anunciadas). Com 60% da vida, chama afogados e começa o ritual: em 2 turnos a água cobre a sala inteira, menos uma ilha seca de 3×3. Com 30%, o ritual volta mais cedo. Ponto fraco: tirar 12% da vida dele durante o ritual o interrompe e tira a vez dele.',
-    px: ['....LL....', '...PPPP...', '..PsssssP.', '..PseseP..', '..PssssP..', '.PPPPPPPP.', 'LPPPLLPPPL', '.PPPPPPPP.', '.PPPPPPPP.', 'PPP.PP.PPP'],
-    pxU: ['....LL....', '...PPPP...', '..PPPPPPP.', '..PPPPPP..', '..PPPPPP..', '.PPPPPPPP.', 'LPPPPPPPPL', '.PPPPPPPP.', '.PPPPPPPP.', 'PPP.PP.PPP'],
-    pxR: ['.....LL...', '....PPPP..', '...PPssssP', '...PPsses.', '...PPssss.', '..PPPPPPPP', '.LPPPPLLPP', '..PPPPPPPP', '..PPPPPPPP', '.PPP.PP.PP'] },
+    lore: 'Chefe do templo, no último nível do trecho dele. Anda pela água funda. Alterna a onda em volta de você e a corrente que puxa o mais distante para perto dele (anunciadas). Com 60% da vida, chama afogados e começa o ritual: em 2 turnos a água cobre a sala inteira, menos uma ilha seca de 3×3. Com 30%, o ritual volta mais cedo. Ponto fraco: tirar 12% da vida dele durante o ritual o interrompe e tira a vez dele.' },
 });
 TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Mãe-Lodo: sai dela a cada golpe forte. Fraco, mas cerca.' };
-for (const t of Object.values(TYPES)) t.img = sprite(t.px, t.tint);
-for (const t of Object.values(TYPES)) t.imgs = { d: t.img, u: sprite(t.pxU, t.tint), r: sprite(t.pxR, t.tint) };
+for (const [k, t] of Object.entries(TYPES)) Object.assign(t, MON.look(k));
 dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
-const facing = (t, dir) => { const m = t.imgs.man ? 'man' : ''; return dir[1] < 0 ? [t.imgs.u, m] : dir[1] > 0 ? [t.imgs.d, m] : [t.imgs.r, dir[0] < 0 ? `${m} flip` : m]; };
+const facing = (t, dir) => { const m = t.imgs.man; return dir[1] < 0 ? [t.imgs.u, m] : dir[1] > 0 ? [t.imgs.d, m] : [t.imgs.r, dir[0] < 0 ? `${m} flip` : m]; };
 // escada de descida: borda de pedra e degraus que escurecem até o breu lá embaixo
 const PASS = sprite(['....HHHHHHHH....', '..HHFFFFFFFFHH..', '.HFFKKKKKKKKFFH.', '.HFKKKKKKKKKKFH.', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKKKKKKKKKKFH', 'HFKKKDDDDDDKKKFH', 'HFKKDDDDDDDDKKFH', 'HFKDDDccccDDDKFH', 'HFKDDccccccDDKFH', 'HFDDccccccccDDFH', 'HFDccccccccccDFH'], { H: '#a08e7a', F: '#5e5146', K: '#07060a', D: '#1c1712', c: '#3a2f26' }); // porta para o outro lado do nível
 const STAIRS = sprite(['.HHHHHHHHHHHHHH.', 'HFFFFFFFFFFFFFFH', 'HF1AAAAAAAAAA1FH', 'HF1AAAaAAAAAA1FH', 'HF2aaaaaaaaaa2FH', 'HF2BBBBBBBbBB2FH', 'HF2BBBBBBBBBB2FH', 'HF3bbbbbbbbbb3FH', 'HF3CCCCCCCCCC3FH', 'HF3CCcCCCCCCC3FH', 'HF4cccccccccc4FH', 'HF4DDDDDDDDDD4FH', 'HF4dddddddddd4FH', 'HF5KKKKKKKKKK5FH', 'HF5KKKKKKKKKK5FH', '.FFFFFFFFFFFFFF.'], { H: '#8d7d6c', F: '#5e5146', 1: '#4a3f36', 2: '#3d332b', 3: '#30281f', 4: '#231d17', 5: '#15110d', A: '#c2a780', a: '#6e5a44', B: '#94795a', b: '#4c3e30', C: '#6a5641', c: '#33291f', D: '#41352a', d: '#1f1913', K: '#0b0806' });
@@ -1698,7 +1798,7 @@ function tileCls(k) {
   const base = cave ? (vnoise(x, y, s + 3, 5) > .58 ? 'stone' : 'dirt') : (vnoise(x, y, s + 4, 6) > .66 ? 'wood' : 'slab');
   return ` tx-${[1, -1, W, -W, W + 1, W - 1, 1 - W, -1 - W].some(d => S.terrain?.[k + d] === 'water') ? 'wet' : ''}${base}${v}`;
 }
-const BONES = sprite(['..........', '..........', '..........', '..........', '..........', '.ttt......', 'tette.t..t', '.ttt.tttt.', 't.ttttt..t', '..........']); // o que sobra de um esqueleto
+const BONES = MON.bones; // o que sobra de um esqueleto
 const COIN = sprite(['..yyyy..', '.yLLLLy.', 'yLtLLLLy', 'yLtLyLLy', 'yLLLyLLy', 'yLLLLLLy', '.yLLLLy.', '..yyyy..']); // moeda redonda do "+N"
 
 const USE_DESC = { kit: 'acende uma fogueira ao lado: cura 60% da vida da equipe e deixa gastar pontos de atributo e talento; pode atrair emboscada (o risco depende do lugar); 1 por andar', parcel: 'missão: entregar na caravana indicada no quadro', farrows: 'flecha: o alvo atingido pega fogo (10% da vida por turno, 3 turnos)', parrows: 'flecha: o alvo atingido fica envenenado (10% da vida por turno, 3 turnos)', bomb: 'arremessa (clique duplo): explode em volta do ponto (raio 1,5), dano 4–7 no nível 1 e +15% por andar; colegas levam 2–4; muito barulho', smokeb: 'arremessa: quem estiver a até 4 do impacto perde você de vista',
@@ -2985,7 +3085,7 @@ const MOVEL = (() => { // móveis da cidade em 24 px por quadrado (estudo: docs/
       for (const [x, y, w] of [[10, 31, 7], [15, 32, 1], [16, 33, 5], [28, 34, 8], [33, 32, 1], [34, 31, 4], [29, 27, 5]]) px(g, x, y, w, 1, '#120e0e');
       for (const [x, y, c] of [[12, 28, 3], [22, 35, 2], [31, 29, 3], [36, 33, 2], [18, 36, 3]]) px(g, x, y, 2, 1, BROWN[c]);
       cyl(g, 20, 14, 7, 19, STONE); px(g, 18, 31, 11, 2, STONE[2]); ball(g, 23.5, 15, 11, 4.5, STONE); ball(g, 23.5, 14, 9, 2.6, ['#1a1514', '#241d1b', '#2f2725', '#3a302c', '#4a3f38']); cyl(g, 22, 4, 4, 10, STONE); ball(g, 23.5, 3.5, 3.5, 3.5, STONE); px(g, 22, 22, 1, 4, STONE[0]); px(g, 23, 25, 1, 3, STONE[0]);
-      for (let i = 0; i < 12; i++) px(g, 3 + Math.floor(rnd(i, 2, 51) * 40), 38 + Math.floor(rnd(i, 3, 51) * 4), 2, 1, LEAF[3]); }), 8),
+      for (let i = 0; i < 12; i++) px(g, 3 + Math.floor(rnd(i, 2, 51) * 40), 38 + Math.floor(rnd(i, 3, 51) * 4), 2, 1, LEAF[3]); }), 1),
   };
   one.books = art(RUN.books(46)); one.tools = art(RUN.tools(70), -3); for (const t of ['bread', 'bar', 'bench2']) one[t] = run(t, 1)[0];
   one.tree = tree(1); one.veg = veg(0);
@@ -5438,7 +5538,7 @@ function render() {
       if (sarc && !loot) return `<img src="${SARC[sarc.open ? 1 : 0]}" alt="Sarcófago">`;
       if (chest?.stash) return ((a) => `<img src="${a.img}" alt="Baú da cidade" class="stash mv" style="${a.st}">`)(MOVEL.chest[panel === 'loot' ? 1 : 0]); // grande e dourado: é o baú do jogador, tem de saltar aos olhos
       if (chest) return `<img src="${CHEST[chest.kind][chest.open ? 1 : 0]}" alt="${CHEST_NAME[chest.kind]}"${chest.mimic ? ' class="tilt"' : ''}>` + (chest.open && loot ? '<i class="lm"></i>' : '');
-      if (body) return (TYPES[body.t].undead ? `<img src="${BONES}" alt="Ossos de ${TYPES[body.t].name}">` : `<img src="${TYPES[body.t].img}" alt="Corpo de ${TYPES[body.t].name}" class="corpse">`) + (loot ? '<i class="lm"></i>' : '');
+      if (body) return (TYPES[body.t].undead ? `<img src="${BONES}" alt="Ossos de ${TYPES[body.t].name}" class="man">` : `<img src="${TYPES[body.t].imgs.d}" alt="Corpo de ${TYPES[body.t].name}" class="${TYPES[body.t].imgs.man} corpse">`) + (loot ? '<i class="lm"></i>' : '');
       if (known && propAt(k)) { const o = PROPS[propAt(k).t], m = folkOf(propAt(k)); if (m) { const [src, flip] = m.img != null ? [FIG.guards[m.img], 'man guard'] : m.pet ? [FIG[m.pet], (propAt(k).dir?.[0] < 0 ? 'flip' : '') + ' pet'] : facing({ imgs: folkImgs.get(propAt(k)) }, propAt(k).dir || m.dir || [0, 1]); return `${propAt(k).t === 'folk' ? `<img src="${SEAT}" alt="" class="seat">` : ''}<img src="${src}" alt="${m.name}" title="${m.name}, ${m.role || `${clsName(m.cls, m.g)} de nível ${m.lvl}`}" class="${flip}${m.role || m.does ? '' : ' sit'}">${propAt(k).t === 'folk' ? `<img src="${MUG}" alt="" class="mug${flip.includes('flip') ? ' l' : ''}">` : ''}${bubble(`npc${k}`, x - x0)}`; }
         const a = (city && PART[k]) || o; return a.img ? `${o.cls === 'mail' ? `<img src="${CARD_IMG[0]}" alt="" class="letter">` : ''}<img src="${a.img}" alt="${o.name}" title="${o.title}"${a.st ? ` class="${o.cls || ''} mv" style="${a.st}"` : o.cls ? ` class="${o.cls}"` : ''}>` : ''; }
       if (known && S.bombs?.some(b => b.k === k)) return `<img src="${BOMB_IMG}" alt="Bomba acesa" title="Bomba acesa: explode em ${S.bombs.find(b => b.k === k).t} turno(s), 3×3" class="campf">`;
@@ -5453,7 +5553,7 @@ function render() {
     else if (!city && allyAt(x, y) >= 0) { const ai = allyAt(x, y), m = mem(ai), [src, flip] = facing({ imgs: looks[ai] }, m.player.dir); sv = slideOf(m.player);
       inner = under() + `<img src="${src}" alt="${m.name}" title="${m.name}, ${clsName(m.cls || 'vigia', m.g)} · ${m.player.hp}/${m.player.max} HP${S.combat && m.done ? ' · já agiu' : ''}" class="${flip} ally${S.combat && m.done ? ' done' : ''}${m.player.hp <= m.player.max * 0.3 ? ' lowhp' : ''}"><span class="fc ${DN[m.player.dir]}"></span>${bubble(S.party[ai], x - x0)}${S.combat ? `<b class="hb${m.player.hp <= m.player.max * 0.3 ? ' lo' : ''}"><i style="width:${100 * Math.max(0, m.player.hp) / m.player.max}%"></i></b>` : ''}`; }
     else if (e) { const T = TYPES[e.t], [src, flip] = facing(T, e.dir); sv = slideOf(e);
-      inner = under() + `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · nível ${foeLvl(e)} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${T.size || e.elite ? ` ${T.size || 'big'}` : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.burn ? ' bz' : e.poison ? ' pz' : ''}${e.cut ? ' sg' : ''}">`
+      inner = under() + `<img src="${src}" alt="${T.name}${e.alert ? ' (te viu)' : ''}" title="${e.elite ? `${e.elite}, ${T.name} chefe` : T.name} · nível ${foeLvl(e)} · ${e.hp} HP · ${e.sleep ? 'dormindo' : e.alert ? 'te viu' : 'não te viu'}" class="${flip}${S.acting === e ? ' acting' : ''}${e.elite ? ' elite' : ''}${e.boss ? ' boss' : ''}${e.frozen ? ' fz' : ''}${e.burn ? ' bz' : e.poison ? ' pz' : ''}${e.cut ? ' sg' : ''}">`
             + `<span class="fc ${DN[e.dir]}"></span><u class="lv ${lvTier(e)}">${foeLvl(e)}</u>${e.sleep ? '<em class="zz">z</em>' : e.taunt?.[1] >= S.turn ? '<em title="Provocado">📣</em>' : e.alert ? '<em>!</em>' : e.heard === S.turn || e.noise != null ? '<em class="hq">?</em>' : ''}<b>${ghost(e)}<i style="width:${100 * Math.max(0, e.hp) / e.max}%"></i></b>${bubble(e, x - x0)}`; }
     else if (known && isMerc(x, y)) { const [src, flip] = facing({ imgs: mercImgs }, S.merc.dir), c = CLASSES[S.merc.cls];
       inner = under() + `<img src="${src}" alt="${S.merc.name}, mercenário" title="${S.merc.name}, ${c.name} de nível ${S.merc.lvl} · mercenário: esbarre para conversar" class="${flip} sit">${bubble(S.merc, x - x0)}`; }

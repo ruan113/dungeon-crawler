@@ -23,7 +23,7 @@ Vistas: `d` frente, `u` costas, `r` lado olhando para a direita (o jogo espelha 
 
    | Vai desenhar | Abra |
    |---|---|
-   | Humano, goblin, orc, NPC | `humanoids/` e `cenarios/campo-soldados.png` |
+   | Humano, goblin, orc, NPC | `humanoids/` (proporção por grade: `proporcoes-16-20-24-32.png`) e `cenarios/campo-soldados.png` |
    | Aranha, bicho | `monstros/` |
    | Esqueleto, morto-vivo | `cadaveres-ossos/` e `cenarios/caverna-esqueletos.png` |
    | Arma, armadura, escudo, poção | a subpasta do tipo em `itens/` |
@@ -33,7 +33,7 @@ Vistas: `d` frente, `u` costas, `r` lado olhando para a direita (o jogo espelha 
 
    Os caminhos partem de `docs/referencias/`. Sem pasta que sirva, use a mais próxima e diga isso na resposta.
 2. **Anote 3 observações** das referências que você vai aplicar: proporção, contorno, onde fica a luz.
-3. **Escreva `docs/sprites/<tipo>.json`**, na ordem silhueta, volumes, detalhes. `docs/sprites/goblin.json` é o modelo: `type` é a chave em `TYPES`, `pal` são as letras e cores, `.` é transparente, e `size` (`[largura, altura]`) só entra quando não for 24×24.
+3. **Escreva `docs/sprites/<tipo>.json`**, na ordem silhueta, volumes, detalhes. Monstro de porte humano não ganha JSON: use `FIG.person` (veja o README). `docs/sprites/goblin.json` é o modelo do formato: `type` é a chave em `TYPES`, `pal` são as letras e cores, `.` é transparente, e `size` (`[largura, altura]`) só entra quando não for 24×24.
 4. **Renderize e leia a imagem:**
 
    ```bash

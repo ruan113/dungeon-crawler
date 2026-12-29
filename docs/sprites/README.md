@@ -29,7 +29,9 @@ O item é a única exceção de densidade: a mochila tem escala própria, e no c
 
 Gente (herói, mercenário, morador, guarda) tem corpo de 24×24 dentro de uma tela 32×32, com os pés na base: a sobra de 4 px de cada lado e 8 px em cima é da arma, do chapéu e da pluma. O bloco `FIG` do `index.html` monta o corpo com a roupa e as armas de cada um, e a classe `.man` mostra a tela na escala certa.
 
-Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão e galinha.
+Monstro fica no bloco `MON` do `index.html`, em tela 8 px maior que o corpo (32, 40 ou 48). **Monstro de porte humano (goblin, orc, esqueleto, afogado, kobold, diabrete) usa o mesmo corpo do herói**, `FIG.person`, e só troca pele, orelha, focinho e roupa: desenhado à parte, ele destoa. Bicho, monstro grande e chefe são montados com `blob`, `limb` e `part`. Confira sempre ao lado do herói. Elite tem o tamanho normal e um brilho laranja.
+
+Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão, galinha e os monstros.
 
 ## Estilo
 
@@ -44,6 +46,6 @@ Já no jogo em 24 px: chão, paredes e móveis da cidade, gente, cão e galinha.
 
 ## Arquivos
 
-Um JSON por sprite nesta pasta; `goblin.json` é o modelo. O processo de desenho está em `.claude/skills/sprite/SKILL.md`.
+Um JSON por sprite nesta pasta; `goblin.json` é o modelo do formato (o desenho dele foi trocado no jogo, por destoar do herói). O processo de desenho está em `.claude/skills/sprite/SKILL.md`.
 
 `cidade.png` é o estudo visual da praça neste padrão, gerado por `cidade.html`. Serve de alvo de estilo e não faz parte do jogo.
