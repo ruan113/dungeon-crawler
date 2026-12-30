@@ -644,10 +644,12 @@
   /* gente da cidade: tamanho próprio, com cada pixel da arte em um número inteiro de pixels da tela. No tamanho do quadrado (66 px = 2,75 por pixel) as linhas saíam com 2 ou 3 px e trocavam de grossura a cada respiro: tremia */
   body.city .c img.man.ani { width: var(--fig); height: var(--fig); margin: calc(var(--cell) - var(--fig)) 0 0 calc((var(--cell) - var(--fig)) / 2); }
   body.city .c img.pet { width: calc(var(--fig) * .75); height: calc(var(--fig) * .75); max-width: none; margin: calc(var(--cell) - var(--fig) * .75) 0 0 calc((var(--cell) - var(--fig) * .75) / 2); } /* bichos: mesma conta, em folha de 24 px */
+  /* o que se mexe na cidade tem camada própria: assim a placa de vídeo não redesenha o cenário em volta, e a beira do tijolo e do móvel não muda de lado (tremia 1 px) */
+  body.city .c > .flame, body.city .c img.ani, body.city .c img.mug, body.city .c img[src^="data:image/gif"] { will-change: transform; }
   body.city #map { animation: none; } /* luz do dia: não treme como a tocha da masmorra */
   .c:has(> .maw), .c:has(> .stairup) { z-index: 1; } .c img.stairup { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; object-fit: fill; } .c img.maw { animation: maw 3.2s ease-in-out infinite; }
   /* móvel da cidade: 24 px de arte = 1 quadrado, apoiado na base e centrado (--w, --h e --y vêm do desenho) */
-  .c img.mv { position: absolute; left: calc((24 - var(--w)) * 100% / 48); bottom: calc(var(--y) * -100% / 24); width: calc(var(--w) * 100% / 24); height: calc(var(--h) * 100% / 24); max-width: none; }
+  .c img.mv { position: absolute; left: round(calc((24 - var(--w)) * var(--cell) / 48), var(--dp, 1px)); bottom: round(calc(var(--y) * var(--cell) / -24), var(--dp, 1px)); width: round(calc(var(--w) * var(--cell) / 24), var(--dp, 1px)); height: round(calc(var(--h) * var(--cell) / 24), var(--dp, 1px)); max-width: none; } /* --dp: um pixel da tela, para a caixa não cair em fração */
   .c:has(> .mv) { z-index: 1; } body.city .c:has(> .guard, > img[alt=Braseiro], > img[alt=Barricada]) { z-index: 2; } /* guardas, braseiros e estacas por cima da rocha da caverna */
   @keyframes maw { 50% { filter: brightness(1.3) drop-shadow(0 0 14px #ff5a2a88); } } .c .ehint { z-index: 4; }
   .c img.seat { position: absolute; left: -4%; bottom: -6%; width: 108%; height: 38%; }
@@ -3147,10 +3149,13 @@ const MOVEL = (() => { // móveis da cidade em 24 px por quadrado (estudo: docs/
     const W = w + 2, im = g.getImageData(0, 0, W, h + 2), d = im.data, op = new Uint8Array(W * (h + 2)); for (let i = 0; i < op.length; i++) op[i] = d[i * 4 + 3] > 0;
     for (let i = 0; i < op.length; i++) { const x = i % W; if (!op[i] && ((x && op[i - 1]) || (x < W - 1 && op[i + 1]) || op[i - W] || op[i + W])) d.set([23, 17, 15, 255], i * 4); }
     g.putImageData(im, 0, 0); return a; };
+  // folga transparente em cima e dos lados até os dois tamanhos serem múltiplos de 3: o quadrado da cidade é múltiplo de 8, então o móvel fecha em pixel inteiro da tela e não treme
+  const tri = cv => { const w = cv.width + [0, 2, 4][cv.width % 3], h = Math.ceil(cv.height / 3) * 3; if (w === cv.width && h === cv.height) return cv;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently: true }).drawImage(cv, (w - cv.width) / 2, h - cv.height); return c; };
   // tamanho em px de arte; y = quantos px passam da base do quadrado (negativo: acima dela)
-  const art = (cv, y = 0, img = cv.toDataURL()) => ({ img, w: cv.width, h: cv.height, st: `--w:${cv.width};--h:${cv.height};--y:${y}` });
+  const art = (cv0, y = 0, img = '', cv = tri(cv0)) => ({ img: img || cv.toDataURL(), w: cv.width, h: cv.height, st: `--w:${cv.width};--h:${cv.height};--y:${y}` });
   // fogo vivo: passa o canvas para letras e usa o fire() do jogo. bg = cor atrás da chama ('.' = vazado, '' = só cintila)
-  const live = (cv, y, bg, cores = FOGO) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, pal = {}, ch = {};
+  const live = (cv0, y, bg, cores = FOGO) => { const cv = tri(cv0), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, pal = {}, ch = {};
     const rows = Array.from({ length: cv.height }, (_, j) => Array.from({ length: cv.width }, (_, i) => { const p = (j * cv.width + i) * 4; if (!d[p + 3]) return '.';
       const c = '#' + [0, 1, 2].map(n => d[p + n].toString(16).padStart(2, '0')).join(''); if (!ch[c]) pal[ch[c] = String.fromCharCode(256 + Object.keys(ch).length)] = c; return ch[c]; }));
     return art(cv, y, fire(rows, pal, ch[bg] || bg, cores.map(c => ch[c] || '').join(''))); };
@@ -5616,11 +5621,11 @@ function render() {
   if (S.entry != null && visSet.has(S.entry)) for (let d = -3; d <= 3; d++) { const k = S.entry + d; if (S.grid[k] && !S.grid[k + W]) { visSet.add(k); S.seen[k] = 1; } } // a parede dos dois lados aparece junto com a escadaria
   // câmera centrada na Ilda; fora do mapa = escuro. Zoom máximo do dev mostra o mapa inteiro
   // câmera: quantos quadrados cabem na tela (ímpar, para a Ilda ficar no meio); zoom 0 do dev = mapa inteiro encaixado
-  const vw = viewSize.w || innerWidth, vh = viewSize.h || innerHeight - 100, dpr = devicePixelRatio || 1, z = city ? 2 * Math.max(8, Math.floor(Math.min(vw / 29, vh / 13) * dpr / 2)) / dpr : ZOOMS[zoomIdx()] && crisp(ZOOMS[zoomIdx()]), whole = !z; // cidade: a praça inteira cabe na tela, então o quadrado não é múltiplo de 24 (é par, para o --fig centralizar em pixel inteiro)
+  const vw = viewSize.w || innerWidth, vh = viewSize.h || innerHeight - 100, dpr = devicePixelRatio || 1, z = city ? 8 * Math.max(2, Math.floor(Math.min(vw / 29, vh / 13) * 1.04 * dpr / 8)) / dpr : ZOOMS[zoomIdx()] && crisp(ZOOMS[zoomIdx()]), whole = !z; // cidade: a praça inteira cabe na tela, então o quadrado não é múltiplo de 24. É múltiplo de 8: com 24 px de arte, nenhum pixel da tela cai bem na divisa de dois da arte, que a placa de vídeo ora desenhava de um lado, ora do outro
   const cell = whole ? Math.floor(Math.min(vw / W, vh / H)) : z, odd = n => n | 1;
   const cols = whole ? W : odd(Math.ceil(vw / cell)) + 2 * CAM_PAD, rows = whole ? H : odd(Math.ceil(vh / cell)) + 2 * CAM_PAD; // sem grade entre os quadrados · com a margem fora da tela
   const cam = city ? { x: 30, y: 19 } : S.combat && S.cam || p, x0 = whole ? 0 : cam.x - (cols >> 1), y0 = whole ? 0 : cam.y - (rows >> 1); // combate: câmera livre (arrastar, fila)
-  mapEl.style.setProperty('--cell', `${cell}px`); if (city) mapEl.style.setProperty('--fig', `${32 * Math.max(1, Math.round(cell * dpr / 24)) / dpr}px`);
+  mapEl.style.setProperty('--cell', `${cell}px`); mapEl.style.setProperty('--dp', `${1 / dpr}px`); if (city) mapEl.style.setProperty('--fig', `${32 * Math.max(1, Math.round(cell * dpr / 24)) / dpr}px`);
   mapEl.classList.toggle('tomb', BIOMES[S.biome]?.look === 'tomb');
   mapEl.classList.toggle('dark', !city && !activeLight() && !S.dev); mapEl.classList.toggle('devm', !!S.dev);
   mapEl.classList.toggle('lamp', !!activeLight() && !!ITEMS[activeLight().id].hook); // lanterna/lampião: chama mais firme que a tocha
@@ -6904,7 +6909,9 @@ addEventListener('pointerup', () => { pan = null; setTimeout(() => { panned = fa
 function glide() { // explorando: a câmera e a Ilda seguem a posição fina, sem pular de quadrado em quadrado
   const p = S.player, c = render.cell || 0, ox = S.combat ? 0 : (p.fx ?? p.x) - p.x, oy = S.combat ? 0 : (p.fy ?? p.y) - p.y, whole = !ZOOMS[zoomIdx()];
   const sx = snap(ox * c), sy = snap(oy * c), mid = (v, n) => { const b = (v - n * c) / 2; return snap(b) - b; }; // mid: o mapa é centralizado na tela, e a metade pode dar fração
-  mapEl.style.translate = whole ? '' : `${mid(viewSize.w || innerWidth, viewCols) - sx}px ${mid(viewSize.h || innerHeight - 100, +mapEl.style.getPropertyValue('--rows')) - sy}px`;
+  // o acerto da centralização vai em left/top, não no translate: o navegador arredonda cada desenho antes do translate, e a fração devolvida ali punha todos eles entre dois pixels
+  mapEl.style.left = whole ? '' : `${mid(viewSize.w || innerWidth, viewCols)}px`; mapEl.style.top = whole ? '' : `${mid(viewSize.h || innerHeight - 100, +mapEl.style.getPropertyValue('--rows'))}px`;
+  mapEl.style.translate = whole ? '' : `${-sx}px ${-sy}px`;
   const h = mapEl.querySelector('.hero'); if (h) h.style.translate = `${sx}px ${sy}px`;
   const fx = p.fx ?? p.x, fy = p.fy ?? p.y, step = Math.hypot(fx - (glide.x ?? fx), fy - (glide.y ?? fy)); glide.x = fx; glide.y = fy;
   if (step && step < .5 && !S.combat) { glide.w = true; clearTimeout(glide.t); glide.t = setTimeout(() => { glide.w = false; gait(mapEl.querySelector('.hero > img')); }, 90); } // andando: mexe as pernas; parou, volta a respirar
