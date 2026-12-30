@@ -37,13 +37,15 @@ Corpo caído é a vista `x`: deitado, de olhos fechados, braços e pernas largad
 
 Retrato tem 40×40 e só aparece em múltiplo inteiro: 40 px (fila de combate, equipe, altar, arena), 80 px (escolha da equipe, loja, fichas de personagem) e 120 px (contratar mercenário). Caixa de outro tamanho ganha `padding`, nunca `width` quebrado. Ele é desenhado na primeira vez que aparece e fica guardado.
 
-- **Gente e monstro de porte humano:** `FIG.bust`, que recebe as mesmas opções de `FIG.person` (pele, cabelo, barba, capuz, elmo, chapéu, roupa). Trocou a peça no sprite, troca no retrato. O rosto do monstro vem do `mug` dele, no bloco `MON`.
+- **Gente e monstro de porte humano:** `FIG.bust`, que recebe as mesmas opções de `FIG.person` (pele, cabelo, barba, capuz, elmo, chapéu, roupa). Trocou a peça no sprite, troca no retrato. Quem decide a cabeça é o item, não a classe: vazia mostra o cabelo, `kind: 'hat'` é chapéu, o resto é capuz, coifa ou elmo. `veil` cobre o rosto com uma máscara da cor do capuz (ladino de capuz e o Odo na masmorra). O rosto do monstro vem do `mug` dele, no bloco `MON`.
 - **Bicho pequeno:** a mesma figura desenhada maior (gosma, aranha) ou só a cabeça (rato, lobo, sapo), na tabela `CLOSE`.
 - **Monstro grande e chefe:** o alto da vista de frente, sem ampliar.
 
 Mancha no chão (sangue, gosma, lasca de osso) não tem contorno e usa tom escuro, para não competir com os personagens. Cresce a cada golpe no mesmo quadrado: respingo, mancha, poça.
 
 Chão e parede da masmorra saem de `TX`, com uma paleta por bioma em `BTEX`. O desenho continua por 3×3 quadrados (terra, água e topo do muro, 2×2) e só depois se repete. Mais que isso custa quadros por segundo: cada variante é um estilo a mais para o navegador resolver. Bioma novo ganha uma linha em `BTEX`; sem ela, usa a da caverna.
+
+Neblina sai de `HAZE`: rolos de nuvem de 5 tons, contorno claro em cima e escuro embaixo, em 2 quadros. É camada do fundo do quadrado (`--fg`), como a água, para o alcance e a área de perigo continuarem visíveis por cima. O corpo de quem está dentro é recortado por uma máscara (`--hz1` a `--hz3`) a partir de `HAZE_TOP`: rala até o peito, densa só a cabeça, fundo só o topo. Item, cadáver e inimigo na densa ou no fundo viram uma mancha sem forma (`--blob`); o inimigo só ganha corpo depois de levar um golpe naquele combate (`.kn`). A lista de camadas do quadrado (`background-image`) tem posição fixa: cada variável vale uma camada só, senão a folha de 2 quadros da neblina sai espremida. Com ladino na equipe (`#map.cat`), o corpo deixa uma sombra fraca (`--hs1` a `--hs3`) e o resto vira silhueta (`.sunk`). Não pinte nuvem por cima do corpo: a emenda aparece e corta a cabeça de quem está no quadrado de baixo. Não ponha neblina num canvas por cima do mapa nem crie regra de CSS para ela durante o passo: os dois derrubam os quadros por segundo.
 
 Porta, baú, escada, altar, barril, armadilha e enfeite da masmorra são desenhados uma vez, viram uma classe `o-<nome>` com `objCls` e entram no mapa com `pic(nome)`. **Nenhuma imagem repetida vai como data URL no HTML do mapa**, que é refeito a cada passo: use `blobUrl`, que dá uma URL curta.
 
