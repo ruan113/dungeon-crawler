@@ -273,7 +273,7 @@
               -webkit-mask: linear-gradient(to top, #000 60%, transparent); mask: linear-gradient(to top, #000 60%, transparent); }
   .tr.web { background: repeating-conic-gradient(from 0deg at 0 0, #ddd9 0 1deg, transparent 1deg 15deg), radial-gradient(circle at 0 0, transparent 30%, #ddd5 31% 33%, transparent 34% 55%, #ddd5 56% 58%, transparent 59%); opacity: .7; }
   .c.m .tr { opacity: .35; }
-  .c.fd1 { filter: brightness(.68); } .c.fd2 { filter: brightness(.42); }
+  .c.fd1 { filter: brightness(.68); --lz: #00000052; } .c.fd2 { filter: brightness(.42); --lz: #00000094; }
   .pdot { position: absolute; left: 50%; top: 50%; width: 18%; height: 18%; translate: -50% -50%; border-radius: 50%; background: #fff; opacity: .75; box-shadow: 0 0 4px #000; pointer-events: none; z-index: 4; }
   .ptgt { position: absolute; inset: 12%; pointer-events: none; z-index: 4; --cc: #fff;
           background: linear-gradient(var(--cc), var(--cc)) top left / 30% 3px, linear-gradient(var(--cc), var(--cc)) top left / 3px 30%,
@@ -422,7 +422,7 @@
   #map.tomb .c { background-color: #3a3a41; }
   #map.tomb .c.w { background-color: #111114; }
   #map.tomb .c.f { background: #0b0806; box-shadow: none; }
-  .c.m { filter: brightness(.1) saturate(.3); } /* memória: o mesmo escuro com ou sem luz (a tocha não clareia o que você não vê) */
+  .c.m { filter: brightness(.1) saturate(.3); --lz: rgb(0 1 2 / .91); } /* memória: o mesmo escuro com ou sem luz (a tocha não clareia o que você não vê) */
   /* regra da luz: o brilho cai com a distância da fonte, em 4 camadas (l4 = colado ... l1 = borda) */
   /* gl: tocha na mão, de parede, fogueira (quente) · dg: visão no escuro, sem fonte (fria) · mg: cogumelo luminoso, só no que já foi visto (quase nada, só indica) */
   /* chama viva: o brilho da luz quente oscila. --fh = luz na mão (lanterna/lampião: menos), --fw = tocha de parede/fogueira (fora de compasso) */
@@ -433,23 +433,23 @@
   @keyframes flickL { 0% { --fh: 1; --fw: 1; } 11% { --fh: .99; --fw: 1.05; } 19% { --fh: .98; --fw: 1; } 30% { --fh: .97; --fw: .96; } 42% { --fh: .99; --fw: .97; } 51% { --fh: 1.01; --fw: .94; } 63% { --fh: 1.01; --fw: 1.03; } 72% { --fh: .99; --fw: .97; } 86% { --fh: .99; --fw: 1.02; } 100% { --fh: 1; --fw: 1; } }
   #map { animation: flick 2.3s steps(3) infinite; } #map.lamp { animation: flickL 3.1s steps(3) infinite; }
   @media (prefers-reduced-motion: reduce) { #map, #map.lamp { animation: none; } }
+  /* automático (.still, posto pelo frame): nada se mexe sozinho, porque cada laço destes repinta o mapa. Deslize, golpes e números continuam; na velocidade máxima, só os números */
+  #map.still, #map.still.lamp, #map.still .gas, #map.still .zz, #map.still .tilt, #map.still .c.tg { animation: none; }
+  #map.still .flame { background-image: var(--fireS); } #map.still .burn { background-image: var(--burnS); }
+  #map.still .c:not(.hit, .lg) img.lowhp { animation: none; filter: drop-shadow(0 0 3px #ff2a1a); }
   #map.devm, #map.devm.lamp { animation: none; } /* dev: sem camadas de luz, e a oscilação recalculava o estilo dos ~2400 quadrados a cada quadro (34 fps no zoom máximo) */
-  .c.gl.l1 { filter: brightness(calc(.3 * var(--fh))) sepia(.6) saturate(.8); } .c.gl.gw.l1 { filter: brightness(calc(.3 * var(--fw))) sepia(.6) saturate(.8); }
-  .c.gl.l2 { filter: brightness(calc(.5 * var(--fh))) sepia(.5) saturate(.9); } .c.gl.gw.l2 { filter: brightness(calc(.5 * var(--fw))) sepia(.5) saturate(.9); }
-  .c.gl.l3 { filter: brightness(calc(.72 * var(--fh))) sepia(.35); } .c.gl.gw.l3 { filter: brightness(calc(.72 * var(--fw))) sepia(.35); }
-  .c.gl.l4 { filter: brightness(calc(1 * var(--fh))) sepia(.15); } .c.gl.gw.l4 { filter: brightness(calc(1 * var(--fw))) sepia(.15); }
-  .c.dg.l1 { filter: brightness(.16) saturate(.3); } .c.dg.l2 { filter: brightness(.26) saturate(.35); }
-  .c.dg.l3 { filter: brightness(.38) saturate(.4); } .c.dg.l4 { filter: brightness(.52) saturate(.45); }
-  .c.mg.l1 { filter: brightness(.14) saturate(.5); } .c.mg.l2 { filter: brightness(.19) saturate(.6); } .c.mg.l3 { filter: brightness(.24) saturate(.7); } .c.mg.l4 { filter: brightness(.3) saturate(.8); }
+  .c.gl.l1 { filter: brightness(calc(.3 * var(--fh))) sepia(.6) saturate(.8); --lz: rgb(4 3 4 / max(0, calc(1 - .3 * var(--fh)))); } .c.gl.gw.l1 { filter: brightness(calc(.3 * var(--fw))) sepia(.6) saturate(.8); --lz: rgb(4 3 4 / max(0, calc(1 - .3 * var(--fw)))); }
+  .c.gl.l2 { filter: brightness(calc(.5 * var(--fh))) sepia(.5) saturate(.9); --lz: rgb(8 6 7 / max(0, calc(1 - .5 * var(--fh)))); } .c.gl.gw.l2 { filter: brightness(calc(.5 * var(--fw))) sepia(.5) saturate(.9); --lz: rgb(8 6 7 / max(0, calc(1 - .5 * var(--fw)))); }
+  .c.gl.l3 { filter: brightness(calc(.72 * var(--fh))) sepia(.35); --lz: rgb(13 11 9 / max(0, calc(1 - .72 * var(--fh)))); } .c.gl.gw.l3 { filter: brightness(calc(.72 * var(--fw))) sepia(.35); --lz: rgb(13 11 9 / max(0, calc(1 - .72 * var(--fw)))); }
+  .c.gl.l4 { filter: brightness(calc(1 * var(--fh))) sepia(.15); --lz: rgb(0 0 0 / max(0, calc(1 - 1 * var(--fh)))); } .c.gl.gw.l4 { filter: brightness(calc(1 * var(--fw))) sepia(.15); --lz: rgb(0 0 0 / max(0, calc(1 - 1 * var(--fw)))); }
+  .c.dg.l1 { filter: brightness(.16) saturate(.3); --lz: rgb(0 2 4 / .86); } .c.dg.l2 { filter: brightness(.26) saturate(.35); --lz: rgb(0 3 6 / .77); }
+  .c.dg.l3 { filter: brightness(.38) saturate(.4); --lz: rgb(0 5 10 / .66); } .c.dg.l4 { filter: brightness(.52) saturate(.45); --lz: rgb(0 8 15 / .54); }
+  .c.mg.l1 { filter: brightness(.14) saturate(.5); --lz: rgb(0 1 2 / .87); } .c.mg.l2 { filter: brightness(.19) saturate(.6); --lz: rgb(0 1 3 / .825); } .c.mg.l3 { filter: brightness(.24) saturate(.7); --lz: rgb(0 1 2 / .77); } .c.mg.l4 { filter: brightness(.3) saturate(.8); --lz: rgb(0 1 3 / .71); }
   /* visível no escuro sem camada (raro: colega sem luz longe): escuro chapado */
-  #map.dark .c:not(.gl):not(.dg):not(.f):not(.m) { filter: brightness(.3) saturate(.3); }
-  /* quadrado com gente: filtro no quadrado recortava o sprite (o vizinho cobria o que passa da borda) e escurecia o balão.
-     Aqui o chão escurece por sombra interna (mesmo brilho da camada) e o sprite fica numa camada acima do chão de todos os quadrados */
-  .c.gl:has(> .hero, > img.ally, > img[title]), .c.gl.gw:has(> .hero, > img.ally, > img[title]), .c.dg:has(> .hero, > img.ally, > img[title]) { filter: none; }
-  .c.gl.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .3 * var(--fh)))); } .c.gl.gw.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .3 * var(--fw)))); } .c.gl.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .5 * var(--fh)))); } .c.gl.gw.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .5 * var(--fw)))); }
-  .c.gl.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .72 * var(--fh)))); } .c.gl.gw.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - .72 * var(--fw)))); } .c.gl.l4:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - 1 * var(--fh)))); } .c.gl.gw.l4:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px rgb(26 14 6 / max(0, calc(1 - 1 * var(--fw)))); }
-  .c.dg.l1:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060ad6; } .c.dg.l2:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060abd; } .c.dg.l3:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060a9e; } .c.dg.l4:has(> .hero, > img.ally, > img[title]) { box-shadow: inset 0 0 0 999px #05060a7a; }
-  #map.dark .c:not(.gl):not(.dg):not(.f):not(.m):has(> .hero, > img.ally, > img[title]) { filter: none; box-shadow: inset 0 0 0 999px #05060ab3; }
+  #map.dark .c:not(.gl):not(.dg):not(.f):not(.m) { filter: brightness(.3) saturate(.3); --lz: rgb(0 3 7 / .74); }
+  /* --lz: a mesma luz da camada como película escura por cima do chão, sem filtro. Filtro obriga a placa de vídeo a desenhar cada quadrado à parte, e são ~500 por tela.
+     Quem usa: .e (quadrado sem nada em cima, a maioria) e quadrado com gente (o filtro ali recortava o sprite, que passa da borda, e escurecia o balão) */
+  #map .c:is(.e, :has(> .hero, > img.ally, > img[title])) { filter: none !important; box-shadow: inset 0 0 0 999px var(--lz, transparent); }
   #map.dark .c:not(.gl) > img.ally, #map.dark .c:not(.gl) > img[title], #map.dark .c:not(.gl) > .hero > img { filter: brightness(.65) saturate(.5); }
   .c > .under { position: absolute; inset: 0; pointer-events: none; } #map.dark .c > .under { filter: brightness(.45) saturate(.5); } /* chão debaixo de quem está em cima */
   .c > img.ally, .c > img[title] { position: relative; z-index: 2; }
@@ -466,7 +466,7 @@
   .c.zf::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%;
                  background: #ff8a65; opacity: .45; pointer-events: none; }
   .c.zf.ze::before { content: attr(data-n); position: absolute; right: 2px; bottom: 1px; font: 600 9px/1 Inter, sans-serif; color: #ff8a65; opacity: .6; pointer-events: none; }
-  .c.dv { filter: brightness(.8) saturate(.6); }
+  .c.dv { filter: brightness(.8) saturate(.6); --lz: #0003; }
   .c.ev { --ov: linear-gradient(#e5533d38, #e5533d38); }
   img.flip { transform: scaleX(-1); }
   .fc { position: absolute; width: 0; height: 0; border: 6px solid transparent; pointer-events: none; }
@@ -646,6 +646,8 @@
   body.city .c img.pet { width: calc(var(--fig) * .75); height: calc(var(--fig) * .75); max-width: none; margin: calc(var(--cell) - var(--fig) * .75) 0 0 calc((var(--cell) - var(--fig) * .75) / 2); } /* bichos: mesma conta, em folha de 24 px */
   /* o que se mexe na cidade tem camada própria: assim a placa de vídeo não redesenha o cenário em volta, e a beira do tijolo e do móvel não muda de lado (tremia 1 px) */
   body.city .c > .flame, body.city .c img.ani, body.city .c img.mug, body.city .c img[src^="data:image/gif"] { will-change: transform; }
+  /* andando, o mapa muda de lugar em todo quadro da tela: com camada própria a placa de vídeo só o desloca; sem ela, os ~500 quadrados com filtro de luz eram repintados a cada quadro */
+  body:not(.city) #map { will-change: translate; }
   body.city #map { animation: none; } /* luz do dia: não treme como a tocha da masmorra */
   .c:has(> .maw), .c:has(> .stairup) { z-index: 1; } .c img.stairup { position: absolute; left: -200%; top: -200%; width: 500%; height: 300%; max-width: none; } .c img.maw { animation: maw 3.2s ease-in-out infinite; }
   /* móvel da cidade: 24 px de arte = 1 quadrado, apoiado na base e centrado (--w, --h e --y vêm do desenho) */
@@ -1086,7 +1088,7 @@ const SD = [
     sword: (g, x, y, r) => { px(g, x, y - 13, 1, 12, r[4]); px(g, x + 1, y - 12, 1, 11, r[2]); px(g, x - 2, y - 1, 6, 1, GOLD[3]); px(g, x, y, 2, 3, WOOD[2]); },
     dagger: (g, x, y, r) => { px(g, x, y - 7, 1, 6, r[4]); px(g, x + 1, y - 6, 1, 5, r[2]); px(g, x - 1, y - 1, 4, 1, GOLD[2]); px(g, x, y, 2, 2, WOOD[2]); },
     great: (g, x, y, r) => { px(g, x, y - 19, 1, 17, r[4]); px(g, x + 1, y - 20, 1, 18, r[3]); px(g, x + 2, y - 19, 1, 17, r[1]); px(g, x - 2, y - 2, 7, 1, GOLD[3]); px(g, x - 2, y - 1, 7, 1, GOLD[1]); px(g, x, y, 2, 4, WOOD[2]); px(g, x, y + 4, 2, 1, GOLD[3]); },
-    bow: (g, x, y, r) => { px(g, x, y - 9, 1, 18, CREAM[4]); [0, 1, 2, 3, 4, 4, 5, 5, 5, 5, 5, 5, 4, 4, 3, 2, 1, 0].forEach((o, i) => px(g, x + o, y - 9 + i, 2, 1, r[i < 6 ? 4 : i < 12 ? 3 : 2])); px(g, x + 5, y - 2, 2, 4, WOOD[1]); },
+    bow: (g, x, y, r) => { px(g, x - 4, y - 4, 1, 11, CREAM[4]); [0, 2, 3, 4, 4, 4, 4, 3, 2, 1, 0].forEach((o, i) => px(g, x - 4 + o, y - 4 + i, 2, 1, r[i < 3 ? 4 : i < 7 ? 3 : 2])); px(g, x, y - 2, 2, 4, WOOD[1]); }, // a mão segura a madeira, a corda fica do lado do corpo; a ponta de cima não passa dos olhos
     xbow: (g, x, y, r) => { px(g, x, y - 5, 2, 10, r[2]); px(g, x, y - 5, 1, 10, r[4]); [2, 1, 0, 0, 0, 0, 1, 2].forEach((o, i) => px(g, x - 3 + i, y - 7 + o, 1, 2, IRON[i < 4 ? 4 : 2])); px(g, x - 3, y - 4, 8, 1, CREAM[3]); },
     wand: (g, x, y, r, gem) => { px(g, x, y - 7, 1, 10, r[3]); px(g, x + 1, y - 7, 1, 10, r[1]); px(g, x - 1, y - 10, 4, 3, gem[2]); px(g, x - 1, y - 10, 2, 1, gem[4]); px(g, x, y - 11, 2, 1, gem[3]); },
     spear: (g, x, y, r) => { px(g, x, y - 18, 1, 24, WOOD[3]); px(g, x + 1, y - 18, 1, 24, WOOD[1]); px(g, x, y - 22, 1, 4, r[4]); px(g, x + 1, y - 21, 1, 3, r[2]); [2, 3, 4, 3, 2].forEach((w, i) => px(g, x + 2, y - 17 + i, w, 1, r[i < 2 ? 4 : 2])); px(g, x - 2, y - 16, 2, 2, r[3]); },
@@ -1098,12 +1100,12 @@ const SD = [
     torch: (g, x, y) => { px(g, x, y - 5, 1, 9, WOOD[4]); px(g, x + 1, y - 5, 1, 9, WOOD[2]); px(g, x - 1, y - 6, 4, 2, IRON[1]); },
     lantern: (g, x, y, r, glow) => { y -= 2; px(g, x - 1, y, 4, 1, IRON[3]); px(g, x - 2, y + 1, 6, 1, IRON[1]); px(g, x - 2, y + 2, 6, 4, glow[2]); px(g, x - 1, y + 2, 3, 3, glow[4]); px(g, x - 2, y + 2, 1, 4, IRON[1]); px(g, x + 3, y + 2, 1, 4, IRON[1]); px(g, x - 2, y + 6, 6, 1, IRON[2]); } };
   // chama da tocha nas cores de FLAME: é por elas que toGif() acha o que se mexe
-  const blaze = (g, x, y, f) => (r => f == null ? r : lick(r, f % 8, 8, '.', 'oYL'))(['......', '..L...', '..LL..', '.LLLo.', '.oYLL.', 'oLYYLo', 'oYYYYo', '.oYYo.']).forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') px(g, x - 2 + i, y - 14 + j, 1, 1, FLAME[ch]); }));
+  const blaze = (g, x, y, far, f) => { g.globalCompositeOperation = far ? 'destination-over' : 'source-over'; (r => f == null ? r : lick(r, f % 8, 8, '.', 'oYL'))(['......', '..L...', '..LL..', '.LLLo.', '.oYLL.', 'oLYYLo', 'oYYYYo', '.oYYo.']).forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.' && (!far || i > 3)) px(g, x - 2 + i, y - 14 + j, 1, 1, FLAME[ch]); })); g.globalCompositeOperation = 'source-over'; }; // far: na mão de longe, a chama passa por trás do corpo e só a beirada aparece
   // o: v (d/u/r, x = caído) · skin, hair (índices) · long, beard · hood, cape, cloth, pants, boots, helm (5 tons) · chain/plate por peça · hat · apron · small, dwarf · monstro: tone (3 tons de pele), bald (5 tons), behind e face (desenho extra atrás e por cima) · main, off = [desenho, tons, brilho] · fire
   // pose: step 0 a 3 (andar; 0 e 2 = pé no chão, corpo baixo) · low (soltou o ar: tronco 1 px abaixo, pés parados) · blink
   function person(o) {
     const lying = o.v === 'x'; if (lying) o = { ...o, main: null, off: null, fire: false }; // ninguém morre segurando a arma
-    const side = o.v === 'r', back = o.v === 'u', c = o.cloth || BROWN, h = o.hood || o.bald || HAIR[o.hair ?? 0], s = o.tone || SKIN[o.skin ?? 0], p = o.pants || BROWN, b = o.boots || BLACK;
+    const left = o.v === 'l', side = o.v === 'r' || left, back = o.v === 'u', c = o.cloth || BROWN, h = o.hood || o.bald || HAIR[o.hair ?? 0], s = o.tone || SKIN[o.skin ?? 0], p = o.pants || BROWN, b = o.boots || BLACK;
     const pal = { A: h[4], B: h[3], C: h[2], X: s[2], Y: s[1], Z: s[0], E: K, K, L: c[4], M: c[3], N: c[2], G: '#33201c', g: GOLD[3], P: p[3], Q: p[1], R: b[3], S: b[1] };
     const rows = (lying ? LAY : side ? SD : F).map((r, y) => !back ? r : y > 5 && y < 12 ? r.replace(/[XYZE]/g, (_, i) => y > 10 ? 'C' : i < 9 ? 'B' : i > 15 ? 'C' : 'B') : r.replace('g', 'G'));
     const st = o.step, up = st === 1 ? 1 : st === 3 ? -1 : 0; // up: 1 sobe a perna esquerda da imagem e a mão direita; -1, o contrário
@@ -1113,12 +1115,23 @@ const SD = [
     if (o.blink) rows[8] = rows[8].replace(/E/g, 'Y');
     const cut = o.small ? [4, 15, 16, 19, 20] : o.dwarf ? [15, 19, 20] : []; if (o.low || st === 0 || st === 2) cut.push(o.small || o.dwarf ? 14 : 16);
     const q = y => y - cut.filter(k => k < y).length, hy = q(18); // linhas tiradas de criança e anão
-    const wide = /shield|buckler|book/.test(o.off?.[0]), at = back ? [2, wide ? 19 : 20] : side ? [o.tone ? 19 : 16, 21] : [20, wide ? 4 : 2]; // mão da arma, mão de fora: longe do rosto e do cabelo
-    const lift = x => up && !side && (x > 12) === up > 0 ? 1 : 0, fist = (g, x) => { if (side || x === 4 || x === 19) return; const y = hy - 1 - lift(x); px(g, x < 12 ? x + 2 : x - 2, y, 2, 2, s[1]); px(g, x, y, 2, 1, s[2]); }; // braço aberto até o cabo
-    const main = g => { if (o.main && side && o.tone) px(g, 12, hy - 2, 7, 2, c[3]), px(g, 18, hy - 2, 2, 2, s[1]); if (o.main) (HELD[o.main[0]] || o.main[0])(g, at[0], hy - 1 - lift(at[0]), o.main[1], o.main[2]), fist(g, at[0]); }, off = g => { if (!o.off) return; if (side) px(g, 15, q(15), 5, 2, c[2]), px(g, 19, q(15), 2, 2, s[1]); HELD[o.off[0]](g, at[1], side ? q(16) : hy - 1 - lift(at[1]), o.off[1], o.off[2]); fist(g, at[1]); };
+    // de lado há duas vistas, porque a mão de perto muda: em 'r' ela segura o que vai na mão de fora (o escudo cobre o tronco); em 'l' (o jogo espelha), a arma.
+    // lâmina vai baixa, em diagonal para a frente; tocha, erguida à frente. O que está na mão de longe fica atrás do corpo, que o esconde quase todo: não é para mostrar os dois itens
+    const arma = o.main?.[0], fora = o.off?.[0], wide = /shield|buckler|book/.test(fora), up2 = side && (fora === 'torch' || fora === 'dagger'), low = side && !!arma && (up2 || arma === 'sword' || arma === 'dagger');
+    const at = back ? [2, wide ? 19 : 20] : side ? [low ? left ? 10 : (arma === 'dagger' ? 16 : 13) - (fora ? 3 : 0) : left ? arma === 'bow' ? 17 : 16 : fora ? 17 : arma === 'wand' ? 19 : 18, wide ? left ? 14 : 13 : left ? 16 : up2 ? 14 : 13] : [20, wide ? 4 : 2]; // mão da arma, mão de fora. De lado fica tudo junto do corpo, mesmo cobrindo um pouco o rosto: braço esticado para desviar dele parece zumbi
+    const lift = x => up && !side && (x > 12) === up > 0 ? 1 : 0, fist = (g, x) => { if (x === 4 || x === 19) return; const y = hy - 1 - lift(x); px(g, x < 12 ? x + 2 : x - 2, y, 2, 2, s[1]); px(g, x, y, 2, 1, s[2]); }; // braço aberto até o cabo
+    const ay = side ? q(16) : hy - 1, oy = up2 ? q(15) : ay - lift(at[1]) + (side ? 1 : 0), hand = (g, x, y) => { px(g, x, y - 1, 2, 2, s[1]); px(g, x, y - 1, 2, 1, s[2]); };
+    const arm = (g, near, x, y) => { const t = near ? c.slice(1) : c, seg = (x, y, w) => { px(g, x, y, w, 2, t[1]); px(g, x, y, w, 1, t[2]); }; if (near) seg(8, q(13), 3), seg(9, q(14), 3); else seg(13, q(14), 3); const x0 = near ? 10 : 14; if (x > x0) seg(x0, y - 1, x - x0); hand(g, x, y); }; // do ombro até a mão
+    const over1 = (g, fn) => { const m = g.getTransform(), cv = draw(32, 32, g => { g.setTransform(m); fn(g); }); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.drawImage(cv, 0, 0); g.restore(); fn(g); }; // contorno próprio só em cima do tronco, para separar dele o que está na mão de perto; fora do corpo, o draw() já contorna
+    const wield = (g, x, y) => (HELD[arma] || arma)(g, x, y, o.main[1], o.main[2]);
+    const slant = (g, x, y) => { const cv = document.createElement('canvas'); cv.width = 32; cv.height = 20; const t = cv.getContext('2d'); t.setTransform(0, 1, -1, 0, 6, 10); wield(t, 0, 0); for (let i = 0; i < 32; i++) g.drawImage(cv, i, 0, 1, 20, x - 6 + i, y - 10 + Math.floor((i - 6) * .4), 1, 20); }; // a arma deitada, descendo 2 px a cada 5
+    const main = g => { if (!o.main) return; if (!side) { g.save(); if (back && arma === 'bow') g.transform(-1, 0, 0, 1, 2 * at[0] + 2, 0); wield(g, at[0], ay - lift(at[0])); g.restore(); return fist(g, at[0]); } // de costas o arco vira: corda sempre para dentro
+      const go = g => { low ? slant(g, at[0], ay) : wield(g, at[0], ay); arm(g, left, at[0] - (low ? 1 : 0), ay + (low ? 1 : 0)); }; left ? over1(g, go) : go(g); };
+    const off = g => { if (!o.off) return; const go = g => { HELD[fora](g, at[1], oy, o.off[1], o.off[2]); if (!side) fist(g, at[1]); else if (!wide) arm(g, !left, at[1], up2 ? oy : ay); }; side && !left ? over1(g, go) : go(g); };
+    if (side && (left ? o.main : o.off)) for (let y = 14; y < 19; y++) rows[y] = rows[y].replace(/LMK|XYK/, y === 17 ? 'GGG' : 'MMM'); // a mão de perto segura algo: o braço não pende também
     return draw(32, 32, g => {
       if (lying) g.setTransform(0, 1, 1, 0, 4 + (cut.length >> 1), 7); else g.translate(4, 8 + cut.length);
-      o.behind?.(g, q); if (side || back) off(g); if (back) main(g); // atrás do corpo
+      o.behind?.(g, q); if (back || left) off(g); if (back || side && !left && (low || !o.tone)) main(g); // atrás do corpo
       if (o.cape && !side && !back) { px(g, 4, 13, 16, 8, o.cape[1]); px(g, 4, 14, 1, 7, o.cape[3]); }
       rows.forEach((r, y) => { if (!cut.includes(y)) [...r].forEach((ch, x) => { if (pal[ch]) px(g, x, q(y), 1, 1, pal[ch]); }); });
       const over = (y0, y1, chars, f) => { for (let y = y0; y <= y1; y++) if (!cut.includes(y)) for (let x = 0; x < 24; x++) if (chars.includes(rows[y][x])) f(x, y, rows[y][x]); };
@@ -1132,8 +1145,8 @@ const SD = [
       if (o.helm) { const m = o.helm, w = side ? 12 : 14; over(1, 5, 'ABCXYZ', (x, y, ch) => px(g, x, q(y), 1, 1, m[ch === 'A' ? 4 : ch === 'B' ? 3 : 2])); const y = q(5); px(g, 5, y, w, 1, m[1]); px(g, 5, y + 1, w, 1, m[3]); for (let x = 6; x < 4 + w; x += 3) px(g, x, y + 1, 1, 1, m[4]);
         if (!back) px(g, side ? 16 : 11, y + 1, side ? 1 : 2, 4, m[2]); if (o.plume) { const r = o.plume; px(g, 10, -4, 5, 2, r[3]); px(g, 9, -3, 4, 5, r[2]); px(g, 9, -3, 1, 4, r[4]); px(g, 12, -2, 5, 2, r[2]); px(g, 15, -1, 3, 3, r[1]); px(g, 10, 1, 3, 1, GOLD[3]); } }
       if (o.hat) HAT.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') px(g, x + (side ? 2 : 3), y - 5, 1, 1, ch === 'g' ? GOLD[3] : ch === 'y' ? GOLD[2] : o.hat[ch]); })); // de lado a cabeça fica 1 px à esquerda
-      o.face?.(g, q); if (!side && !back) off(g); if (!back) main(g);
-    }, g => { const f = g.canvas.torch = [4 + at[1], 8 + cut.length + (side ? q(16) : hy - 1 - lift(at[1]))]; if (o.fire && !o.unlit) blaze(g, ...f); });
+      o.face?.(g, q); if (side && !left && o.tone && !low) main(g); /* focinho não cobre a arma do monstro */ if (!back && !left) off(g); if (!back && (!side || left)) main(g);
+    }, g => { const f = g.canvas.torch = [4 + at[1], 8 + cut.length + oy, left]; if (o.fire && !o.unlit) blaze(g, ...f); });
   }
   // retrato: cabeça e ombros em 40×40, com as mesmas opções de person(). Luz de cima à esquerda; cada camada ganha o próprio contorno
   // monstro: tone e bald trocam a pele; mug = { face, top, chest } desenha o rosto, o que passa da cabeça (orelha, chifre) e o peito
@@ -1192,7 +1205,7 @@ const SD = [
   const strips = make => { const c = {}, at = v => c[v] ??= make(v), ani = v => at(v)(); ani.at = at; return ani; }; // uma folha por vista, só quando pedida
   const anim = (o, mirror) => film(p => person({ ...o, unlit: true, ...p }), (cv, i) => { if (!o.fire) return mirror ? flip(cv) : cv;
     const lit = document.createElement('canvas'); lit.width = lit.height = 32; const g = lit.getContext('2d'); g.drawImage(cv, 0, 0); blaze(g, ...cv.torch, i); return lit; });
-  const views = o => lazy({ f: () => face(o), d: () => url({ ...o, v: 'd' }), x: () => url({ ...o, v: 'x' }) }, { ani: strips(v => anim({ ...o, v })), man: 'man' });
+  const views = o => lazy({ f: () => face(o), d: () => url({ ...o, v: 'd' }), x: () => url({ ...o, v: 'x' }) }, { ani: strips(v => anim({ ...o, v })), man: 'man', two: true });
   const BROM = { v: 'd', skin: 0, hair: 1, beard: true, dwarf: true, cloth: BROWN, helm: IRON, main: ['hammer', IRON] },
     ODO = { v: 'd', skin: 1, hair: 3, hood: PURP, cloth: PURP, beard: false, cape: BROWN, off: ['lantern', IRON, GOLD] };
   const guard = i => ({ v: 'd', skin: i, cloth: RED, boots: IRON, pants: IRON, helm: IRON, plume: RED, main: ['spear', IRON] });
@@ -1679,17 +1692,17 @@ Object.assign(TYPES, {
 TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Mãe-Lodo: sai dela a cada golpe forte. Fraco, mas cerca.' };
 for (const [k, t] of Object.entries(TYPES)) MON.look(k, t);
 dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
-// sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado)
+// sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado; gente troca também a mão de perto)
 // adianta as folhas de quem está no mapa, um pedaço por vez no tempo livre do navegador: desenhar tudo no primeiro passo engasgava o quadro
 const need = new Set(), later = new Set(); let job; // need: vistas na tela agora, com prazo · later: as outras, só com folga de verdade
 const queueWarm = window.requestIdleCallback ? () => { cancelIdleCallback(job); job = requestIdleCallback(warmUp, need.size ? { timeout: 40 } : undefined); } : () => { clearTimeout(job); job = setTimeout(warmUp, 30, { timeRemaining: () => 0 }); };
-function warm(q) { if (q.warm) return; q.warm = true; for (const v of ['d', 'r', 'u']) later.add(q.ani.at(v)); if (!warm.on) { warm.on = true; queueWarm(); } }
+function warm(q) { if (q.warm) return; q.warm = true; for (const v of q.two ? 'drul' : 'dru') later.add(q.ani.at(v)); if (!warm.on) { warm.on = true; queueWarm(); } }
 function warmUp(left) { const t0 = performance.now(); let done = false;
   do { const [s] = need.size ? need : later; if (s.more()) continue; later.delete(s); if (need.delete(s) && !need.size) done = true; } while (need.size + later.size && (left.timeRemaining() > 8 || need.size && performance.now() - t0 < 4)); // página ocupada: 4 ms por vez, para a folha não esperar para sempre
   if (need.size + later.size) queueWarm(); else warm.on = false;
   if (done) render(); } // prontas: redesenha para trocar a imagem parada pela folha
 // devolve a folha de quadros; still = imagem parada (congelado)
-const facing = (t, dir, still) => { const q = t.imgs, v = dir[1] < 0 ? 'u' : dir[1] > 0 ? 'd' : 'r'; if (!still) { warm(q); const s = q.ani.at(v); if (q[v] && !s.ready()) { if (!need.has(s)) { need.add(s); warm.on = true; queueWarm(); } still = true; } } return [still ? q[v] : q.ani(v), q.man + (still ? '' : ' ani') + (v === 'r' && dir[0] < 0 ? ' flip' : '')]; };
+const facing = (t, dir, still) => { const q = t.imgs, v = dir[1] < 0 ? 'u' : dir[1] > 0 ? 'd' : dir[0] < 0 && q.two ? 'l' : 'r'; if (!still) { warm(q); const s = q.ani.at(v); if (q[v] && !s.ready()) { if (!need.has(s)) { need.add(s); warm.on = true; queueWarm(); } still = true; } } return [still ? q[v] : q.ani(v), q.man + (still ? '' : ' ani') + (!dir[1] && dir[0] < 0 ? ' flip' : '')]; }; // two: gente tem a vista esquerda própria, com a outra mão na frente
 // ---- paletas e ajudantes de desenho de tudo que não é gente nem monstro: móveis, objetos, chão, itens ----
 const URLS = []; // guarda as imagens: sem isto o navegador poderia soltá-las e piscar ao usar de novo
 const blobUrl = a => { const [tipo, b] = (a.toDataURL ? a.toDataURL() : a).split(';base64,'), d = atob(b), u = URL.createObjectURL(new Blob([Uint8Array.from(d, c => c.charCodeAt())], { type: tipo.slice(5) })), i = new Image(); i.src = u; URLS.push(i); return u; }; // URL curta para CSS: data URL em variável é copiada a cada quadrado em todo render
@@ -1719,7 +1732,7 @@ const ART = (() => {
   const live = (cv0, y, bg, cores = FOGO, seed) => { const cv = tri(cv0), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, pal = {}, ch = {};
     const rows = Array.from({ length: cv.height }, (_, j) => Array.from({ length: cv.width }, (_, i) => { const p = (j * cv.width + i) * 4; if (!d[p + 3]) return '.';
       const c = '#' + [0, 1, 2].map(n => d[p + n].toString(16).padStart(2, '0')).join(''); if (!ch[c]) pal[ch[c] = String.fromCharCode(256 + Object.keys(ch).length)] = c; return ch[c]; }));
-    return art(cv, y, fire(rows, pal, ch[bg] || bg, cores.map(c => ch[c] || '').join(''), seed)); };
+    return { ...art(cv, y, fire(rows, pal, ch[bg] || bg, cores.map(c => ch[c] || '').join(''), seed)), still: cv }; }; // still: o mesmo desenho parado (automático)
   const ball = (g, cx, cy, rx, ry, r, n = 0, s = 1) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
     const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry, q = u * u + v * v; if (q > 1) continue;
     const l = -u * .5 - v * .65 + Math.sqrt(1 - q) * .55 + (rnd(x >> 1, y >> 1, s) - .5) * n; px(g, x, y, 1, 1, r[l > .95 ? 4 : l > .55 ? 3 : l > .12 ? 2 : l > -.35 ? 1 : 0]); } };
@@ -1736,7 +1749,7 @@ const ART = (() => {
 // Cada desenho vira uma classe o-<nome> com URL curta; o <img> só leva a classe (pic), então o HTML do mapa não carrega imagem nenhuma.
 const VAZIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', OBJCSS = document.head.appendChild(document.createElement('style')).sheet;
 const pic = (n, alt = '', title = '', cls = '') => `<img src="${VAZIO}" alt="${alt}"${title ? ` title="${title}"` : ''} class="mv o-${n}${cls && ' ' + cls}">`;
-function objCls(n, a, y = 0) { const { w, h, st, img } = a.img ? a : ART.art(a, y); OBJCSS.insertRule(`.o-${n}{${st};background:url(${blobUrl(img)}) 0 0/100% 100% no-repeat}`); return { w, h }; } // a = canvas ou o que live() devolve
+function objCls(n, a, y = 0) { const { w, h, st, img } = a.img ? a : ART.art(a, y); OBJCSS.insertRule(`.o-${n}{${st};background:url(${blobUrl(img)}) 0 0/100% 100% no-repeat}`); if (a.still) OBJCSS.insertRule(`#map.still .o-${n}{background-image:url(${blobUrl(a.still)})}`); return { w, h }; } // a = canvas ou o que live() devolve
 const OSSO = ['#3a3128', '#6f6452', '#a09377', '#cdc2a2', '#ece4ca'];
 (() => {
   const { K, WOOD, DWOOD, STONE, IRON, GOLD, RED, PURP, BROWN, GREY, CREAM, CRUST, CLAY, BLACK, ROCHA, FOGO, rnd, px, mix, obj, art, live, ball, cyl, box, plank, flame } = ART;
@@ -1785,6 +1798,11 @@ const OSSO = ['#3a3128', '#6f6452', '#a09377', '#cdc2a2', '#ece4ca'];
   objCls('campfire', live(obj(22, 26, g => { for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; if (Math.sin(a) < .2) ball(g, 11 + Math.cos(a) * 9, 20 + Math.sin(a) * 3.6, 2.6, 2.1, ROCHA); } ball(g, 11, 20, 8, 3.4, BLACK); for (let i = 0; i < 14; i++) { px(g, 4 + i, 21 - (i >> 1), 1, 3, WOOD[1]); px(g, 4 + i, 21 - (i >> 1), 1, 1, WOOD[3]); px(g, 17 - i, 21 - (i >> 1), 1, 3, WOOD[1]); px(g, 17 - i, 21 - (i >> 1), 1, 1, WOOD[4]); }
     flame(g, 6, 20, 9, 2); flame(g, 16, 20, 10, 4); flame(g, 11, 21, 19, 1); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; if (Math.sin(a) >= .2) ball(g, 11 + Math.cos(a) * 9, 21 + Math.sin(a) * 3.4, 2.7, 2.2, ROCHA); } }), 1, '.'));
   objCls('bomb', live(obj(16, 18, g => { ball(g, 7, 12, 7, 6.4, BLACK); px(g, 3, 8, 3, 2, IRON[3]); px(g, 3, 8, 1, 1, IRON[4]); box(g, 6, 4, 4, 3, IRON, 2); px(g, 9, 3, 1, 1, CREAM[2]); px(g, 10, 2, 2, 1, CREAM[3]); for (const [x, y, c] of [[13, 1, 3], [12, 1, 2], [14, 1, 2], [13, 0, 2], [13, 2, 2], [15, 0, 1], [11, 0, 1], [15, 3, 1]]) px(g, x, y, 1, 1, FOGO[c]); }), -2, '.'));
+  objCls('bag', obj(16, 16, g => { const L = ['#4a2a1c', '#7a4a2a', '#a86f3c', '#cf9a58', '#ecc684']; // bolsa largada: qualquer item comum no chão
+    ball(g, 8, 11, 8, 5, L); ball(g, 8.5, 9, 5.5, 5, L); px(g, 2, 14, 12, 2, L[1]); px(g, 3, 15, 10, 1, L[0]); // corpo murcho, assentado no chão
+    px(g, 8, 2, 4, 3, L[2]); px(g, 6, 0, 3, 2, L[4]); px(g, 9, 1, 2, 1, L[0]); px(g, 11, 0, 3, 2, L[3]); px(g, 7, 2, 2, 1, L[3]); px(g, 11, 2, 2, 1, L[1]); // boca franzida
+    px(g, 7, 4, 6, 1, RED[4]); px(g, 7, 5, 6, 1, RED[2]); for (const [x, y] of [[12, 6], [13, 7], [13, 8], [14, 9], [14, 10]]) px(g, x, y, 1, 1, RED[y > 9 ? 4 : 3]); // cordão, com a ponta solta
+    px(g, 9, 6, 1, 2, L[1]); px(g, 11, 6, 1, 3, L[1]); px(g, 6, 11, 5, 1, L[1]); px(g, 5, 10, 1, 1, L[1]); px(g, 11, 10, 1, 1, L[1]); }), -2); // pregas e a dobra do couro
   objCls('page', obj(14, 16, g => { px(g, 0, 0, 14, 16, CREAM[4]); px(g, 11, 0, 3, 16, CREAM[3]); px(g, 0, 15, 14, 1, CREAM[2]); px(g, 11, 0, 3, 3, CREAM[2]); for (const [y, w] of [[3, 7], [5, 9], [7, 8], [9, 9], [11, 5]]) px(g, 2, y, w, 1, BROWN[2]); g.clearRect(12, 13, 2, 3); g.clearRect(13, 0, 1, 1); g.clearRect(0, 13, 1, 1); }), -3);
   // ---- bichos do cenário e objetos que se empurram ou quebram ----
   const roda = (g, x, y, r = 3) => { ball(g, x, y, r, r, IRON); px(g, x - 1, y - 1, 2, 2, IRON[0]); };
@@ -1825,6 +1843,7 @@ const OSSO = ['#3a3128', '#6f6452', '#a09377', '#cdc2a2', '#ece4ca'];
   const tocha = tela(12, 20, g => { px(g, 5, 12, 2, 8, WOOD[2]); px(g, 5, 12, 1, 8, WOOD[4]); px(g, 3, 11, 6, 3, IRON[1]); px(g, 3, 11, 6, 1, IRON[3]); px(g, 4, 16, 4, 1, IRON[2]); flame(g, 6, 12, 12, 1); }), brasa = tela(24, 24, g => { for (const [x, h, s] of [[4, 12, 1], [20, 13, 3], [8, 17, 2], [16, 18, 5], [12, 23, 4]]) flame(g, x, 24, h, s); });
   const vivo = (cv, s) => blobUrl(live(cv, 0, '.', undefined, s).img);
   [0, 1, 2].forEach(i => document.documentElement.style.setProperty(`--fire${i}`, `url(${vivo(tocha, i)})`)); document.documentElement.style.setProperty('--burn', `url(${vivo(brasa)})`);
+  for (const [n, cv] of [['--fireS', tocha], ['--burnS', brasa]]) document.documentElement.style.setProperty(n, `url(${blobUrl(live(cv, 0, '.').still)})`);
 })();
 const CHEST_NAME = { wood: 'Baú', gold: 'Baú dourado', iron: 'Baú de ferro (trancado)', ornate: 'Baú ornamentado (chave dourada)' };
 // ---- itens: 24 px de arte por quadrado da mochila (sz [l, a] = 24l × 24a), contorno incluído ----
@@ -1942,7 +1961,7 @@ const ITEMART = (() => {
     lamp: t => [46, lampada(46, 46, 11, 36, GOLD, t.L || '#ffb52e', t.y || '#ffe07a')],
     torch: () => [22, g => { flame(g, 11, 23, 23); for (let y = 17; y < 46; y++) { const w = y < 27 ? 3 : 2; vol(g, y, y, () => [11 - w, 11 + w], WOOD, () => rnd(2, y, 8) > .75 ? -1 : 0); } px(g, 7, 18, 8, 8, BROWN[1]); for (const y of [19, 22, 25]) { px(g, 7, y, 8, 1, BROWN[3]); px(g, 7, y, 2, 1, CREAM[1]); } flame(g, 11, 21, 19, 1); }],
   };
-  return (id, b) => { const [w, h] = b.sz, k = id === 'xbow' ? id : b.kind, [, fn] = D[k](b.tint || {}, b.mat, b.sz), cv = obj(w * 24 - 2, h * 24 - 2, fn); return k === 'torch' ? live(cv, 0, '.').img : cv; };
+  return (id, b) => { const [w, h] = b.sz, k = id === 'xbow' ? id : b.kind, [, fn] = D[k](b.tint || {}, b.mat, b.sz); return obj(w * 24 - 2, h * 24 - 2, fn); }; // tocha parada: a chama só se mexe no mapa (na mão e na parede)
 })();
 // qualidade (QUAL) e desgaste (0 a 4) por cima do desenho pronto, em blocos de 2 px; o contorno escuro fica
 function finish(cv, q, st) {
@@ -2076,6 +2095,10 @@ function tileCls(k) {
   const [f0, f1, cut, sc] = T.floor;
   return tx(vnoise(x, y, s + 3, sc) > cut ? f1 : f0, shade, wet);
 }
+const onDirt = k => / tx-\w+-dirt/.test(tileCls(k)); // chão desenhado com terra: cogumelo só nasce nele, não em pedra, laje, tábua nem água
+// umidade: quanto pesa um quadrado no sorteio do cogumelo. 8 colado na água, 4 a até 3 quadrados dela, 1 no seco
+const damp = k => { let w = 1; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (['water', 'deep'].includes(S.terrain?.[k + j * W + i])) { if (Math.abs(i) < 2 && Math.abs(j) < 2) return 8; w = 4; } return w; };
+const mushSpots = l => l.filter(onDirt).map(k => [Math.random() ** (1 / damp(k)), k]).sort((a, b) => b[0] - a[0]).map(q => q[1]); // onde nasce cogumelo, já na ordem sorteada
 const BONES = MON.bones; // o que sobra de um esqueleto
 const COIN = sprite(['..yyyy..', '.yLLLLy.', 'yLtLLLLy', 'yLtLyLLy', 'yLLLyLLy', 'yLLLLLLy', '.yLLLLy.', '..yyyy..']); // moeda redonda do "+N"
 
@@ -3297,7 +3320,7 @@ function sewerTerrain({ floor, taken, m }) {
   const free = k => !taken(k) && !S.barrels[k] && !propAt(k) && k !== S.stairs && !S.decor[k];
   for (let i = some(3, 5, m); i--;) { const q = [pick(floor)]; for (let n = 0, sz = rand(10, 22); q.length && n < sz;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] || k === S.stairs) continue; S.terrain[k] = 'water'; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .7 && q.push(k + d)); } } // muita água rasa
   for (let i = 0, ok = 0; i < 30 && ok < some(3, 5, m); i++) if (safeBlob('deep', pick(floor), rand(6, 14), free)) ok++; // canais de água funda
-  floor.filter(k => free(k) && !S.terrain[k]).shuffled().slice(0, some(8, 14, m)).forEach(k => S.terrain[k] = 'spore');
+  mushSpots(floor.filter(k => free(k) && !S.terrain[k])).slice(0, some(8, 14, m)).forEach(k => S.terrain[k] = 'spore');
 }
 // cogumelo de esporo: quem pisa solta uma nuvem 3×3 de veneno (3 turnos). Fogo queima o cogumelo antes
 function sporePuff(k) { const x = k % W, y = Math.floor(k / W), p = S.player; delete S.terrain[k];
@@ -3612,7 +3635,7 @@ let fxLag = 0; // ms até o golpe chegar (projétil voando): número, flash, tre
 const lagged = (ms, fn) => { fxLag = ms; try { return fn(); } finally { fxLag = 0; } };
 function pop(x, y, text, cls = '') { if (+text < 0 && (cls === 'me' || cls === 'ps')) botHurt(-text); const now = performance.now(); pops = pops.filter(p => now - p.t0 < 900); pops.push({ k: key(x, y), text, cls, t0: now + fxLag, ox: Math.round(Math.random() * 36 - 18) }); fxUntil(now + fxLag + 500); } // 500: número já deu para ler // ox: cada número sai um pouco para o lado
 let fxs = []; // efeitos por quadrado: { k, t0, ms, c = classe do quadrado, kx/ky = recuo, h = st => html }
-function fx(x, y, o) { const now = performance.now(); fxs = fxs.filter(f => now - f.t0 < f.ms); fxs.push({ k: key(x, y), t0: now + fxLag, ms: 320, ...o }); fxUntil(fxs.at(-1).t0 + fxs.at(-1).ms); }
+function fx(x, y, o) { if (botMax()) return; const now = performance.now(); fxs = fxs.filter(f => now - f.t0 < f.ms); fxs.push({ k: key(x, y), t0: now + fxLag, ms: 320, ...o }); fxUntil(fxs.at(-1).t0 + fxs.at(-1).ms); }
 function hitFx(t, from, crit = false, sl = '') { // quem apanhou pisca branco e recua para longe de quem bateu; sl = risco do golpe
   fx(t.x, t.y, { c: crit ? 'hit hc' : 'hit', kx: Math.sign(t.x - from.x), ky: Math.sign(t.y - from.y), h: sl && (st => `<i class="hitm ${sl}" style="${st}"></i>`) }); }
 function proj(a, b, kind) { // projétil de a até b; devolve quanto demora (use com lagged para o golpe chegar junto)
@@ -3622,9 +3645,9 @@ function proj(a, b, kind) { // projétil de a até b; devolve quanto demora (use
 const drains = new WeakMap(); // barra de vida do inimigo: o pedaço perdido esvazia devagar
 function bleed(e, before) { const d = drains.get(e), now = performance.now(); drains.set(e, { w: d && now - d.t0 < 700 ? d.w : 100 * Math.max(0, before) / e.max, t0: now + fxLag }); }
 const ghost = e => { const d = drains.get(e); return d && performance.now() - d.t0 < 700 ? `<i class="gh" style="--w0:${d.w}%;${since(d.t0)}"></i>` : ''; };
-function hitstop(n) { fxUntil(performance.now() + fxLag + 90 + 250); setTimeout(() => { mapEl.classList.add('stop'); setTimeout(() => { mapEl.classList.remove('stop'); shake(n); }, 90); }, fxLag); } // crítico: congela, depois treme
-function lunge(from, to) { const now = performance.now(); lunges = lunges.filter(l => now - l.t0 < 250); lunges.push({ k: key(from.x, from.y), dx: to.x - from.x, dy: to.y - from.y, t0: now }); }
-/* n = força: 1 leve, 2 crítico, 3 chefe/explosão */ function shake(n = 2) { fxUntil(performance.now() + fxLag + 100 + 50 * n); const go = () => mapEl.animate([[0, 0], [-2.5, 1], [2.5, -1], [-1.5, -.5], [1, .5], [0, 0]].map(([x, y]) => ({ translate: `${x * n}px ${y * n}px`, easing: 'ease' })), { duration: 150 + 50 * n, composite: 'add' }); /* por fora do CSS: uma classe com animation apagava a oscilação da tocha */ fxLag ? setTimeout(go, fxLag) : go(); }
+function hitstop(n) { if (botMax()) return; fxUntil(performance.now() + fxLag + 90 + 250); setTimeout(() => { mapEl.classList.add('stop'); setTimeout(() => { mapEl.classList.remove('stop'); shake(n); }, 90); }, fxLag); } // crítico: congela, depois treme
+function lunge(from, to) { if (botMax()) return; const now = performance.now(); lunges = lunges.filter(l => now - l.t0 < 250); lunges.push({ k: key(from.x, from.y), dx: to.x - from.x, dy: to.y - from.y, t0: now }); }
+/* n = força: 1 leve, 2 crítico, 3 chefe/explosão */ function shake(n = 2) { if (botMax()) return; fxUntil(performance.now() + fxLag + 100 + 50 * n); const go = () => mapEl.animate([[0, 0], [-2.5, 1], [2.5, -1], [-1.5, -.5], [1, .5], [0, 0]].map(([x, y]) => ({ translate: `${x * n}px ${y * n}px`, easing: 'ease' })), { duration: 150 + 50 * n, composite: 'add' }); /* por fora do CSS: uma classe com animation apagava a oscilação da tocha */ fxLag ? setTimeout(go, fxLag) : go(); }
 function stain(x, y, t) { const k = key(x, y), c = TYPES[t]?.undead ? 'd' : ['slime', 'slimelet', 'mother'].includes(t) ? 'g' : 'b', was = (S.stains ??= {})[k]; // sangue, gosma ou lasca de osso: cada golpe no mesmo quadrado aumenta a mancha (respingo, mancha, poça)
   S.stains[k] = c + (was?.[0] === c ? Math.min(3, (+was[1] || 1) + 1) : ''); }
 let actx = null;
@@ -3633,7 +3656,7 @@ const SFX = { hit: ['square', 220, 90, .09, .1], crit: ['square', 520, 110, .16,
   shoot: ['triangle', 1100, 300, .1, .07], door: ['sawtooth', 70, 150, .4, .06], coin: ['square', 990, 1480, .12, .06], clank: ['square', 140, 90, .05, .06],
   pick: ['triangle', 520, 880, .08, .08], unlock: ['square', 660, 1320, .25, .07], drink: ['sine', 300, 700, .25, .1] };
 function sfx(n) {
-  if (S.mute || !SFX[n] || (bot.on && bot.speed > 4)) return;
+  if (S.mute || !SFX[n] || botMax()) return;
   if (fxLag) return void setTimeout(() => sfx(n), fxLag); // som do golpe quando o tiro chega
   try { actx ??= new AudioContext(); } catch { return; }
   const [type, f0, f1, dur, vol] = SFX[n], t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
@@ -3861,12 +3884,13 @@ function slideOf(o, fixed) { // fixed: o deslize já foi posto (morador passeand
 // troca o quadro da folha (FIG.sheet). O mapa recria as imagens a cada turno: o relógio é o da página, então a animação continua de onde estava
 function gait(el, ms = 0) { // ms = duração de um quadrado andado (dois quadrados = um ciclo das pernas); 0 = parado
   if (STILL.matches || !el?.classList.contains('ani') || el.gait?.ms === ms) return;
-  el.gait?.a.cancel(); const n = ms ? STEPS : IDLE, i = ms ? IDLE : 0, at = f => ({ objectPosition: `${100 * f / (IDLE + STEPS - 1)}% 0` });
+  el.gait?.a?.cancel(); if (!ms && bot.on) { el.gait = { ms }; return; } // automático: parado não respira nem pisca
+  const n = ms ? STEPS : IDLE, i = ms ? IDLE : 0, at = f => ({ objectPosition: `${100 * f / (IDLE + STEPS - 1)}% 0` });
   const a = el.animate([at(i), at(i + n - 1)], { duration: ms ? Math.min(900, Math.max(400, 2 * ms)) : 2880, delay: ms ? 0 : -[...el.alt].reduce((s, c) => s + c.charCodeAt() * 370, 0) % 2880, iterations: Infinity, easing: `steps(${n}, jump-none)` });
   a.startTime = 0; el.gait = { ms, a }; } // o atraso, tirado do nome, faz cada um respirar no seu tempo
-function slideIn(list, cell) { // Web Animations com composite add: soma às animações CSS do sprite (golpe, investida, vida baixa) em vez de trocar
+function slideIn(list, cell) { if (botMax()) return; // Web Animations com composite add: soma às animações CSS do sprite (golpe, investida, vida baixa) em vez de trocar
   mapEl.querySelectorAll('[data-sl]').forEach(c => { const sl = list[c.dataset.sl]; if (c.slid) return; c.slid = true; // quadrado mantido: o deslize dele continua
-    c.querySelectorAll(':scope > :not(.flame, .burn, .tr, .pop, .hitm, .pj, .ptgt, .pdot, .ptag, .lm, .gain, .noise, .clank)').forEach(el =>
+    c.querySelectorAll(':scope > :not(.under, .trp, .gas, .flame, .burn, .tr, .pop, .hitm, .pj, .ptgt, .pdot, .ptag, .lm, .gain, .noise, .clank)').forEach(el =>
       el.animate([...sl.pts.map(([dx, dy], i) => { const [nx, ny] = sl.pts[i + 1] || [0, 0]; return { translate: `${dx * cell}px ${dy * cell}px`, easing: `steps(${Math.max(1, Math.round(Math.max(Math.abs(dx - nx), Math.abs(dy - ny)) * cell * (devicePixelRatio || 1)))})` }; }), { translate: '0px 0px' }], { duration: sl.ms, delay: sl.t0 - performance.now(), easing: sl.lin || sl.pts.length > 1 ? 'linear' : 'ease-out', composite: 'add' }));
     const sw = [{ rotate: '0deg' }]; // andando: bambaleia ±15° (meio balanço por quadrado, lado alternando como na Ilda)
     sl.pts.forEach((_, i) => { const [dx, dy] = sl.pts[i + 1] || [0, 0], s = (dx + dy + sl.par) % 2 ? 15 : -15; sw.push({ rotate: `${s}deg` }, { rotate: '0deg' }); });
@@ -4968,6 +4992,8 @@ const chestHere = () => S.chests?.find(c => c.x === S.player.x && c.y === S.play
 const shrineHere = () => S.shrines?.find(o => !o.used && o.k === key(S.player.x, S.player.y));
 const bossAlive = () => S.enemies?.some(e => e.boss);
 const foundWall = k => S.secret?.found && S.secret.k === k && S.grid[k]; // só a que o ladino achou: sem ele, o mouse não entrega o segredo
+const lootNames = (k, x, y) => { if ([S.corpses, S.chests, S.sarcs?.map(o => at(o.k))].some(l => l?.some(o => o.x === x && o.y === y))) return 'Saquear'; // corpo e baú: só abrindo
+  const n = S.loot.filter(l => bagged(l) && key(l.x, l.y) === k).map(l => itemOf(l.it).name); return `Saquear: ${n.slice(0, 2).join(', ')}${n.length > 2 ? ` e mais ${n.length - 2}` : ''}`; };
 function iaLabel(k, x, y, actName) { if (S.place === 'city') return cityLab(k); const p = S.player, n = npcNear(), o = n === 'shop' ? S.merchant : S.merc;
   if (k === key(p.x, p.y)) return ['loot', 'stairs', 'shrine'].includes(actionE()) ? actName : ''; // no próprio quadrado: saquear, abrir baú, descer, orar
   if ([S.merchant, S.merc].some(o => o && o.x === x && o.y === y) && S.seen[k]) return 'Falar'; // NPC: colado conversa, longe vai até ele
@@ -4977,15 +5003,17 @@ function iaLabel(k, x, y, actName) { if (S.place === 'city') return cityLab(k); 
   if (foundWall(k)) return 'Derrubar parede falsa';
   if (k === S.entry && S.seen[k]) return 'Escadaria da cidade';
   if (S.seen[k] && PROPS[propAt(k)?.t]?.verb) return PROPS[propAt(k).t].verb; // vagonete: Empurrar · tambor: Quebrar // tocha acesa na parede: colado pega, longe vai até lá
-  if (lootAtK(k)) { const c = S.chests?.find(o => o.x === x && o.y === y && !o.open); return S.chests?.some(o => o.stash && o.x === x && o.y === y) ? 'Abrir o baú da cidade' : c ? 'Abrir' : 'Saquear'; } // corpo, baú ou item já visto: o clique anda até lá e abre
+  if (lootAtK(k)) { const c = S.chests?.find(o => o.x === x && o.y === y && !o.open); return S.chests?.some(o => o.stash && o.x === x && o.y === y) ? 'Abrir o baú da cidade' : c ? 'Abrir' : lootNames(k, x, y); } // corpo, baú ou item já visto: o clique anda até lá e abre
   return farUse(k) || ''; }
 // o que se faz pisando no quadrado (o clique anda até lá e faz): descer, orar, pegar ouro/página · parede falsa fica de fora (é segredo: o mouse não entrega)
 const farUse = k => !S.seen[k] ? '' : exitAt(k) ? crossAt(k) ? S.pass && S.gate ? 'Entrar na sala do chefe' : 'Atravessar' : 'Descer' : S.shrines?.some(o => !o.used && o.k === k) ? 'Orar'
   : S.loot.some(l => (l.gold || l.it?.id === 'gold' || l.page != null) && key(l.x, l.y) === k) ? 'Pegar' : '';
+const bagged = l => l.it && l.it.id !== 'gold';
 const lootAtK = k => S.seen[k] && !S.grid[k] && (S.chests?.some(c => c.stash && key(c.x, c.y) === k) || S.loot.some(l => l.it && l.it.id !== 'gold' && key(l.x, l.y) === k)); // ouro solto é "Pegar" (entra sozinho ao pisar)
 const npcNear = () => { const p = S.player, m = S.merchant, c = S.merc, by = o => o && Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y)) === 1; return by(m) ? 'shop' : by(c) ? 'merc' : null; }; // NPC num dos 8 quadrados em volta
 const actionE = () => S.over ? null : groundHere().length || chestHere()?.stash ? 'loot' : npcNear() ? 'npc' : shrineHere() ? 'shrine' : exitAt(key(S.player.x, S.player.y)) ? 'stairs' : trapNear() ? 'trap' : facingDoor() >= 0 ? 'door' : facingTorch() ? 'torch' : null;
-function doE() { if (busy) return; if (panel === 'loot') { panel = null; return render(); } // E de novo fecha o saque, mesmo depois de pegar tudo
+function doE() { if (busy) return; if (panel === 'loot' && lootAt !== key(S.player.x, S.player.y)) panel = null; // andou com o saque aberto: o de antes já não vale
+  if (panel === 'loot') { panel = null; return render(); } // E de novo fecha o saque, mesmo depois de pegar tudo
   const a = actionE();
   if (a === 'npc') { const n = npcNear(), o = n === 'shop' ? S.merchant : S.merc; S.player.dir = faceTo(S.player, o); render(); return n === 'shop' ? openShop() : openMerc(); } // conversar não gasta turno
   if (a === 'loot') { const body = corpseHere();
@@ -5676,7 +5704,7 @@ shopEl.addEventListener('click', ev => {
 });
 
 // ---- desenho ----
-const blocksWalk = () => panel && panel !== 'inv'; // inventário aberto não para o tempo: dá para andar com ele aberto
+const blocksWalk = () => panel && panel !== 'inv' && !(panel === 'loot' && S.place !== 'city'); // inventário e saque não prendem: dá para andar com eles abertos (saiu do quadrado, o saque fecha)
 // saque: ver a mochila de outro membro na grade grande = trocar as mochilas de lugar enquanto o saque está aberto (quem saqueia continua o mesmo)
 let lootSwap = null; // { a, b }: membro a (quem saqueia) está com a mochila de b na mão
 function swapBags(i, j) { const a = mem(i), b = mem(j); [a.bag, b.bag] = [b.bag, a.bag]; [a.pack, b.pack] = [b.pack, a.pack]; }
@@ -5813,7 +5841,8 @@ function render() {
         const a = (city && PART[k]) || o; return a.img ? `${o.cls === 'mail' ? `<img src="${CARD_IMG[0]}" alt="" class="letter">` : ''}<img src="${a.img}" alt="${o.name}" title="${o.title}"${a.st ? ` class="${o.cls || ''} mv" style="${a.st}"` : o.cls ? ` class="${o.cls}"` : ''}>` : ''; }
       if (known && S.bombs?.some(b => b.k === k)) return pic('bomb', 'Bomba acesa', `Bomba acesa: explode em ${S.bombs.find(b => b.k === k).t} turno(s), 3×3`, 'campf');
       if (known && S.barrels?.[k]) return pic('barrel', 'Barril', 'Barril de pólvora: explode 3×3 com habilidade de dano em combate');
-      if (loot) return loot.gold ? pic('coins', 'Ouro') : loot.page != null ? pic('page', 'Página do diário', 'Página do diário: pisa para pegar') : img(itemOf(loot.it));
+      if (loot) { const here = S.loot.filter(l => xyK(l) === k), q = here.find(l => l.it && (l.it.qid || ['key', 'gkey'].includes(l.it.id))); // chave e encomenda aparecem; o resto é uma bolsa só, com um item ou vários
+        return q ? img(itemOf(q.it)) : here.some(bagged) ? pic('bag', 'Itens no chão') : here.some(l => l.page != null) ? pic('page', 'Página do diário', 'Página do diário: pisa para pegar') : pic('coins', 'Ouro'); }
       return ''; };
     const under = () => { const g = groundOf(); return g ? `<span class="under">${g}</span>` : ''; }; // por baixo de quem está em cima: nada some
     if (!dx && !dy && !city) { sv = slideOf(p); const [src, flip] = S.over ? [HERO.imgs.x, 'man corpse'] : facing(HERO, p.dir);
@@ -5830,7 +5859,8 @@ function render() {
     else if (known && isMerchant(x, y)) inner = S.merchant.smith ? `<img src="${FIG.odd.brom}" alt="Ferreiro anão" title="Brom, o ferreiro anão: esbarre para negociar e consertar" class="man ani">` : `<img src="${FIG.odd.odo}" alt="Mercador" title="Mercador: esbarre para negociar" class="man ani">`;
     else inner += (city && propAt(k)?.t === 'npc' && (sv = slideOf(propAt(k), true)), groundOf()); // += : a chama da tocha de parede já está no inner
     const data = (adj ? ` data-d="${dx},${dy}"` : '') + (e && f && !adj ? ' data-s="1"' : '') + (shot && f?.[2] === shot.range ? ` data-n="${shot.range}"` : '');
-    if (tr === 'grass' || tr === 'web') inner += `<i class="tr ${tr}${tr === 'grass' ? ' g' + (x * 7 + y * 13) % 3 : ''}"></i>`;
+    if (tr === 'grass') inner += `<i class="tr grass g${(x * 7 + y * 13) % 3}"></i>`;
+    if (tr === 'web') { const side = d => !S.grid[k - d] && S.grid[k + d] ? -1 : 1; inner += `<i class="tr web" style="scale:${side(1)} ${side(W)}"></i>`; } // o desenho nasce no canto de cima à esquerda: espelha para o canto que tem parede
     if (known && trapAt(k)) inner += '<i class="trp"></i>';
     if (known && (S.fires?.[k] || blazing(k))) inner += '<i class="burn"></i>';
     if (known && S.mist?.[k]) inner += '<i class="gas mist"></i>';
@@ -5850,7 +5880,8 @@ function render() {
       hlab = `<div class="hlab${tent ? ' up' : city && SIGNS[k] ? ' dn' : ''}" style="left:calc(${o.x - x0} * var(--cell));top:calc(${o.y - y0} * var(--cell))"><span class="ehint ptag">${lab || ia}</span></div>`; } // falando: o rótulo sai da frente do balão
     const sty = (lg ? `--lx:${lg.dx};--ly:${lg.dy};${since(lg.t0)};` : '') + (fc ? `--kx:${fc.kx};--ky:${fc.ky};--d:${Math.round(fc.t0 - performance.now())}ms` : '');
     if (sv) slid[k] = sv;
-    cells.push(`<div class="${cls}${fade}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || k === S.entry || torchOn.has(k) || (city && SIGNS[k]) || (S.doors?.[k] && S.doors[k] !== 'open') || foundWall(k)) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${k}"` : ''}>${inner}</div>`);
+    const bare = !inner && !skArea.has(k) && !/ (tg|crf)\b/.test(cls) ? ' e' : ''; // só chão ou parede: luz sem filtro (--lz)
+    cells.push(`<div class="${cls}${fade}${bare}${lg ? ' lg' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || k === S.entry || torchOn.has(k) || (city && SIGNS[k]) || (S.doors?.[k] && S.doors[k] !== 'open') || foundWall(k)) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${k}"` : ''}>${inner}</div>`);
   }
   const html = cells.join('') + hlab;
   if (html !== render.html) { // igual ao anterior: mantém o DOM (e as animações CSS seguem sem reiniciar)
@@ -6439,6 +6470,7 @@ window.dev = { get S() { return S; }, render: () => render(), openShop: () => S.
 // ponytail: heurística simples (sem fugir, sem missões). Serve para comparar uma versão do jogo com outra, não para dizer até onde um jogador bom chega
 const BOT_KEY = 'ilda-auto', D4 = () => [1, -1, W, -W];
 const bot = { on: false, speed: 4, back: null, t: 0, run: null, ended: false, skip: new WeakSet(), saw: new WeakMap(), full: new WeakMap(), chase: new WeakMap(), log: (() => { try { return JSON.parse(localStorage.getItem(BOT_KEY)); } catch { return null; } })() || { runs: [], lv: {} } };
+const botMax = () => bot.on && bot.speed > 4; // velocidade máxima: sem deslize nem golpe desenhado
 const botMs = ms => bot.on ? ms / bot.speed : ms;
 const botSaveLog = () => { try { localStorage.setItem(BOT_KEY, JSON.stringify(bot.log)); } catch {} };
 function botToggle() { bot.on = !bot.on; clearTimeout(bot.t); auto = armed = null; held.clear(); if (bot.on) { if (panel === 'inv') panel = null; botTick(); } botInfo(); render(); }
@@ -6527,7 +6559,7 @@ function botStep() { // uma decisão; devolve quanto esperar até a próxima (na
   if (shopEl.open) shopEl.close();
   if (askEl.open && $('askt').textContent === BOSS_ASK) { askDo(0); return 600; } // porta do chefe: entra, não importa quem abriu a janela
   if (document.querySelector('dialog[open]')) return 300; // janela que o jogador abriu: espera
-  if (blocksWalk()) panel = null;
+  if (panel && panel !== 'inv') panel = null;
   if (S.combat === 'auto' && !alertNear()) { endCombat('good'); render(); return 50; }
   botMeter();
   if (S.arena && !S.enemies.length) return 300;
@@ -7067,10 +7099,10 @@ let AMB = null;
 function ambGen() {
   const b = BIOMES[S.biome]?.amb || {}, ok = k => !S.grid[k] && !S.doors?.[k] && k !== S.stairs && k !== S.back;
   const floor = S.grid.map((w, k) => ok(k) ? k : -1).filter(k => k >= 0), under = floor.filter(k => S.grid[k - W]).shuffled(), rnd = Math.random;
-  const used = new Set([...(S.chests || []), ...(S.sarcs || []), ...(S.shrines || []), S.merchant, S.merc].filter(Boolean).map(o => o.k ?? key(o.x, o.y))); // cogumelo não nasce em cima de baú, sarcófago, altar, mercador
+  const used = new Set([...(S.chests || []), ...(S.sarcs || []), ...(S.shrines || []), S.merchant, S.merc].filter(Boolean).map(o => o.k ?? key(o.x, o.y))); // cogumelo: encostado na parede ou perto da água, e nunca em cima de baú, sarcófago, altar, mercador
   AMB = { grid: S.grid, spiders: [], bats: [], batAt: performance.now() + 4000 + rnd() * 15000,
     drips: under.slice(0, b.drips ?? 0).map(k => ({ k, per: 1800 + rnd() * 3500, ph: rnd() * 5000 })),
-    shrooms: floor.filter(k => !used.has(k) && !impAt(k) && !propAt(k) && !fireAt(k) && !S.barrels?.[k] && [1, -1, W].some(d => S.grid[k + d])).shuffled().slice(0, b.shrooms ?? 0).map(k => ({ k, ox: .2 + rnd() * .6, hue: pick(['#5ff2d6', '#b388ff', '#9cff6a']), ph: rnd() * 6 })),
+    shrooms: !b.shrooms ? [] : mushSpots(floor.filter(k => !used.has(k) && !impAt(k) && !propAt(k) && !fireAt(k) && !S.barrels?.[k] && ([1, -1, W].some(d => S.grid[k + d]) || damp(k) > 1))).slice(0, b.shrooms).map(k => ({ k, ox: .2 + rnd() * .6, hue: pick(['#5ff2d6', '#b388ff', '#9cff6a']), ph: rnd() * 6 })),
     mice: floor.filter(k => !S.terrain?.[k]).shuffled().slice(0, b.mice ?? 0).map(k => ({ x: k % W, y: Math.floor(k / W), tx: k % W, ty: Math.floor(k / W), wait: rnd() * 3000, dir: 1 })),
     ripples: floor.filter(k => S.terrain?.[k] === 'water').map(k => ({ k, per: 2500 + rnd() * 4000, ph: rnd() * 6000 })),
     glow: null,
@@ -7086,6 +7118,7 @@ function ambPuff(x, y, kind = 'spore') { if (AMB) (AMB.puffs ??= []).push({ x, y
 function ambSpiders(x, y) { if (!AMB) return; const t = performance.now(); for (let i = rand(3, 5); i--;) { const a = Math.random() * 6.28; AMB.spiders.push({ x: x + .5, y: y + .5, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6, t0: t }); } }
 function ambFrame(t, dt) {
   if (!S || !render.cam || S.grid !== AMB?.grid) { if (S?.grid && S.grid !== AMB?.grid) { ambGen(); shroomGlow(); render(); } if (!render.cam) return; }
+  if (bot.on) { if (ambEl.width) ambEl.width = 0; return; } // automático: sem enfeites
   const b = BIOMES[S.biome]?.amb || {}, cr = ambEl.getBoundingClientRect(), mr = mapEl.getBoundingClientRect(), dpr = devicePixelRatio || 1;
   if (ambEl.width !== Math.round(cr.width * dpr) || ambEl.height !== Math.round(cr.height * dpr)) { ambEl.width = Math.round(cr.width * dpr); ambEl.height = Math.round(cr.height * dpr); }
   const g = ambEl.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cr.width, cr.height); g.imageSmoothingEnabled = false;
@@ -7142,9 +7175,11 @@ function fpsTick(t) {
   Object.assign(fps, { t0: t, n: 0, worst: 0, slow: 0 }); }
 function frame(t) {
   requestAnimationFrame(frame); fpsTick(t);
+  if (S && frame.bot !== bot.on) { frame.bot = bot.on; mapEl.classList.toggle('still', bot.on); render.html = render.cells = null; render(); } // ligou ou desligou o automático: refaz o mapa sem ou com as animações
   try { ambFrame(t, Math.min(100, t - (frame.at ?? t))); } catch (err) { console.error(err); } frame.at = t;
   const dt = Math.min(100, t - lastT); lastT = t;
   if (!S || S.over || busy || blocksWalk() || document.querySelector('dialog[open]')) return; // janela aberta: o tempo para
+  if (panel === 'loot' && !bot.on && !S.combat && !held.size && auto?.n == null) return; // saqueando parado: o tempo também para
   if (S.place === 'city') stroll(t);
   const p = S.player;
   if (bot.on && !S.combat) { // automático: quem anda e conta o tempo é o botTick; aqui o desenho só desliza até o quadrado

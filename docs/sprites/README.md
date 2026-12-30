@@ -25,7 +25,7 @@
 | Item | 24 px por quadrado da mochila: 1×1 = 24×24, 1×3 = 24×72, 2×2 = 48×48, 2×4 = 48×96 | contorno na borda | uma | 24 px por quadrado |
 | Retrato | 40×40 | rosto e ombros | uma | 12×12 e 28×28 |
 
-Item tem a densidade do mapa na mochila, mas no chão ele encolhe para caber no quadrado.
+Item tem a densidade do mapa na mochila. No chão, qualquer item comum vira uma bolsa só (`o-bag`), seja um ou vários: item novo não precisa de desenho de chão. Chave e encomenda aparecem com o próprio ícone, encolhido para caber no quadrado.
 
 Todo item sai de `ITEMART`, uma função por `kind`. O `tint` vira uma rampa de 5 tons com `ramp`; `mat` (pano, couro, malha, placas) escolhe a trama e o corte. Qualidade e desgaste entram depois, em `finish`, em manchas de 2 px, sem mexer no contorno: item novo não precisa desenhar esses estados.
 
