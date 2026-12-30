@@ -183,7 +183,7 @@
         background: radial-gradient(circle at 50% 40%, #2e251f, #0b0806); color: var(--ink); font-size: 12px; }
   .sl kbd { position: absolute; left: 3px; top: 3px; }
   .sl b { position: absolute; right: 4px; bottom: 2px; font: 700 12px/1 monospace; text-shadow: 0 0 2px #000, 0 0 2px #000; }
-  .sl img { width: 30px; height: 30px; image-rendering: pixelated; object-fit: contain; }
+  .sl img { width: 30px; height: 30px; image-rendering: pixelated; object-fit: contain; } :is(.sl, .it) img[src^='blob:'] { image-rendering: auto; } /* item menor que a arte: suaviza, senão some linha */
   .sl .ic { font-size: 24px; line-height: 1; }
   .sl:disabled, .sl.off { opacity: .4; }
   .sl.skill.has { border-style: solid; border-color: #7a5a2a; background: radial-gradient(circle at 50% 40%, #3a2c1e, #0b0806); cursor: pointer; }
@@ -427,10 +427,9 @@
   /* chama viva: o brilho da luz quente oscila. --fh = luz na mão (lanterna/lampião: menos), --fw = tocha de parede/fogueira (fora de compasso) */
   @property --fh { syntax: '<number>'; inherits: true; initial-value: 1; }
   @property --fw { syntax: '<number>'; inherits: true; initial-value: 1; }
-  @keyframes flick { 0% { --fh: 1; } 11% { --fh: .92; } 19% { --fh: 1.04; } 30% { --fh: .96; } 42% { --fh: 1.07; } 51% { --fh: .9; } 63% { --fh: 1.02; } 72% { --fh: .95; } 86% { --fh: 1.05; } 100% { --fh: 1; } }
-  @keyframes flickW { 0% { --fw: 1; } 14% { --fw: 1.06; } 25% { --fw: .93; } 37% { --fw: 1.01; } 49% { --fw: .91; } 60% { --fw: 1.05; } 74% { --fw: .96; } 88% { --fw: 1.03; } 100% { --fw: 1; } }
-  @keyframes flickL { 0% { --fh: 1; } 30% { --fh: .97; } 55% { --fh: 1.02; } 80% { --fh: .98; } 100% { --fh: 1; } }
-  #map { animation: flick 2.3s linear infinite, flickW 1.9s linear infinite; } #map.lamp { animation: flickL 3.1s ease-in-out infinite, flickW 1.9s linear infinite; }
+  @keyframes flick { 0% { --fh: 1; --fw: 1; } 11% { --fh: .92; --fw: 1.05; } 19% { --fh: 1.04; --fw: 1; } 30% { --fh: .96; --fw: .96; } 42% { --fh: 1.07; --fw: .97; } 51% { --fh: .9; --fw: .94; } 63% { --fh: 1.02; --fw: 1.03; } 72% { --fh: .95; --fw: .97; } 86% { --fh: 1.05; --fw: 1.02; } 100% { --fh: 1; --fw: 1; } }
+  @keyframes flickL { 0% { --fh: 1; --fw: 1; } 11% { --fh: .99; --fw: 1.05; } 19% { --fh: .98; --fw: 1; } 30% { --fh: .97; --fw: .96; } 42% { --fh: .99; --fw: .97; } 51% { --fh: 1.01; --fw: .94; } 63% { --fh: 1.01; --fw: 1.03; } 72% { --fh: .99; --fw: .97; } 86% { --fh: .99; --fw: 1.02; } 100% { --fh: 1; --fw: 1; } }
+  #map { animation: flick 2.3s steps(3) infinite; } #map.lamp { animation: flickL 3.1s steps(3) infinite; }
   @media (prefers-reduced-motion: reduce) { #map, #map.lamp { animation: none; } }
   #map.devm, #map.devm.lamp { animation: none; } /* dev: sem camadas de luz, e a oscilação recalculava o estilo dos ~2400 quadrados a cada quadro (34 fps no zoom máximo) */
   .c.gl.l1 { filter: brightness(calc(.3 * var(--fh))) sepia(.6) saturate(.8); } .c.gl.gw.l1 { filter: brightness(calc(.3 * var(--fw))) sepia(.6) saturate(.8); }
@@ -577,7 +576,7 @@
   .card .stat { margin: 2px 0 0; font-size: 13px; font-weight: 600; color: var(--torch); }
   .card p { margin: 4px 0 0; font-size: 14px; color: var(--dim); }
   .it { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 6px 10px; font-weight: 600; }
-  .it img { flex: none; width: 34px; height: 46px; image-rendering: pixelated; } /* alto: item 1×3 não fica minúsculo */
+  .it img { flex: none; width: 34px; height: 46px; object-fit: contain; image-rendering: pixelated; } /* alto: item 1×3 não fica minúsculo */
   .it small { display: block; font-size: 13px; font-weight: 400; color: var(--dim); }
   .it.empty { min-height: 44px; border: 2px dashed var(--line); border-radius: 6px; color: var(--dim); font-weight: 400; }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: s; }
@@ -986,37 +985,10 @@ const PAL = { h: '#2f5d62', s: '#f1c27d', e: '#111', c: '#3b7a78', w: '#cfd8dc',
               d: '#3a2f28', T: '#c9b28a', y: '#b8860b', p: '#6b4f2e', P: '#6a3d9a', n: '#8b5a2b', O: '#7d6b5c' }; // O = pele do ogro
 const hash = (x, y, s) => { const v = Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
 const WEAR = [0, 0.06, 0.12, 0.22, 0.34]; // 4 = quebrado // fração de pixels rachados em cada estágio de desgaste
-// q = qualidade (ver QUAL) · st = estágio de desgaste 0 a 3
-function sprite(rows, tint = {}, q = 'normal', st = 0, tex) {
+function sprite(rows, tint = {}) {
   const w = rows[0].length, h = rows.length, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const g = cv.getContext('2d'), pal = { ...PAL, ...tint };
   rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
-  if (q !== 'normal' || st || tex) {
-    const im = g.getImageData(0, 0, w, h), d = im.data, a0 = d.filter((_, i) => i % 4 === 3);
-    const op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a0[y * w + x] > 0;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (!op(x, y)) continue;
-      const i = (y * w + x) * 4, edge = !op(x - 1, y) || !op(x + 1, y) || !op(x, y - 1) || !op(x, y + 1);
-      let r = d[i], gr = d[i + 1], b = d[i + 2];
-      if (tex === 'chain' && (x + y) % 2) { r *= 0.7; gr *= 0.7; b *= 0.72; } // elos da malha
-      if (tex === 'plate') { if (y % 3 === 2) { r *= 0.6; gr *= 0.6; b *= 0.62; } else if (!op(x - 1, y)) { r = r + (255 - r) * 0.5; gr = gr + (255 - gr) * 0.5; b = b + (255 - b) * 0.5; } } // juntas e brilho das placas
-      if (q === 'crude') { // ferro sujo e enferrujado, bordas lascadas
-        const k = (r + gr + b) / 3 * 0.6; r = (k + r * 0.4) * 0.95 + 18; gr = (k + gr * 0.4) * 0.8 + 12; b = (k + b * 0.4) * 0.6 + 4;
-        if (edge && hash(x, y, 1) < 0.25) { d[i + 3] = 0; continue; }
-        if (hash(x, y, 2) < 0.15) [r, gr, b] = [123, 74, 42];
-      } else if (QUAL[q]) { // cores vivas e brilho na borda de cima e da esquerda, na cor da qualidade
-        const { lit: v, edge: [er, eg, eb] } = QUAL[q];
-        r += (255 - r) * v; gr += (255 - gr) * v; b += (255 - b) * v;
-        if (!op(x - 1, y) || !op(x, y - 1)) [r, gr, b] = [(r + er) / 2, (gr + eg) / 2, (b + eb) / 2];
-      }
-      if (st) { // desgaste: racha e escurece conforme a durabilidade cai
-        if (hash(x, y, 3) < WEAR[st]) { if (edge && hash(x, y, 4) < 0.5) { d[i + 3] = 0; continue; } [r, gr, b] = [28, 20, 16]; }
-        else { const f = 1 - 0.12 * st; r *= f; gr *= f; b *= f; }
-      }
-      d[i] = r; d[i + 1] = gr; d[i + 2] = b;
-    }
-    g.putImageData(im, 0, 0);
-  }
   return cv.toDataURL();
 }
 // fogo vivo: o mesmo desenho por letras vira um GIF em laço, então serve em qualquer <img> ou fundo. As letras de `chars` são a chama:
@@ -1462,39 +1434,6 @@ const TYPES = {
   skelarm: { name: 'Esqueleto blindado', hp: 9, mv: 1, atk: [2, 4], def: 2, undead: true, gear: ['sword', 'shield', 'helm', 'mail'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
     lore: 'Morto-vivo da tumba. Escudo e armadura: cada golpe seu perde 2 de dano (mínimo 1).' },
 };
-// sprites no formato do item na mochila: 5 px de largura por quadrado
-const KIND = {
-  bomb:    ['....L.....', '....n.....', '...mmm....', '..mmmmm...', '.mmmmmmm..', '.mmwmmmm..', '.mmmmmmm..', '..mmmmm...', '...mmm....', '..........'],
-  kit:    ['..........', '..tt..tt..', '..tTttTt..', '..tTttTt..', '..tttttt..', '.rrrrrrrr.', '..n.nn.n..', '.nnbnnbnn.', '..nnnnnn..', '..........'],
-  parcel: ['..........', '.nnnnnnnn.', '.npprrppn.', '.npprrppn.', '.nrrrrrrn.', '.nrrrrrrn.', '.npprrppn.', '.npprrppn.', '.nnnnnnnn.', '..........'],
-  firepot: ['....nn....', '....kk....', '...krrk...', '..krLrrk..', '..krrrrk..', '..krrLrk..', '..krrrrk..', '...kkkk...', '..........', '..........'],
-  scroll:  ['..........', '.ttttttt..', '.tnnnnnt..', '.ttttttt..', '.tnnnnnt..', '.ttttttt..', '.tnnnnnt..', '.ttttttt..', '..........', '..........'],
-  lantern: ['..m..', '.m.m.', 'mmmmm', 'mLyLm', 'mLLLm', 'mLyLm', 'mLLLm', 'mmmmm', '.m.m.', '.....'],
-  lamp:    ['....mm....', '...m..m...', '..mmmmmm..', '.mLLLLLLm.', '.mLyyyyLm.', '.mLyLLyLm.', '.mLyyyyLm.', '.mLLLLLLm.', '..mmmmmm..', '..........'],
-  torch:   ['..L..', '.LrL.', '.rLr.', '..r..', '.nnn.', '..n..', '..n..', '..n..', '..n..', '..n..'],
-  oil:     ['....nn....', '....kk....', '...kkkk...', '..kyyyyk..', '..kyyyyk..', '..kyyyyk..', '..kyyyyk..', '...kkkk...', '..........', '..........'],
-  key:    ['..........', '..LLL.....', '.L...L....', '.L...L....', '..LLL.....', '...L......', '...LL.....', '...L......', '...LL.....', '..........'],
-  arrows: ['.l...l..l.', 'lll.llllll', ...rep('.b...b..b.', 7), 'nnnnnnnnnn', ...rep('.b...b..b.', 4), ...rep('wbw.wbwwbw', 4), '.b...b..b.', '..........'],
-  knives: ['.w..w..w..', ...rep('.ww.ww.ww.', 10), ...rep('.nn.nn.nn.', 6), '.ll.ll.ll.', '..........', '..........'],
-  midpot: ['....TT....', '....TT....', '...kkkk...', '....kk....', '....kk....', '...k..k...', '..k....k..', '.k......k.', '.krtrrrrk.', '.krtrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '..krrrrk..', '...kkkk...', '..........'],
-  bigpot: ['...TTTT...', '...TTTT...', '..kkkkkk..', '...kkkk...', '...k..k...', '...k..k...', '..k....k..', '.k......k.', 'krtrrrrrrk', 'krtrrrrrrk', 'krtrrrrrrk', 'krrrrrrrrk', 'krrrrrrrrk', 'krrrrrrrrk', 'krrrrrrrrk', 'krrrrrrrrk', 'krrrrrrrrk', '.krrrrrrk.', '..kkkkkk..', '..........'], // frasco bojudo 1×2: cabe no lugar da média
-  potion: ['....TT....', '....kk....', '...k..k...', '..krrrrk..', '.krrrrrrk.', '.krrrrrrk.', '.krrrrrrk.', '..krrrrk..', '...kkkk...', '..........'],
-  coins:  ['..........', '..........', '....LLLL..', '....yyyy..', 'LLLLLLLL..', 'yyyyyyyy..', 'LLLLLLLL..', 'yyyyyyyy..', '..........', '..........'],
-  dagger: ['..w..', ...rep('.www.', 4), 'LLLLL', ...rep('..b..', 2), '.LLL.', '.....'],
-  sword:  ['..w..', ...rep('.www.', 8), 'LLLLL', ...rep('..b..', 3), '.LLL.', '.....'],
-  great:  ['....ww....', ...rep('...wwww...', 12), 'LLLLLLLLLL', ...rep('....bb....', 4), '...LLLL...', '..........'],
-  bow:    ['..bb......', '..l.b.....', '..l..b....', ...rep('..l...b...', 2), ...rep('..l....b..', 5), ...rep('..l...b...', 2), '..l..b....', '..l.b.....', '..bb......'],
-  armor:  ['..........', '.mm....mm.', 'mmmm..mmmm', ...rep('mmmmmmmmmm', 2), ...rep('.mmmmmmmm.', 9), '..........'],
-  shield: ['.mmmmmmmm.', '.mbbbbbbm.', '.mbbLLbbm.', '.mbLLLLbm.', '.mbbLLbbm.', '.mbbbbbbm.', '..mbbbbm..', '...mbbm...', '....mm....', '..........'],
-  helm:   ['..........', '...mmmm...', '..mmmmmm..', '.mmmmmmmm.', '.mmmmmmmm.', '.meeeeeem.', '.mm.mm.mm.', '.mm.mm.mm.', '..........', '..........'],
-  pants:  ['..........', '..pppppp..', '..pppppp..', '..pp..pp..', '..pp..pp..', '..pp..pp..', '..pp..pp..', '..pp..pp..', '.ppp..ppp.', '..........'],
-  boots:  ['..........', '..........', '.bb...bb..', '.bb...bb..', '.bb...bb..', '.bb...bb..', '.bbb..bbb.', '.bbbb.bbbb', '..........', '..........'],
-  ring:   ['..........', '....kk....', '...kkkk...', '....kk....', '...LLLL...', '..LL..LL..', '..L....L..', '..LL..LL..', '...LLLL...', '..........'],
-  pack:   ['..........', '...nnnn...', '..n....n..', '.pppppppp.', '.pLppppLp.', '.pppppppp.', '.ppnnnnpp.', '.ppn..npp.', '.ppnnnnpp.', '.pppppppp.'],
-  wand:   ['..k..', '.kuk.', '..k..', '..y..', '..n..', '..n..', '..n..', '..n..', '..n..', '.....'],
-  book:   ['..........', '.aaaaaaaa.', '.aLaaaaLa.', '.aaaLLaaa.', '.aaLkkLaa.', '.aaaLLaaa.', '.aLaaaaLa.', '.aaaaaaaa.', '.tttttttt.', '..........'],
-  amulet: ['..L....L..', '...L..L...', '....LL....', '....LL....', '...uuuu...', '..uukuuu..', '..uuuuuu..', '...uuuu...', '....uu....', '..........'],
-};
 // sz = [largura, altura] em quadrados da mochila · slot onde equipa · two = duas mãos · range = atira em linha reta
 // atkb/def/hp/sight/crit = bônus (crit em %) · dur = durabilidade máxima
 // style: stealth = arma furtiva, sneak = multiplicador do ataque surpresa (adaga ×4, arcos ×3) · noise = quadrados de barulho ao andar (metal)
@@ -1816,6 +1755,138 @@ const OSSO = ['#3a3128', '#6f6452', '#a09377', '#cdc2a2', '#ece4ca'];
   [0, 1, 2].forEach(i => document.documentElement.style.setProperty(`--fire${i}`, `url(${vivo(tocha, i)})`)); document.documentElement.style.setProperty('--burn', `url(${vivo(brasa)})`);
 })();
 const CHEST_NAME = { wood: 'Baú', gold: 'Baú dourado', iron: 'Baú de ferro (trancado)', ornate: 'Baú ornamentado (chave dourada)' };
+// ---- itens: 24 px de arte por quadrado da mochila (sz [l, a] = 24l × 24a), contorno incluído ----
+// A cor do item (tint) vira uma rampa de 5 tons; malha, placas, couro e pano mudam o desenho. Qualidade e desgaste entram depois, em finish().
+const ITEMART = (() => {
+  const { K, WOOD, DWOOD, IRON, GOLD, RED, BROWN, CREAM, BLACK, rnd, px, mix, obj, live, ball, cyl, box, flame } = ART;
+  const ramp = c => [mix(c, '#140d1e', .74), mix(c, '#1a1226', .48), mix(c, '#1a1226', .2), mix(c, '#fff4dc', .16), mix(c, '#fffbee', .58)], at = (r, l) => r[Math.max(0, Math.min(4, Math.round(l)))];
+  const GLASS = ramp('#a9cfe0'), CORK = ramp('#b98a58'), STRING = '#d9ccb0', TEAR = BLACK[0];
+  // volume: f(t, y) dá as bordas de cada linha; a luz bate a um terço da esquerda; tx soma ou tira tons (trama do material)
+  const vol = (g, y0, y1, f, r, tx) => { for (let y = y0; y <= y1; y++) { const [a, b] = f((y - y0) / Math.max(1, y1 - y0), y).map(Math.round); for (let x = a; x < b; x++) { const u = (x + .5 - a) / (b - a); px(g, x, y, 1, 1, at(r, 3.5 - Math.abs(u - .3) * 3.9 + (tx ? tx(x, y, u) : 0))); } } };
+  const TRAMA = {
+    malha: (x, y) => { const i = (x + (y >> 1) * 2 & 3); return (y & 1 ? [-.2, -1.3, -1.3, -.2] : [-1, .7, .7, -1])[i]; },
+    placas: (x, y) => (rnd(x >> 1, y >> 1, 3) - .5) * .5,
+    couro: (x, y) => rnd(x >> 1, y, 4) > .86 ? -.8 : 0,
+    pano: (x, y) => Math.sin(x * .8 + Math.sin(y * .16) * 2) * .55 - .25 };
+  const line = (g, pts, w, c) => { for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))) || 1; for (let i = 0; i <= n; i++) px(g, Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, w, c); } };
+  const curve = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+  const blade = (g, cx, y0, y1, hw, r) => { for (let y = y0; y <= y1; y++) { const w = Math.min(hw, Math.floor((y - y0) * .55)); for (let i = -w; i <= w; i++) px(g, cx + i, y, 1, 1, i === -w && w ? r[4] : i === w && w ? r[1] : !i ? (y - y0 > hw * 3 && hw > 1 ? r[1] : r[3]) : i < 0 ? r[3] : r[2]); } };
+  const grip = (g, x, y, w, h, r) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px(g, x + i, y + j, 1, 1, (j + i) % 4 === 0 ? r[0] : r[i < w / 3 ? 4 : i < w * .7 ? 3 : 1]); };
+  const guard = (g, cx, y, hw, h, r, drop = 0) => { for (let i = -hw; i <= hw; i++) { const d = Math.abs(i) > hw - 4 ? drop : 0; px(g, cx + i, y + d, 1, h, r[2]); px(g, cx + i, y + d, 1, 1, r[4]); px(g, cx + i, y + d + h - 1, 1, 1, r[1]); } };
+  const swordy = (W, y, hw, G, gw, n, pr) => (r, c, b) => [W, g => { const cx = W >> 1; blade(g, cx, 0, y, hw, r); grip(g, cx - gw, y + 3, gw * 2 + 1, n, b); guard(g, cx, y + 1, G, hw > 4 ? 4 : 3, c, hw > 4 ? 2 : 1); ball(g, cx + .5, y + 3 + n + pr * .6, pr, pr, c); }];
+  // frasco: vidro por fora, líquido por dentro com a superfície clara, brilho em pé e rolha
+  const flask = (g, cx, neck, y0, y1, nw, f, liq, top) => { const r = ramp(liq); vol(g, neck, y0, () => [cx - nw, cx + nw], GLASS); vol(g, y0, y1, t => { const w = f(t); return [cx - w, cx + w]; }, GLASS);
+    for (let y = top; y < y1; y++) { const w = f((y - y0) / (y1 - y0)) - 1.6; vol(g, y, y, () => [cx - w, cx + w], y === top ? [r[3], r[4], r[4], r[4], r[4]] : r, (x, y) => rnd(x, y, 9) > .95 ? 1 : 0); }
+    const w = f(.45); px(g, Math.round(cx - w + 2), Math.round(y0 + (y1 - y0) * .32), 1, Math.max(3, Math.round((y1 - y0) * .35)), '#ffffff'); px(g, Math.round(cx - w + 3), Math.round(y0 + (y1 - y0) * .25), 1, 2, GLASS[4]);
+    px(g, cx - nw - 1, neck, nw * 2 + 2, 2, GLASS[4]); px(g, cx + nw - 1, neck, 2, 2, GLASS[2]); box(g, cx - nw + 1, neck - 4, nw * 2 - 2, 4, CORK, 3); };
+  const round = t => Math.sqrt(Math.max(0, 1 - (t * 2 - 1) ** 2));
+  const strap = (g, x, y, w, r, B) => { box(g, x, y, w, 4, r, 2); const m = x + (w >> 1) - 3; px(g, m, y - 1, 6, 6, K); box(g, m, y, 6, 4, B, 3); px(g, m + 2, y + 1, 2, 2, r[1]); }; // cinto com fivela
+  const rivet = (g, r, ...p) => { for (const [x, y] of p) { px(g, x, y, 2, 2, r[1]); px(g, x, y, 1, 1, r[4]); } };
+  const lampada = (W, H, top, y1, r, L, y) => g => { const c = W >> 1, w = W * .36; for (let a = 0; a < 40; a++) { const t = a / 39 * Math.PI; px(g, Math.round(c - Math.cos(t) * W * .22 - .5), Math.round(top - 1 - Math.sin(t) * top * .85), 2, 2, r[a < 20 ? 4 : 2]); } // alça
+    vol(g, top, top + 5, t => [c - w * (.35 + t * .75), c + w * (.35 + t * .75)], r); vol(g, top + 6, y1, () => [c - w, c + w], ['#5a2c12', mix(L, '#7a3410', .55), mix(L, '#7a3410', .25), L, mix(L, '#ffffff', .45)], (x, q) => -Math.abs(q - (top + 6 + y1) / 2) / (y1 - top) * 1.6);
+    ball(g, c, (top + 6 + y1) / 2 + 1, W * .13, (y1 - top) * .24, [L, y, y, '#fff6cc', '#ffffff']); for (const x of W > 30 ? [-1, -.34, .34, 1] : [-1, 1]) { px(g, Math.round(c + x * w - (x > 0 ? 2 : 0)), top + 5, 2, y1 - top - 4, r[x < 0 ? 3 : 1]); }
+    vol(g, y1 + 1, y1 + 3, () => [c - w - 1, c + w + 1], r); vol(g, y1 + 4, H - 1, t => [c - w - 2, c + w + 2], r, () => -.7); };
+  const pagina = (g, n) => { const r = ramp(n); vol(g, 4, 17, () => [3, 19], CREAM, (x, y) => rnd(x, y, 5) > .9 ? -.8 : .4); for (const [y, a, b] of [[7, 5, 16], [9, 5, 13], [13, 6, 16]]) for (let x = a; x < b; x++) if (rnd(x, y, 6) > .2) px(g, x, y, 1, 1, r[1]);
+    for (const y of [1, 16]) { vol(g, y, y + 4, () => [1, 21], CREAM, (x, j) => (j - y > 2 ? -1.2 : j === y ? .8 : 0)); px(g, 0, y, 1, 5, WOOD[3]); px(g, 21, y, 1, 5, WOOD[1]); px(g, 1, y + 1, 1, 3, CREAM[0]); px(g, 20, y + 1, 1, 3, CREAM[0]); } ball(g, 14.5, 12.5, 3.4, 3.4, r); px(g, 13, 12, 3, 1, r[4]); px(g, 14, 11, 1, 3, r[4]); };
+  const D = {
+    dagger: t => swordy(22, 27, 3, 7, 1, 9, 3)(ramp(t.w || '#b9c4cc'), ramp(t.L || '#d79a34'), BROWN),
+    sword: t => swordy(22, 48, 3, 9, 1, 11, 3.4)(ramp(t.w || '#b9c4cc'), ramp(t.L || '#d79a34'), BROWN),
+    great: t => swordy(46, 66, 6, 17, 2, 16, 4.4)(ramp(t.w || '#b9c4cc'), ramp(t.L || '#d79a34'), RED),
+    bow: () => [46, g => { const p = curve(60, t => [11 + Math.sin(t * Math.PI) ** .8 * 21, 1 + t * 64]); line(g, [[12, 2], [12, 66]], 1, STRING); // corda
+      p.forEach(([x, y], i) => { const w = 2 + Math.round(Math.sin(i / 60 * Math.PI) * 3); for (let k = 0; k < w; k++) px(g, Math.round(x) + k, Math.round(y), 1, 2, WOOD[k === 0 ? 2 : k === w - 1 ? (i % 9 < 1 ? 2 : 1) : k === w - 2 ? 3 : 4]); });
+      grip(g, 31, 27, 6, 14, RED); for (const y of [12, 54]) px(g, Math.round(11 + Math.sin(y / 66 * Math.PI) ** .8 * 21), y, 4, 2, CREAM[2]); px(g, 10, 0, 4, 3, CREAM[3]); px(g, 10, 65, 4, 3, CREAM[2]); }],
+    xbow: t => { const s = ramp(t.l || '#aab4bc'), b = ramp(t.b || '#6b4128'); return [46, g => { line(g, [[17, 7], [17, 1], [27, 1], [27, 7]], 2, s[2]); vol(g, 8, 67, q => [23 - (q > .7 ? 5 : 3), 23 + (q > .7 ? 5 : 4)], b, (x, y) => rnd(x, y >> 2, 7) > .8 ? -.8 : 0); // estribo e coronha
+      line(g, [[2, 25], [22, 33]], 1, STRING); line(g, [[43, 25], [24, 33]], 1, STRING); for (let i = -21; i <= 21; i++) { const y = 10 + Math.round((i / 21) ** 2 * 13), w = 5 - Math.round(Math.abs(i) / 9); px(g, 23 + i, y, 1, w, s[i > 6 ? 2 : 3]); px(g, 23 + i, y, 1, 1, s[4]); px(g, 23 + i, y + w - 1, 1, 1, s[1]); }
+      px(g, 22, 4, 2, 28, s[4]); px(g, 24, 8, 1, 24, WOOD[1]); px(g, 21, 2, 4, 1, s[2]); px(g, 22, 1, 2, 1, s[3]); px(g, 19, 13, 9, 3, BROWN[1]); px(g, 19, 13, 9, 1, BROWN[3]); box(g, 20, 31, 7, 5, s, 2); line(g, [[27, 44], [31, 47], [30, 55]], 2, s[2]); px(g, 18, 62, 10, 2, s[2]); }]; },
+    arrows: t => { const p = ramp(t.l || '#aab4bc'), f = ramp(t.w || '#c94f3d'); return [22, g => { for (const [x, d] of [[3, 3], [17, 4], [10, 0]]) { px(g, x, d + 6, 2, 34, WOOD[3]); px(g, x + 1, d + 6, 1, 34, WOOD[1]); for (let j = 0; j < 8; j++) { const w = Math.min(3, j * .6 | 0) + (j > 6 ? -2 : 0); px(g, x - w, d + j, w + 1, 1, p[j < 3 ? 4 : 3]); px(g, x + 1, d + j, w + 1, 1, p[1]); }
+      for (let j = 0; j < 11; j++) { const w = j < 3 ? j + 1 : 3, e = j > 8 ? j - 8 : 0; px(g, x - w, d + 30 + j, w - e, 1, f[j % 3 ? 3 : 2]); px(g, x + 2, d + 30 + j, w - e, 1, f[j % 3 ? 2 : 1]); } } box(g, 1, 21, 20, 5, BROWN, 2); px(g, 9, 20, 5, 7, BROWN[3]); px(g, 9, 26, 5, 1, BROWN[0]); }]; },
+    knives: () => [22, g => { for (const [x, d] of [[3, 5], [18, 5], [10, 0]]) { blade(g, x, d, d + 22, 2, IRON); px(g, x - 2, d + 23, 5, 2, IRON[2]); px(g, x - 2, d + 23, 5, 1, IRON[4]); grip(g, x - 1, d + 25, 3, 10, BROWN); px(g, x - 1, d + 35, 3, 3, IRON[3]); px(g, x, d + 36, 1, 1, K); } }],
+    wand: t => { const n = ramp(t.w || t.n || '#8b5a2b'), u = ramp(t.k && !t.u ? t.k : t.u || '#4aa3df'); return [22, g => { for (let y = 15; y < 46; y++) { const x = 10 + Math.round(Math.sin(y * .22) * 1.2), w = y < 24 ? 3 : y > 40 ? 2 : 3; vol(g, y, y, () => [x - 1, x - 1 + w], n, () => rnd(3, y, 8) > .8 ? -1 : 0); } // haste torta e garras que seguram a pedra
+      for (const s of [-1, 1]) line(g, [[11 + s * 1, 17], [11 + s * 6, 13], [11 + s * 6, 7], [11 + s * 4, 3]], 2, n[s < 0 ? 3 : 1]); ball(g, 11.5, 8.5, 4.6, 5.2, u); px(g, 9, 6, 2, 2, '#ffffff'); px(g, 9, 18, 5, 2, GOLD[3]); px(g, 9, 20, 5, 1, GOLD[1]); px(g, 8, 32, 6, 1, GOLD[2]); }]; },
+    book: t => { const a = ramp(t.a || '#7b2d26'), L = ramp(t.L || '#d79a34'), k = ramp(t.k || '#4aa3df'); return [46, g => { px(g, 4, 38, 38, 5, CREAM[3]); for (let y = 39; y < 43; y += 2) px(g, 6, y, 36, 1, CREAM[1]); px(g, 4, 43, 39, 2, a[1]); // miolo e contracapa
+      vol(g, 1, 38, () => [2, 43], a, (x, y) => rnd(x >> 1, y >> 1, 12) > .88 ? -.7 : 0); vol(g, 0, 43, () => [2, 8], a, () => -.4); px(g, 8, 1, 1, 38, a[0]); for (const y of [7, 19, 31]) { px(g, 2, y, 6, 3, L[2]); px(g, 2, y, 6, 1, L[4]); }
+      for (const [x, y] of [[12, 4], [39, 4], [12, 35], [39, 35]]) { const sx = x < 20 ? 1 : -1, sy = y < 20 ? 1 : -1; for (let i = 0; i < 7; i++) for (let j = 0; j < 7 - i; j++) px(g, x + sx * i, y + sy * j, 1, 1, L[i + j === 6 ? 1 : i && j ? 2 : 4]); }
+      for (let i = 0; i < 26; i++) { const q = i / 26 * 6.283; px(g, Math.round(25 + Math.cos(q) * 9), Math.round(19 + Math.sin(q) * 9), 2, 2, L[q > 2.4 && q < 5.4 ? 4 : 2]); } ball(g, 26, 20, 5, 5.6, k); px(g, 24, 17, 2, 2, '#ffffff'); for (const [x, y] of [[25, 6], [25, 32]]) px(g, x, y, 2, 2, L[3]); }]; },
+    armor: (t, mat) => { const r = ramp(t.m || '#8d939a'), T = TRAMA[mat], c = 23; return [46, g => {
+      const pano = mat === 'pano', placa = mat === 'placas', malha = mat === 'malha', fim = pano ? 67 : malha ? 60 : 56, braco = pano ? 46 : malha ? 34 : 24, s = placa ? BLACK.map((q, i) => mix(q, '#8a8f98', i * .1)) : r;
+      if (!pano) g.translate(0, malha ? 3 : 5);
+      for (const d of [-1, 1]) vol(g, 9, braco, q => { const m = c + d * (13 + q * (pano ? 7 : 5)), w = 4.5 + q * (pano ? 1.6 : 0); return [Math.max(0, m - w), Math.min(46, m + w)]; }, s, (x, y) => T(x, y) + (d > 0 ? -.7 : 0) + (y > braco - 3 ? (pano ? 1.2 : -.8) : 0));
+      vol(g, 5, fim, q => { const y = 5 + q * (fim - 5), w = y < 12 ? 8 + (y - 5) * .85 : y < 38 ? 14 - (y - 12) * .09 : 11.7 + (y - 38) * (pano ? .24 : .16); return [c - w, c + w]; }, r, (x, y) => T(x, y) + (y < 7 ? .6 : 0));
+      for (const d of [-1, 1]) for (let y = 13; y < Math.min(braco, 38); y++) px(g, c + (d > 0 ? 13 : -14), y, 1, 1, r[0]);
+      if (pano) { px(g, 22, 14, 2, 54, r[0]); px(g, 24, 14, 1, 54, r[4]); for (const y of [64, 65]) px(g, 8, y, 31, 1, GOLD[y === 64 ? 3 : 1]); for (const d of [-1, 1]) line(g, [[c + d * 5 - 1, 8], [c - 1, 18]], 2, GOLD[2]); strap(g, 11, 36, 24, BROWN, GOLD); px(g, 27, 40, 3, 12, BROWN[2]); px(g, 27, 40, 1, 12, BROWN[4]); }
+      if (mat === 'couro') { px(g, 22, 14, 2, 25, r[0]); for (let y = 16; y < 38; y += 4) { px(g, 20, y, 6, 1, CREAM[3]); px(g, 20, y + 1, 6, 1, r[0]); } strap(g, 11, 39, 24, DWOOD, IRON); for (let x = 12; x < 36; x += 8) { px(g, x, 44, 1, 13, r[0]); px(g, x + 1, 44, 1, 13, r[4]); } for (const d of [-1, 1]) for (let y = 10; y < 36; y += 3) px(g, c + d * 10 - (d < 0 ? 0 : 1), y, 1, 2, CREAM[2]); }
+      if (malha) { strap(g, 11, 38, 24, BROWN, IRON); for (let x = 9; x < 38; x += 4) g.clearRect(x, 59, 2, 2); }
+      if (placa) { for (let y = 14; y < 36; y++) px(g, c - 1, y, 1, 1, r[4]), px(g, c, y, 1, 1, r[1]); for (const d of [-1, 1]) line(g, [[c - 1 + d, 30], [c + d * 11, 24]], 1, r[1]); ball(g, 17, 20, 4, 5, [r[3], r[3], r[3], r[4], '#ffffff']);
+        strap(g, 11, 36, 24, BROWN, GOLD); for (const y of [45, 51]) { px(g, 9, y, 29, 1, r[0]); px(g, 10, y + 1, 27, 1, r[4]); } rivet(g, r, [12, 47], [33, 47], [11, 53], [34, 53]); for (const x of [7.5, 38.5]) { ball(g, x, 14.5, 7.5, 7, r); px(g, Math.round(x) - 6, 16, 12, 1, r[1]); px(g, Math.round(x) - 6, 17, 12, 1, r[4]); } rivet(g, r, [6, 19], [38, 19]); }
+      for (let y = 0; y < 9; y++) { const w = Math.round(7 * Math.sqrt(1 - ((y - 2.5) / 6.5) ** 2) || 0); if (w) { px(g, c - w - 1, y + 2, 2 * w + 2, 1, y < 2 ? r[2] : r[4]); if (y < 8) px(g, c - w + 1, y + 2, 2 * w - 2, 1, y < 2 ? r[1] : TEAR); } } }]; }, // gola: beirada clara e o fundo escuro
+    shield: t => { const m = ramp(t.m || '#8d939a'), b = ramp(t.b || '#6b4128'), L = ramp('#d79a34'), cx = 22.5; return [46, g => {
+      if (!t.b) { ball(g, 23, 23, 22, 22, m); ball(g, 23, 23, 18.5, 18.5, WOOD.map(c => mix(c, m[2], .25))); for (let x = 9; x < 40; x += 7) for (let y = 5; y < 42; y++) if (Math.hypot(x - 22.5, y - 22.5) < 18) px(g, x, y, 1, 1, WOOD[0]); // broquel: tábuas, aro e umbo
+        ball(g, 23, 23, 8, 8, IRON); px(g, 19, 18, 3, 2, '#ffffff'); for (let i = 0; i < 8; i++) rivet(g, IRON, [Math.round(22 + Math.cos(i * .785 + .39) * 19.6), Math.round(22 + Math.sin(i * .785 + .39) * 19.6)]); return; }
+      const f = (e = 0) => (q, y) => { const w = (y < 22 ? 20 : 20 * Math.sqrt(Math.max(0, 1 - ((y - 22) / 24) ** 2))) - e; return [cx - w, cx + w + 1]; }; vol(g, 0, 45, f(), m); vol(g, 4, 41, f(4), b, (x, y) => (rnd(x >> 1, y >> 1, 14) - .5) * .5);
+      for (let y = 4; y < 41; y++) px(g, 22, y, 2, 1, L[y < 6 ? 4 : 3]), px(g, 24, y, 1, 1, b[0]); for (let x = 7; x < 40; x++) px(g, x, 16, 1, 2, L[x < 24 ? 3 : 2]), px(g, x, 18, 1, 1, b[0]); ball(g, 23, 17, 6, 6, L); px(g, 20, 13, 3, 2, L[4]); rivet(g, m, [4, 2], [40, 2], [3, 20], [41, 20], [10, 36], [34, 36]); }]; },
+    helm: (t, mat) => { const r = ramp(t.m || '#8d939a'), T = TRAMA[mat], c = 23; return [46, g => {
+      if (mat === 'pano') { vol(g, 2, 45, (q, y) => { const w = y < 22 ? 3 + 15 * Math.sqrt((y - 2) / 20) : y < 32 ? 18 : 18 + (y - 32) * .35; return [c - w + (y < 8 ? 3 : 0), c + w + (y < 8 ? 3 : 0)]; }, r, T); vol(g, 13, 36, q => { const w = 11 * Math.sqrt(1 - (q * 2 - 1) ** 2 * .9); return [c - w, c + w]; }, [r[1], r[2], r[3], r[4], r[4]]); vol(g, 15, 35, q => { const w = 9 * Math.sqrt(1 - (q * 2 - 1) ** 2 * .95); return [c - w, c + w]; }, [TEAR, TEAR, TEAR, mix(r[0], TEAR, .5), r[0]]); for (const y of [43, 44]) px(g, 2, y, 42, 1, GOLD[y === 43 ? 3 : 1]); ball(g, 23, 39, 3, 3, GOLD); return; }
+      if (mat === 'couro') { for (const d of [-1, 1]) { vol(g, 26, 40, q => [c + d * 14 - 5 + q * 2, c + d * 14 + 5 - q * 2], r, (x, y) => T(x, y) + (d > 0 ? -.8 : 0)); line(g, [[c + d * 14 - 1, 40], [c + d * 12 - 1, 45]], 2, BROWN[3]); } vol(g, 4, 28, q => { const w = 18 * Math.sqrt(1 - (1 - q) ** 2 * .96); return [c - w, c + w]; }, r, T); for (const d of [-1, 0, 1]) line(g, curve(12, q => [c - 1 + d * (4 + 7 * Math.sin(q * 1.57)), 5 + q * 19]), 1, d ? r[1] : CREAM[2]); px(g, 4, 25, 38, 5, r[1]); px(g, 4, 25, 38, 1, r[4]); for (let x = 6; x < 41; x += 4) px(g, x, 27, 2, 1, CREAM[3]); return; }
+      if (mat === 'malha') { vol(g, 2, 45, (q, y) => { const w = y < 18 ? 16 * Math.sqrt(1 - ((18 - y) / 16.5) ** 2) : y < 34 ? 16 : 16 + (y - 34) * .5; return [c - w, c + w]; }, r, T); vol(g, 13, 33, q => { const w = 10.5 * Math.sqrt(1 - (q * 2 - 1) ** 2 * .75); return [c - w, c + w]; }, BROWN); vol(g, 15, 32, q => { const w = 8.5 * Math.sqrt(1 - (q * 2 - 1) ** 2 * .75); return [c - w, c + w]; }, [TEAR, TEAR, TEAR, BLACK[1], BLACK[1]]); for (let x = 2; x < 45; x += 4) g.clearRect(x, 45, 2, 1); return; }
+      vol(g, 2, 43, (q, y) => { const w = y < 16 ? 17 * Math.sqrt(1 - ((16 - y) / 14.6) ** 2) : y < 34 ? 17 : 17 - (y - 34) * .55; return [c - w, c + w]; }, r, T); ball(g, 17, 10, 4, 4, [r[3], r[4], r[4], '#ffffff', '#ffffff']); // elmo fechado
+      px(g, 6, 18, 34, 1, r[4]); px(g, 7, 19, 32, 5, TEAR); px(g, 6, 24, 34, 1, r[4]); px(g, 21, 3, 4, 41, r[3]); px(g, 21, 3, 1, 41, r[4]); px(g, 25, 3, 1, 41, r[0]); for (const x of [10, 14, 29, 33]) for (const y of [29, 33, 37]) { px(g, x, y, 2, 2, TEAR); px(g, x, y + 2, 2, 1, r[4]); } rivet(g, r, [8, 14], [36, 14], [8, 26], [36, 26]); }]; },
+    pants: (t, mat) => { const r = ramp(t.p || '#7a5b38'), T = TRAMA[mat] || TRAMA.couro, c = 23; return [46, g => { const solta = mat === 'pano' ? 2 : 0;
+      for (const d of [1, -1]) vol(g, 10, 44, q => { const m = c + d * (6.5 + q * 4), w = 7.6 - q * (solta ? 0 : 2); return [m - w, m + w]; }, r, (x, y) => T(x, y) + (d > 0 ? -.6 : 0)); vol(g, 4, 16, q => [c - 12 - q * 1.6, c + 12 + q * 1.6], r, T); for (let y = 17; y < 45; y++) px(g, 22, y, 2, 1, r[0]); for (let y = 24; y < 45; y++) g.clearRect(22 - Math.round((y - 24) * .12), y, 3 + Math.round((y - 24) * .24), 1);
+      px(g, 22, 8, 1, 9, r[0]); strap(g, 10, 1, 26, BROWN, mat === 'placas' ? GOLD : IRON);
+      if (mat === 'placas') { for (const x of [15, 31]) { px(g, x - 7, 20, 14, 1, r[0]); px(g, x - 7, 21, 14, 1, r[4]); px(g, x - 7, 38, 13, 1, r[0]); px(g, x - 6, 39, 12, 1, r[4]); ball(g, x - (x < 20 ? .5 : -.5), 29, 6.5, 5.5, r); px(g, x - 5, 29, 9, 1, r[1]); } }
+      else if (mat === 'couro') { for (const x of [13, 29]) { box(g, x - 2, 25, 8, 9, r.map(q => mix(q, r[0], .25)), 2); for (let i = 0; i < 8; i += 2) { px(g, x - 2 + i, 25, 1, 1, CREAM[2]); px(g, x - 2 + i, 33, 1, 1, CREAM[2]); } } for (let y = 9; y < 42; y += 3) px(g, 9 - (y >> 4), y, 1, 2, CREAM[1]); }
+      else if (mat === 'pano') for (const [a, b] of [[5, 18], [27, 41]]) { px(g, a + 1, 42, b - a - 1, 1, GOLD[3]); px(g, a + 1, 43, b - a - 1, 1, GOLD[1]); } }]; },
+    boots: (t, mat) => { const r = ramp(t.b || '#7a5530'), T = TRAMA[mat] || TRAMA.couro, baixa = mat === 'pano', y0 = baixa ? 20 : 3; return [46, g => {
+      const pe = (x, y, s, d) => { const h = 34 + y; vol(g, y0 + y, h, q => [x + (baixa ? 0 : q * 1.5), x + 13 - q * 1], r, (i, j) => T(i, j) + d); vol(g, h - 7, h + 5, q => s < 0 ? [x - 7 * Math.sqrt(Math.max(0, Math.sin(Math.min(1, q * 1.3) * 1.57))) , x + 12] : [x + 1, x + 13 + 7 * Math.sqrt(Math.max(0, Math.sin(Math.min(1, q * 1.3) * 1.57)))], r, (i, j) => T(i, j) + d + (j < h - 4 ? .5 : 0));
+        px(g, x - (s < 0 ? 7 : -1), h + 5, 19, 2, DWOOD[1]); px(g, x - (s < 0 ? 7 : -1), h + 5, 19, 1, DWOOD[2]); px(g, x + 1, y0 + y, 11, 3, TEAR); px(g, x, y0 + y - 1, 13, 1, r[3]); px(g, x, y0 + y + 3, 13, 2, baixa ? GOLD[2] : r[4]); px(g, x, y0 + y + 5, 13, 1, r[0]);
+        if (mat === 'couro') { for (const j of [14, 27]) { px(g, x + 1, y + j, 12, 3, r[1]); px(g, x + 1, y + j, 12, 1, r[0]); px(g, x + 7, y + j, 3, 3, IRON[3]); px(g, x + 8, y + j + 1, 1, 1, r[0]); } }
+        if (mat === 'placas') { for (const j of [12, 27, 32]) { px(g, x + 1, y + j, 12, 1, r[0]); px(g, x + 1, y + j + 1, 11, 1, r[4]); } rivet(g, r, [x + 9, y + 8], [x + 9, y + 22]); }
+        if (mat === 'malha') { px(g, x, y + 27, 13, 3, BROWN[2]); px(g, x, y + 27, 13, 1, BROWN[4]); } };
+      pe(9, 0, -1, -.6); pe(26, 3, 1, 0); }]; },
+    ring: t => { const L = ramp(t.L || '#d79a34'), k = ramp(t.k || '#bfe6ff'); return [22, g => { for (let y = 6; y < 22; y++) for (let x = 2; x < 20; x++) { const u = (x - 10.5) / 7.6, v = (y - 14) / 7.2, d = Math.hypot(u, v); if (d <= 1.02 && d > .62) { const l = d > .84 ? -u * .7 - v * .7 : u * .7 + v * .7; px(g, x, y, 1, 1, L[l > .55 ? 4 : l > .1 ? 3 : l > -.45 ? 2 : 1]); } }
+      px(g, 6, 7, 10, 2, L[2]); px(g, 6, 7, 10, 1, L[4]); for (let y = 0; y < 8; y++) { const w = y < 3 ? 2 + y : 5 - (y - 3) * .8 | 0; for (let x = -w; x <= w; x++) px(g, 11 + x, y, 1, 1, k[y < 2 ? (x < 1 ? 4 : 3) : x < -1 ? 3 : x > 2 ? 1 : 2]); } px(g, 9, 2, 2, 2, '#ffffff'); }]; },
+    amulet: t => { const L = ramp('#d79a34'), k = ramp(t.u || '#e0a030'); return [22, g => { for (const s of [-1, 1]) curve(9, q => [11 + s * (9 - q * q * 7.5), q * 9]).forEach(([x, y], i) => px(g, Math.round(x) - (s < 0 ? 0 : 1), Math.round(y), 1, 1, L[i % 2 ? 2 : 4])); // corrente em elos
+      px(g, 9, 7, 4, 3, L[3]); px(g, 10, 8, 2, 1, K); ball(g, 11, 15, 6.6, 6.6, L); ball(g, 11, 15, 4.6, 4.8, k); if (!t.u) px(g, 10, 12, 2, 6, K); px(g, 8, 12, 2, 2, '#ffffff'); }]; },
+    pack: (t, mat, sz) => { const p = ramp(t.p || '#8a6a3e'), n = ramp(t.n || '#6b4128'), H = sz[1] * 24 - 2, big = H > 50, y0 = big ? 16 : 6; return [46, g => { curve(20, q => [15 + q * 14, y0 - 1 - Math.sin(q * 3.14) * 5]).forEach(([x, y]) => px(g, Math.round(x), Math.round(y), 2, 2, n[3])); // alça
+      vol(g, y0, H - 1, q => { const w = 19 * Math.min(1, .8 + q * 1.2) - (q > .93 ? 2 : 0); return [23 - w, 23 + w]; }, p, (x, y) => TRAMA.couro(x, y) - (y > H - 5 ? 1 : 0)); const m = y0 + Math.round((H - y0) * .46);
+      if (big) { for (const x of [0, 38]) { vol(g, 38, H - 5, () => [x, x + 8], p, () => -.4); px(g, x, 42, 8, 2, n[2]); } vol(g, 4, 17, () => [4, 42], ramp('#5f7a52'), (x, y) => Math.sin((y - 4) * .9) * .5); for (const x of [4, 38]) { ball(g, x + 2, 11, 4, 6.8, ramp('#5f7a52')); ball(g, x + 2, 11, 2, 3.6, ramp('#3f5a3a')); } for (const x of [12, 31]) { px(g, x, 3, 3, 16, n[2]); px(g, x, 3, 1, 16, n[4]); } } // saco de dormir enrolado
+      vol(g, y0 + (big ? 3 : 0), m, q => { const w = 20 - (q > .8 ? 2 : 0); return [23 - w, 23 + w]; }, p, (x, y) => (y === m ? -2 : .5) + TRAMA.couro(x, y)); px(g, 5, m + 1, 36, 1, p[0]); for (let x = 6; x < 40; x += 3) px(g, x, m - 2, 2, 1, CREAM[2]);
+      for (const x of [12, 30]) { px(g, x, y0 + (big ? 3 : 0), 4, m - y0 + 5, n[2]); px(g, x, y0 + (big ? 3 : 0), 1, m - y0 + 5, n[4]); px(g, x - 1, m + 2, 6, 6, K); box(g, x, m + 3, 4, 4, GOLD, 3); px(g, x + 1, m + 4, 2, 2, n[0]); } if (big) { box(g, 13, m + 11, 20, 14, p, 2); px(g, 13, m + 15, 20, 1, p[0]); px(g, 22, m + 13, 3, 4, GOLD[3]); } }]; },
+    potion: t => [22, g => flask(g, 11, 5, 9, 21, 3, q => 4 + 6 * round(.12 + q * .8), t.r || '#e53935', 13)],
+    midpot: t => [22, g => flask(g, 11, 5, 14, 45, 3, q => q < .28 ? 3 + q * 23 : 9.4 - (q > .93 ? 1.5 : 0), t.r || '#e53935', 24)],
+    bigpot: t => [22, g => { flask(g, 11, 5, 11, 45, 4, q => 4 + 7 * round(.1 + q * .74) ** .7, t.r || '#e53935', 19); px(g, 6, 9, 10, 2, GOLD[2]); px(g, 6, 9, 10, 1, GOLD[4]); }],
+    oil: () => [22, g => { flask(g, 11, 6, 9, 21, 2, q => q < .2 ? 4 + q * 15 : 7, '#c08a1c', 12); box(g, 7, 14, 8, 5, CREAM, 3); px(g, 10, 15, 2, 3, '#8a5420'); }], // rótulo com uma gota
+    firepot: t => { const v = t.r; return [22, g => { flask(g, 11, 8, 11, 21, 3, q => 4 + 5 * round(.15 + q * .7), t.r || '#e0542a', 14); px(g, 9, 3, 4, 6, CREAM[2]); px(g, 9, 3, 1, 6, CREAM[4]); px(g, 12, 4, 1, 5, CREAM[1]); if (v) { ball(g, 11, 17, 3, 2.6, ramp(t.L)); px(g, 9, 16, 1, 1, K); px(g, 12, 16, 1, 1, K); px(g, 10, 18, 2, 1, K); } else flame(g, 11, 6, 7); }]; }, // pano aceso; a de veneno leva uma caveira
+    bomb: t => { const m = t.m ? ramp(t.m) : BLACK; return [22, g => { ball(g, 10, 14, 8, 7.8, m); px(g, 6, 9, 3, 2, t.m ? '#ffffff' : '#a9a0ae'); px(g, 5, 11, 1, 2, m[4]); box(g, 8, 4, 5, 4, t.m ? BROWN : IRON, 2); line(g, [[11, 3], [13, 1], [16, 2], [17, 4]], 1, STRING); for (const [x, y, c] of [[18, 4, '#fff3b8'], [17, 3, '#ffc04a'], [19, 3, '#ee7a26'], [19, 6, '#ee7a26'], [17, 6, '#ffc04a'], [20, 5, '#ffc04a']]) px(g, x, y, 1, 1, c); if (t.m) px(g, 3, 14, 14, 2, BROWN[2]); }]; },
+    scroll: t => [22, g => pagina(g, t.n || '#8b3f2b')],
+    key: t => { const r = t.m ? GOLD : IRON; return [22, g => { for (let y = 0; y < 11; y++) for (let x = 5; x < 17; x++) { const u = x - 10.5, v = y - 4.8, d = Math.hypot(u, v); if (d < 5.4 && d > 2.4) px(g, x, y, 1, 1, r[-u - v > 3 ? 4 : -u - v > -1.5 ? 3 : 2]); } px(g, 9, 10, 4, 1, r[4]); px(g, 9, 11, 3, 11, r[3]); px(g, 9, 11, 1, 11, r[4]); px(g, 11, 11, 1, 11, r[1]); for (const [y, w] of [[15, 4], [19, 5]]) { px(g, 12, y, w, 2, r[2]); px(g, 12, y, w, 1, r[4]); } }]; },
+    coins: () => [22, g => { for (const [x, n, y] of [[11, 5, 5], [1, 4, 11], [7, 3, 16]]) for (let i = n; i--;) { const j = y + i * 2; px(g, x, j, 10, 3, GOLD[2]); px(g, x + 1, j - 1, 8, 1, GOLD[4]); px(g, x + 1, j, 8, 1, GOLD[3]); px(g, x, j + 1, 10, 1, GOLD[1]); } g.clearRect(0, 22, 22, 2); }],
+    kit: () => [22, g => { const p = ramp('#5f7a52'), s = ramp('#c8b48a'); for (const [x, y] of [[4, 0], [9, 2], [15, 1]]) { px(g, x, y, 3, 12, WOOD[3]); px(g, x + 2, y, 1, 12, WOOD[1]); px(g, x, y, 3, 1, WOOD[4]); } // estacas, lona dobrada e cobertor enrolado, presos por duas correias
+      for (const [y, h] of [[9, 7], [17, 7]]) vol(g, y, y + h - 1, () => [1, 21], s, (x, j) => (j === y ? .9 : j > y + h - 2 ? -1.8 : 0) + (rnd(x >> 1, j, 31) > .85 ? -.5 : 0)); vol(g, 25, 44, q => { const w = 10.4 * round(.12 + q * .76) ** .5; return [11 - w, 11 + w]; }, p, (x, y) => Math.sin((y - 25) * .95) * .8 + (y > 41 ? -.6 : 0));
+      for (const x of [4, 15]) { px(g, x, 8, 3, 37, BROWN[2]); px(g, x, 8, 1, 37, BROWN[4]); px(g, x + 2, 8, 1, 37, BROWN[0]); px(g, x - 1, 28, 5, 5, K); box(g, x, 29, 3, 3, GOLD, 3); } }],
+    parcel: () => [46, g => { const p = ramp('#a9794a'); vol(g, 6, 43, () => [2, 44], p, (x, y) => (rnd(x >> 1, y >> 1, 18) > .88 ? -.6 : 0) + (y < 9 ? .8 : y > 41 ? -1.2 : 0)); line(g, [[2, 6], [12, 14]], 1, p[1]); line(g, [[43, 6], [33, 14]], 1, p[1]); px(g, 12, 14, 22, 1, p[1]); // papel dobrado, barbante e lacre
+      px(g, 21, 6, 3, 38, CREAM[3]); px(g, 23, 6, 1, 38, CREAM[1]); px(g, 2, 25, 42, 3, CREAM[3]); px(g, 2, 27, 42, 1, CREAM[1]); for (const s of [-1, 1]) line(g, [[22, 6], [22 + s * 7, 1], [22 + s * 9, 4], [23, 6]], 2, CREAM[s < 0 ? 4 : 2]); ball(g, 23, 26.5, 7.5, 7, RED); ball(g, 23, 26.5, 4.4, 4.2, [RED[3], RED[2], RED[2], RED[1], RED[1]]); px(g, 21, 25, 4, 1, RED[4]); px(g, 22, 24, 1, 5, RED[4]); }],
+    lantern: t => [22, lampada(22, 46, 10, 37, IRON, t.L || '#ffb52e', t.y || '#ffe07a')],
+    lamp: t => [46, lampada(46, 46, 11, 36, GOLD, t.L || '#ffb52e', t.y || '#ffe07a')],
+    torch: () => [22, g => { flame(g, 11, 23, 23); for (let y = 17; y < 46; y++) { const w = y < 27 ? 3 : 2; vol(g, y, y, () => [11 - w, 11 + w], WOOD, () => rnd(2, y, 8) > .75 ? -1 : 0); } px(g, 7, 18, 8, 8, BROWN[1]); for (const y of [19, 22, 25]) { px(g, 7, y, 8, 1, BROWN[3]); px(g, 7, y, 2, 1, CREAM[1]); } flame(g, 11, 21, 19, 1); }],
+  };
+  return (id, b) => { const [w, h] = b.sz, k = id === 'xbow' ? id : b.kind, [, fn] = D[k](b.tint || {}, b.mat, b.sz), cv = obj(w * 24 - 2, h * 24 - 2, fn); return k === 'torch' ? live(cv, 0, '.').img : cv; };
+})();
+// qualidade (QUAL) e desgaste (0 a 4) por cima do desenho pronto, em blocos de 2 px; o contorno escuro fica
+function finish(cv, q, st) {
+  if (q === 'normal' && !st) return cv;
+  const w = cv.width, h = cv.height, g = cv.getContext('2d'), im = g.getImageData(0, 0, w, h), d = im.data, op = Array.from({ length: w * h }, (_, i) => d[i * 4 + 3] > 0), on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && op[y * w + x];
+  const rim = (x, y) => !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1), dark = [23, 17, 15];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!on(x, y) || rim(x, y)) continue; const i = (y * w + x) * 4, a = x >> 1, b2 = y >> 1; let [r, gr, b] = d.slice(i, i + 3);
+    if (q === 'crude') { const k = (r + gr + b) / 3 * .6; r = (k + r * .4) * .95 + 18; gr = (k + gr * .4) * .8 + 12; b = (k + b * .4) * .6 + 4; if (hash(a, b2, 2) < .13) [r, gr, b] = [123, 74, 42]; } // ferro sujo e enferrujado
+    else if (QUAL[q]) { const { lit, edge: e } = QUAL[q], v = lit * 1.4 * (r + gr + b) / 765; r += (255 - r) * v; gr += (255 - gr) * v; b += (255 - b) * v; if (rim(x - 1, y) || rim(x, y - 1)) [r, gr, b] = [(r + e[0]) / 2, (gr + e[1]) / 2, (b + e[2]) / 2]; } // clareia sem lavar o escuro; brilho na borda de cima e da esquerda
+    if (st) { if (hash(a, b2, 3) < WEAR[st]) [r, gr, b] = hash(a, b2, 4) < .6 ? dark : [r * .55, gr * .5, b * .5]; else { const f = 1 - .12 * st; r *= f; gr *= f; b *= f; } }
+    d[i] = r; d[i + 1] = gr; d[i + 2] = b; }
+  g.putImageData(im, 0, 0);
+  if (q === 'crude' || st > 1) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y) && rim(x, y) && hash(x >> 1, y >> 1, 1) < (q === 'crude' ? .16 : WEAR[st] * .6)) { for (const [i, j] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) if (on(x + i, y + j)) { if (!i && !j) g.clearRect(x, y, 1, 1); else if (!rim(x + i, y + j)) { g.fillStyle = K0; g.fillRect(x + i, y + j, 1, 1); } } } // borda lascada, com o contorno refeito por dentro
+  return cv;
+}
+const K0 = ART.K;
 // ---- chão e paredes da masmorra: 24×24 por quadrado (docs/sprites/README.md), com uma paleta por bioma ----
 // o desenho continua por 3×3 quadrados (72 px; terra, água e topo do muro, 2×2) e emenda nas bordas, então pedra e tábua atravessam os quadrados.
 // Desempenho: cada variante é um estilo a mais para o navegador resolver em todo quadro; com 6×6 a caminhada ficava 20% mais lenta.
@@ -1994,7 +2065,7 @@ function itemOf(o) {
   // estágio de desgaste: 0 acima de 75%, 1 acima de 50%, 2 acima de 25%, 3 quase quebrando, 4 quebrado
   const f = it.dur && o.dur != null ? o.dur / it.dur : 1, st = f <= 0 ? 4 : f > 0.75 ? 0 : f > 0.5 ? 1 : f > 0.25 ? 2 : 3;
   const k = `${o.id}|${q}|${st}`;
-  it.img = IMG[k] ??= base.kind === 'torch' ? fire(KIND.torch, base.tint, '.', 'rL') : sprite(KIND[base.kind], { ...base.tint, ...(isJewel(base) && q === 'normal' ? { L: '#a7a9ac' } : {}) }, q, st, base.tex);
+  Object.defineProperty(it, 'img', { enumerable: true, configurable: true, get: () => IMG[k] ??= base.kind === 'torch' ? blobUrl(ITEMART(o.id, base)) : blobUrl(finish(ITEMART(o.id, isJewel(base) && q === 'normal' ? { ...base, tint: { ...base.tint, L: '#a7a9ac' } } : base), q, st)) }); // só desenha quando aparece: criar a URL custa meio milissegundo por item
   return it;
 }
 const BROKE = ['atk', 'bolt', 'regen', 'mpmax', 'mpow', 'cdr', 'range', 'def', 'atkb', 'hp', 'sight', 'crit', 'parry', 'venom', 'leech', 'sneak', 'save'];
@@ -6669,7 +6740,6 @@ function renderCatalog() {
 $('cats').addEventListener('click', ev => { const k = ev.target.closest('[data-catsel]')?.dataset.catsel; if (k) { catSel = k; renderCatalog(); } });
 $('catq').addEventListener('input', renderCatalog);
 $('giveq').addEventListener('change', renderCatalog);
-renderCatalog();
 $('catalog').addEventListener('click', ev => {
   const id = ev.target.closest('[data-cat]')?.dataset.cat;
   if (!id) return;
@@ -6683,7 +6753,7 @@ $('catalog').addEventListener('click', ev => {
 $('eqbtn').addEventListener('click', () => openPanel('inv'));
 $('talbtn').addEventListener('click', () => openTalents());
 // dar item: janela ao lado do inventário (só no dev); fica como você deixou ao reabrir o inventário
-const toggleGive = () => { const on = document.querySelector('.sheet').classList.toggle('gv'); $('giveopen').setAttribute('aria-pressed', on); if (on) $('catq').focus(); };
+const toggleGive = () => { const on = document.querySelector('.sheet').classList.toggle('gv'); $('giveopen').setAttribute('aria-pressed', on); if (on) { renderCatalog(); $('catq').focus(); } };
 $('giveopen').addEventListener('click', toggleGive); $('giveclose').addEventListener('click', toggleGive);
 $('pclose').addEventListener('click', () => { panel = null; render(); });
 $('zin').addEventListener('click', () => zoom(-1));

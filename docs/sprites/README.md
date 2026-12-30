@@ -22,10 +22,12 @@
 | Árvore | 48×48 | copa e tronco, pés na base | uma | scale 1.35 |
 | Prop de vários quadrados (banca, balcão, boca da caverna) | 24 px × quadrados ocupados, mais até 8 px de sobra | conforme o objeto | uma | varia |
 | Fonte da praça | 48×48 | grade toda | uma | 24×24, scale 1.9 |
-| Item | 12 px por quadrado da mochila: 1×1 = 12×12, 1×3 = 12×36, 2×2 = 24×24, 2×4 = 24×48 | margem de 1 px | uma | 5 px por quadrado |
+| Item | 24 px por quadrado da mochila: 1×1 = 24×24, 1×3 = 24×72, 2×2 = 48×48, 2×4 = 48×96 | contorno na borda | uma | 24 px por quadrado |
 | Retrato | 48×48 | rosto e ombros | uma | 12×12 |
 
-O item é a única exceção de densidade: a mochila tem escala própria, e no chão ele encolhe para caber no quadrado.
+Item tem a densidade do mapa na mochila, mas no chão ele encolhe para caber no quadrado.
+
+Todo item sai de `ITEMART`, uma função por `kind`. O `tint` vira uma rampa de 5 tons com `ramp`; `mat` (pano, couro, malha, placas) escolhe a trama e o corte. Qualidade e desgaste entram depois, em `finish`, em manchas de 2 px, sem mexer no contorno: item novo não precisa desenhar esses estados.
 
 Gente (herói, mercenário, morador, guarda) tem corpo de 24×24 dentro de uma tela 32×32, com os pés na base: a sobra de 4 px de cada lado e 8 px em cima é da arma, do chapéu e da pluma. O bloco `FIG` do `index.html` monta o corpo com a roupa e as armas de cada um, e a classe `.man` mostra a tela na escala certa.
 
@@ -39,7 +41,7 @@ Chão e parede da masmorra saem de `TX`, com uma paleta por bioma em `BTEX`. O d
 
 Porta, baú, escada, altar, barril, armadilha e enfeite da masmorra são desenhados uma vez, viram uma classe `o-<nome>` com `objCls` e entram no mapa com `pic(nome)`. **Nenhuma imagem repetida vai como data URL no HTML do mapa**, que é refeito a cada passo: use `blobUrl`, que dá uma URL curta.
 
-Já no jogo em 24 px: chão, paredes e móveis da cidade, chão, paredes e objetos da masmorra, gente, cão, galinha e os monstros.
+Já no jogo em 24 px: chão, paredes e móveis da cidade, chão, paredes e objetos da masmorra, itens, gente, cão, galinha e os monstros.
 
 ## Animação
 
