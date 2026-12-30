@@ -35,9 +35,11 @@ Corpo caído é a vista `x`: deitado, de olhos fechados, braços e pernas largad
 
 Mancha no chão (sangue, gosma, lasca de osso) não tem contorno e usa tom escuro, para não competir com os personagens. Cresce a cada golpe no mesmo quadrado: respingo, mancha, poça.
 
-Chão e parede da masmorra saem de `TX`, com uma paleta por bioma em `BTEX`. O desenho continua por 6×6 quadrados e só depois se repete. Bioma novo ganha uma linha em `BTEX`; sem ela, usa a da caverna.
+Chão e parede da masmorra saem de `TX`, com uma paleta por bioma em `BTEX`. O desenho continua por 3×3 quadrados (terra, água e topo do muro, 2×2) e só depois se repete. Mais que isso custa quadros por segundo: cada variante é um estilo a mais para o navegador resolver. Bioma novo ganha uma linha em `BTEX`; sem ela, usa a da caverna.
 
-Já no jogo em 24 px: chão, paredes e móveis da cidade, chão e paredes da masmorra, gente, cão, galinha e os monstros.
+Porta, baú, escada, altar, barril, armadilha e enfeite da masmorra são desenhados uma vez, viram uma classe `o-<nome>` com `objCls` e entram no mapa com `pic(nome)`. **Nenhuma imagem repetida vai como data URL no HTML do mapa**, que é refeito a cada passo: use `blobUrl`, que dá uma URL curta.
+
+Já no jogo em 24 px: chão, paredes e móveis da cidade, chão, paredes e objetos da masmorra, gente, cão, galinha e os monstros.
 
 ## Animação
 

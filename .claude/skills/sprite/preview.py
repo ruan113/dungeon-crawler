@@ -31,8 +31,8 @@ HOOK = r'''
   const s = __SPRITE__, img = ['d', 'u', 'r'].filter(v => s[v]).map(v => sprite(s[v], s.pal)), old = TYPES[s.type]?.imgs, hero = HERO.imgs.d;
   const I = (u, w, x = '') => `<img src="${u}" style="width:${w}px;height:${w}px;object-fit:contain;object-position:bottom;image-rendering:pixelated;${x}">`;
   const strip = z => `<div style="display:flex;margin-bottom:8px">${[hero, old?.d, ...img, img[2]].map((u, i) =>
-    `<div style="position:relative;width:${z}px;height:${z}px;background:url(${TX['stone' + i % 3]}) 0 0/100% 100%;image-rendering:pixelated">${u ? I(u, i < 2 ? z : z * Math.max(s.d.length, s.d[0].length) / __N__, 'position:absolute;bottom:0;left:50%;translate:-50% 0;' + (i === 5 ? 'transform:scaleX(-1)' : '')) : ''}</div>`).join('')}</div>`;
-  document.head.innerHTML = '';
+    `<div class="${TX('cave', 'stone', 0, i, 0)}" style="position:relative;width:${z}px;height:${z}px;background:var(--tx) 0 0/100% 100%;image-rendering:pixelated">${u ? I(u, i < 2 ? z : z * Math.max(s.d.length, s.d[0].length) / __N__, 'position:absolute;bottom:0;left:50%;translate:-50% 0;' + (i === 5 ? 'transform:scaleX(-1)' : '')) : ''}</div>`).join('')}</div>`;
+  document.head.querySelectorAll('style:not(:empty)').forEach(s => s.remove()); // os vazios têm as texturas, postas por insertRule
   document.body.innerHTML = `<div style="position:fixed;inset:0;z-index:99999;background:#3a3029;color:#fff;font:14px monospace;padding:12px">
     <div style="display:flex;gap:12px">${img.map(u => I(u, 384, 'background:#57493d')).join('')}</div>
     <p>tamanho real: heroi, atual no jogo, novo frente/costas/direita/esquerda | silhueta | atual ampliado</p>
