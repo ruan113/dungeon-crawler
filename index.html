@@ -5752,7 +5752,7 @@ function render() {
       const kids = [...mapEl.children]; kids.slice(cells.length).forEach(el => el.remove());
       fresh = cells.flatMap((h, i) => { if (h === old[i]) return []; const b = document.createElement('template'); b.innerHTML = h; const n = b.content.firstChild, el = kids[i]; // o quadrado fica e só o conteúdo muda: trocar o elemento refaz o :nth-child de todos os seguintes
         for (const { name } of [...el.attributes]) if (!n.hasAttribute(name)) el.removeAttribute(name);
-        for (const { name, value } of n.attributes) el.setAttribute(name, value); el.replaceChildren(...n.childNodes); return [el]; });
+        for (const { name, value } of n.attributes) el.setAttribute(name, value); el.replaceChildren(...n.childNodes); el.slid = false; return [el]; }); // slid: o conteúdo é novo, então o deslize dele ainda não foi posto
       mapEl.insertAdjacentHTML('beforeend', tail); }
     else mapEl.innerHTML = cells.join('') + tail;
     render.html = html; render.cells = cells;
