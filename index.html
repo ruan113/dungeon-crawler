@@ -179,6 +179,7 @@
   #hud kbd, .sl kbd, #dev kbd { font: 700 10px/1 Inter, sans-serif; color: var(--dim); border: 1px solid #5a4632; border-radius: 3px; padding: 2px 4px; background: #0b0806; }
   .zoom { display: inline-flex; gap: 4px; }
   .slots { display: flex; justify-content: center; gap: 5px; max-width: 100%; } .slots .sl { flex: 0 1 50px; min-width: 30px; } /* tela estreita: os botões encolhem, a barra não ganha segunda linha */
+  @media (max-width: 1400px) { .slots { gap: 3px; } .slots .sl { min-width: 24px; } .slots .sep { margin: 6px 1px !important; } .slots .sl img { max-width: 100%; } }
   .sl { position: relative; width: 50px; height: 50px; min-height: 0; padding: 0; display: grid; place-items: center; border: 2px solid #5a4632; border-radius: 6px;
         background: radial-gradient(circle at 50% 40%, #2e251f, #0b0806); color: var(--ink); font-size: 12px; }
   .sl kbd { position: absolute; left: 3px; top: 3px; }
@@ -188,6 +189,7 @@
   .sl:disabled, .sl.off { opacity: .4; }
   .sl.skill.has { border-style: solid; border-color: #7a5a2a; background: radial-gradient(circle at 50% 40%, #3a2c1e, #0b0806); cursor: pointer; }
   .sl.skill b { font-size: 16px; right: 50%; bottom: 50%; translate: 50% 50%; color: #fff; }
+  .sl.skill.item b { font-size: 12px; right: 4px; bottom: 2px; translate: none; } /* item: quantidade no canto, sem cobrir o desenho */
   #xpbar { width: 100%; height: 4px; background: #0b0806; border-radius: 2px; overflow: hidden; }
   #xpbar i { display: block; height: 100%; background: linear-gradient(90deg, #b8860b, #ffd54f); transition: width .3s; }
   .altwho { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .altwho button { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; text-align: left; }
@@ -341,7 +343,6 @@
   .c.lt::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, #ffb34722, #ffb34711); pointer-events: none; }
   .sl.skill { border-style: dashed; border-color: #4a3a2c; background: #0006; } /* habilidades de classe: vazios por enquanto */
   .slots .sep { width: 2px; align-self: stretch; margin: 6px 4px; background: #4a3a2c; }
-  .sl.act:not(:disabled) { border-color: var(--torch); color: var(--torch); font-weight: 700; }
   /* vida baixa: vinheta vermelha por dentro do mapa (forte na borda, some no centro) e barra de vida piscando */
   #map { position: relative; }
   #amb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; image-rendering: pixelated; }
@@ -610,7 +611,7 @@
   #argroup > div { display: grid; grid-template-columns: 40px 1fr repeat(3, auto); align-items: center; gap: 6px; font-weight: 600; font-size: 14px; } #argroup img { width: 40px; height: 40px; } #argroup button { width: 32px; min-height: 32px; padding: 0; }
   .aropts { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 12px 0; font-size: 14px; } .seg { display: flex; gap: 4px; } .seg button { flex: 1; padding: 4px 6px !important; }
   .arend { display: grid; grid-template-columns: auto 1fr; gap: 8px; } #armod #argo:not(:disabled) { background: var(--torch); color: #1a120c; font-size: 16px; }
-  #talents::backdrop { mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) var(--hx, 0) var(--hy, 0) / var(--hw, 0) var(--hh, 0) no-repeat; mask-composite: exclude; } /* talentos: os atalhos 1–4 ficam sem escurecer (dá para arrastar habilidade até eles) */
+  #talents::backdrop { mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) var(--hx, 0) var(--hy, 0) / var(--hw, 0) var(--hh, 0) no-repeat; mask-composite: exclude; } /* talentos: os atalhos ficam sem escurecer (dá para arrastar habilidade até eles) */
   label.daily { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--torch); cursor: pointer; }
   #drec table { border-collapse: collapse; margin: 6px 0 10px; } #drec td { padding: 2px 12px 2px 0; } #drec .nr { color: #9ccc65; font-weight: 700; }
   #dcause { font: 600 18px/1.3 'Pixelify Sans', monospace; color: var(--blood); }
@@ -700,15 +701,13 @@
           <button id="quaff" class="sl" type="button" title="Beber poção (Q)"><span id="quaffimg"></span><b id="quaffn"></b><kbd>Q</kbd></button>
           <button id="quaffm" class="sl" type="button" title="Beber poção de mana (Z)" hidden><span id="quaffmimg"></span><b id="quaffmn"></b><kbd>Z</kbd></button>
           <button id="give" class="sl" type="button" title="Dar poção (H): clique num colega colado em você (no mapa ou na lista da equipe). Gasta a ação do turno: depois não dá para atacar nem defender"><span class="ic" id="giveimg"></span><b class="gv">🤲</b><kbd>H</kbd></button>
-          <button id="wait" class="sl" type="button" title="Espaço: explorando, entra em combate · em combate sem ameaça, sai · com inimigo atrás de você, encerra o turno"><span class="ic">⌛</span><kbd>Espaço</kbd></button>
+          <button id="wait" class="sl" type="button" title="Espaço: explorando, entra em combate · em combate sem ameaça, sai · com inimigo atrás de você, encerra o turno"><span class="ic">⌛</span><kbd>Esp</kbd></button>
           <button id="tick" class="sl" type="button" title="Avançar turno (.): em combate sem ameaça, deixa os inimigos se mexerem" hidden><span class="ic">⏭</span><kbd>.</kbd></button>
-          <button id="descend" class="sl act" type="button" title="Ação (E)"><span id="actlbl"></span><kbd>E</kbd></button>
           <button id="ammo" class="sl" type="button" title="Flecha que o arco usa (clique troca: normal, fogo, veneno). Atira pelo Atacar, F"><span id="ammoimg"></span><b id="ammon"></b></button>
           <button id="lightsl" class="sl" type="button" title="Luz (L): cobrir ou descobrir"><span id="lightimg"></span><b id="lightn"></b><i id="lightbar"></i><kbd>L</kbd></button>
           <span class="sep" aria-hidden="true"></span><button id="atk" class="sl" type="button" title="Atacar (F): acende quem está ao alcance; clique no inimigo. É a ação do turno (ou atacar, ou defender)"><span class="ic" id="atkimg">⚔</span><b id="atkn"></b><kbd>F</kbd></button>
-          <button id="throw" class="sl" type="button" title="Arremesso (Shift): acende quem está ao alcance da faca; clique no inimigo. Gasta a ação do turno e 1 faca"><span class="ic" id="throwimg"></span><b id="thrown"></b><kbd>Shift</kbd></button>
           <button id="guard" class="sl" type="button" title="Defender (G): no lugar de atacar. Metade do dano até a próxima rodada; os passos que sobram continuam"><span class="ic">🛡</span><kbd>G</kbd></button>
-          <span class="sep" aria-hidden="true"></span><button class="sl skill" id="sk1" type="button" data-sk="0" title="Habilidade 1: vazio. Talentos ativos (Investida, Golpe giratório…) entram aqui."><span class="ic"></span><b></b><kbd>1</kbd></button><button class="sl skill" id="sk2" type="button" data-sk="1" title="Habilidade 2: vazio. Talentos ativos (Investida, Golpe giratório…) entram aqui."><span class="ic"></span><b></b><kbd>2</kbd></button><button class="sl skill" id="sk3" type="button" data-sk="2" title="Habilidade 3: vazio. Talentos ativos (Investida, Golpe giratório…) entram aqui."><span class="ic"></span><b></b><kbd>3</kbd></button><button class="sl skill" id="sk4" type="button" data-sk="3" title="Habilidade 4: vazio. Talentos ativos (Investida, Golpe giratório…) entram aqui."><span class="ic"></span><b></b><kbd>4</kbd></button>
+          <span class="sep" aria-hidden="true"></span>
         </div></div>
         <div id="mpbar" class="orb none" title="Mana: magias gastam. Volta andando, com poção (Z) ou na fogueira"><i></i><span id="mp"></span></div>
         </div>
@@ -809,7 +808,7 @@
     </div>
     <h3>Atributos</h3>
     <ul id="stats" class="stats"></ul>
-    <p class="keys">Setas/WASD andam (em combate só viram; ande clicando) · andar contra inimigo ataca · em combate, clique num inimigo ao alcance para atacar (colado em qualquer lado, inclusive diagonal; arco, besta e varinha num círculo do alcance) · Shift arma o Arremesso de faca (acende quem está ao alcance; clique no inimigo) · F arma o Atacar (arco, besta e varinha atiram por ele) · Ctrl + direção vira sem andar · R gira item da mochila · Q bebe poção · Espaço entra no combate (sem ameaça, sai; com inimigo atrás, encerra o turno) · . avança o turno · ` liga o modo dev</p>
+    <p class="keys">Setas/WASD andam (em combate só viram; ande clicando) · andar contra inimigo ataca · em combate, clique num inimigo ao alcance para atacar (colado em qualquer lado, inclusive diagonal; arco, besta e varinha num círculo do alcance) · 1 a 9 e 0 usam os atalhos da barra: habilidades e itens de arremesso (arraste da mochila; facas, bombas e pergaminhos acendem o alcance; clique no inimigo) · F arma o Atacar (arco, besta e varinha atiram por ele) · Ctrl + direção vira sem andar · R gira item da mochila · Q bebe poção · Espaço entra no combate (sem ameaça, sai; com inimigo atrás, encerra o turno) · . avança o turno · ` liga o modo dev</p>
     <div id="log" aria-live="polite"></div>
   </section>
 </main>
@@ -820,12 +819,12 @@
     <ol class="steps">
       <li>Controles: botão direito no mapa, explorando, anda até lá (num inimigo: vai até ele e ataca). I abre inventário e equipamento. E é a ação do lugar: em cima de corpo ou item abre o saque (mochila + chão); na escada desce. + e − (ou a rodinha do mouse) mudam o zoom. Esc fecha a janela. A masmorra vai em trechos de 5 níveis: o primeiro (1–5) é sempre caverna; depois cada trecho sorteia um bioma (tumba de salas e corredores a partir do 6), e o chefe do bioma guarda a escada no último nível do trecho.</li>
       <li>Luz: você enxerga até onde sua luz alcança. Lanterna 8 (óleo 400 turnos), Lampião 10 (600), Tocha 7 (queima em 150 e vira cinza). A equipe gasta uma luz só: a do primeiro da fila com luz acesa; as dos outros ficam acesas sem gastar. Quando ela acaba, a reposição (tocha ou óleo) sai da mochila de quem tiver. Sem luz, só 2; o Ladino enxerga o dobro no escuro (5), mais longe do que os inimigos enxergam a equipe apagada (3). Cada um da equipe enxerga em círculo em volta de si, e a borda da visão escurece aos poucos. A luz vai na mão secundária (no lugar do escudo) ou, com a Mochila de viagem, lanterna e lampião vão no Gancho. Frasco de óleo reabastece (clique duplo). Quando a tocha vira cinza ou a lanterna seca, troca sozinha por outra tocha ou gasta um frasco de óleo da mochila. L cobre a luz: no escuro os inimigos só te veem a 3 quadrados, com luz a 6. Tochas de parede iluminam em volta: o que está iluminado você vê de longe. E de frente para uma tocha de parede: pega a tocha (o lugar fica escuro).</li>
-      <li>Experiência: matar dá XP (metade da vida do inimigo). Todo inimigo tem nível (o do andar; elite +2, chefe +3). Inimigos andam em bando, colados ou espaçados atrás de um líder (goblins, mortos, aranhas e diabretes têm papéis: a frente segura, atirador ou xamã fica atrás, o assassino espera a frente encostar e corre no mais fraco, e bando grande traz um brutamontes; bando grande mistura níveis, o líder é o mais forte; um viu você, todos vêm), ou sozinhos: os fortes (ogro, golem, afogado, sapo, aranha caçadora) vêm 1–2 níveis acima (o ogro só do 6 em diante); do 1 ao 4 os bandos são menores e mais espalhados; o desgarrado de bando é medroso e foge cedo, no canto do quadrado: vermelho = acima do seu (até o dobro de XP), branco = perto do seu (XP normal), cinza = 2 ou mais abaixo (metade, e quase nada se for bem abaixo). Cada nível de personagem dá 1 ponto para a árvore de talentos (P). Cada caminho tem 4 linhas: um talento da linha 1 custa 1 ponto, o da 4 custa 4, e as linhas de baixo abrem com 3, 7 e 12 pontos gastos naquele caminho. Refazer a árvore só na cidade, por 20 de ouro × nível, e só com quem está leal (💚). Habilidades (borda colorida) ocupam os slots 1–4 da barra e têm recarga em turnos. Eventos: a partir do nível 2, às vezes o andar vem com um modificador (escuro, ratos, tesouro, silêncio, ossos), anunciado na barra.</li>
+      <li>Experiência: matar dá XP (metade da vida do inimigo). Todo inimigo tem nível (o do andar; elite +2, chefe +3). Inimigos andam em bando, colados ou espaçados atrás de um líder (goblins, mortos, aranhas e diabretes têm papéis: a frente segura, atirador ou xamã fica atrás, o assassino espera a frente encostar e corre no mais fraco, e bando grande traz um brutamontes; bando grande mistura níveis, o líder é o mais forte; um viu você, todos vêm), ou sozinhos: os fortes (ogro, golem, afogado, sapo, aranha caçadora) vêm 1–2 níveis acima (o ogro só do 6 em diante); do 1 ao 4 os bandos são menores e mais espalhados; o desgarrado de bando é medroso e foge cedo, no canto do quadrado: vermelho = acima do seu (até o dobro de XP), branco = perto do seu (XP normal), cinza = 2 ou mais abaixo (metade, e quase nada se for bem abaixo). Cada nível de personagem dá 1 ponto para a árvore de talentos (P). Cada caminho tem 4 linhas: um talento da linha 1 custa 1 ponto, o da 4 custa 4, e as linhas de baixo abrem com 3, 7 e 12 pontos gastos naquele caminho. Refazer a árvore só na cidade, por 20 de ouro × nível, e só com quem está leal (💚). Habilidades (borda colorida) ocupam os slots da barra (teclas 1 a 9 e 0) e têm recarga em turnos. Eventos: a partir do nível 2, às vezes o andar vem com um modificador (escuro, ratos, tesouro, silêncio, ossos), anunciado na barra.</li>
       <li>Classes, todas com tocha na mão e outra na mochila: Guerreiro (20 HP, espada curta, já com Provocar: os inimigos em volta só querem ele por 2 rodadas; caminhos Dano e Tanque), Ladino (16 HP, 5 passos, percebe armadilhas e paredes falsas por perto: clique na marca para desarmar ou derrubar; adaga, couro, já com Lâmina na sombra; caminhos Assassino e Arqueiro) e Mago (15 HP, varinha, Raio arcano no slot 1 que ignora armadura; caminhos Raio, Fogo e Gelo).</li>
       <li>Mana (só o Mago): Raio arcano, Lança de gelo e Corrente gastam 5, Bola de fogo 8, Nevasca 9; o raio da varinha é de graça, e as magias partem do dano dele: varinha ruim, magia fraca. A barra começa em 10 e cresce 1 a cada 5 de Intelecto. Cada ponto a mais no talento aumenta o dano e o gasto (+1; Bola de fogo +2; a Corrente segue o Raio arcano). Volta 1 a cada 10 passos explorando, 35% com a Poção de mana (Z) e enche na fogueira. Equipamento da maré (e o Amuleto da lua) aumenta a mana máxima e devolve 1 de mana por rodada de combate cada peça, mas cada uma tira 10% do dano mágico: muita mana e pouco dano, ou muito dano e dependência de poção. Item "da Nascente" (Incomum ou melhor) dá +3 de mana máxima sem tirar dano.</li>
       <li>Quem os inimigos atacam: a maioria vai no mais perto (ou em quem provocou). Atiradores, aranha caçadora e o Goblin assassino (nível 4+) caçam o mais frágil que enxergam e ignoram Provocar: feche a passagem ou mate primeiro.</li>
       <li>Varinha: arma de uma mão da maga. De perto bate fraco (1–2), mas pelo Atacar (F) solta um raio mágico em qualquer inimigo no círculo do alcance, sem gastar munição e ignorando armadura. Grimório: vai na mão secundária, no lugar da luz ou do escudo. Não bate: dá dano extra em todas as magias (e o de qualidade melhor recarrega mais rápido). Varinha e grimório somam esse poder.</li>
-      <li>Maga clicando num inimigo: usa a primeira magia de ataque pronta nos atalhos (1–4) que alcance; com todas recarregando, o raio da varinha; fora de alcance, anda só até o primeiro quadrado de onde acerta (o caminho aparece no mouse) e ataca; sem varinha, bate com a mão.</li>
+      <li>Maga clicando num inimigo: usa a primeira magia de ataque pronta nos atalhos da barra que alcance; com todas recarregando, o raio da varinha; fora de alcance, anda só até o primeiro quadrado de onde acerta (o caminho aparece no mouse) e ataca; sem varinha, bate com a mão.</li>
       <li>Sem arma na mão principal, a Ilda luta com os punhos: 1 de dano por golpe, e contra armadura (esqueleto blindado, Guardião) o soco não passa.</li>
       <li>Esquiva e aparar: esquiva evita qualquer ataque (inclusive flecha); base 8% (Guerreiro), 15% (Ladino), 10% (Mago). Malha tira 3% por peça (5% a cota), placas 5% (10% a couraça); couro não pesa; adaga dá +5%. Aparar evita golpe corpo a corpo e gasta a arma ou o escudo: espada curta 8%, longa 12%, espadão 15%, broquel 15%, escudo de ferro 10%. Quem anda de placas quase não esquiva e depende de aparar.</li>
       <li>Consumíveis táticos (clique duplo): bomba explode 3×3 onde cai (dano 4–7 no nível 1 e +15% por andar, muito barulho, pega você se estiver perto); molotov incendeia quem está no 3×3 e a garrafa de veneno envenena (10% da vida do monstro por turno, 5% em elite, 1,5% em chefe; colegas também, 2 por turno), mas o chão não guarda o efeito; só elites e chefes deixam o chão queimando ou com névoa de veneno por 5 turnos, e dentro da névoa o veneno se renova até você sair; bomba de fumaça faz quem está a até 4 do impacto te perder de vista; arremesso vai até 4 quadrados para onde a Ilda olha e para no primeiro inimigo. Pergaminho de mapa revela o nível. Pergaminho de retorno leva a equipe inteira de volta à cidade na hora, até do meio de uma luta com chefe: é caro e só se compra (o Odo e os mascates de caravana sempre têm um).</li>
@@ -845,7 +844,7 @@
       <li>Estilo da arma: adaga, arco e besta são furtivas: o ataque surpresa com elas causa ×4 (adaga) ou ×3 (arco e besta), em vez de ×2. Com roupa silenciosa (barulho 0), o multiplicador furtivo ganha +1: adaga ×5. Espadas e espadão batem o dano normal: sem bônus de estilo.</li>
       <li>Depois, cada inimigo responde: ataca se estiver colado em você, senão anda na sua direção (em combate, rato e goblin até 4 quadrados, orc e esqueleto guerreiro 3, arqueiros, xamã, lodo, ogro e mímico 2, esqueleto blindado 1) e, se colar, já ataca. Lodo, ogro e mímico são lentos: só batem turno sim, turno não. Em bando, quem vem atrás dá a volta para te cercar.</li>
       <li>Corpo a corpo acerta os 8 quadrados em volta (diagonal também). Arco, besta e varinha acertam qualquer inimigo num círculo do alcance da arma, sem parede no meio (o círculo laranja mostra o alcance). Cada tiro gasta 1 flecha da mochila: sem flecha, o arco não atira.</li>
-      <li>Facas de arremesso (1×2, maço de 5): arremesse com Shift (acende quem está ao alcance; clique no alvo) mesmo com espada e escudo na mão. Alcance 4, dano 2–4, furtiva (surpresa ×3). A faca ou flecha que acerta tem 10% de chance de ficar cravada e voltar no corpo do inimigo quando ele morre; a que erra se perde. Com arco e flechas, o tiro usa o arco; sem flechas, a faca. O número no canto mostra quantas sobram.</li>
+      <li>Facas de arremesso (1×2, maço de 5): arraste as facas para um atalho da barra e arremesse por ele (acende quem está ao alcance; clique no alvo) mesmo com espada e escudo na mão. Alcance 4, dano 2–4, furtiva (surpresa ×3). A faca ou flecha que acerta tem 10% de chance de ficar cravada e voltar no corpo do inimigo quando ele morre; a que erra se perde. Com arco e flechas, o tiro usa o arco; sem flechas, a faca. O número no canto mostra quantas sobram.</li>
       <li>Você começa só com os bolsos da calça: 3×3. Bolsas aumentam o espaço e ficam presas ao personagem para sempre (não se tira, larga nem vende): Bolsa de couro 4×4 e Mochila de viagem 8×4, o máximo. Compre no mercador ou ache com inimigos.</li>
       <li>Cada item ocupa vários quadrados: anel e poção pequena 1×1, poção média e adaga 1×2, poção grande 2×2, espada 1×3, armadura 2×3, espadão 2×4. Para caber mais, organize: arraste e gire (clique direito ou R).</li>
       <li>Crítico causa dano ×2. Chance base de 5%, mais o bônus dos itens (adaga, arcos, espada longa, Anel do falcão). Veja tudo em Atributos, abaixo do mapa.</li>
@@ -2191,7 +2190,7 @@ const some = (a, b, m) => Math.max(1, Math.round(rand(a, b) * m));
 const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
 // talentos: cada nível de personagem dá 1 ponto para a árvore da classe (TREES). stat entra em bonus() (stack = pode pegar de novo e soma)
 // pct = dano da magia em vezes o dano da varinha (dmg é o do pergaminho, que não usa varinha)
-// act = habilidade ativa: ocupa um slot 1–4 da barra; o número é a recarga em turnos
+// act = habilidade ativa: ocupa um slot da barra; o número é a recarga em turnos
 const TALENTS = {
   tough:   { name: 'Pele grossa', ic: '❤️', desc: '+4 HP máximo.', stat: { hp: 4 }, stack: true },
   brawl:   { name: 'Braço forte', ic: '💪', desc: '+10% de dano em todo golpe.', stat: { atkb: 10 }, stack: true },
@@ -2239,7 +2238,7 @@ const TALENTS = {
 const CLASSES = {
   vigia:   { name: 'Guerreiro', ic: '🏮', hp: 20, dodge: 8, mv: 4, attr: { for: 8, agi: 4, vit: 6, int: 2 }, desc: 'Linha de frente: recebe 25% menos dano de golpes. Espada curta, tocha, 3 facas. Já começa com Provocar, que puxa os inimigos para ele. Dois caminhos na árvore de talentos: Dano (Investida, Golpe giratório) ou Tanque (protege os colegas e revida).',
              kit: () => ({ main: make('sword'), off: make('torch') }), bag: () => [make('potion'), { ...make('knives'), n: 3 }, make('torch')], talents: { taunt: 1 } },
-  ladina:  { name: 'Ladino', ic: '🗡', hp: 16, dodge: 15, mv: 5, attr: { for: 4, agi: 8, vit: 5, int: 3 }, desc: 'Furtivo e o mais rápido: 5 passos por turno. Olhos de gato: sem luz, enxerga o dobro dos outros. Sente armadilhas (e desarma) e paredes falsas por perto. No flanco (um colega colado no alvo), golpeia com +50% de dano. Adaga, gibão de couro, 5 facas e uma tocha. Já começa com Lâmina na sombra. A adaga envenena (efeito da arma). Leva uma bomba de fumaça: arraste para a barra (1–4) para arremessar. Dois caminhos na árvore de talentos: Assassino (flanco, sangramento, Passo sombrio) ou Arqueiro (arco, besta e facas).',
+  ladina:  { name: 'Ladino', ic: '🗡', hp: 16, dodge: 15, mv: 5, attr: { for: 4, agi: 8, vit: 5, int: 3 }, desc: 'Furtivo e o mais rápido: 5 passos por turno. Olhos de gato: sem luz, enxerga o dobro dos outros. Sente armadilhas (e desarma) e paredes falsas por perto. No flanco (um colega colado no alvo), golpeia com +50% de dano. Adaga, gibão de couro, 5 facas e uma tocha. Já começa com Lâmina na sombra. A adaga envenena (efeito da arma). Leva uma bomba de fumaça: arraste para a barra (1 a 0) para arremessar. Dois caminhos na árvore de talentos: Assassino (flanco, sangramento, Passo sombrio) ou Arqueiro (arco, besta e facas).',
              kit: () => ({ main: { ...make('dagger'), ax: ['venom'] }, torso: make('vest'), off: make('torch') }), bag: () => [make('potion'), make('knives'), make('torch'), make('smokeb')], talents: { shadow: 1 } },
   mistica: { name: 'Mago', ic: '✨', hp: 15, dodge: 10, mv: 4, attr: { for: 2, agi: 5, vit: 4, int: 9 }, desc: 'O dano mais forte, limitado pela mana: ela volta devagar andando e enche na fogueira ou com poção. Pouca vida, varinha (raio fraco, sem munição nem mana), túnica de pano e tocha. Começa com Raio arcano (slot 1, ignora armadura). Grimório na outra mão aumenta as magias. Três caminhos na árvore de talentos: Raio (um alvo, gasta pouco), Fogo (área, pega aliado também) ou Gelo (congela).',
              kit: () => ({ main: make('wand'), torso: make('robe'), off: make('torch') }), bag: () => [make('potion'), make('manapot'), make('torch')], talents: { bolt: 1 } },
@@ -2264,11 +2263,14 @@ function nextTal(cls, t, f, pts) { // próximo ponto de quem segue o ramo f (mer
     const o = b.rows.flatMap((row, r) => spentIn(b, t) < ROW_NEED[r] ? [] : row.filter(id => (t[id] || 0) < talMax(id)).map(id => ({ id, r, v: r + (TALENTS[id].act && !t[id] ? 10 : 0) }))).shuffled().sort((x, y) => y.v - x.v)[0];
     if (o) return pts > o.r ? o : null; }
   return null; }
+const SLOTS = 10; // atalhos da barra: teclas 1 a 9 e 0
+const freeSk = () => Array.from({ length: SLOTS }).findIndex((_, j) => !S.skills?.[j]); // -1: barra cheia
+const knifeSlot = () => { const f = freeSk(); if (f >= 0 && S.bag.some(b => b.id === 'knives') && !S.skills?.includes('it:knives')) (S.skills ??= [])[f] = 'it:knives'; }; // quem já chega com facas chega com elas na barra
 function trained(cls, lvl, f = rand(0, TREES[cls].length - 1)) { // talentos de um mercenário de nível lvl, focado num ramo
   const talents = { ...CLASSES[cls].talents }; let pick = lvl - 1; for (let o; (o = nextTal(cls, talents, f, pick));) { talents[o.id] = (talents[o.id] || 0) + 1; pick -= o.r + 1; }
-  return { talents, skills: Object.keys(talents).filter(k => TALENTS[k].act).slice(0, 4), pick, tv: 2 }; }
+  return { talents, skills: Object.keys(talents).filter(k => TALENTS[k].act).slice(0, SLOTS), pick, tv: 2 }; }
 function resetTals() { // devolve todos os pontos do membro ativo e volta aos talentos que vêm com a classe
-  S.talents = { ...CLASSES[heroCls()].talents }; S.pick = (S.lvl || 1) - 1; S.tv = 2; S.skills = [0, 1, 2, 3].map(j => S.skills?.[j]).map(id => isIt(id) || S.talents[id] ? id : undefined);
+  S.talents = { ...CLASSES[heroCls()].talents }; S.pick = (S.lvl || 1) - 1; S.tv = 2; S.skills = Array.from({ length: SLOTS }, (_, j) => S.skills?.[j]).map(id => isIt(id) || S.talents[id] ? id : undefined);
   for (const id in S.talents) if (TALENTS[id].act && !S.skills.includes(id)) { const f = S.skills.findIndex(x => !x); if (f >= 0) S.skills[f] = id; }
   recalc(); }
 const talMax = id => TALENTS[id].ranks || (TALENTS[id].act ? 1 : TALENTS[id].stack ? 3 : 1); // ranks: ativa que melhora com pontos · passiva de atributo: até 3 · o resto: 1
@@ -3218,7 +3220,7 @@ function reset(classic, zero) { // começa pela cidade (expedição); classic: d
   syncCity(); if (zero) { delete META.city; delete META.cards; } const c = town();
   if (!zero && old?.exp && !old.over && old.place !== 'city') { c.quests = []; fresh(); c.mail = c.gold < 20; } // largou o grupo lá embaixo
   c.quests = c.quests.filter(q => q.state || q.type !== 'deliver'); if (c.folk?.length < 3) c.folk = null;
-  S = { v: 2, exp: !classic, place: classic ? null : 'city', meta: META, depth: 1, turn: 0, over: false, gold: classic ? 0 : c.gold, uid: 0, bag: [],
+  S = { v: 2, kb: 1, exp: !classic, place: classic ? null : 'city', meta: META, depth: 1, turn: 0, over: false, gold: classic ? 0 : c.gold, uid: 0, bag: [],
         player: { hp: HERO.hp, max: HERO.hp, x: 0, y: 0, dir: [0, 1] },
         eq: { neck: null, head: null, main: make('sword'), torso: null, off: { ...make('lantern'), fuel: 300 }, legs: null, ring1: null, feet: null, ring2: null } };
   S.party = [{}]; S.cur = 0; S.name = NAMES[0];
@@ -3753,7 +3755,7 @@ function shotFrom(q, e, n) { // de q dá para acertar e a até n quadrados em qu
   return d > 0 && d <= n + 0.01 && los(x0, y0, e.x, e.y);
 }
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); // 1 = colado, inclusive na diagonal
-const rangedW = () => { const r = ranged(); return r && r[1]?.id !== 'knives' ? r : null; }; // arco, besta ou varinha (facas: Arremesso, Shift)
+const rangedW = () => { const r = ranged(); return r && r[1]?.id !== 'knives' ? r : null; }; // arco, besta ou varinha (facas: atalho da barra)
 function attackFoe(e) { // ataque em volta: corpo a corpo nos 8 vizinhos, à distância num círculo do alcance da arma
   if (S.over || busy || !e) return false;
   const p = S.player, r = rangedW(), near = cheb(p, e) === 1;
@@ -3791,8 +3793,8 @@ function shootAt(e) { // tiro direto no alvo (arco, besta, varinha)
 const STUCK = 0.1; // chance de a munição que acertou ficar no corpo (errou: perde)
 function shoot(dx, dy) {
   if (S.over || busy) return;
-  const r = rangedW(); // facas: Arremesso (Shift)
-  if (!r) { if (weapon()?.range) return say('Estou sem flechas!'); return log('Para atirar: varinha, arco ou besta com flechas na mochila. Facas: Arremesso (Shift).'); }
+  const r = rangedW(); // facas: atalho da barra
+  if (!r) { if (weapon()?.range) return say('Estou sem flechas!'); return log('Para atirar: varinha, arco ou besta com flechas na mochila. Facas: arraste para um atalho da barra.'); }
   if (S.combat && !(S.atkN > 0)) return say('Já ataquei neste turno.');
   const [w, ammo] = r, knife = ammo?.id === 'knives';
   S.player.dir = [dx, dy]; sfx('shoot');
@@ -3953,13 +3955,13 @@ function openTalents() { // P: árvore do membro ativo (atributos ficam no inven
   Object.entries({ hx: x, hy: y, hw: Math.max(...r.map(q => q.right)) + 4 - x, hh: Math.max(...r.map(q => q.bottom)) + 4 - y }).forEach(([k, v]) => talEl.style.setProperty('--' + k, v + 'px'));
 }
 function chooseTalent(id) {
-  const free = [0, 1, 2, 3].find(j => !S.skills?.[j]);
-  if (offBar(id) && free != null) { (S.skills ??= [])[free] = id; log(`${TALENTS[id].name} de volta na barra (${free + 1}).`); return openTalents(), render(); } // habilidade que saiu da barra: o clique põe de volta (sem gastar ponto)
+  const free = freeSk();
+  if (offBar(id) && free >= 0) { (S.skills ??= [])[free] = id; log(`${TALENTS[id].name} de volta na barra (${(free + 1) % 10}).`); return openTalents(), render(); } // habilidade que saiu da barra: o clique põe de volta (sem gastar ponto)
   const b = TREES[heroCls()].find(b => b.rows.some(row => row.includes(id))), r = b?.rows.findIndex(row => row.includes(id));
   if (!b || !canTake(b, r, id) || !(S.pick > r)) return offBar(id) ? say('A barra está cheia: tire um atalho primeiro.') : undefined;
   if (!nearFire()) return say('Preciso sentar perto de um fogo para aprender isso.');
   (S.talents ??= {})[id] = tal(id) + 1; S.pick -= r + 1;
-  if (TALENTS[id].act && tal(id) === 1) { if (free != null) (S.skills ??= [])[free] = id; else log(`Barra cheia: arraste ${TALENTS[id].name} até um atalho.`); } // primeiro slot vazio
+  if (TALENTS[id].act && tal(id) === 1) { if (free >= 0) (S.skills ??= [])[free] = id; else log(`Barra cheia: arraste ${TALENTS[id].name} até um atalho.`); } // primeiro slot vazio
   if (id === 'tough') S.player.hp += 4;
   recalc(); log(`Talento: ${TALENTS[id].name}${talMax(id) > 1 ? ` (${tal(id)}/${talMax(id)})` : ''}.`, 'good');
   openTalents(); render();
@@ -4275,7 +4277,7 @@ function growStash() { const n = rowCost(); if (S.place !== 'city' || !STASH[sta
   S.gold -= n; town().box = stashLv() + 1; log(`O baú da cidade cresceu: ${stashSize().join('×')}, ${stashN(stashSize())} quadrados.`, 'good'); sfx('unlock'); saveRun(); render(); }
 const gearUp = (...more) => { // equipa quem entrou; o que ele trouxe é dele (na expedição: não vende nem guarda)
   [...more, ...CLASSES[S.cls].bag(), ...(S.eq.main?.id === 'bow' ? [{ ...make('arrows'), n: 24 }] : [])].forEach(o => { if (S.exp) o.own = 1; if (!addToBag(o)) S.loot.push({ x: S.player.x, y: S.player.y, it: o }); });
-  if (S.exp) Object.values(S.eq).forEach(o => { if (o) o.own = 1; }); recalc(); S.player.hp = S.player.max; };
+  if (S.exp) Object.values(S.eq).forEach(o => { if (o) o.own = 1; }); knifeSlot(); recalc(); S.player.hp = S.player.max; };
 function cutMember(i) { if (i === S.cur) { S.party.splice(i, 1); load(0); } else { const a = S.party[S.cur]; S.party.splice(i, 1); S.cur = S.party.indexOf(a); } heroKey = null; }
 function newFolk() { // quem espera contrato: na 1ª vez um de cada classe; depois 4, do novato ao que já conhece o fundo · mais quem foi resgatado
   const c = town(), names = c.saved.map(m => m.name), here = key(30, 20), first = !c.visits, out = [...c.saved]; c.visits = (c.visits || 0) + 1;
@@ -4668,7 +4670,7 @@ function armThrow() { // Arremesso: acende quem está no círculo da faca; cliqu
   if (!knifeW()) return say('Não tenho facas para arremessar.');
   if (!S.combat) return say('Não tem ninguém para acertar aqui.');
   if (!(S.atkN > 0)) return say(S.guard ? 'Estou me defendendo neste turno.' : 'Já ataquei neste turno.');
-  armed = armed === 'throw' ? null : 'throw'; render();
+  panel = null; armed = armed === 'it:knives' ? null : 'it:knives'; render();
 }
 function hitAlly(i, kind) { // atacar (ou arremessar em) um colega, de propósito: gasta a ação como um ataque
   const p = S.player, q = mem(i)?.player; if (!q || i === S.cur || S.over || busy || !(S.atkN > 0)) return false;
@@ -4720,6 +4722,7 @@ function spill(e, T) { // deixa o chão em volta do alvo queimando ou com névoa
   log(`${e.elite || T.name} ${fx === 'fire' ? 'põe fogo no chão' : 'solta uma névoa de veneno'}: saia de cima!`, 'hit'); return true; }
 const armedItem = () => isIt(armed) ? armed.slice(3) : null;
 function armItem(id) { // item de arremesso: acende o círculo; clique no quadrado. De novo cancela
+  if (id === 'knives') return armThrow();
   if (S.over || busy) return;
   if (!S.bag.some(b => b.id === id)) return say(`Não tenho ${ITEMS[id].name}.`);
   if (S.combat && !(S.atkN > 0)) return say(S.guard ? 'Estou me defendendo neste turno.' : 'Já ataquei neste turno.');
@@ -4835,6 +4838,7 @@ function useSkill(i, tgt) { // habilidade ativa do slot i (0–3); magia: tgt = 
   if (SPELLS[id]) { wearMagic(); addMana(refund - manaCost(id)); }
   (S.cd ??= {})[id] = Math.max(1, TALENTS[id].act - bonus('cdr')) + 1; endTurn(); // +1: o próprio turno já desconta
 }
+document.querySelector('.slots').insertAdjacentHTML('beforeend', Array.from({ length: SLOTS }, (_, i) => `<button class="sl skill" id="sk${i + 1}" type="button" data-sk="${i}"><span class="ic"></span><b></b><kbd>${(i + 1) % 10}</kbd></button>`).join(''));
 document.querySelector('.slots').addEventListener('click', ev => { const b = ev.target.closest('[data-sk]'); if (b && !skDrag) armSkill(+b.dataset.sk); });
 // arrastar um atalho: solto noutro slot troca os dois; solto fora da barra tira (habilidade volta pela árvore de talentos)
 // da árvore de talentos (habilidade aprendida) para a barra: a janela é modal, então o slot é achado pela posição, não pelo elemento sob o mouse
@@ -4867,13 +4871,13 @@ function skillArea(id) { // quadrado → 'p' (caminho) ou 'h' (onde acerta)
   if (id === 'pierce' || id === 'volley') { const n = shotW()?.[0].range; if (!n) return out; for (let y = p.y - Math.ceil(n); y <= p.y + n; y++) for (let x = p.x - Math.ceil(n); x <= p.x + n; x++) if (shotFrom(key(p.x, p.y), { x, y }, n)) mark(x, y, enemyAt(x, y) ? 'h' : 'p'); // tiro: círculo da arma; sob o mouse, a linha ou a área que pega
     if (hoverK != null && out.has(hoverK)) (id === 'pierce' ? shotLine(at(hoverK), n) : splash(at(hoverK))).forEach(k => out.set(k, 'x')); return out; }
   if (id === 'step') { S.enemies.filter(stepDest).forEach(e => mark(e.x, e.y, 'h')); return out; }
+  if (id === 'it:knives') { const r = knifeW()?.[0]; if (!r) return out; const n = Math.ceil(r.range); // arremesso: círculo da faca
+    for (let y = p.y - n; y <= p.y + n; y++) for (let x = p.x - n; x <= p.x + n; x++) if (shotFrom(key(p.x, p.y), { x, y }, r.range)) mark(x, y, enemyAt(x, y) ? 'h' : allyAt(x, y) >= 0 ? 'x' : 'p');
+    return out; }
   if (isIt(id) || id === 'toxin') { const n = TOSS; for (let y = p.y - n; y <= p.y + n; y++) for (let x = p.x - n; x <= p.x + n; x++) if ((x !== p.x || y !== p.y) && Math.hypot(x - p.x, y - p.y) <= n + 0.01 && los(p.x, p.y, x, y)) mark(x, y, enemyAt(x, y) ? 'h' : allyAt(x, y) >= 0 ? 'x' : 'p');
     if (hoverK != null && out.has(hoverK)) tossArea(at(hoverK)).forEach(k => out.set(k, 'x')); // onde o efeito pega
     return out; }
   if (id === 'give') { for (const [ax, ay] of [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]]) mark(p.x + ax, p.y + ay, allyAt(p.x + ax, p.y + ay) >= 0 ? 'h' : 'p'); return out; } // dar poção: colegas colados
-  if (id === 'throw') { const r = knifeW()?.[0]; if (!r) return out; const n = Math.ceil(r.range); // arremesso: círculo da faca
-    for (let y = p.y - n; y <= p.y + n; y++) for (let x = p.x - n; x <= p.x + n; x++) if (shotFrom(key(p.x, p.y), { x, y }, r.range)) mark(x, y, enemyAt(x, y) ? 'h' : allyAt(x, y) >= 0 ? 'x' : 'p');
-    return out; }
   if (id === 'atk') { const r = rangedW()?.[0], n = r ? Math.ceil(r.range) : 1; // ataque: 8 vizinhos + círculo da arma à distância; inimigo ao alcance = 'h'
     for (let y = p.y - n; y <= p.y + n; y++) for (let x = p.x - n; x <= p.x + n; x++) { if (x === p.x && y === p.y) continue;
       const ok = cheb(p, { x, y }) === 1 || (r && shotFrom(key(p.x, p.y), { x, y }, r.range)); if (ok) mark(x, y, enemyAt(x, y) ? 'h' : allyAt(x, y) >= 0 ? 'x' : 'p'); }
@@ -5120,7 +5124,6 @@ function descend() {
   log('Você desce a escada e recupera 5 HP.', 'good');
   newLevel(); if (!from) payday(); if (stop) arriveCaravan(); if (S.exp) render();
 }
-$('descend').addEventListener('click', doE);
 $('mute').addEventListener('click', toggleMute);
 const viewSize = { w: 0, h: 0 }; // tamanho da tela do mapa, lido pelo ResizeObserver (não no render)
 new ResizeObserver(([en]) => { const { width, height } = en.contentRect; if (width === viewSize.w && height === viewSize.h) return; Object.assign(viewSize, { w: width, h: height }); S && render(); }).observe(viewEl);
@@ -5696,14 +5699,13 @@ function render() {
   // barra: ação do E (saquear > descer), poção do Q, flechas
   const act = actionE();
   const actName = act === 'shrine' ? 'Orar' : act === 'loot' ? (chestHere()?.stash ? 'Abrir o baú' : chestHere() && !chestHere().open ? (chestHere().kind === 'iron' && !chestHere().unlocked && !partyItem('key') ? 'Arrombar' : 'Abrir') : 'Saquear') : act === 'stairs' ? (crossAt(key(S.player.x, S.player.y)) ? 'Atravessar' : 'Descer') : act === 'door' ? 'Abrir' : act === 'npc' ? 'Falar' : act === 'torch' ? 'Pegar tocha' : act === 'trap' ? 'Desarmar' : '—';
-  $('descend').disabled = !act && panel !== 'loot'; $('actlbl').textContent = panel === 'loot' ? 'Fechar' : actName;
   const own = lootSwap ? mem(lootSwap.b).bag : S.bag, pot = own === S.bag ? potionFrom()?.[1] : own.find(o => ITEMS[o.id].heal), pots = own === S.bag && !S.combat ? S.party.reduce((n, _, i) => n + bagOf(i).filter(o => ITEMS[o.id].heal).length, 0) : own.filter(o => ITEMS[o.id].heal).length; // fora de combate conta a equipe toda; em combate, só a mochila de quem bebe
   $('quaffimg').innerHTML = pot ? img(itemOf(pot)) : ''; $('quaffn').textContent = pots || '';
   $('giveimg').innerHTML = pot ? img(itemOf(pot)) : ''; $('give').hidden = S.party.length < 2;
   $('give').classList.toggle('off', !own.some(o => ITEMS[o.id].heal) || lootSwap != null || (!!S.combat && !(S.atkN > 0))); $('give').classList.toggle('armed', armed === 'give');
-  const am = rangedW()?.[1]; // só flecha (faca é o Arremesso, Shift)
+  const am = rangedW()?.[1]; // só flecha (faca é atalho da barra)
   $('ammoimg').innerHTML = am ? img(itemOf(am)) : ''; $('ammon').textContent = am ? S.bag.filter(b => b.id === am.id).reduce((n, b) => n + b.n, 0) : '';
-  $('ammo').classList.toggle('off', !am);
+  $('ammo').hidden = !am;
   // painel: I = inventário, E = saque (fecha sozinho quando você sai do quadrado)
   if (panel === 'loot' && (lootAt !== key(p.x, p.y) || S.over)) panel = null;
   const sheet = document.querySelector('.sheet');
@@ -5876,14 +5878,14 @@ function render() {
   { const mage = S.cls === 'mistica', n = (S.combat ? S.bag : S.party.flatMap((_, i) => bagOf(i))).filter(o => ITEMS[o.id].mana).length; $('mpbar').classList.toggle('none', !mage); $('quaffm').hidden = !mage;
     if (mage) { $('mpbar').firstChild.style.height = `${100 * mana() / manaMax()}%`; setHtml($('mp'), `${mana()}/${manaMax()}<small>mana</small>`); setHtml($('quaffmimg'), img(itemOf({ id: 'manapot' }))); $('quaffmn').textContent = n || ''; $('quaffm').classList.toggle('off', !n); } }
   $('xpbar').firstChild.style.width = `${100 * (S.xp || 0) / XP_NEED(S.lvl || 1)}%`; $('xpbar').title = `Experiência: ${S.xp || 0}/${XP_NEED(S.lvl || 1)} para o nível ${(S.lvl || 1) + 1}`;
-  for (let i = 0; i < 4; i++) { const id = S.skills?.[i], t = TALENTS[id], el = $(`sk${i + 1}`), cd = S.cd?.[id] || 0;
+  for (let i = 0; i < SLOTS; i++) { const id = S.skills?.[i], t = TALENTS[id], el = $(`sk${i + 1}`), cd = S.cd?.[id] || 0; el.classList.toggle('item', isIt(id));
     if (isIt(id)) { const iid = id.slice(3), n = S.bag.filter(b => b.id === iid).reduce((a, b) => a + (b.n || 1), 0); // atalho de item: conta o que tem na própria mochila
-      el.classList.add('has'); el.classList.toggle('off', !n); el.classList.toggle('armed', armed === id);
+      el.classList.add('has'); el.classList.toggle('off', !n || (!!S.combat && !(S.atkN > 0))); el.classList.toggle('armed', armed === id);
       el.querySelector('.ic').innerHTML = img(itemOf({ id: iid })); el.querySelector('b').textContent = n || '';
-      el.title = `${ITEMS[iid].name} (${i + 1}): ${USE_DESC[iid] || ''}. Aperte para mirar e clique no quadrado. Clique direito tira da barra.`; continue; }
+      el.title = `${ITEMS[iid].name} (${(i + 1) % 10}): ${iid === 'knives' ? 'gasta a ação do turno e 1 faca' : USE_DESC[iid] || ''}. Aperte para mirar e clique no quadrado. Clique direito tira da barra.`; continue; }
     el.classList.toggle('has', !!id); el.classList.toggle('off', cd > 0 || (!!t && mana() < manaCost(id))); el.classList.toggle('armed', armed === i);
     el.querySelector('.ic').textContent = t ? t.ic : ''; el.querySelector('b').textContent = cd || '';
-    el.title = t ? '' : `Habilidade ${i + 1}: vazio. Talentos ativos entram aqui.`; } // talento: a dica flutuante mostra
+    el.title = t ? '' : `Atalho ${(i + 1) % 10}: vazio. Entram talentos ativos, facas e itens de arremesso (arraste da mochila).`; } // talento: a dica flutuante mostra
   HERO.name = `${S.name || 'Ilda'}, ${clsName(heroCls(), S.g)}`;
   if (!S.exp && !S.cls && S.turn === 0 && S.depth === 1 && !S.over && !clsEl.open) openClasses();
   else if ((S.dueQ?.length || S.askQ) && !S.combat && !S.over && !busy && !talEl.open && !clsEl.open && !dealEl.open && !shopEl.open && !mercEl.open && !altEl.open && !askEl.open && !campEl.open && !cardEl.open) openDeal(); // acerto ao chegar no andar · pedido de aumento fora de combate
@@ -5891,8 +5893,6 @@ function render() {
   $('turn').textContent = S.combat ? (busy ? `Combate · turno ${S.turn} · vez dos inimigos` : `Combate · turno ${S.turn} · ${S.name} · ${S.mv ?? 0} passos · ${S.atkN ?? 0} ataque${S.guard ? ' · defendendo' : ''}`) : city ? 'Clique para usar' : 'Explorando';
   $('fight').setAttribute('aria-pressed', !!S.combat); $('fightl').textContent = S.combat ? '⚔ Batalha' : '🧭 Aventura'; // modo atual; clique troca
   $('tick').hidden = !S.combat || alertNear(); // combate sem ameaça: botão para deixar o tempo andar
-  const kn = S.bag.filter(b => b.id === 'knives').reduce((n, b) => n + b.n, 0);
-  $('throwimg').innerHTML = img(itemOf({ id: 'knives' })); $('thrown').textContent = kn || ''; $('throw').classList.toggle('off', !kn || (!!S.combat && !(S.atkN > 0))); $('throw').classList.toggle('armed', armed === 'throw');
   $('atkimg').innerHTML = w ? img(w) : '✊'; $('atkn').textContent = S.combat ? S.atkN ?? 0 : '';
   $('atk').classList.toggle('off', !!S.combat && !(S.atkN > 0)); $('atk').classList.toggle('armed', armed === 'atk');
   $('guard').classList.toggle('off', !!S.combat && !S.guard && S.atkN < atkPerTurn()); $('guard').classList.toggle('armed', !!S.combat && !!S.guard);
@@ -6128,8 +6128,8 @@ addEventListener('pointerup', ev => {
     if (over?.closest('#map, #ground')) { if (noStash(d.b)) return; asMember(d.m, () => removeFromBag(d.b)); S.loot.push({ x: S.player.x, y: S.player.y, it: inst(d.b) }); log(`Largou ${itemOf(d.b).name} no chão.`); return spend(); }
     return render(); }
   if (mateAt(over) != null) return handOver(S.cur, d.b, mateAt(over));
-  if (skSlot) { const j = +skSlot.dataset.sk, cur = S.skills?.[j]; // item de arremesso no atalho 1–4 (slot vazio ou com outro item)
-    if (ITEMS[d.b.id].use !== 'throw') { say('Na barra só vão itens de arremesso.'); return render(); }
+  if (skSlot) { const j = +skSlot.dataset.sk, cur = S.skills?.[j]; // item de arremesso no atalho (slot vazio ou com outro item)
+    if (ITEMS[d.b.id].use !== 'throw' && d.b.id !== 'knives') { say('Na barra só vão facas e itens de arremesso.'); return render(); }
     if (cur && !isIt(cur)) { say('Esse atalho já tem uma habilidade.'); return render(); }
     (S.skills ??= [])[j] = 'it:' + d.b.id; return render(); }
   if (d.eq) { // do equipamento: na mochila guarda onde caiu, no mapa ou no Chão larga
@@ -6350,13 +6350,13 @@ mapEl.addEventListener('click', ev => {
   if (S.place === 'city') return cityDo(cellK(ev.target.closest('[data-k]')) ?? hoverK); // a cidade se redesenha com gente andando: se o quadrado foi trocado no meio do clique, vale o do mouse
   const c = ev.target.closest('[data-d],[data-s]');
   auto = null;
-  if (isIt(armed)) { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (k == null) return; const b = S.bag.find(o => o.id === armedItem());
+  if (isIt(armed) && armed !== 'it:knives') { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (k == null) return; const b = S.bag.find(o => o.id === armedItem());
     if (b && skillArea(armed).has(k)) return throwItem(b, at(k)); armed = null; return render(); } // arremesso de item: no quadrado clicado
   if (armed === 'give') { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (k == null) return; const t = at(k), a = allyAt(t.x, t.y);
     if (a >= 0) giveTo(a); else { armed = null; render(); } return; } // dar poção: clique no colega
-  if (armed === 'atk' || armed === 'throw') { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (k == null) return;
+  if (armed === 'atk' || armed === 'it:knives') { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (k == null) return;
     const t = at(k), e = enemyAt(t.x, t.y), a = allyAt(t.x, t.y); if (e && (armed === 'atk' ? attackFoe(e) : throwKnife(e))) return;
-    if (a >= 0 && hitAlly(a, armed)) return; armed = null; return render(); } // atacar/arremessar: clique no inimigo aceso (ou num colega, de propósito)
+    if (a >= 0 && hitAlly(a, armed === 'atk' ? 'atk' : 'throw')) return; armed = null; return render(); } // atacar/arremessar: clique no inimigo aceso (ou num colega, de propósito)
   if (armed != null) { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')), p = S.player, id = S.skills[armed];
     if (k == null) return; const x = k % W, y = Math.floor(k / W);
     if ((SPELLS[id] || ['dash', 'gash', 'toxin', 'step', 'pierce', 'volley'].includes(id)) && skillArea(id).has(k)) return useSkill(armed, at(k)); // mira: no quadrado clicado
@@ -6415,7 +6415,6 @@ $('tick').addEventListener('click', () => act(0, 0));
 $('atk').addEventListener('click', armAtk);
 $('ammo').addEventListener('click', () => { const have = ARROWS.filter(id => S.bag.some(b => b.id === id)); if (!have.length) return say('Não tenho flechas.'); // troca a flecha do arco
   const cur = ranged()?.[1]?.id, nx = have[(have.indexOf(cur) + 1) % have.length]; S.ammo = nx; log(`Usando ${ITEMS[nx].name}.`); render(); });
-$('throw').addEventListener('click', armThrow);
 $('guard').addEventListener('click', guard);
 $('quaff').addEventListener('click', quaff); $('quaffm').addEventListener('click', () => drinkMana()); $('give').addEventListener('click', armGive);
 $('restart').addEventListener('click', () => S.exp && !S.over && !S.arena ? ask('Recomeçar?', '<p>Do zero, a cidade esquece tudo: cofre, baú, missões e pontos de descida.</p>', [
@@ -6904,7 +6903,6 @@ addEventListener('keydown', ev => {
   if (k === 'r') { if (drag?.moved) return rotateDrag(); const b = bagItem(sel); if (b && !S.over) rotateInPlace(b); return; }
   if (m && armed != null) { ev.preventDefault(); return turn(...m); } // habilidade armada: setas só miram
   if (m && !S.combat && !ev.shiftKey && !ev.ctrlKey) { ev.preventDefault(); held.add(k); return; } // explorando: anda livre enquanto segura
-  if (k === 'shift') { if (!ev.repeat) shiftTap = !!S.combat && !bot.on && !ev.ctrlKey && !ev.altKey && !ev.metaKey; return; } // Shift: arma o Arremesso ao soltar, se foi apertado sozinho: também é tecla de atalho do sistema (print de tela)
   if (m) { ev.preventDefault(); return S.combat || ev.ctrlKey ? turn(...m) : act(...m); } // combate: setas só viram; andar é pelo clique
   if (k === ' ') { ev.preventDefault(); space(); }
   else if (k === '.') { ev.preventDefault(); act(0, 0); } // avançar turno: os inimigos se mexem mesmo sem ameaça
@@ -6922,7 +6920,7 @@ addEventListener('keydown', ev => {
   else if (k === 'x') startAuto('explore');
   else if (k === 'c') toggleCombat();
   else if (k === 'n') { S.nomini = !S.nomini; render(); }
-  else if ('1234'.includes(k) && k) armSkill(+k - 1);
+  else if (/^\d$/.test(k)) armSkill((+k + 9) % 10); // 0 é o décimo atalho
   else if (k === 'e') doE();
   else if (k === '+' || k === '=') zoom(-1);
   else if (k === '-' || k === '_') zoom(1);
@@ -6932,9 +6930,7 @@ addEventListener('keydown', ev => {
   else if (k === '`' || k === "'") toggleDev();
 });
 
-let shiftTap = false; // Shift apertado sozinho: outra tecla, clique ou sair da janela antes de soltar cancela
-for (const t of ['keydown', 'pointerdown', 'blur']) addEventListener(t, ev => { if (ev.key !== 'Shift') shiftTap = false; }, true);
-addEventListener('keyup', ev => { held.delete(ev.key.toLowerCase()); if (ev.key === 'Shift' && shiftTap) { shiftTap = false; if (S.combat && !bot.on) armThrow(); } });
+addEventListener('keyup', ev => { held.delete(ev.key.toLowerCase()); });
 addEventListener('blur', () => held.clear());
 $('fight').addEventListener('click', () => toggleCombat());
 
@@ -7197,8 +7193,8 @@ const start = d => { if (d?.v === 2 && (d.exp || d.cls) && // sem classe e fora 
   else if (S.gate && !S.pass && !S.place && !S.over && !S.arena && bossAlive()) { S.combat = null; newLevel(); } // save de quando a arena do chefe ficava no meio do nível: sorteia o nível de novo
   else if (S.depth === 1 && !S.place && !S.over && S.entry != null && above(S.entry).some(k => !S.grid[k] && k !== S.secret?.k)) { S.combat = null; newLevel(); } // save com a escadaria solta no meio do mapa: sorteia o nível 1 de novo
    S.cur ??= 0; S.name ??= NAMES[0]; if (!META.best && d.meta) META = d.meta; eachMember(() => { S.attr ??= { ...CLASSES[heroCls()].attr }; S.apts ??= 5 * ((S.lvl || 1) - 1); signOn();
-    if ((S.cls || S.party.length > 1) && heroCls() === 'vigia' && !tal('taunt')) { (S.talents ??= {}).taunt = 1; const f = [0, 1, 2, 3].find(j => !S.skills?.[j]); if (f != null) (S.skills ??= [])[f] = 'taunt'; }
-    if ((S.cls || S.party.length > 1) && S.tv !== 2) { resetTals(); if (S.pick) log(`${S.name}: a árvore de talentos mudou. ${S.pick} pontos de volta para gastar (P).`, 'good'); } }); /* save de antes do Provocar */ fitGear(); render(); } else reset(); };
+    if ((S.cls || S.party.length > 1) && heroCls() === 'vigia' && !tal('taunt')) { (S.talents ??= {}).taunt = 1; const f = freeSk(); if (f >= 0) (S.skills ??= [])[f] = 'taunt'; }
+    if ((S.cls || S.party.length > 1) && S.tv !== 2) { resetTals(); if (S.pick) log(`${S.name}: a árvore de talentos mudou. ${S.pick} pontos de volta para gastar (P).`, 'good'); } if (!S.kb) knifeSlot(); }); S.kb = 1; /* kb: save de quando a faca era no Shift */ /* save de antes do Provocar */ fitGear(); render(); } else reset(); };
 const SAVE_KEY = 'ilda-save'; // partida em andamento: grava ao sair/recarregar a página e a cada 5 s; morreu, apaga
 const saveRun = () => { if (bot.back) return botKeep(); syncCity(); if (S?.exp) saveMeta(); try { if (S?.arena) localStorage.setItem(SAVE_KEY, S.arena.back); else if (!S || S.over) localStorage.removeItem(SAVE_KEY); else localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} };
 addEventListener('pagehide', saveRun); setInterval(saveRun, 5000);
