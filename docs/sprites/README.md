@@ -41,9 +41,21 @@ Retrato tem 40×40 e só aparece em múltiplo inteiro: 40 px (fila de combate, e
 - **Bicho pequeno:** a mesma figura desenhada maior (gosma, aranha) ou só a cabeça (rato, lobo, sapo), na tabela `CLOSE`.
 - **Monstro grande e chefe:** o alto da vista de frente, sem ampliar.
 
+Farda da guarda da cidade é `FIG.guard`: elmo com pluma, tabardo vermelho e creme com brasão, capa vermelha e alabarda. Só guarda usa, para não se confundir com aventureiro: nenhum item pode dar pluma, tabardo ou alabarda. Morador vira guarda com `look: { guard: true }`.
+
+Coifa de malha é justa na cabeça, fecha em V no queixo e abre num manto sobre os ombros. A trama é de argolas em fileiras, não em xadrez.
+
+Baú sai de `ART.arca`, sempre de lados retos: só madeira (comum), moldura de ferro, moldura de ouro, pano vermelho com caveira (ornamentado) e o do depósito, maior e com alças. O mímico usa a mesma tábua em pé do baú de madeira: mudou um, mude o outro.
+
+Chama não leva contorno: `live()` tira o que o `obj()` pôs em volta dela, senão a borda fica parada enquanto o fogo se mexe.
+
 Mancha no chão (sangue, gosma, lasca de osso) não tem contorno e usa tom escuro, para não competir com os personagens. Cresce a cada golpe no mesmo quadrado: respingo, mancha, poça.
 
 Chão e parede da masmorra saem de `TX`, com uma paleta por bioma em `BTEX`. O desenho continua por 3×3 quadrados (terra, água e topo do muro, 2×2) e só depois se repete. Mais que isso custa quadros por segundo: cada variante é um estilo a mais para o navegador resolver. Bioma novo ganha uma linha em `BTEX`; sem ela, usa a da caverna.
+
+Teia de aranha é um jogo de tiles: basta pôr `'web'` em `S.terrain[k]`, e `webTile` escolhe a peça pelos vizinhos. São 9 peças (cantos, bordas e meio), recortadas de um círculo de 72×72 com os quatro lados espelhados, por isso emendam em qualquer formato e um 3×3 vira uma teia redonda. Teia sozinha usa a peça redonda pequena (`ws`) ou, encostada na parede, a de canto. A teia entra no HTML antes do personagem, para ficar por baixo dele.
+
+Ringue de luta é um jogo de tiles: ponha `'stand'` em `S.terrain[k]` para a arquibancada e `'throne'` para o trono. `standDir` vira a tábua para o lado do chão livre e `fenceAt` escolhe a cerca pelos vizinhos: estaca quadrado sim, quadrado não, e caveira nas pontas que dão para a entrada. A cerca fica por cima de quem está na plateia. Ninguém pisa em nenhum dos dois.
 
 Neblina sai de `HAZE`: rolos de nuvem de 5 tons, contorno claro em cima e escuro embaixo, em 2 quadros. É camada do fundo do quadrado (`--fg`), como a água, para o alcance e a área de perigo continuarem visíveis por cima. O corpo de quem está dentro é recortado por uma máscara (`--hz1` a `--hz3`) a partir de `HAZE_TOP`: rala até o peito, densa só a cabeça, fundo só o topo. Item, cadáver e inimigo na densa ou no fundo viram uma mancha sem forma (`--blob`); o inimigo só ganha corpo depois de levar um golpe naquele combate (`.kn`). A lista de camadas do quadrado (`background-image`) tem posição fixa: cada variável vale uma camada só, senão a folha de 2 quadros da neblina sai espremida. Com ladino na equipe (`#map.cat`), o corpo deixa uma sombra fraca (`--hs1` a `--hs3`) e o resto vira silhueta (`.sunk`). Não pinte nuvem por cima do corpo: a emenda aparece e corta a cabeça de quem está no quadrado de baixo. Não ponha neblina num canvas por cima do mapa nem crie regra de CSS para ela durante o passo: os dois derrubam os quadros por segundo.
 
