@@ -1,6 +1,6 @@
 # Referências visuais
 
-Recortes de screenshots usados como referência de estilo: pixel art top-down, paleta escura, UI em moldura gótica.
+Recortes usados como ponto de partida. O estilo deles varia e não é o do jogo: antes de desenhar, siga "Reprocessar a referência" em `.claude/skills/sprite/SKILL.md`.
 
 **Uso apenas como referência.** Estes PNGs são material de terceiros. Não entram no jogo: servem para guiar a arte original.
 
@@ -12,7 +12,7 @@ Recortes de screenshots usados como referência de estilo: pixel art top-down, p
 | `humanoids/` | Personagens e NPCs humanos |
 | `monstros/` | Criaturas, por tipo (`aranhas/`, …) |
 | `cadaveres-ossos/` | Cadáveres, esqueletos, pilhas de ossos |
-| `itens/armas/` | Por tipo: `espadas/`, `machados/`, `macas-martelos/`, `manguais/`, `hastes/`, `adagas/`, `arcos/`, `bestas/` |
+| `itens/armas/` | Por tipo: `espadas/`, `machados/`, `macas-martelos/`, `manguais/`, `hastes/`, `adagas/`, `arcos/`, `bestas/`, `clavas/`, `cajados/`, `varinhas/`, `garras/` |
 | `itens/` | `armaduras/`, `escudos/`, `acessorios/`, `consumiveis/` |
 | `props/` | Mobília e objetos soltos (caixotes, mesa, teias, casulos); `baus/` tem cada baú fechado e aberto, e as chaves |
 | `estruturas/` | Cercas, portas, construções |

@@ -29,6 +29,8 @@ Item tem a densidade do mapa na mochila. No chão, qualquer item comum vira uma 
 
 Todo item sai de `ITEMART`, uma função por `kind`. O `tint` vira uma rampa de 5 tons com `ramp`; `mat` (pano, couro, malha, placas) escolhe a trama e o corte. Qualidade e desgaste entram depois, em `finish`, em manchas de 2 px, sem mexer no contorno: item novo não precisa desenhar esses estados.
 
+Arma e foco de mago mudam de feitio pela raridade e pelo efeito: `bladeLook` escolhe e `BLADES` dá as cores. Veneno é `presa` (verde), Sede é `cristal` (vermelho), raro e muito raro são `safira`, lendário é `sol` (ouro, com a pedra na cor do efeito). Arma nova entra em `BLADES`, em `HELD` (na mão) e na lista de `main` do `dressHero`.
+
 Gente (herói, mercenário, morador, guarda) tem corpo de 24×24 dentro de uma tela 32×32, com os pés na base: a sobra de 4 px de cada lado e 8 px em cima é da arma, do chapéu e da pluma. O bloco `FIG` do `index.html` monta o corpo com a roupa e as armas de cada um, e a classe `.man` mostra a tela na escala certa.
 
 Monstro fica no bloco `MON` do `index.html`, em tela 8 px maior que o corpo (32, 40 ou 48). **Monstro de porte humano (goblin, orc, esqueleto, afogado, kobold, diabrete) usa o mesmo corpo do herói**, `FIG.person`, e só troca pele, orelha, focinho e roupa: desenhado à parte, ele destoa. Bicho, monstro grande e chefe são montados com `blob`, `limb` e `part`. Confira sempre ao lado do herói. Elite tem o tamanho normal e um brilho laranja.

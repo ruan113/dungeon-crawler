@@ -48,7 +48,23 @@ Vistas: `d` frente, `u` costas, `r` lado olhando para a direita (o jogo espelha 
    - ao lado do herói, destoa em tamanho ou densidade?
 6. **Mostre antes e depois** ao usuário. Só leve para o `index.html` quando ele aprovar.
 
+## Reprocessar a referência
+
+A referência quase nunca está no estilo do jogo. Ela diz **o que** desenhar; o **como** vem de `docs/sprites/README.md` e dos sprites que já estão no jogo. Antes de desenhar, passe a ideia por esta lista:
+
+| Da referência | No nosso jogo |
+|---|---|
+| Silhueta, tipo de peça, motivo (asa, presa, runa, chama) | aproveite, com mudança nossa: outra proporção, outra combinação |
+| Tamanho e densidade do pixel | 24 px por quadrado; nunca reduza nem amplie a imagem de origem |
+| Posição (arma na diagonal) | item de pé, ponta para cima, na grade do item |
+| Paleta | rampa de 5 tons do `ramp` e os materiais do jogo (`IRON`, `GOLD`, `WOOD`...), sombra fria e luz quente |
+| Contorno colorido, grosso ou ausente | 1 px `#17110f` por fora, posto pelo `obj` |
+| Luz de outro lado | de cima, à esquerda |
+| Pontilhado, degradê liso, brilho com transparência | manchas chapadas de 2 px ou mais, pixel cheio ou vazio |
+
+Confira no fim: posto ao lado de 3 itens que já estão no jogo, o novo parece feito pela mesma mão? Se parece recortado da folha de referência, refaça.
+
 ## Regras
 
-- As referências são material de terceiros: guiam o estilo. Não copie pixels, não converta PNG em sprite e não as coloque no jogo.
+- As referências são material de terceiros: dão a ideia, não o estilo. Não copie pixels, não converta PNG em sprite e não as coloque no jogo.
 - Os PNGs estão no `.gitignore`. Se não existirem na máquina, avise e siga só pelo padrão.
