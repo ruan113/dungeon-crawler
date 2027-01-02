@@ -1,3 +1,4 @@
 # screenshots de terceiros: só referência local, não publicar
 docs/referencias/**/*.png
 .playwright-mcp/
+__pycache__/
