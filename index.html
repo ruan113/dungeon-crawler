@@ -5678,8 +5678,8 @@ function useSkill(i, tgt) { // habilidade ativa do slot i (0–3); magia: tgt = 
   } else if (id === 'blizz') {
     const hit = tgt && inSpell(tgt) ? tgt : spellTarget(); if (!hit) return say('Escolha onde lançar.'); p.dir = faceTo(p, hit); log('Nevasca!', 'good');
     const me = S.party[S.cur], area = fireBlast(hit), dmg = () => rand(...spellAtk('blizz'));
-    const ok = lagged(proj(p, hit, 'ic'), () => { sfx('door'); shake(2); gust(area);
-      for (const k of area) { const { x, y } = at(k), e = enemyAt(x, y); ambPuff(x, y, 'mist'); if (!e) continue; spell(e, dmg(), 'ic'); if (S.enemies.includes(e)) Object.assign(e, { frozen: Math.max(e.frozen || 0, 1), brittle: tal('shatter') }); }
+    const ok = lagged(bot.on || STILL.matches ? proj(p, hit, 'ic') : hail(area), () => { sfx('door'); shake(2); gust(area);
+      for (const k of area) { const { x, y } = at(k), e = enemyAt(x, y); if (!e) continue; spell(e, dmg(), 'ic'); if (S.enemies.includes(e)) Object.assign(e, { frozen: Math.max(e.frozen || 0, 1), brittle: tal('shatter') }); }
       S.party.forEach((_, i) => { const q = mem(i).player; if (area.includes(key(q.x, q.y))) hurtMember(i, dmg(), 'A nevasca'); });
       return settle(me, 'a nevasca'); });
     if (!ok) return render();
@@ -8411,6 +8411,15 @@ function shroomGlow() { // cogumelo luminoso: luz fraca em volta (raio da visão
   AMB.glow = g; }
 const PUFF = { haze: ['#9fadb9', '#c9d3d6'], spore: ['#d8c86a', '#b08ad0'], mist: ['#8be36b', '#3e9a34'] }; // cores das bolinhas: neblina varrida, esporo, veneno
 function ambPuff(x, y, kind = 'spore') { if (AMB) (AMB.puffs ??= []).push({ x, y, kind, t0: performance.now() }); }
+// Nevasca: pontas de gelo caem do céu, cravam no chão e estilhaçam. Devolve quando as primeiras batem (use com lagged)
+const HAIL = { fall: 260, rain: 820, stay: 380, ms: 1200 }; // ms: queda, janela em que elas batem, quanto ficam cravadas, total
+const SHARDS = [['.ooo...', 'oabco..', 'oabbco.', 'oaabco.', '.oabco.', '.oabbco', '.oaabco', '..oabco', '..oabco', '..oabo.', '...oabo', '...oabo', '...oao.', '....oao', '....oo.', '.....o.'],
+  ['.oo..', 'oabo.', 'oabco', 'oabco', '.oabo', '.oabo', '.oao.', '..oao', '..oo.', '...o.']].map(rows => {
+  const c = Object.assign(document.createElement('canvas'), { width: rows[0].length, height: rows.length }), g = c.getContext('2d'), pal = { o: '#1d3f66', a: '#f2fdff', b: '#9fdcf5', c: '#4f93c8' };
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } })); return c; });
+function hail(area) {
+  const n = HAIL.rain - HAIL.fall, list = area.flatMap(k => [0, 1, 2, 3, 4].map(i => ({ x: k % W + .12 + Math.random() * .76, y: Math.floor(k / W) + .25 + Math.random() * .7, at: HAIL.fall + (i + Math.random()) / 5 * n, im: SHARDS[i % 2], ph: Math.random() * 6 }))).sort((a, b) => a.y - b.y);
+  if (AMB) (AMB.hail ??= []).push({ t0: performance.now(), list }); fxUntil(performance.now() + HAIL.ms - 200); return HAIL.fall + 60; }
 function ambSpiders(x, y) { if (!AMB) return; const t = performance.now(); for (let i = rand(3, 5); i--;) { const a = Math.random() * 6.28; AMB.spiders.push({ x: x + .5, y: y + .5, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6, t0: t }); } }
 function ambFrame(t, dt) {
   if (!S || !render.cam || S.grid !== AMB?.grid) { if (S?.grid && S.grid !== AMB?.grid) { ambGen(); shroomGlow(); render(); } if (!render.cam) return; }
@@ -8450,6 +8459,16 @@ function ambFrame(t, dt) {
   AMB.puffs = (AMB.puffs || []).filter(a => t - a.t0 < 1400);
   for (const a of AMB.puffs) { const f = (t - a.t0) / 1400; g.globalAlpha = (1 - f) * .8;
     for (let i = 0; i < 14; i++) { const an = i * 2.4, r = (.3 + f * 1.3) * (0.5 + (i % 3) * .25); px(X(a.x + .5 + Math.cos(an) * r) - u, Y(a.y + .5 + Math.sin(an) * r) - u, 2 * u, 2 * u, PUFF[a.kind][i % 2]); }
+    g.globalAlpha = 1; }
+  // nevasca: sombra no chão, ponta caindo na diagonal, ponta cravada e lascas
+  AMB.hail = (AMB.hail || []).filter(h => t - h.t0 < HAIL.ms);
+  for (const h of AMB.hail) for (const s of h.list) { const d = t - h.t0 - s.at, gx = X(s.x), gy = Y(s.y), w = s.im.width * u, hh = s.im.height * u; if (d < -HAIL.fall || d > HAIL.stay) continue;
+    if (d < 0) { const f = -d / HAIL.fall, sw = (2 + 5 * (1 - f)) * u; g.globalAlpha = .4; px(gx - sw / 2, gy - u, sw, 2 * u, '#0b1a2c'); // f: 1 no alto, 0 no chão
+      const tx = gx - f * 1.7 * c, ty = gy - f * 5 * c; g.globalAlpha = .45; for (let i = 1; i < 4; i++) px(tx - w * .7 - i * 2 * u, ty - hh - i * 6 * u, u, 5 * u, '#cdefff');
+      g.globalAlpha = 1; g.drawImage(s.im, Math.round(tx - w * .8), Math.round(ty - hh), w, hh); continue; }
+    const cut = s.im.height - 3, out = Math.min(1, (HAIL.stay - d) / 160); g.globalAlpha = out; g.drawImage(s.im, 0, 0, s.im.width, cut, Math.round(gx - w * .8), Math.round(gy - cut * u), w, cut * u); // cravada: a ponta some no chão
+    px(gx - 3 * u, gy - u, 6 * u, 2 * u, '#cdefff');
+    if (d < 240) { const q = d / 240; for (let i = 0; i < 5; i++) { const a = s.ph + i * 1.26; px(gx + Math.cos(a) * q * 11 * u, gy - Math.sin(q * 3.14) * (5 + i * 1.5) * u + Math.sin(a) * q * 4 * u, (i % 2 + 1) * u, (i % 2 + 1) * u, i % 2 ? '#9fdcf5' : '#f2fdff'); } }
     g.globalAlpha = 1; }
   // morcegos: de vez em quando um bando cruza a tela
   if (b.bats && t > AMB.batAt) { AMB.batAt = t + 15000 + Math.random() * 35000; const ltr = Math.random() < .5, y = cr.height * (.15 + Math.random() * .5);
