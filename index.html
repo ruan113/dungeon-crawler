@@ -366,6 +366,8 @@
   @keyframes hop { 0% { translate: calc(var(--jx) * 1 * var(--cell)) calc((var(--jy) * 1 - var(--jh) * 0) * var(--cell)); } 12.5% { translate: calc(var(--jx) * 0.875 * var(--cell)) calc((var(--jy) * 0.875 - var(--jh) * 0.4375) * var(--cell)); } 25% { translate: calc(var(--jx) * 0.75 * var(--cell)) calc((var(--jy) * 0.75 - var(--jh) * 0.75) * var(--cell)); } 37.5% { translate: calc(var(--jx) * 0.625 * var(--cell)) calc((var(--jy) * 0.625 - var(--jh) * 0.9375) * var(--cell)); } 50% { translate: calc(var(--jx) * 0.5 * var(--cell)) calc((var(--jy) * 0.5 - var(--jh) * 1) * var(--cell)); } 62.5% { translate: calc(var(--jx) * 0.375 * var(--cell)) calc((var(--jy) * 0.375 - var(--jh) * 0.9375) * var(--cell)); } 75% { translate: calc(var(--jx) * 0.25 * var(--cell)) calc((var(--jy) * 0.25 - var(--jh) * 0.75) * var(--cell)); } 87.5% { translate: calc(var(--jx) * 0.125 * var(--cell)) calc((var(--jy) * 0.125 - var(--jh) * 0.4375) * var(--cell)); } 100% { translate: 0 0; } }
   .lsh { position: absolute; left: 12%; right: 12%; bottom: 0; height: 34%; border-radius: 50%; background: #0009; animation: lsh var(--jt) ease-in backwards; animation-delay: var(--jd); } @keyframes lsh { from { scale: .2; opacity: 0; } }
   .dust { position: absolute; left: 50%; bottom: -12%; width: calc(var(--r) * var(--cell)); height: calc(var(--r) * var(--cell) / 2); margin-left: calc(var(--r) * var(--cell) / -2); border: 4px solid #b59b78; border-radius: 50%; z-index: 1; pointer-events: none; opacity: 0; animation: dust .38s ease-out backwards; } @keyframes dust { from { scale: .2; opacity: 1; } }
+  .loft { position: absolute; left: 50%; bottom: 0; width: calc(1.7 * var(--cell)); margin-left: calc(-.85 * var(--cell)); image-rendering: pixelated; z-index: 8; pointer-events: none; animation: loft .7s ease-in both; } .loft.dn { animation: loft .35s ease-in reverse both; } /* Rainha: sobe e desce pelo fio */
+  @keyframes loft { to { translate: 0 calc(-7 * var(--cell)); opacity: 0; } }
   /* cena do Dentuço: câmera no trono, faixas pretas e a fala embaixo. A camada pega o clique (avança a fala) */
   #map { transition: scale .6s ease; }
   #scene { position: absolute; inset: 0; z-index: 26; overflow: hidden; cursor: pointer; } #scene::before, #scene::after { content: ''; position: absolute; left: 0; right: 0; height: 9%; background: #000; animation: bars .35s ease-out backwards; } #scene::before { top: 0; } #scene::after { bottom: 0; } @keyframes bars { from { height: 0; } }
@@ -373,7 +375,7 @@
   #scene img { grid-row: 1 / 3; width: 80px; height: 80px; image-rendering: pixelated; } #scene b { color: #ffcdd2; } #scene p { margin: 0; min-height: 2.6em; font: 600 20px/1.3 'Pixelify Sans', monospace; color: #f5f0e1; } #scene small { position: absolute; z-index: 1; right: 14px; bottom: 2%; color: #b9ab95; }
   body.scene :is(#amb, #bossbar, #mini, #minil, #queue, #feed, #arhud, #botses) { visibility: hidden !important; }
   body.scene .c > img.fan { animation: cheer .28s ease-out infinite alternate; animation-composition: add; } body.scene .c:nth-child(2n) > img.fan { animation-delay: -.17s; } body.scene .c > img.perch { animation: none; } body.scene.rant .c > img.perch { animation: cheer .11s linear infinite alternate; animation-composition: add; } @keyframes cheer { to { translate: 0 calc(var(--cell) / -10); } }
-  @media (prefers-reduced-motion: reduce) { #map { transition: none; } .c.lp > img[title], .lsh, .dust, #scene::before, #scene::after, body.scene .c > img:is(.fan, .perch) { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { #map { transition: none; } .c.lp > img[title], .lsh, .dust, .loft, #scene::before, #scene::after, body.scene .c > img:is(.fan, .perch) { animation: none !important; } }
   #bossbar { position: absolute; top: 12px; left: 50%; translate: -50% 0; z-index: 6; width: min(420px, 50%); text-align: center; pointer-events: none; }
   #bossbar span { display: block; font-weight: 700; color: #ffcdd2; text-shadow: 0 1px 2px #000; letter-spacing: .04em; margin-bottom: 3px; }
   #bossbar b { display: block; height: 12px; background: #2a0f0f; border: 1px solid #000; box-shadow: 0 0 0 1px #7b2d26; }
@@ -973,7 +975,7 @@
     <p title="Inimigos espertos">Goblin (e arqueiro) com pouca vida foge gritando e chama quem estiver a até 8. Xamã goblin (nível 3+) fica longe, cura o mais ferido (+3 a cada 3 turnos) e foge: mate primeiro. Alguns inimigos patrulham sempre o mesmo caminho entre dois pontos. Arqueiro com um ogro no caminho às vezes atira mesmo assim: o ogro fica furioso e vai esmagar o arqueiro. Quem usa a fumaça: o Goblin fumaceiro (nível 3+) joga a bomba dele em volta do arqueiro ou do xamã quando a equipe chega perto; o assassino de elite some na fumaça e, na vez seguinte, apunhala pelas costas com o dobro do dano se o quadrado atrás do alvo estiver livre (o rastro na nuvem mostra para onde ele foi: vire para lá ou encoste as costas numa parede ou num colega). Na fumaça deles, eles enxergam para fora, e seu tiro ou faca erra metade das vezes (o do Ladino, não; magia também não). O Caçador cego (tumba) persegue o som: malha, placas, golpes e tiros o atraem, e uma explosão o leva até o barulho.</p>
     <p title="Cone de visão">Inimigos também têm cone de visão (6 quadrados) e patrulham até te ver. A setinha branca mostra para onde olham: atacar pelas costas dá +25% de chance de crítico. <strong style="color:#ff4a2e">!</strong> vermelho = te viu e vai atrás. Quem te vê às vezes grita alguma coisa num balão. Sem marca = não te viu: o ataque é crítico garantido.</p>
     <p title="Acampamento inimigo">Acampamento inimigo (a partir do nível 2): fogueira de bando, numa sala ou num salão aberto. Uns dormem em volta do fogo, 1–2 ficam de guarda parados, olhando em volta; tem baú e ouro. Se alguém do bando te vê, acorda o resto.</p>
-    <p title="Pontos do chefe">Cada chefe é um problema diferente, e a sala dele mostra qual (plateia, candelabro, incensário, tampão, trilho, estandarte, ovos, cristal, fornalha, altar). Passe o mouse em cima para ver o que cada coisa faz, e clique para quebrar, com arma, tiro ou magia: fogo dói em dobro e explosão quebra na hora. Nem sempre quebrar é a saída: às vezes é atrair o chefe, fugir de um lugar, se abrigar ou escolher onde lutar. A história do chefe, no bestiário, explica a luta dele. Só bater costuma sair caro.</p>
+    <p title="Pontos do chefe">Cada chefe é um problema diferente, e a sala dele mostra qual (plateia, candelabro, incensário, tampão, trilho, estandarte, cristal, fornalha, altar). Passe o mouse em cima para ver o que cada coisa faz, e clique para quebrar, com arma, tiro ou magia: fogo dói em dobro e explosão quebra na hora. Nem sempre quebrar é a saída: às vezes é atrair o chefe, fugir de um lugar, se abrigar ou escolher onde lutar. A história do chefe, no bestiário, explica a luta dele. Só bater costuma sair caro.</p>
     <p title="Chefes">Chefes a cada 5 níveis (5, 10, 15...): o nível tem metade dos inimigos e termina numa porta grande, que leva à sala do chefe, um mapa só dela. O jogo pergunta antes de entrar: a porta se fecha atrás da equipe e só abre com ele morto. A única fuga é o Pergaminho de retorno. A escada fica lá dentro e só aparece quando ele cai. Antes de um golpe forte ele marca o chão de vermelho: tire a equipe inteira desses quadrados, o golpe pega todos que estiverem neles. Investida para em quem estiver no caminho; se ele bater na parede ou num barril, fica tonto e perde a vez. Ao perder vida ele muda de tática. O Chefe Dentuço tem ponto fraco: explosão corta o golpe dele. Surpresa no chefe é no máximo ×2. Bomba de fumaça: Senhor da guerra, Wyrm e Mestre-forja gastam a vez para dispersar; Chefe Dentuço e Capataz saem de dentro e esperam longe; Guardião, Sacerdote, Rainha-tecelã e Mãe-Lodo enxergam através dela. Morto, deixa um baú ornamentado, a chave dourada e ouro; o primeiro ainda dá uma bolsa, e do 25 em diante metade deles deixa um item único. O Mestre da Névoa também enxerga na fumaça: enche a sala dela, cria manchas falsas (só a verdadeira deixa rastro) e, no fim, puxa a névoa para um golpe só. Vento nessa hora o deixa tonto: exploda um dos 3 barris da sala, ou use bomba, bola de fogo ou golpe giratório.</p>
   </section>
   <section title="Equipe">
@@ -1000,7 +1002,7 @@
     <p title="Anéis e amuletos">Anéis e amuletos dão bônus de dano, DEF, HP máximo ou visão. Dá para usar dois anéis. Monstro não faz joia: elas vêm do mercador, comuns (aro de prata), raras (aro de ouro, bônus maior) ou muito raras (brilho roxo, bônus maior ainda).</p>
   </section>
   <section title="Masmorra">
-    <p title="Biomas">Biomas (cada trecho de 5 níveis tem um, e o chefe dele no último nível): <b>Caverna</b> (1–5) · a partir do 6: <b>Tumba</b>, <b>Mina dos anões</b> (empurre o vagonete pelo trilho: atropela quem estiver na frente; gás verde explode com fogo ou tocha acesa, lanterna não; kobold larga bomba), <b>Esgoto fungoso</b> (água funda não se atravessa; cogumelo de esporo envenena quem pisa; sapo puxa com a língua) · a partir do 11: <b>Fortaleza orc</b> (paliçada de madeira queima e abre passagem; orc alerta corre para o tambor de guerra e acorda tudo: quebre antes), <b>Ninho de aranhas</b> (fogo corre pela teia; barulho choca os ovos), <b>Gruta gelada</b> (no gelo todo mundo desliza até bater; cristal ilumina; lobo bate mais com outro lobo colado em você) · a partir do 16: <b>Forja vulcânica</b> (lava; parado ao lado dela, o calor queima; golem de magma explode ao morrer), <b>Templo afundado</b> (a maré sobe e desce a cada 30 turnos; afogado se esconde na água funda).</p>
+    <p title="Biomas">Biomas (cada trecho de 5 níveis tem um, e o chefe dele no último nível): <b>Caverna</b> (1–5) · a partir do 6: <b>Tumba</b>, <b>Mina dos anões</b> (empurre o vagonete pelo trilho: atropela quem estiver na frente; gás verde explode com fogo ou tocha acesa, lanterna não; kobold larga bomba), <b>Esgoto fungoso</b> (água funda não se atravessa; cogumelo de esporo envenena quem pisa; sapo puxa com a língua) · a partir do 11: <b>Fortaleza orc</b> (paliçada de madeira queima e abre passagem; orc alerta corre para o tambor de guerra e acorda tudo: quebre antes), <b>Ninho de aranhas</b> (fogo corre pela teia; chegar perto demais ou fazer barulho choca os ovos: quebre de longe, de preferência com fogo), <b>Gruta gelada</b> (no gelo todo mundo desliza até bater; cristal ilumina; lobo bate mais com outro lobo colado em você) · a partir do 16: <b>Forja vulcânica</b> (lava; parado ao lado dela, o calor queima; golem de magma explode ao morrer), <b>Templo afundado</b> (a maré sobe e desce a cada 30 turnos; afogado se esconde na água funda).</p>
     <p title="Área especial">Área especial (a partir do nível 2, em mais da metade dos níveis): um pedaço de outro bioma no meio do mapa, como um templo dentro de uma caverna. Tem o terreno dele, um elite com bando e um baú bom. O tamanho do mapa muda de nível para nível.</p>
     <p title="Nível de dois lados">Nível de dois lados (a partir do nível 2, às vezes): no lugar da escada há uma porta na parede que leva à continuação do mesmo nível. A escada fica do outro lado. Dá para ir e voltar quando quiser: cada lado fica como você deixou.</p>
     <p title="Ambiente">Barril de pólvora explode 3×3 (dano 5–8, encadeia, fogo curto) quando, em combate, você mira nele uma habilidade de dano (ou quando bomba ou fogo o pegam); esbarrar ou atirar não explode; atraia inimigos para perto. Grama alta (caverna): quem está nela só é visto colado, inclusive inimigos. Neblina (tumba, esgoto, ninho, gelo e templo): cobre o corpo aos poucos e, no fundo, que é o meio da mancha, vale a mesma regra da grama alta; Item e corpo na neblina são só uma mancha escura: chegue perto para saber o que é. Inimigo na neblina densa também é uma mancha (acordado, com os olhos acesos), e só se sabe quem é depois de acertar um golpe nele ou de ele atacar alguém da equipe, até o fim daquele combate. Com um ladino na equipe, dá para ver a silhueta de longe. O vento de explosão, fogo lançado, Nevasca e Golpe giratório varre a neblina da área atingida, e ela não volta. Teia prende 1 turno (o próximo movimento só solta). Água clara: dá para nadar, o corpo afunda até o peito, faz barulho (2) e apaga o fogo. Água escura: funda demais, ninguém entra (só afogado).</p>
@@ -1816,11 +1818,11 @@ TYPES.warlord = { name: 'Senhor da guerra', hp: 190, atk: [4, 7], tatk: [8, 12],
 Object.assign(TYPES, {
   spider: { name: 'Aranha caçadora', hp: 9, solo: true, mv: 5, atk: [2, 4], poison: 0.3, leap: 3, hunter: true, tint: { d: '#2a2226', D: '#4a3a40' },
     hear: ['*tic tic tic*'], shout: ['*sibila*', '*oito olhos brilham*'], lore: 'Do ninho. A até 3 quadrados em linha reta, salta e morde no mesmo turno (de 4 em 4). Mordida pode envenenar.' },
-  spiderling: { name: 'Aranhinha', hp: 3, mv: 6, atk: [1, 2], size: 'small', tint: { d: '#3a3036' }, hear: ['*tic*'], shout: ['*tic tic*'], lore: 'Sai dos ovos do ninho quando tem barulho perto. Fraca, mas vem em bando.' },
+  spiderling: { name: 'Aranhinha', hp: 3, mv: 6, atk: [1, 2], size: 'small', tint: { d: '#3a3036' }, hear: ['*tic*'], shout: ['*tic tic*'], lore: 'Sai dos ovos do ninho quando alguém chega perto demais ou faz barulho, e desce do teto nos cantos da sala da Rainha-tecelã. Fraca, mas vem em bando.' },
   queen: { name: 'Rainha-tecelã', hp: 140, atk: [2, 4], tatk: [5, 8], poison: 0.35, boss: true, size: 'huge', tint: { d: '#2a2226', D: '#6a2a4a', r: '#ff5252' },
-    hear: ['*fios vibram*'], shout: ['*a teia inteira treme*', '*sibilo longo*'], p2: ['*sibilo agudo*', 'A Rainha-tecelã guincha: os ovos do ninho se rompem!'],
+    hear: ['*fios vibram*'], shout: ['*a teia inteira treme*', '*sibilo longo*'], p2: ['*sibilo agudo*', 'A Rainha-tecelã guincha: agora a teia dela solta veneno!'],
     p3: ['*as patas batem no chão, todas juntas*', 'A Rainha-tecelã rasga as bolsas de veneno: a névoa brota por toda a sala!'],
-    lore: 'Chefe do ninho, no último nível do trecho dele. Alterna a teia em volta de você, que prende, e o casulo, que enrola um de vocês por 2 turnos (anunciados). Com 60% da vida, a teia dela passa a soltar névoa de veneno. Dos 60% da vida em diante, a névoa brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Os ovos fecham os vãos da sala, e cada ninhada mostra em quantas rodadas choca em 3 aranhinhas. Um golpe quebra: escolha quais dá tempo de alcançar. Com 60% da vida, todas as que estiverem de pé chocam na hora. Ela põe outras de tempos em tempos. Ponto fraco: fogo dá 50% a mais nela, limpa a teia e abre o casulo (mas queima quem está dentro).' },
+    lore: 'Chefe do ninho, no último nível do trecho dele. Alterna a teia em volta de você, que prende, e o casulo, que enrola um de vocês por 2 turnos (anunciados). Com 60% da vida, a teia dela passa a soltar névoa de veneno. Dos 60% da vida em diante, a névoa brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. A cada quarto de vida perdido, sobe para o teto, fora de alcance, e larga de 1 a 3 aranhas em cada um dos 4 cantos da sala. Cada grupo fica no canto dele até alguém chegar perto ou ferir uma delas. Ela só volta ao chão quando não sobrar nenhuma aranha. Enquanto isso, a cada 3 rodadas marca um quadrado de 3×3 embaixo de um de vocês e, na rodada seguinte, acerta quem ficou nele. Vá de canto em canto e não pare no vermelho. Ponto fraco: fogo dá 50% a mais nela, limpa a teia e abre o casulo (mas queima quem está dentro).' },
   wolf: { name: 'Lobo branco', hp: 8, mv: 6, atk: [2, 3], pack: true, tint: { w: '#e8eef2', W: '#a8b4bc' },
     hear: ['*fareja o ar*'], shout: ['AUUUUUU!', '*rosna*'], lore: 'Da gruta gelada. Anda em matilha de 3 e cerca: ataca mais forte (+1) com outro lobo colado em você.' },
   wyrm: { name: 'Wyrm de gelo', hp: 170, atk: [4, 7], tatk: [8, 12], boss: true, size: 'huge', tint: { u: '#8fd3ff', U: '#4a90b8', k: '#e0f7ff' },
@@ -1866,10 +1868,10 @@ for (const [t, o] of Object.entries({
   plug: { of: 'mother', key: true, name: 'Tampão de gosma', art: 'slime', tip: 'fecha a ponte e é a comida da Mãe-Lodo: ferida, ela vem se curar aqui' },
   rubble: { of: 'foreman', name: 'Rocha caída', art: 'crystal', cls: 'rock', tip: 'fecha a passagem; o vagonete passa por cima' },
   flag: { of: 'warlord', key: true, name: 'Estandarte de guerra', art: 'flag', tip: 'o Senhor da guerra e os orcs batem 2,5 vezes mais forte na área vermelha em volta, e ele chama orcs' },
-  egg: { of: 'queen', hp: 3, name: 'Ovos da Rainha', art: 'eggs', tip: 'fecham a passagem e chocam em 3 aranhinhas quando a contagem acaba' },
   ice: { of: 'wyrm', name: 'Cristal de gelo', art: 'crystal', tip: 'abriga da nevasca quem fica atrás dele, uma vez só' },
   furnace: { of: 'smithlord', key: true, name: 'Fornalha', art: 'forge', tip: 'reacende a armadura do Mestre-forja e cospe fogo em volta' },
   idol: { of: 'priest', key: true, name: 'Altar do abismo', art: 'altar1', tip: 'tira 25% do dano no Sacerdote. Quebrado, a água funda em volta baixa' },
+  egg: { of: 'queen', hp: 1, name: 'Ovos de aranha', art: 'eggs', tip: 'chocam se alguém chegar a 2 quadrados ou fizer barulho (3 ou mais). Quebre de longe: com fogo não sai nada, com o resto pode sair 1 aranhinha' }, // do ninho de aranhas, não da sala da Rainha
 })) Object.defineProperty(TYPES, t, { value: { hp: 6, atk: [0, 0], undead: true, fix: true, lore: '', imgs: { warm: true }, ...o } });
 dressHero({}, 'vigia', null, false); // null/false: S ainda não existe aqui
 // sprite certo para a direção: de frente, de costas ou de lado (esquerda = lado espelhado; gente troca também a mão de perto)
@@ -2688,7 +2690,7 @@ const reaches = e => { const over = TYPES[e.t].over, ps = S.party.map((_, i) => 
   if (reaches.id !== id || reaches.of !== S.grid) { reaches.id = id; reaches.of = S.grid; const g = S.grid.map((w, k) => w || S.barrels?.[k] || propAt(k) || S.safe?.[k] || (impAt(k) && !over?.includes(S.terrain[k]))); reaches.d = ps.map(q => flood(g, q.x, q.y)); }
   return reaches.d.some(d => d.get(key(e.x, e.y)) <= CHASE); };
 const inFight = e => e.alert && !TYPES[e.t].fix && (e.boss && S.side ? true : !(e.fled && !e.cornered && e.hp <= e.max * 0.35 && !inSight(e)) && S.party.some((_, i) => { const q = mem(i).player; return hunts() || Math.hypot(e.x - q.x, e.y - q.y) <= CHASE; }) && (hunts() || inSight(e) || (S.turn - (e.saw ?? -99) <= 5 && reaches(e)))); // alerta já conta como acordado (o sono só sai na vez dele) · chefe na sala fechada: a luta só acaba com a morte de um lado, mesmo com ele no ar ou atrás de um pilar · saw: última vez que ele viu alguém. Só ouviu: vem atrás, mas o combate começa quando um lado enxergar o outro · covarde fugindo (sem estar encurralado nem curado) só solta o combate depois que some da vista
-const alertNear = () => S.enemies.some(e => inFight(e) && !(TYPES[e.t].healer && !e.cornered && !inSight(e))); // xamã mantendo distância solta o combate quando some da vista; encurralado (aí briga) sempre conta
+const alertNear = () => !!S.loft || S.enemies.some(e => inFight(e) && !(TYPES[e.t].healer && !e.cornered && !inSight(e))); // xamã mantendo distância solta o combate quando some da vista; encurralado (aí briga) sempre conta
 function fall(cause) { // um da equipe caiu: o equipamento fica no chão, o resto segue
   const p = S.player; log(`${S.name} caiu, morto por ${cause}.`, 'hit'); stain(p.x, p.y, 'me'); sfx('die');
   [...Object.values(S.eq), ...(S.exp ? S.bag.map(inst) : []), S.pack && make(S.pack)].forEach(o => o && S.loot.push({ x: p.x, y: p.y, it: o, dead: 1 }));
@@ -3302,7 +3304,7 @@ function stalk(e, T, p, hit) { // assassino de elite: some na fumaça, dá a vol
   const t = walk(way, to[0]); wake(t.slice(0, -1)); Object.assign(e, at(to[0]), { hid: true, known: false }); e.dir = faceTo(e, p); return true; }
 // Mestre da Névoa: a sala dele, a fumaça que a enche e as manchas falsas
 const atCrypt = () => S.hallC != null && S.terrain[S.hallC - 5 * W] === 'crypt' && S.enemies.some(e => e.t === 'guard');
-const ringCam = (q, w, h) => { const crypt = S.combat && !S.court && atCrypt(); if (!S.combat || !S.court && !crypt) return q; const c = at(S.hallC), fit = (v, m, r, n) => { const lo = Math.floor(m - r + n / 2 - .5), hi = Math.ceil(m + r + .5 - n / 2); return lo >= hi ? m : Math.max(lo, Math.min(hi, v)); }; return { x: fit(q.x, c.x, 8, w), y: fit(q.y, c.y, crypt ? 6 : 5, h) }; }; // ringue do Dentuço: a câmera não passa da arquibancada, para o trono caber na tela · na sala do Guardião, o mesmo com a cripta
+const ringCam = (q, w, h) => { const crypt = S.combat && !S.court && atCrypt(); if (S.hallC == null || !S.combat || !(S.court || crypt || S.loft || S.enemies.some(e => e.t === 'queen'))) return q; const c = at(S.hallC), fit = (v, m, r, n) => { const lo = Math.floor(m - r + n / 2 - .5), hi = Math.ceil(m + r + .5 - n / 2); return lo >= hi ? m : Math.max(lo, Math.min(hi, v)); }; return { x: fit(q.x, c.x, 8, w), y: fit(q.y, c.y, crypt ? 6 : 5, h) }; }; // ringue do Dentuço, cripta e sala da Rainha: a câmera não passa da arquibancada, para o trono caber na tela · na sala do Guardião, o mesmo com a cripta
 const hall = e => { const c = at(S.hallC ?? e.home ?? S.stairs), out = []; for (let y = c.y - 5; y <= c.y + 5; y++) for (let x = c.x - 8; x <= c.x + 8; x++) if (S.grid[key(x, y)] === false && !S.doors?.[key(x, y)]) out.push(key(x, y)); return out; };
 const veil = e => { const old = drawnHaze(); e.veilAt = S.turn + 5; e.known = false; smoke(hall(e).filter(k => !cleared(e, k)), undefined, undefined, 1); sfx('door'); unroll(e, old); };
 // sala cheia de fumaça muda em anéis: 180 imagens novas no mesmo quadro travavam 150 ms
@@ -3366,7 +3368,7 @@ function cross(sure) {
   const here = Object.fromEntries(LEVEL.map(k => [k, S[k]]));
   sfx('unlock'); if (bossT) { sfx('door'); shake(); } log(bossT ? 'As duas folhas da porta grande se arrastam pelo chão. Lá dentro, algo respira.' : there ? 'Você atravessa a porta de volta. Este lado está como você deixou.' : 'Você atravessa a porta: o nível continua do outro lado.', 'good');
   S.other = here; if (!there) return newLevel(1);
-  LEVEL.forEach(k => { S[k] = there[k]; }); setSize(S.w, S.h); computeLit();
+  LEVEL.forEach(k => { S[k] = there[k]; }); setSize(S.w, S.h); layEggs(); computeLit();
   const k = S.back == null ? S.stairs : S.grid[S.back] ? S.back + (S.grid[S.back + W] ? -W : W) : S.back, at0 = { ...at(k), dir: [0, 1] }; // porta do chefe ainda trancada: em frente a ela
   eachMember(() => Object.assign(S.player, at0)); S.trail = []; S.wasStairs = true; render();
 }
@@ -3499,7 +3501,7 @@ const BIOMES = {
     intro: 'Estandartes rasgados e cheiro de carne assada. Território orc.', amb: { mice: 4, drips: 4, bones: 8, oldCamps: 3 }, terrain: o => fortTerrain(o), rooms: { armory: 18, foecamp: 16 },
     foes: D => ['orc', 'orc', 'orc', 'orc', 'goblin', 'goblin', 'archer', 'archer', 'shaman', 'ogre', ...(D > 13 ? ['ogre', 'orc'] : [])],
     camp: D => ['orc', 'orc', 'goblin', 'archer', 'shaman'] },
-  // ninho de aranhas: teia por todo lado, sacos de ovos que eclodem com barulho
+  // ninho de aranhas: teia por todo lado, sacos de ovos que eclodem com barulho ou gente perto demais
   nest: { name: 'Ninho de aranhas', min: 11, bosses: ['queen'], gen: () => genCave(), intro: 'Fios brancos em tudo. Alguma coisa grande tece aqui.',
     amb: { mice: 2, drips: 6, bones: 16, fog: .06, oldCamps: 1 }, terrain: o => nestTerrain(o), rooms: { foecamp: 0 },
     foes: D => ['spider', 'spider', 'spider', 'spiderling', 'spiderling', 'spiderling', 'rat', 'slime', ...(D > 13 ? ['spider'] : [])] },
@@ -3591,7 +3593,7 @@ const LAIRS = {
   mother: ['..S..D.....D.....', '.....D.....D.....', '.....o.....D.....', '.....D..#........', '.....D.....D.....', '.....D...B.o.....', '.....D.....D.....', '.........#.D.....', '.....D.....D.....', '.....o.....o.....', '.....D.....D.....'], // dois canais de esgoto, pontes entupidas
   foreman: ['..S......#.......', '....#....#...#...', '.........#.......', '....#....o...#...', '......k..#....k..', '.c=======o==B==c.', '..k......#.......', '....#....o...#...', '.........#....k..', '....#....#...#...', '.................'], // o trilho cruza a sala: tirando a rocha, o vagonete chega nele
   warlord: ['..S....t....t....', '.......t....t..o.', '....#..t....t....', '.......#....#.tt#', '..#...........#..', '.........B.o.....', '..#..........#...', '#tt.#....#.......', '....t....t....#..', '.o..t....t.......', '....t....t.......'], // estandartes no fundo das alas, atrás de paliçada
-  queen: ['..S....#w...w....', '.......#....#....', '.......o....o....', '..#....#....#....', '.......#w..w.....', 'w........B......w', '.......w.....#...', '..#..#.......#...', '.....#...w...#...', '.....o.......o...', 'w....#.......#..w'],
+  queen: ['..S....w........w', '................w', '...#.......#.....', '.............#...', '......w..........', 'w.......B.......w', '..........w......', '...#.............', '.....#.......#...', 'w................', 'ww......w......ww'], // aberta: as aranhas descem nos quatro cantos, e a equipe tem de atravessar
   wyrm: ['..S..............', '......o.....#....', '...#........i....', '......ii...iii...', '....o......ii..o.', '.........B.......', '..#....ii.....#..', '......iii........', '...o.......o.....', '.......#.........', '.................'], // aberta: o abrigo da nevasca é o próprio cristal
   smithlord: ['..S....L....#....', '.......L.~~.#..o.', '.......L....#....', '.~~....o....##.##', '.~.....L.........', '.......L...B.....', '.......L.~~......', '....#..L....##o##', '......~.....#.~~.', '.......L.~..#.~..', '....#..L.~..#....'], // rio de lava; a têmpera grande fica atrás de uma fornalha
   priest: ['..S...DDD...DD...', '.....DD.....D....', '....DD..#...o....', '...DD.......D..#.', '....o.....DDD....', '..DDD...B........', '..D.........DDD..', '..D..#....DDD....', '....~~.DDDD..~~..', '...#~..o.....~...', '.......D.........'], // altares nas passagens: cada um que cai baixa a água funda em volta
@@ -3635,7 +3637,7 @@ function stockFor(D, smith, all) { // o que o mercador vende · all: ponto fixo 
   return merchant;
 }
 function genLevel(side = 0) { // side 1: o outro lado do mesmo nível
-  S.wasStairs = false; S.zone = S.gate = S.back = S.entry = S.court = null; S.side = side; if (!side) { S.other = null; S.rested = false; }
+  S.wasStairs = false; S.zone = S.gate = S.back = S.entry = S.court = S.loft = null; S.side = side; if (!side) { S.other = null; S.rested = false; }
   const biome = biomeOf(S.depth), bossT = bossOf(S.depth); if (side && bossT) return genLair(bossT);
   const pass = S.pass = !side && (!!bossT || (S.depth > 1 && Math.random() < .4)), two = pass || side; // 40%: o nível tem dois lados · no do chefe, sempre: a porta grande leva à sala dele
   const zb = !bossT && S.depth > 1 && !pass && Math.random() < .6 ? pick(Object.keys(ZONES).filter(z => ZONES[z].hosts.includes(biome))) : null; // área especial: 60% dos níveis, menos no 1º e no do chefe; com dois lados, fica no segundo
@@ -3763,7 +3765,7 @@ function genLevel(side = 0) { // side 1: o outro lado do mesmo nível
   // começa olhando para o lado mais aberto
   const open = dir => S.grid.reduce((n, wall, k) => n + (!wall && sees(px, py, dir, k % W, Math.floor(k / W), SIGHT)), 0);
   S.player.dir = DIRS.reduce((best, d) => open(d) > open(best) ? d : best);
-  log(`Nível ${D}${side ? ', outro lado' : ''} · ${BIOMES[biome].name}. ${S.enemies.length} inimigos à espreita.`);
+  log(`Nível ${D}${side ? ', outro lado' : ''} · ${BIOMES[biome].name}. ${S.enemies.length} inimigos à espreita.`); layEggs();
   if (!side && D > 1 && D % 5 === 1) { log(`Novo trecho: ${BIOMES[biome].name} até o nível ${D + 4}.`, 'hit'); say(BIOMES[biome].intro, 'me', false); }
   if (event && !side) { log(`Evento: ${EVENTS[event][0]}.`, 'hit'); say(EVENTS[event][2], 'me', false); }
   if (vault.length) log('Há uma porta trancada neste nível. A chave está com algum inimigo ou num baú.', 'good');
@@ -3820,7 +3822,7 @@ const enemyAt = (x, y) => S.enemies.find(e => e.x === x && e.y === y);
 // dano que não vem de arma nem de atributo acompanha a vida do monstro: número fixo matava tudo no nível 1 e não arranhava ninguém no 20
 const ticks = e => Math.max(e.boss ? 2 : 1, Math.round(e.max * (e.boss ? .015 : e.elite ? .05 : .1))); // veneno, fogo e corte: fração da vida máxima por turno
 const byDepth = (n, e) => Math.round(n * (1 + (e?.boss ? .075 : .15) * (Math.max(1, S.depth || 1) - 1))); // bomba, barril e pergaminho: crescem como a vida do monstro (chefe sente metade do crescimento)
-const boom = (e, n) => { const T = TYPES[e.t]; if (T.fix) return breakPoint(e); magic(e, n * (T.blast ? 2 : 1), 'cr'); if (!S.enemies.includes(e)) return; // explosão num inimigo: dano e ponto fraco do chefe
+const boom = (e, n) => { const T = TYPES[e.t]; if (T.fix) { e.burnt = true; return breakPoint(e); } magic(e, n * (T.blast ? 2 : 1), 'cr'); if (!S.enemies.includes(e)) return; // explosão num inimigo: dano e ponto fraco do chefe
   if (T.weak === 'boom') stagger(e, `A explosão derruba ${T.name}!`); if (T.weak === 'crack') { e.crack = S.turn + 5; pop(e.x, e.y, 'rachou', 'ev'); log(`A couraça de ${T.name} racha: agora todo golpe entra, por 4 rodadas!`, 'good'); } };
 const hasBlood = e => !TYPES[e.t].undead && !['slime', 'slimelet', 'mother'].includes(e.t); // esqueleto e lodo não sangram
 const cut = (e, n, dmg) => { if (e.hp <= 0) return; if (!hasBlood(e)) return log(`${TYPES[e.t].name} não sangra.`); // sangramento por n turnos: dmg 2 = corte fundo (igual ao veneno), 1 = metade (corte novo renova, fica o mais forte)
@@ -3961,7 +3963,7 @@ const PROPS = {
 };
 PROPS.drum = { name: 'Tambor de guerra', verb: 'Quebrar', title: 'Tambor de guerra: se um orc alerta chegar nele, toca e acorda a fortaleza inteira. Esbarre para rasgar o couro (barulho)', cls: 'mv o-drum', img: VAZIO };
 const flagUp = () => points('flag').length > 0;
-PROPS.eggs = { name: 'Ovos de aranha', title: 'Ovos de aranha: barulho perto (3 ou mais) e eles eclodem', cls: 'mv o-eggs', img: VAZIO };
+PROPS.eggs = { name: 'Ovos de aranha', title: 'Ovos de aranha', cls: 'mv o-eggs', img: VAZIO };
 PROPS.crystal = { name: 'Cristal de gelo', title: 'Cristal de gelo: brilha e ilumina em volta', cls: 'mv o-crystal', img: VAZIO };
 const bumpSides = k => propAt(k)?.t === 'cart' ? (S.rails?.[k] === 'v' ? [W, -W] : [1, -1]) : [1, -1, W, -W]; // vagonete: só de ponta, ao longo do trilho
 function bumpProp(k, dx, dy) { const o = propAt(k);
@@ -4009,7 +4011,13 @@ function nestTerrain({ floor, taken, bare, m }) {
   // cuts de novo na hora de pôr: dois objetos juntos também fecham um corredor
   floor.filter(k => bare(k) && !cuts(k)).shuffled().slice(0, some(5, 8, m)).forEach(k => { if (!cuts(k)) S.props[k] = { t: 'eggs' }; });
 }
-function hatch(k) { delete S.props[k]; const at0 = at(k); for (let i = rand(2, 3); i--;) summon(at0, 'spiderling'); log('Os ovos se rompem: aranhinhas!', 'hit'); }
+// ovos do ninho: nascem como objeto (a geração do nível não fecha corredor com eles) e viram alvo parado no fim, para arma, tiro e magia acertarem
+const EGG = { near: 2, spill: .7 }; // a quantos quadrados alguém os choca · chance de sair 1 aranhinha quando quebram sem fogo
+function layEggs() { for (const k in S.props || {}) if (S.props[k].t === 'eggs') { delete S.props[k]; if (!S.party.some((_, i) => cheb(mem(i).player, at(+k)) <= EGG.near + 1)) addPoint('egg', +k); } }
+const eggNear = k => points('egg').some(o => cheb(o, at(k)) <= EGG.near);
+function hatch(o) { S.enemies = S.enemies.filter(e => e !== o); for (let i = rand(2, 3); i--;) summon(o, 'spiderling'); sfx('crit'); log('Os ovos se rompem: aranhinhas!', 'hit'); }
+function hatchNear() { const loud = clank?.turn === S.turn && clank.r >= 3 ? clank.r : 0, p = S.player;
+  for (const o of points('egg')) if ((loud && Math.hypot(o.x - p.x, o.y - p.y) <= loud) || S.party.some((_, i) => { const q = mem(i).player; return cheb(o, q) <= EGG.near && los(o.x, o.y, q.x, q.y); })) hatch(o); }
 function iceTerrain({ floor, taken, bare, m, zone }) {
   for (let i = some(5, 8, m); i--;) { const q = [pick(floor)]; for (let n = 0, sz = rand(12, 30); q.length && n < sz;) { const k = q.shift(); if (S.grid[k] || S.doors[k] || S.terrain[k] || k === S.stairs) continue; S.terrain[k] = 'ice'; n++; [1, -1, W, -W].shuffled().forEach(d => Math.random() < .75 && q.push(k + d)); } }
   floor.filter(k => bare(k) && !cuts(k) && [1, -1, W, -W].some(d => S.grid[k + d])).shuffled().slice(0, Math.max(3, some(6, 10, m))).forEach(k => { if (!cuts(k)) S.props[k] = { t: 'crystal' }; });
@@ -4265,7 +4273,7 @@ const track = (who, f, n) => { if (!who || !(n > 0)) return; ((S.contrib ??= {})
 function kill(e) { fell(e); courtTick(); }
 function fell(e) { const T = TYPES[e.t]; if (T.fix) return breakPoint(e); if (T.boss) S.enemies = S.enemies.filter(o => TYPES[o.t].of !== e.t); if (e.t === 'necro') { const b = S.enemies.find(o => o.t === 'guard'); if (b && !S.enemies.some(o => o !== e && o.t === 'necro')) { b.stagAt = 0; stagger(b, 'Sem o Necromante, ninguém mais levanta os mortos. O Guardião vacila e perde a vez!'); } } if (T.echo) { fade(e); return log('A mancha se desfaz: era só névoa.', 'hit'); } if (HOLD[e.t]) spit(e.t); S.kills = (S.kills || 0) + 1; S.enemies = S.enemies.filter(o => o !== e); if (T.burst) setTimeout(() => { if (!S.over) { explode(e.x, e.y, 'O Golem de magma explode!'); render(); } }, 0); log(`${T.name} (nível ${foeLvl(e)}) morreu!`, 'good'); drop(e); sfx('die'); feat(e); if (e.t === 'mist') { S.enemies = S.enemies.filter(o => !TYPES[o.t].echo); gust(Object.keys(S.smoke || {}).map(Number)); } if (e.t === 'chief' && S.court) { S.court.crowd = []; log('A plateia foge aos berros!', 'good'); } if (e.boss) loyalAll(5); gainXp(Math.ceil(T.hp / 2 * (1 + foeLvl(e)) / 2), foeLvl(e), e.by); } // xp cresce com o nível do inimigo (nível 1: ×1, nível 7: ×4): acompanha o XP_NEED, que sobe 15 por nível
 // magia: dano direto, ignora a DEF do inimigo
-function magic(e, dmg, c = 'mg', noisy = true) { if (dodgeMist(e)) return; if (c === 'ic') quench(e, points('furnace').length ? 1 : 3); if (c === 'cr' && TYPES[e.t].fix) dmg *= 2; dmg = Math.ceil(dmg * ward(e)); if (c === 'cr' && e.t === 'queen') dmg = Math.round(dmg * 1.5); dmg = Math.round(dmg * brittle(e)); bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg, c === 'cr'); if (noisy) brawl(e); pop(e.x, e.y, dmg, c); hitFx(e, S.player, false, c === 'cr' ? 'bl' : 'mg'); Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); if (e.hp <= 0) kill(e); else if (e.t === 'mist') slip(e); }
+function magic(e, dmg, c = 'mg', noisy = true) { if (dodgeMist(e)) return; if (c === 'ic') quench(e, points('furnace').length ? 1 : 3); if (c === 'cr' && TYPES[e.t].fix) { dmg *= 2; e.burnt = true; } dmg = Math.ceil(dmg * ward(e)); if (c === 'cr' && e.t === 'queen') dmg = Math.round(dmg * 1.5); dmg = Math.round(dmg * brittle(e)); bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg, c === 'cr'); if (noisy) brawl(e); pop(e.x, e.y, dmg, c); hitFx(e, S.player, false, c === 'cr' ? 'bl' : 'mg'); Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); if (e.hp <= 0) kill(e); else if (e.t === 'mist') slip(e); }
 const spell = (e, dmg, c) => magic(e, Math.round(dmg * (e.burn > 0 && tal('combust') ? 1.3 : 1)), c); // magia lançada pelo membro ativo (item e barril usam magic direto)
 const line = n => { const p = S.player, [dx, dy] = p.dir, out = [];
   for (let i = 1, x = p.x, y = p.y; i <= n; i++) { x += dx; y += dy; if (S.grid[key(x, y)] || npcAt(x, y)) break; out.push({ x, y, e: enemyAt(x, y), b: barrelAt(x, y) }); if (barrelAt(x, y)) break; }
@@ -4749,7 +4757,7 @@ const BIO_DESC = {
   mine: 'Galerias retas e salas pequenas, escoradas com madeira. Empurre o vagonete pelo trilho: ele atropela quem estiver na frente. O gás verde explode com fogo ou tocha acesa; com lanterna, não.',
   sewer: 'Caverna alagada. A água escura é funda e não se atravessa; na clara dá para nadar, mas faz barulho. O cogumelo roxo solta esporos e envenena quem pisa: ele nasce na terra, quase sempre perto da água.',
   fort: 'Salões grandes, estandartes e arsenais. A paliçada de madeira queima e abre passagem. Orc que vê você corre para o tambor de guerra e acorda o nível inteiro: quebre o tambor antes.',
-  nest: 'Teia por todo lado: prende por um turno, e o fogo corre por ela. Os sacos de ovos se rompem com barulho por perto.',
+  nest: 'Teia por todo lado: prende por um turno, e o fogo corre por ela. Os sacos de ovos se rompem se alguém chegar perto demais ou fizer barulho. De longe dá para quebrar: com fogo não sobra nada, com o resto pode sair uma aranhinha.',
   ice: 'No gelo todo mundo desliza até bater em alguma coisa. Os cristais iluminam em volta deles.',
   forge: 'Rios de lava entre as pedras. Quem fica parado ao lado dela se queima com o calor. É comum achar um ferreiro por aqui.',
   temple: 'Colunas e salas meio alagadas. A cada 30 turnos a maré sobe ou desce e muda por onde dá para passar. Na água clara dá para nadar; a escura não se atravessa e esconde afogados.' };
@@ -4911,7 +4919,7 @@ function campSpot() { // quadrado colado, livre, que não tampa a passagem
     return !blocked(x, y) && !S.doors?.[q] && !['water', 'web', 'ice'].includes(S.terrain?.[q]) && q !== S.stairs && q !== S.back && !S.chests.some(c => key(c.x, c.y) === q) && !S.sarcs?.some(o => o.k === q) && !S.shrines?.some(o => o.k === q) && !S.loot.some(l => key(l.x, l.y) === q) && !cuts(q); });
 }
 function campRisk(k) { // porta fechada conta como parede: sala fechada é pequena, salão tem muito chão perto
-  if (!S.enemies.length) return [5, 'Andar limpo: não sobrou quase ninguém para te achar.'];
+  if (S.enemies.every(e => TYPES[e.t].fix)) return [5, 'Andar limpo: não sobrou quase ninguém para te achar.'];
   const d = [...flood(S.grid, k % W, Math.floor(k / W)).values()], near = d.filter(n => n <= 6).length;
   return d.length <= 70 ? [10, 'Sala fechada: poucos passam por aqui.'] : near > 50 ? [55, 'Lugar aberto: o fogo aparece de longe.'] : [30, 'Passagem estreita: alguém pode aparecer.'];
 }
@@ -5134,7 +5142,7 @@ function talkMate(k) { const o = S.props[k], i = o.i, m = mem(i), go = fn => () 
   const l = [m.player.hp < m.player.max * .5 && 'Ainda estou me remendando.', m.pick > 0 && 'Aprendi umas coisas lá embaixo. Falta decidir o que treinar.', ...SPOTS[o.spot].say].filter(Boolean);
   ask(m.name, `<p>${clsName(m.cls, m.g)} de nível ${m.lvl || 1}, ${SPOTS[o.spot].does}.</p><p>"${l[(o.n = (o.n ?? -1) + 1) % l.length]}"</p>`,
     [{ t: 'Equipamento', sub: m.apts > 0 ? `${m.apts} pontos de atributo para gastar` : 'inventário e atributos', fn: go(() => { panel = null; openPanel('inv'); }) }, { t: 'Talentos', sub: m.pick > 0 ? `${m.pick} para escolher` : 'ver a árvore', fn: go(openTalents) }, { t: 'Deixar em paz' }]); }
-const blankLevel = o => Object.assign(S, { court: null, entry: null, event: null, doors: {}, chests: [], secret: null, safe: {}, camp: null, efires: [], shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, mist: {}, bombs: [], seen: Array(W * H).fill(1),
+const blankLevel = o => Object.assign(S, { court: null, loft: null, entry: null, event: null, doors: {}, chests: [], secret: null, safe: {}, camp: null, efires: [], shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, mist: {}, bombs: [], seen: Array(W * H).fill(1),
   corpses: [], merchant: null, merc: null, loot: [], enemies: [], terrain: {}, haze: {}, smoke: {}, props: {}, barrels: {}, decor: {}, gas: {}, gasSeen: {}, tide: [], tideHigh: 0, pal: {}, rails: {}, drumRung: 0, combat: null, cam: null, trail: [], over: false, wasStairs: false, zone: null, gate: null, side: 0, pass: false, back: null, other: null, rested: false, hallC: null, pts: null }, o);
 function genPlace() { // cidade e caravana: mapas fixos, sem inimigo
   setSize(); const c = town(), city = S.place === 'city', grid = Array(W * H).fill(true), X = 30, Y = 19, props = {}, terrain = {}, decor = {}, D = S.depth;
@@ -5595,9 +5603,9 @@ function endTurn(idle = false, tick = false) { // idle = explorando sem andar (l
 // o chefe age a cada 2 turnos da equipe: com 4, também no meio da rodada; com 3, no meio de uma rodada sim, outra não. A vez do meio só acerta, corre e bate: marcar o chão fica para o fim da rodada, senão quem já jogou não teria como sair
 const midBeat = () => S.party.length > 3 || (S.party.length === 3 && S.turn % 2 === 1);
 const bossIn = () => midBeat() && (S.acted || 0) < 2 ? 2 - (S.acted || 0) : S.party.filter((_, i) => !mem(i).done).length; // turnos da equipe até o chefe agir
-const nextUp = () => { const red = new Set(S.enemies.flatMap(e => e.tele?.cells || [])), free = S.party.map((_, i) => i).filter(i => !mem(i).done); return free.find(i => red.has(key(mem(i).player.x, mem(i).player.y))) ?? free[0] ?? -1; }; // quem está no vermelho joga primeiro
+const nextUp = () => { const red = new Set([...S.enemies.flatMap(e => e.tele?.cells || []), ...(S.loft?.omen || [])]), free = S.party.map((_, i) => i).filter(i => !mem(i).done); return free.find(i => red.has(key(mem(i).player.x, mem(i).player.y))) ?? free[0] ?? -1; }; // quem está no vermelho joga primeiro
 function closeRound(idle, tick) { // todos jogaram (ou explorando): o relógio anda e os inimigos agem
-  S.turn++; courtTick();
+  S.turn++; courtTick(); loftTick();
   if (!S.combat && !idle && S.turn % 10 === 0) eachMember(() => addMana(1 + bonus('regen'))); // andando: 1 a cada 10 passos · parado não volta
   if (!S.combat) { const L0 = S.party[S.cur]; eachMember(dots); // explorando: o turno é de todos
     for (let j; !S.over && (j = S.party.findIndex((_, i) => mem(i).player.hp <= 0)) >= 0;) { become(j); die(S.dotBy); }
@@ -5657,7 +5665,7 @@ const facingTorch = () => { const p = S.player, k = key(p.x + p.dir[0], p.y + p.
 const facingDoor = () => { const p = S.player, k = key(p.x + p.dir[0], p.y + p.dir[1]); return S.doors?.[k] && S.doors[k] !== 'open' ? k : -1; };
 const chestHere = () => S.chests?.find(c => c.x === S.player.x && c.y === S.player.y);
 const shrineHere = () => S.shrines?.find(o => !o.used && o.k === key(S.player.x, S.player.y));
-const bossAlive = () => !!S.court?.big || S.enemies?.some(e => e.boss);
+const bossAlive = () => !!S.court?.big || !!S.loft || S.enemies?.some(e => e.boss);
 const foundWall = k => S.secret?.found && S.secret.k === k && S.grid[k]; // só a que o ladino achou: sem ele, o mouse não entrega o segredo
 const lootNames = (k, x, y) => { if ([S.corpses, S.chests, S.sarcs?.map(o => at(o.k))].some(l => l?.some(o => o.x === x && o.y === y))) return 'Saquear'; // corpo e baú: só abrindo
   const n = S.loot.filter(l => bagged(l) && key(l.x, l.y) === k).map(l => itemOf(l.it).name); return `Saquear: ${n.slice(0, 2).join(', ')}${n.length > 2 ? ` e mais ${n.length - 2}` : ''}`; };
@@ -5932,8 +5940,8 @@ function readScroll(b) {
   if (b.id === 'mapscr') { revealMap(); log('O pergaminho mostra o mapa do nível.', 'good'); }
   if (b.id === 'recall') { panel = null; sfx('unlock');
     if (S.exp) { goCity(0); return log('Um clarão: a equipe inteira está de volta à cidade.', 'good'); }
-    const e = S.side && (S.court?.big || S.enemies.find(e => e.boss)); // sem cidade (masmorra do dia): sai da sala do chefe, que se recompõe, ou vai para a escada
-    if (e) { S.enemies = [e]; raise(e, 9); S.fires = {}; S.mist = {}; S.combat = null; Object.assign(e, { ...at(S.stairs), hp: e.max, p2: false, p3: false, callAt: 0, crack: 0, hot: e.t === 'smithlord', hotAt: 0, omen: null, fixAt: null, stagAt: 0, stormAt: 0, tele: null, frozen: 0, burn: 0, poison: 0, alert: false, sleep: true }); if (S.court) perch(e); cross(); return log('Um clarão: a equipe está fora da sala do chefe. Lá dentro, ele se recompõe.', 'good'); }
+    const e = S.side && (S.court?.big || S.loft?.e || S.enemies.find(e => e.boss)); // sem cidade (masmorra do dia): sai da sala do chefe, que se recompõe, ou vai para a escada
+    if (e) { S.enemies = [e]; S.loft = null; raise(e, 9); S.fires = {}; S.mist = {}; S.combat = null; Object.assign(e, { ...at(S.stairs), hp: e.max, p2: false, p3: false, callAt: 0, crack: 0, hot: e.t === 'smithlord', hotAt: 0, omen: null, rises: 0, stagAt: 0, stormAt: 0, tele: null, frozen: 0, burn: 0, poison: 0, alert: false, sleep: true }); if (S.court) perch(e); cross(); return log('Um clarão: a equipe está fora da sala do chefe. Lá dentro, ele se recompõe.', 'good'); }
     eachMember(() => Object.assign(S.player, at(S.stairs))); log(S.pass ? 'Um clarão: a equipe está na porta para o outro lado do nível.' : 'Um clarão: a equipe está na escada.', 'good'); }
   spend();
 }
@@ -5946,7 +5954,7 @@ function burnFloor() { // fogo no chão: dano por turno (ticks) em quem estiver 
   for (const e of S.enemies) if (terr(e.x, e.y) === 'spore') sporePuff(key(e.x, e.y));
   if (S.pal) for (const k in S.fires || {}) [1, -1, W, -W].forEach(d => burnPal(+k + d));
   for (const k in S.fires || {}) [1, -1, W, -W].forEach(d => { const q = +k + d; if (S.terrain?.[q] === 'web' && !S.fires[q]) { delete S.terrain[q]; S.fires[q] = 2; } }); // fogo corre pela teia
-  if (clank?.turn === S.turn && clank.r >= 3) for (const k in S.props || {}) if (S.props[k].t === 'eggs' && Math.hypot(k % W - p.x, Math.floor(k / W) - p.y) <= clank.r) hatch(+k); // barulho choca os ovos
+  hatchNear(); // barulho ou gente perto demais choca os ovos
   if (S.tide?.length) tide();
   if (Object.values(S.terrain || {}).includes('lava')) { const k = key(p.x, p.y), still = S.heatK === k; S.heatK = k; // forja: parado colado na lava, o calor queima
     if (still && S.turn % 3 === 0 && [1, -1, W, -W].some(d => S.terrain[k + d] === 'lava') && !S.god && !S.over) { /* a cada 3 turnos: explorando, o relógio corre */ p.hp -= 1; pop(p.x, p.y, '-1', 'me'); log('O calor da lava queima (-1). Não fique parado aqui.', 'hit'); if (p.hp <= 0) die('o calor da lava'); } }
@@ -6019,9 +6027,10 @@ function enemyTurn(e) { const x0 = e.x, y0 = e.y, hp0 = S.player.hp; enemyAct(e)
 const points = t => S.enemies.filter(o => t ? o.t === t : TYPES[o.t].fix), pointAt = (x, y) => S.enemies.find(o => o.x === x && o.y === y && TYPES[o.t].fix);
 const arCfgMood = () => S.arena ? arCfg.mood : '';
 // os números das mecânicas dos chefes, todos aqui: o resto do código só pergunta
-const BOSS = { iron: .15, hot: .2, scald: 4, idol: .25, rage: 2.5, rageR: 3.2, flag: 4, fogHit: 2, shade: .5, eat: .2, grow: .4, brood: 3, broodMax: 8, deadly: .5,
+const BOSS = { iron: .15, hot: .2, scald: 4, idol: .25, rage: 2.5, rageR: 3.2, flag: 4, fogHit: 2, shade: .5, eat: .2, grow: .4, rise: .25, guard: .35, strike: 3, deadly: .5,
   candleR: 4.3, rite: 1, raise: 2, snuff: 4, cut: .25, slip: 5, dead: 3, // Necromante: alcance da luz de cada candelabro · rodadas entre rituais · quantos levanta por vez (mais 1 por fase do Guardião) · rodadas entre uma vela e outra · parte da vida dele que corta o ritual · rodadas até poder sumir de novo · esqueletos de pé: isto mais um por pessoa da equipe
  
+  // Rainha: a cada rise da vida sobe para o teto · guard: força das aranhas dos cantos (parte do poder da equipe) · strike: rodadas entre uma marca no chão e outra
   waves: [.32, .5], waveMin: 5, waveMax: 8, waveElite: [1, 3], crowd: 30, mark: .25, keg: 4, kegFire: 8, kegMax: 7 }; // Dentuço: força de cada grupo (parte do poder da equipe), tamanho (o menor já passa do maior bando comum do nível 5) e quantos são elite · crowd: goblins na plateia, bem mais do que descem, para não dar para saber quem vem · a cada mark da vida chama 1 ou 2 · barril: rodadas até o próximo, quanto queima, quantos acesos de uma vez
 // parte do dano que passa: couraça inteira do Capataz, brasa do Mestre-forja, altares do Sacerdote
 const ward = e => { const idols = e.t === 'priest' ? points('idol').length : 0;
@@ -6034,24 +6043,40 @@ const dodgeMist = e => { if (e.t !== 'mist' || !foeSmoke(key(e.x, e.y)) || Math.
 const placeHit = (e, p) => inRage(e) ? BOSS.rage : e.t === 'mist' && foeSmoke(key(p.x, p.y)) ? BOSS.fogHit : e.fat ? 1 + BOSS.grow * e.fat : 1; // quanto o golpe cresce pelo lugar da luta
 const cleared = (e, k) => { const near = up => (e.pts || []).some(([t, q]) => t === 'censer' && !!pointAt(q % W, Math.floor(q / W)) === up && Math.hypot(q % W - k % W, Math.floor(q / W) - Math.floor(k / W)) <= 3.1); return near(false) && !near(true); }; // em volta de incensário quebrado a fumaça não volta
 function addPoint(t, k, i = 0) { if (blocked(k % W, Math.floor(k / W)) || k === S.stairs) return null; const hp = foeHp(t, false, S.depth), o = { t, hp, max: hp, ...at(k), dir: [0, 1], alert: true, known: true, lost: 0, i, born: S.turn }; if (S.terrain[k] !== 'water') delete S.terrain[k]; S.enemies.push(o); return o; }
-function raise(e, n) { let up = 0; (e.pts || []).forEach(([t, k], i) => { if (up < n && !pointAt(k % W, Math.floor(k / W)) && addPoint(t, k, i)) up++; }); return up; } // o chefe reergue até n pontos que caíram
+function raise(e, n) { let up = 0; (e.pts || []).forEach(([t, k], i) => { if (TYPES[t] && up < n && !pointAt(k % W, Math.floor(k / W)) && addPoint(t, k, i)) up++; }); return up; } // o chefe reergue até n pontos que caíram
 function breakPoint(o, by) { const T = TYPES[o.t], b = S.enemies.find(e => e.t === T.of); if (!S.enemies.includes(o)) return; S.enemies = S.enemies.filter(e => e !== o); sfx('crit'); shake(1); if (!S.terrain[key(o.x, o.y)]) S.stains[key(o.x, o.y)] = 'd';
+  if (o.t === 'egg') { const out = !o.burnt && !(o.burn > 0) && Math.random() < EGG.spill && summon(o, 'spiderling'); return log(out ? 'Os ovos se partem e uma aranhinha escapa!' : o.burnt ? 'Os ovos queimam: não sobra nada.' : 'Os ovos se partem. Vazios.', out ? 'hit' : 'good'); }
   log(by ? `${TYPES[by.t].name} atropela: ${T.name} no chão.` : `${T.name}: quebrou! A passagem abriu.`, 'good');
   if (o.t === 'censer') gust(splash(o, 3.1));
   if (o.t === 'idol') splash(o, 2.6).forEach(k => { if (S.terrain[k] === 'deep') { S.terrain[k] = 'water'; S.tide = (S.tide || []).filter(q => q !== k); } });
   if (o.t === 'plug' && by?.t === 'mother') { const n = Math.min(by.max - by.hp, Math.ceil(by.max * BOSS.eat)); by.eat = null; by.eatAt = S.turn + 4; by.fat = (by.fat || 0) + 1; if (n > 0) { by.hp += n; pop(by.x, by.y, `+${n}`, 'hl'); } }
   if (b && !by && o.t === 'flag') stagger(b, 'O Senhor da guerra vê o estandarte no chão e perde a vez!');
   else if (b && T.key && !points(o.t).length) { if (o.t === 'furnace') quench(b); stagger(b, `${TYPES[b.t].name} fica sem ${T.name.toLowerCase()} de pé e perde a vez!`); } }
-function hatchEgg(o) { S.enemies = S.enemies.filter(e => e !== o); for (let i = BOSS.brood; i--;) if (S.enemies.filter(q => q.minion).length < BOSS.broodMax) summon(o, 'spiderling'); sfx('crit'); log('Ovos da Rainha se rompem: aranhinhas!', 'hit'); }
-const eggIn = o => 4 + o.i * 2 - (S.turn - o.born); // rodadas até chocar
+// Rainha no teto (S.loft = { e, next, omen, mid }): fora de S.enemies, ninguém a alcança. De 1 a 3 aranhas em cada canto da sala obrigam a equipe a rodar por ela
+function ascend(e) { spit('queen'); const way = flood(S.grid, e.x, e.y), c = at(S.hallC ?? e.home), cells = hall(e).filter(k => way.has(k) && k !== S.stairs && !blocked(k % W, Math.floor(k / W))), n = [1, 1, 1, 1], all = [];
+  const dens = [[-8, -5], [8, -5], [-8, 5], [8, 5]].map(([x, y]) => cells.reduce((a, b) => Math.hypot(c.x + x - b % W, c.y + y - Math.floor(b / W)) < Math.hypot(c.x + x - a % W, c.y + y - Math.floor(a / W)) ? b : a)), want = teamPower() * BOSS.guard;
+  for (let p = 4 * foePower('spider'), t = 'spiderling'; p < want && n.some(q => q < 3); t = t === 'spider' ? 'spiderling' : 'spider') { const i = pick([0, 1, 2, 3].filter(i => n[i] < 3)); n[i]++; all.push([i, t]); p += foePower(t); }
+  S.enemies = S.enemies.filter(o => o !== e); Object.assign(e, { tele: null, omen: null }); S.loft = { e, next: S.turn + BOSS.strike };
+  [...dens.map((_, i) => [i, 'spider']), ...all].forEach(([i, t]) => { const o = summon(at(dens[i]), t); if (o) { o.den = dens[i]; if (terr(o.x, o.y) === 'web') delete S.terrain[key(o.x, o.y)]; } });
+  fx(e.x, e.y, { ms: 700, h: st => `<img src="${TYPES.queen.img}" alt="" class="loft" style="${st}">` }); sfx('leap'); say(pick(TYPES.queen.shout), e, false);
+  log(`A Rainha-tecelã sobe para o teto e larga ${4 + all.length} aranhas nos cantos da sala! Ela só desce quando todas caírem.`, 'hit'); return true; }
+const brood = () => S.enemies.filter(o => o.minion); // as que ainda seguram a Rainha no teto
+function loftTick() { const L = S.loft; if (!L || S.over) return; const e = L.e;
+  if (!L.omen) { if (S.turn < L.next && brood().length) return; // marca; acerta na rodada seguinte
+    const q = pick(S.party.map((_, i) => mem(i).player)); L.next = S.turn + BOSS.strike; L.mid = key(q.x, q.y); L.omen = splash(q).filter(k => !S.grid[k]);
+    return log(brood().length ? 'Um fio desce do teto: a Rainha-tecelã vai atacar, saia dos quadrados vermelhos!' : 'Sem aranhas, o teto range: a Rainha-tecelã vai cair, saia dos quadrados vermelhos!', 'hit'); }
+  const red = L.omen, c = at(L.mid); L.omen = null; slam(red, rand(...TYPES.queen.tatk) + Math.round(S.depth / 2), e, 'Do teto, a Rainha-tecelã acerta', 'a Rainha-tecelã, do teto'); if (S.over) return;
+  fx(c.x, c.y, { ms: 350, h: st => `<img src="${TYPES.queen.img}" alt="" class="loft dn" style="${st}">` }); shake(3); sfx('crit'); if (brood().length) return; // ataca e some de novo
+  const k = [...flood(S.grid, c.x, c.y).keys()].find(k => k !== S.stairs && !blocked(k % W, Math.floor(k / W))) ?? S.stairs; S.loft = null; Object.assign(e, at(k), { alert: true, sleep: false, lost: 0, fresh: 1, cd: S.turn + 1 }); lastAt.set(e, at(k)); S.enemies.push(e);
+  log('A Rainha-tecelã está de volta ao chão!', 'hit'); }
+const denned = e => { if (e.den == null) return false; const c = at(e.den), g = S.enemies.filter(o => o.den === e.den), calm = !g.some(o => o.hp < o.max) && !S.party.some((_, i) => cheb(mem(i).player, c) <= 4); if (!calm) g.forEach(o => { o.den = null; }); return calm; }; // o grupo segura o canto até alguém chegar perto ou ferir uma
 function pointTurn(o) { // uma vez por rodada, com o chefe acordado
   const b = S.enemies.find(e => e.t === TYPES[o.t].of); if (!b || !b.alert || b.sleep) { o.born = S.turn; return; } const n = S.turn - o.born + o.i * 3;
   if (censerDue().includes(o)) censerFume(o);
-  if (o.t === 'egg' && eggIn(o) <= 0) hatchEgg(o);
   if (o.t === 'furnace') o.omen = n % 4 === 2 ? splash(o).filter(k => !S.grid[k]) : null; // avisa em vermelho uma rodada antes
   if (o.t === 'furnace' && n % 4 === 3) { splash(o).forEach(k => { if (!S.grid[k] && !['water', 'deep', 'lava'].includes(S.terrain[k])) (S.fires ??= {})[k] = 2; }); computeLit(); } }
 const pointPic = o => { const T = TYPES[o.t], a = T.art === 'slime' ? { img: TYPES.slime.imgs.d, cls: TYPES.slime.imgs.man } : PROPS[T.art]?.img ? PROPS[T.art] : { img: VAZIO, cls: `mv o-${T.art}` }, cl = `${a.cls || ''}${a.st ? ' mv' : ''} ${T.cls || ''}`; // desenho parado, com o que ele faz no título
-  return `<img src="${a.img}" alt="${T.name}" title="${T.name} · ${o.hp} HP · ${T.tip}${o.t === 'egg' ? ` (em ${Math.max(1, eggIn(o))} rodadas)` : ''}" class="${cl}${S.enemies.some(e => e.eat === key(o.x, o.y)) ? ' prey' : ''}"${a.st ? ` style="${a.st}"` : ''}>${o.hp < o.max || S.combat ? `<b class="pt"><i style="width:${100 * Math.max(0, o.hp) / o.max}%"></i></b>` : ''}${o.t === 'egg' ? `<b class="cnt">${Math.max(1, eggIn(o))}</b>` : ''}`; };
+  return `<img src="${a.img}" alt="${T.name}" title="${T.name} · ${o.hp} HP · ${T.tip}" class="${cl}${S.enemies.some(e => e.eat === key(o.x, o.y)) ? ' prey' : ''}"${a.st ? ` style="${a.st}"` : ''}>${o.hp < o.max || S.combat ? `<b class="pt"><i style="width:${100 * Math.max(0, o.hp) / o.max}%"></i></b>` : ''}`; };
 const passG = e => { const o = TYPES[e.t].over, id = `${S.turn}:${S.depth}:${o || ''}`; if (passG.id !== id || passG.of !== S.grid) { passG.id = id; passG.of = S.grid; passG.g = S.grid.map((w, k) => w || (impAt(k) && !o?.includes(S.terrain[k]))); } return passG.g; };
 function enemyAct(e) {
   if (TYPES[e.t].echo) return e.fresh ? e.fresh = 0 : drift(e);
@@ -6081,6 +6106,7 @@ function enemyAct(e) {
     const line = maybeSay(T.hear, e); log(`${T.name} ouviu um barulho${line ? `: "${line}"` : '.'}`, 'hit');
   }
   if (S.arena && arCfg.mood === 'dummy') return; // arena, parado: só apanha
+  if (denned(e)) { e.dir = faceTo(e, p); return; }
   const lost = () => S.turn <= e.choke || fogged(e, p), see = T.blind ? hearing(e, S.cur) > 0 : !lost() && sees(e.x, e.y, e.dir, p.x, p.y, ES); // na grama alta, no fundo da neblina ou com um dos dois na fumaça: só colado
   if (T.lurk && !e.alert && terr(e.x, e.y) === 'deep' && Math.hypot(e.x - p.x, e.y - p.y) > 3) return; // afogado: espera quieto na água funda
   if (T.blind && e.alert && S.combat && clank?.turn === S.turn && clank.k != null && clank.r >= 4 && Math.hypot(clank.k % W - e.x, Math.floor(clank.k / W) - e.y) <= 12) { // estouro: larga a presa e vai ver o que foi
@@ -6186,7 +6212,7 @@ const shadowed = (e, q) => points('ice').some(o => cheb(o, q) === 1 && Math.hypo
 function summon(e, t) { // reforço nasce colado no chefe e só age no turno seguinte
   const k = [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1].map(d => key(e.x, e.y) + d).find(q => !S.grid[q] && !blocked(q % W, Math.floor(q / W)));
   if (k == null) return; const hp = foeHp(t, false, S.depth);
-  S.enemies.push({ t, hp, max: hp, ...at(k), dir: faceTo(at(k), S.player), alert: true, lost: 0, fresh: 1, minion: true });
+  const o = { t, hp, max: hp, ...at(k), dir: faceTo(at(k), S.player), alert: true, lost: 0, fresh: 1, minion: true }; S.enemies.push(o); return o;
 }
 // ---- a cripta do Guardião: na luz dos candelabros, morto não levanta. O Necromante apaga um de cada vez, e cada um que se apaga solta mais túmulos e mais ossos ----
 const byCandle = k => ground('candle').some(c => Math.hypot(c % W - k % W, Math.floor(c / W) - Math.floor(k / W)) <= BOSS.candleR), isBones = c => /^skel/.test(c.t);
@@ -6276,7 +6302,7 @@ const INTRO = {
   mist: () => ['Alguém respira aqui.', 'Respirem fundo. Vocês já estão dentro de mim.'],
   mother: () => ['*glub... glub... GLUB*', '*a gosma inteira se ergue e abre uma boca*'],
   warlord: () => ['Meu estandarte está de pé. Ninguém recua!', 'ORCS! Quero o crânio deles no meu cinto!'],
-  queen: () => ['*os fios vibram, do teto ao chão*', '*entre os ovos, oito olhos se acendem*'],
+  queen: () => { const w = Object.keys(S.terrain).map(Number).filter(k => S.terrain[k] === 'web').sort((a, b) => cheb(at(b), S.player) - cheb(at(a), S.player))[0]; return ['*os fios vibram, do teto ao chão*', { say: '*nos quatro cantos da sala, alguma coisa se mexe na teia*', at: w }, '*oito olhos se acendem. Ela olha para vocês, depois para o teto*']; },
   wyrm: () => ['*o gelo estala. A gruta inteira respira*', '*KRRRAAA!*'],
   smithlord: () => ['*TANG! TANG!* Carne e osso... ferro ruim.', 'Mas tudo derrete. Mais metal para a forja!'],
   priest: () => ['A maré trouxe vocês até o altar.', 'Ajoelhem-se. O abismo não pede duas vezes.'],
@@ -6309,16 +6335,17 @@ function courtTick() { const C = S.court; if (!C?.big || S.over || S.enemies.som
   C.big = null; e.p2 = true; leapIn(e, C.throne); playScene(e, CUES[2]); log(TYPES.chief.p2[1], 'hit'); }
 function marks(e) { const n = Math.min(3, Math.floor((1 - e.hp / e.max) / BOSS.mark + 1e-9)); while ((e.marks || 0) < n) { e.marks = (e.marks || 0) + 1; const c = rand(1, 2); say(pick(TYPES.chief.shout), e, false);
     if (S.court?.crowd.length) jumpIn(S.court.crowd.shuffled().slice(0, c).map(o => o.t)); else gobs(c).forEach(t => summon(e, t)); log(`Ferido, o Chefe Dentuço chama reforço: ${c} goblin${c > 1 ? 's' : ''}! Cuide deles antes de tirar mais vida dele.`, 'hit'); } }
-const POOLS = [1, -1].flatMap(a => [1, -1].flatMap(b => [[3 * a, b], [3 * a, 2 * b], [2 * a, 2 * b]])), POINT = ['censer', 'plug', 'rubble', 'flag', 'egg', 'ice', 'furnace', 'idol'], LAIR_KEGS = { mist: [[5, 0], [-5, 0], [0, -4]], foreman: [[3, 2], [-3, 2], [3, -2], [-3, -2]] };
+const POOLS = [1, -1].flatMap(a => [1, -1].flatMap(b => [[3 * a, b], [3 * a, 2 * b], [2 * a, 2 * b]])), POINT = ['censer', 'plug', 'rubble', 'flag', 'ice', 'furnace', 'idol'], LAIR_KEGS = { mist: [[5, 0], [-5, 0], [0, -4]], foreman: [[3, 2], [-3, 2], [3, -2], [-3, -2]] };
+function slam(cells, n, e, verb, cause) { const L = S.party[S.cur]; // tira n de quem estiver nos quadrados
+  for (const m of [...S.party]) { const i = S.party.indexOf(m); if (i < 0) continue; become(i); const p = S.player; if (!cells.includes(key(p.x, p.y)) || S.god) continue;
+    p.hp -= n; bot.src = TYPES[e.t].name; pop(p.x, p.y, `-${n}`, 'me'); log(`${verb} ${S.name} (-${n}).`, 'hit'); if (p.hp <= 0) die(cause); if (S.over) return; }
+  back(L); }
 function storm(e) { // da fase 2 em diante o chão da sala inteira vira perigo: focos 3×3 marcados numa rodada estouram na seguinte e ficam acesos. Parte nasce embaixo da equipe, o resto se espalha
   const fx = STORM[e.t]; if (!fx || !e.p2 || S.over) return;
-  if (e.omen) { const cells = e.omen, L = S.party[S.cur], n = rand(3, 5) + Math.round(S.depth / 2); e.omen = null; shake(2); sfx('crit'); let got = 0;
+  if (e.omen) { const cells = e.omen, n = rand(3, 5) + Math.round(S.depth / 2); e.omen = null; shake(2); sfx('crit');
     for (const k of cells) { if (S.grid[k] || (fx === 'fire' && ['water', 'deep'].includes(S.terrain[k]))) continue;
       if (fx === 'ice') { if (!S.terrain[k] && k !== S.stairs) S.terrain[k] = 'ice'; } else (S[fx === 'fire' ? 'fires' : 'mist'] ??= {})[k] = 3; }
-    for (const m of [...S.party]) { const i = S.party.indexOf(m); if (i < 0) continue; become(i); const p = S.player, k = key(p.x, p.y);
-      if (!cells.includes(k) || S.god || (fx === 'fire' && ['water', 'deep'].includes(S.terrain[k]))) continue; got++; p.hp -= n; bot.src = TYPES[e.t].name; pop(p.x, p.y, `-${n}`, 'me'); log(`${STORM_SAY[fx][1]} ${S.name} (-${n}).`, 'hit');
-      if (p.hp <= 0) die(STORM_SAY[fx][2]); if (S.over) return; }
-    back(L); return computeLit(); }
+    slam(fx === 'fire' ? cells.filter(k => !['water', 'deep'].includes(S.terrain[k])) : cells, n, e, STORM_SAY[fx][1], STORM_SAY[fx][2]); if (S.over) return; return computeLit(); }
   if (S.turn < (e.stormAt || 0)) return; e.stormAt = S.turn + (e.p3 ? 2 : 3);
   const room = hall(e);
   const under = S.party.map((_, i) => key(mem(i).player.x, mem(i).player.y)).shuffled().slice(0, e.p3 ? 4 : 2), spots = [...under, ...room.shuffled().slice(0, e.p3 ? 5 : 3)];
@@ -6363,14 +6390,14 @@ function bossTurn(e, T, d, dist, hit, away) { // golpe anunciado: marca os quadr
     if (t.fx === 'fire') t.cells.forEach(k => { if (!S.grid[k] && S.terrain[k] !== 'water' && S.terrain[k] !== 'deep') (S.fires ??= {})[k] = 4; });
     if (t.fx === 'flood') t.cells.forEach(k => { if (!S.grid[k] && !S.terrain[k]) S.terrain[k] = 'water'; });
     return true; }
+  const rise = e.t === 'queen' && !mid ? Math.min(3, Math.floor((1 - e.hp / e.max) / BOSS.rise + 1e-9)) : 0; if (rise > (e.rises || 0)) { e.rises = rise; return ascend(e); }
   if (e.p2 && T.p3 && !e.p3 && e.hp <= e.max * (e.t === 'chief' ? BOSS.mark : .3)) { e.p3 = true; say(T.p3[0], e, false); log(T.p3[1], 'hit'); if (e.t === 'warlord' && !flagUp()) plant(e); else if (raise(e, 1)) log(`${T.name} reergue um ponto na sala!`, 'hit'); if (e.t === 'guard') darken(e); if (e.t === 'mist') veil(e); return true; }
-  if (!e.p2 && e.hp <= e.max * (T.p3 ? .6 : .5)) { e.p2 = true; say(T.p2[0], e, false); log(T.p2[1], 'hit'); if (!['warlord', 'queen'].includes(e.t) && raise(e, e.t === 'mist' ? 1 : 2)) log(`${T.name} reergue pontos na sala!`, 'hit');
+  if (!e.p2 && e.hp <= e.max * (T.p3 ? .6 : .5)) { e.p2 = true; say(T.p2[0], e, false); log(T.p2[1], 'hit'); if (e.t !== 'warlord' && raise(e, e.t === 'mist' ? 1 : 2)) log(`${T.name} reergue pontos na sala!`, 'hit');
     if (e.t === 'guard') { ['skelarm', 'skel', 'skel'].forEach(t => summon(e, t)); darken(e); }
     if (e.t === 'mist') { veil(e); e.callAt = S.turn + 6; decoys(e); } // a sala enche de novo na virada: sem fumaça não há mancha falsa
     if (e.t === 'mother') ['slimelet', 'slimelet', 'slimelet'].forEach(t => summon(e, t));
     if (e.t === 'foreman') ['kobold', 'kobold'].forEach(t => summon(e, t));
     if (e.t === 'warlord') ['orc', 'orc'].forEach(t => summon(e, t));
-    if (e.t === 'queen') points('egg').forEach(hatchEgg); // toda ninhada que ainda estiver de pé choca agora
     if (e.t === 'wyrm') ['wolf', 'wolf'].forEach(t => summon(e, t));
     if (e.t === 'smithlord') e.hot = true;
     if (e.t === 'smithlord') [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1, 2, -2, 2 * W, -2 * W].map(q => key(e.x, e.y) + q).forEach(q => { if (!S.grid[q]) (S.fires ??= {})[q] = 4; });
@@ -6385,7 +6412,6 @@ function bossTurn(e, T, d, dist, hit, away) { // golpe anunciado: marca os quadr
     if (c === 1 && (d === 1 || T.p3)) { hit(T.atk, d === 1 ? 'acerta você' : 'avança e acerta você'); if (e.t === 'mist') slip(e); } return true; };
   const tele = (cells, verb, miss, charge, fx, o) => { e.tele = { cells, verb, miss, charge, fx, ...o }; e.dir = dir; log(o?.brk ? `${T.name} começa um ritual: cause ${o.brk} de dano nele para cortar, ou corram para os quadrados sem vermelho!` : `${T.name} se prepara: saia dos quadrados vermelhos!`, 'hit'); return T.p3 && !charge && !o?.still ? chase() : true; };
   const inLine = n => (e.x === p.x || e.y === p.y) && ray(e, dir, n).includes(pk);
-  if (!mid && e.t === 'queen' && S.turn >= (e.fixAt ??= S.turn + 6)) { e.fixAt = S.turn + 5; if (raise(e, 1)) log('A Rainha-tecelã põe ovos novos.', 'hit'); }
   if (e.t === 'chief') { // investida que deixa fogo no rastro e, de tempos em tempos, o barril em quem estiver mais cercado de colegas
     e.kegs = (e.kegs || []).filter(t => t > S.turn);
     const nk = Math.min(4, 1 + Math.floor((1 - e.hp / e.max) * 4 + 1e-9)); // 1 barril com a vida cheia, mais um a cada quarto perdido
@@ -6644,9 +6670,9 @@ function render() {
   const armId = typeof armed === 'string' ? armed : armed != null && S.skills?.[armed], lineSk = null; // magia agora é em círculo: só acende quando armada ou com o mouse no slot
   const skArea = S.over ? new Map() : skillArea(armId || hoverSk || lineSk), skCls = armId ? 'sk on' : hoverSk ? 'sk' : 'sk dim';
   const cones = new Set(); // modo dev: o que cada inimigo enxerga
-  const tele = new Set(S.enemies.flatMap(e => [...(e.tele?.cells || []), ...(e.omen || [])])), boss = S.enemies.find(e => e.boss && e.alert) || S.court?.big; // golpe anunciado · barra do chefe
+  const tele = new Set([...S.enemies.flatMap(e => [...(e.tele?.cells || []), ...(e.omen || [])]), ...(S.loft?.omen || [])]), boss = S.enemies.find(e => e.boss && e.alert) || S.court?.big || S.loft?.e; // golpe anunciado · barra do chefe
   const rage = boss?.t === 'warlord' ? points('flag') : [], court = new Map((S.court?.crowd || []).map(o => [o.k, o])); if (S.court?.big) court.set(S.court.throne, S.court.big); for (const e of S.enemies) { const l = seated(e); if (l) court.set(l.k, e); }
-  $('bossbar').hidden = !boss; $('bossbar').classList.toggle('perch', !!boss && boss === S.court?.big); $('bossbar').classList.toggle('side', boss?.t === 'guard' && atCrypt()); if (boss) { $('bossbar').querySelector('span').textContent = TYPES[boss.t].name + (boss === S.court?.big ? ` · no trono · grupo ${Math.max(1, S.court.wave)} de ${BOSS.waves.length}` : S.combat && !busy ? ` · age em ${bossIn()} ${bossIn() === 1 ? 'turno' : 'turnos'}` : '') + (n => n ? ` · ${TYPES[n.t].name} ×${points(n.t).length}` : '')(points().find(o => TYPES[o.t].of === boss.t)) + (boss.t === 'foreman' ? boss.crack > S.turn ? ` · couraça rachada (${boss.crack - S.turn})` : ' · couraça inteira' : boss.hot ? ' · em brasa' : boss.eat != null ? ' · vai comer um tampão' : inRage(boss) ? ' · furioso' : ''); $('bossbar').querySelector('i').style.width = `${100 * Math.max(0, boss.hp) / boss.max}%`; }
+  $('bossbar').hidden = !boss; $('bossbar').classList.toggle('perch', !!boss && boss === S.court?.big); $('bossbar').classList.toggle('side', boss?.t === 'guard' && atCrypt()); if (boss) { $('bossbar').querySelector('span').textContent = TYPES[boss.t].name + (boss === S.court?.big ? ` · no trono · grupo ${Math.max(1, S.court.wave)} de ${BOSS.waves.length}` : S.loft ? brood().length ? ` · no teto · falta${brood().length > 1 ? 'm' : ''} ${brood().length} aranha${brood().length > 1 ? 's' : ''}${S.loft.omen ? ' · vai acertar o vermelho' : ''}` : S.loft.omen ? ' · vai cair no vermelho' : ' · vai descer' : S.combat && !busy ? ` · age em ${bossIn()} ${bossIn() === 1 ? 'turno' : 'turnos'}` : '') + (n => n ? ` · ${TYPES[n.t].name} ×${points(n.t).length}` : '')(points().find(o => TYPES[o.t].of === boss.t)) + (boss.t === 'foreman' ? boss.crack > S.turn ? ` · couraça rachada (${boss.crack - S.turn})` : ' · couraça inteira' : boss.hot ? ' · em brasa' : boss.eat != null ? ' · vai comer um tampão' : inRage(boss) ? ' · furioso' : ''); $('bossbar').querySelector('i').style.width = `${100 * Math.max(0, boss.hp) / boss.max}%`; }
   if (S.dev) for (const e of S.enemies)
     for (let y = Math.max(0, e.y - ESIGHT); y <= Math.min(H - 1, e.y + ESIGHT); y++)
       for (let x = Math.max(0, e.x - ESIGHT); x <= Math.min(W - 1, e.x + ESIGHT); x++)
@@ -6874,7 +6900,7 @@ function render() {
       [S.pass ? 'Porta para o outro lado' : 'Escada', far(S.stairs)],
       ['Mercador', S.merchant ? far(key(S.merchant.x, S.merchant.y)) : 'não tem'],
       ['Itens no chão', S.loot.length],
-      ['Te perseguindo', S.enemies.filter(e => e.alert).length],
+      ['Te perseguindo', S.enemies.filter(e => e.alert && !TYPES[e.t].fix).length],
       ['Inimigos', Object.entries(count).map(([n, c]) => `${n} ×${c}`).join(', ') || 'nenhum'],
     ].map(([k, v]) => `<span${k === 'Inimigos' ? ' class="wide"' : ''}>${k}: <b>${v}</b></span>`).join('');
   }
@@ -7215,6 +7241,7 @@ const cellK = c => c?.dataset.k ? +c.dataset.k : c?.dataset.d ? (([dx, dy]) => k
 mapEl.addEventListener('pointermove', ev => { const k = cellK(ev.target.closest('[data-k],[data-d]')); if (k !== hoverK) { hoverK = k; render(); } });
 mapEl.addEventListener('pointerleave', () => { if (hoverK != null) { hoverK = null; render(); } });
 function pathTo(test) { // desvia do fogo no chão; atravessa se não houver outro caminho ou se a volta não couber nos passos (explorar sozinho não entra no fogo)
+  const eggs = !S.combat && points('egg').length && pathBy(test, n => !S.fires?.[n] && !eggNear(n)); if (eggs) return eggs; // passa longe dos ovos, se der
   const dry = pathBy(test, n => !S.fires?.[n]); if (dry && !(S.combat && dry.length > (S.mv ?? 0))) return dry;
   return auto?.mode === 'explore' && !S.fires?.[key(S.player.x, S.player.y)] ? dry : pathBy(test, () => true) || dry;
 }
@@ -7262,7 +7289,7 @@ function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar 
   const p = S.player, stop = msg => { auto = null; if (msg) say(msg); };
   const spotted = () => { if (S.combat) return false; // em combate a equipe já sabe da briga: ver inimigo não interrompe o passo
     const e = seenFoes.find(o => !auto.foes.has(o)); if (!e) return false; // só quem ainda não tinha visto nesta caminhada
-    pop(e.x, e.y, '!', 'cr'); stop(['rat', 'slime', 'slimelet', 'mother', 'mimic'].includes(e.t) ? 'Opa, tem algo ali.' : 'Opa, tem alguém ali.'); render(); return true; };
+    pop(e.x, e.y, '!', 'cr'); stop(['rat', 'slime', 'slimelet', 'mother', 'mimic', 'egg'].includes(e.t) ? 'Opa, tem algo ali.' : 'Opa, tem alguém ali.'); render(); return true; };
   const arrive = n => { if (auto.talk && cheb(at(n), auto.talk) === 1) { stop(); doE(); return true; }
     if (auto.use && n === auto.to) { stop(); if (['loot', 'stairs', 'shrine'].includes(actionE())) doE(); else render(); return true; } // pisou: ouro e página já entram sozinhos
     if (auto.door != null && bumpSides(auto.door).includes(auto.door - n)) { const t = at(auto.door); stop(); act(...faceTo(S.player, t)); return true; } // chegou: esbarra na porta (abre ou avisa que está trancada)
@@ -7291,7 +7318,7 @@ function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar 
   seenFoes.forEach(e => auto.foes.add(e)); auto.hp = p.hp;
   autoT = setTimeout(autoStep, 110);
 }
-const MINI = { wall: '#c9bda8', floor: '#4a3d31', water: '#3a87a0', deep: '#16303f', door: '#c27a3a', stairs: '#9ccc65', merchant: '#b388ff', chest: '#ffb347', me: '#ffe066', path: '#ffffff' };
+const MINI = { wall: '#c9bda8', floor: '#4a3d31', water: '#3a87a0', deep: '#16303f', door: '#c27a3a', stairs: '#9ccc65', merchant: '#b388ff', chest: '#ffb347', foe: '#ff5a4f', me: '#ffe066', path: '#ffffff' };
 let miniWas = []; // minimapa: cor de cada pixel já pintado ('' = vazio); só repinta o que mudou
 function drawMini() { // minimapa: só o que já foi visto, 1 pixel por quadrado (CSS amplia)
   const cv = $('mini'), lb = $('minil'), txt = S.place === 'city' ? 'Cidade' : S.place ? `Caravana · Nv ${S.depth}` : `${BIOMES[S.biome].name} · Nv ${S.depth}${S.exp && town().quests.some(q => q.depth === S.depth && !q.state && !q.got && q.type !== 'deliver') ? ' · missão' : ''}`; cv.hidden = !!S.nomini; lb.hidden = !!(S.nomini || S.arena); // na arena o painel dela ocupa o lugar e já diz o nível
@@ -7299,7 +7326,7 @@ function drawMini() { // minimapa: só o que já foi visto, 1 pixel por quadrado
   const g = cv.getContext('2d'), want = Array(W * H).fill('');
   for (let k = 0; k < W * H; k++) if (S.seen[k] || S.dev) want[k] = S.doors?.[k] ? MINI.door : S.grid[k] ? MINI.wall : S.terrain?.[k] === 'water' ? MINI.water : S.terrain?.[k] === 'deep' ? MINI.deep : S.terrain?.[k] === 'lava' ? '#c0391b' : S.terrain?.[k] === 'ice' ? '#8fb8cc' : MINI.floor;
   const dot = (k, c) => { if (S.seen[k] || S.dev) want[k] = c; };
-  if (!bossAlive()) dot(S.stairs, MINI.stairs); if (S.back != null) dot(S.back, MINI.stairs); S.chests?.forEach(c => dot(key(c.x, c.y), MINI.chest)); if (S.merchant) dot(key(S.merchant.x, S.merchant.y), MINI.merchant);
+  if (S.loft) brood().forEach(o => dot(key(o.x, o.y), MINI.foe)); if (!bossAlive()) dot(S.stairs, MINI.stairs); if (S.back != null) dot(S.back, MINI.stairs); S.chests?.forEach(c => dot(key(c.x, c.y), MINI.chest)); if (S.merchant) dot(key(S.merchant.x, S.merchant.y), MINI.merchant);
   render.wp?.line.slice(1).forEach(k => { want[k] = MINI.path; }); // caminho do botão direito, igual ao do mapa
   const { x, y } = S.player; [[x - 1, y], [x, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(([a, b]) => { if (a >= 0 && b >= 0 && a < W && b < H) want[key(a, b)] = MINI.me; }); // cruz da Ilda
   for (let k = 0; k < W * H; k++) { const c = want[k]; if (c === miniWas[k]) continue; miniWas[k] = c;
@@ -7332,7 +7359,8 @@ mapEl.addEventListener('click', ev => {
     if (!S.combat && nk != null && nk !== key(S.player.x, S.player.y) && !ev.target.closest('[data-d]') && lootAtK(nk)) return startAuto('walk', nk, { loot: true });
     const far = !S.combat && nk != null && [S.merchant, S.merc].find(q => q && key(q.x, q.y) === nk && S.seen[nk]); if (far) return startAuto('walk', nk, { talk: far });
     if (!S.combat && nk != null && trapAt(nk) && nk !== key(S.player.x, S.player.y)) { const t = trapAt(nk); if (D4().includes(nk - key(S.player.x, S.player.y))) { disarm(t); return endTurn(); } return startAuto('walk', nk, { trap: nk }); }
-    if (!S.combat && nk != null && ((S.doors?.[nk] && S.doors[nk] !== 'open') || PROPS[propAt(nk)?.t]?.verb || foundWall(nk) || pointAt(nk % W, Math.floor(nk / W))) && S.seen[nk] && !ev.target.closest('[data-d]')) { const p = S.player; // porta, vagonete, tambor: colado esbarra; longe vai até a frente e esbarra
+    if (!S.combat && nk != null && ((S.doors?.[nk] && S.doors[nk] !== 'open') || PROPS[propAt(nk)?.t]?.verb || foundWall(nk) || pointAt(nk % W, Math.floor(nk / W))) && S.seen[nk] && !ev.target.closest('[data-d]')) { const p = S.player, egg = points('egg').find(o => key(o.x, o.y) === nk); if (egg) return startAuto('walk', nk, { foe: egg }); // ovos: atira assim que alcança; sem arma de longe, vai até lá e choca
+      // porta, vagonete, tambor: colado esbarra; longe vai até a frente e esbarra
       if (bumpSides(nk).includes(nk - key(p.x, p.y))) return act(...faceTo(p, at(nk))); return startAuto('walk', nk, { door: nk }); }
     if (!S.combat && nk != null && nk !== key(S.player.x, S.player.y) && !ev.target.closest('[data-d]') && farUse(nk)) return startAuto('walk', nk, { use: true }); // escada, altar, ouro, página: anda até lá e faz
     if (!S.combat && nk != null && S.torches?.some(t => t.on && t.k === nk) && S.seen[nk]) { const p = S.player, d = Math.abs(nk % W - p.x) + Math.abs(Math.floor(nk / W) - p.y); // tocha: colada pega, longe vai até um quadrado de frente para ela
@@ -7500,7 +7528,7 @@ function botStep() { // uma decisão; devolve quanto esperar até a próxima (na
   if (panel && panel !== 'inv') panel = null;
   if (S.combat === 'auto' && !alertNear()) { endCombat('good'); render(); return 50; }
   botMeter();
-  if (S.arena && !S.enemies.length) return 300;
+  if (S.arena && !S.enemies.length && !S.loft) return 300;
   // andou? conta como progresso quadrado visto, saque, morte, ouro, inimigo ferido, porta, lugar novo
   const mark = [S.place, S.depth, S.side, S.kills, S.gold, S.loot.length, S.party.length, S.seen.reduce((a, b) => a + b, 0), S.enemies.reduce((a, e) => a + e.hp, 0), Object.values(S.doors || {}).join()].join();
   if (mark !== bot.mark) { bot.mark = mark; bot.markT = S.turn; bot.same = 0; bot.been = new Map(); } else bot.same = (bot.same || 0) + 1;
@@ -7531,16 +7559,17 @@ const botAllies = cells => S.party.some((_, i) => cells.includes(key(mem(i).play
 // estratégia de cada chefe: quem quebra os pontos, quem segura o chefe, onde se abrigar e quando usar fogo. null: luta sem chefe acordado
 const heroTank = () => S.party.reduce((b, _, i) => mem(i).player.max > mem(b).player.max ? i : b, 0); // tanque da equipe: quem tem mais vida, seja guerreiro, ladino ou mago
 function botPlan() {
+  if (S.loft) { const q = S.player, m = flood(S.grid.map((w, k) => w || !!S.barrels?.[k] || !!propAt(k) || impAt(k)), q.x, q.y), far = o => m.get(key(o.x, o.y)) ?? 99, want = brood().filter(o => far(o) < 99).sort((a, c) => far(a) - far(c)); return { b: null, breaker: want.length > 0, want: want.slice(0, 1), spot: () => 0 }; } // Rainha no teto: cada um vai na aranha mais perto
   const b = S.enemies.find(e => e.boss && inFight(e)); if (!b) return null;
   const p = S.player, pts = points().filter(o => TYPES[o.t].of === b.t), me = key(p.x, p.y), hard = S.grid.map((w, k) => w || S.barrels?.[k] || propAt(k) || impAt(k)), thru = flood(hard, b.x, b.y); // caminho até ele passando por cima dos pontos
   pts.forEach(o => { hard[key(o.x, o.y)] = true; }); const open = flood(hard, b.x, b.y), mine = flood(hard, p.x, p.y);
   const steps = o => Math.min(...D4().map(d => mine.get(key(o.x, o.y) + d) ?? 99));
   const goal = { priest: () => true, smithlord: o => steps(o) <= 6, mother: o => steps(o) <= 4 || key(o.x, o.y) === b.eat, // altares: todos no chão · fornalha perto · a comida que a Mãe-Lodo escolheu
     mist: () => pts.length > b.pts.length - 2, // dois incensários bastam para ter onde lutar no limpo
-    warlord: o => steps(o) <= 6 && cheb(o, b) <= 5, queen: o => steps(o) <= (b.p2 ? 4 : 6) && (eggIn(o) <= 3 || !b.p2) }[b.t]; // estandarte perto · as ninhadas todas antes da fase 2, que choca as de pé; depois só a que está para chocar
+    warlord: o => steps(o) <= 6 && cheb(o, b) <= 5 }[b.t]; // estandarte perto
   let want = goal ? pts.filter(goal) : b.t === 'chief' ? S.enemies.filter(o => o.minion) : b.t === 'guard' ? S.enemies.filter(o => o.t === 'necro') : []; // Dentuço: os reforços primeiro · Guardião: o Necromante
   if (!want.length && thru.has(me) && (open.get(me) ?? 99) - thru.get(me) >= 5) { let k = me; for (let n = thru.get(me); n > 0; n--) { k = D4().map(d => k + d).find(q => thru.get(q) === n - 1); const o = pointAt(k % W, Math.floor(k / W)); if (o) { want = [o]; break; } } } // a volta é longa: abre o atalho
-  want = want.filter(o => steps(o) <= 14).sort((a, c) => b.t === 'queen' ? eggIn(a) - eggIn(c) : (key(c.x, c.y) === b.eat) - (key(a.x, a.y) === b.eat) || steps(a) - steps(c));
+  want = want.filter(o => steps(o) <= 14).sort((a, c) => (key(c.x, c.y) === b.eat) - (key(a.x, a.y) === b.eat) || steps(a) - steps(c));
   const tank = heroTank(), ritual = b.tele?.brk > 0; // o tanque segura o chefe, o resto quebra
   const breaker = want.length > 0 && !ritual && !(b.crack > S.turn) && b.hp > b.max * .15 && (S.party.length < 3 || S.cur !== Math.max(0, tank));
   let push = null; if (b.t === 'foreman') for (const c of Object.keys(S.props).map(Number)) if (S.props[c].t === 'cart') for (const d of [1, -1]) { // vagonete: vai para trás dele quando o Capataz está no trilho e nada além de rocha no caminho
@@ -7563,12 +7592,12 @@ function botFight() {
   if (plan?.breaker) foes = [...plan.want, ...foes.filter(e => !e.boss && !TYPES[e.t].fix && cheb(p, e) <= 2)]; else if (plan?.ritual) foes = [plan.b];
   const shy = plan?.shy && botRange() === 1;
   const low = p.hp <= p.max * .4, pot = bestPotion(), n = botRange(), kn = knifeW(), sip = () => { bot.run.pot++; drink(); return 400; };
-  if (!foes.length) { if (low && pot) return sip(); act(0, 0); return 250; }
+  if (!foes.length && !S.loft?.omen) { if (low && pot) return sip(); act(0, 0); return 250; }
   if (low && pot && (S.mv || 0) + (S.atkN || 0) <= 1) return sip(); // o próximo passo ou golpe encerra a vez sozinho: bebe antes, senão morre com a poção na mochila
   if (shy) foes = foes.filter(e => e !== plan.b);
   const ready = id => { const i = (S.skills || []).indexOf(id); return i >= 0 && skOk(id) ? i : -1; }, can = S.atkN > 0;
   // onde ficar: de onde dá para acertar, fora do golpe anunciado e do fogo; quem atira prefere longe
-  const bad = new Set([...S.enemies.flatMap(e => [...(e.tele?.cells || []), ...(e.omen || [])]).map(c => typeof c === 'number' ? c : key(c.x, c.y)), ...Object.keys(S.fires || {}).map(Number), ...Object.keys(S.mist || {}).map(Number)]), m = botMap(S.mv || 0);
+  const bad = new Set([...(S.loft?.omen || []), ...S.enemies.flatMap(e => [...(e.tele?.cells || []), ...(e.omen || [])]).map(c => typeof c === 'number' ? c : key(c.x, c.y)), ...Object.keys(S.fires || {}).map(Number), ...Object.keys(S.mist || {}).map(Number)]), m = botMap(S.mv || 0);
   if (plan?.ritual && plan.b.tele.wait > 0 && can) plan.b.tele.cells.forEach(k => bad.delete(k)); // ritual: na 1ª rodada bate para cortar, na 2ª foge para a ilha
   const push = can && plan?.push, byCart = k => !!push && push.at === k;
   const val = (k, d) => (byCart(k) ? 70 : 0) + (plan ? plan.spot(k) : 0) + (can && foes.some(e => botHits(k, e, n)) ? 40 : can && kn && foes.some(e => shotFrom(k, e, kn[0].range)) ? 25 : 0) - (bad.has(k) ? 60 : 0) + (n > 1 ? 4 * Math.min(n, ...foes.map(e => cheb(at(k), e))) : 0) - d * .5;
@@ -7786,7 +7815,7 @@ $('aron').addEventListener('click', () => S.over && !S.arena ? log('Dev: comece 
 const arName = g => TYPES[g.t].name + (g.elite ? ' (elite)' : ''), arCount = () => arCfg.group.reduce((n, g) => n + g.n, 0);
 function arHud() {
   const el = $('arhud'); el.hidden = !S.arena; if (!S.arena) return;
-  const names = arCfg.group.map(g => `${arName(g)} ×${g.n}`), [mood, what] = AR_MOODS[arCfg.mood], won = !!names.length && !S.enemies.length && !S.over;
+  const names = arCfg.group.map(g => `${arName(g)} ×${g.n}`), [mood, what] = AR_MOODS[arCfg.mood], won = !!names.length && !S.enemies.length && !S.loft && !S.over;
   const h = `<p>Arena · ${arCfg.team.length ? `nv ${arCfg.lvl} × ` : 'inimigos '}nv ${S.depth}<br><span title="Soma da equipe: dano, vida, defesa, esquiva, habilidades e mistura de classes">Poder da equipe ${teamPower()}</span></p><button type="button" data-arh="redo" class="${won ? 'won' : ''}">Refazer a luta<small>${won ? 'Luta vencida!' : 'Equipe e inimigos como no começo'}</small><kbd>T</kbd></button>
     <button type="button" data-arh="pick">Trocar equipe e inimigos<small>${names.length ? names.slice(0, 3).join(', ') + (names.length > 3 ? ` e mais ${names.length - 3}` : '') : 'Ninguém ainda'}</small><kbd>B</kbd></button>
     <button type="button" data-arh="keep">Guardar equipe<small>Ao refazer, voltam estes talentos, atributos e itens</small><kbd>U</kbd></button>
@@ -8224,7 +8253,7 @@ requestAnimationFrame(frame);
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => bot.back ? JSON.parse(bot.back.s) : S);
 const start = d => { if (d?.v === 2 && (d.exp || d.cls) && // sem classe e fora da expedição: ninguém escolhido ainda, começa pela cidade
-   d.grid?.length === (d.w || 60) * (d.h || 40) && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; setSize(d.w, d.h); if (!S.place) dryOut(); S.corpses ??= []; if (S.enemies) S.enemies = S.enemies.filter(e => TYPES[e.t]); /* save com monstro que saiu do jogo */ S.party ??= [{}]; for (const k in S.props || {}) if (S.props[k].t === 'flag') { delete S.props[k]; addPoint('flag', +k); } // estandarte de save antigo
+   d.grid?.length === (d.w || 60) * (d.h || 40) && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; setSize(d.w, d.h); if (!S.place) dryOut(); S.corpses ??= []; if (S.enemies) S.enemies = S.enemies.filter(e => TYPES[e.t]); /* save com monstro que saiu do jogo */ S.party ??= [{}]; for (const k in S.props || {}) if (S.props[k].t === 'flag') { delete S.props[k]; addPoint('flag', +k); } layEggs(); // estandarte e ovos de save antigo
    S.loot = S.loot.filter(l => l.card == null); // cartão no chão: versão antiga
   if (S.exp && S.place === 'city' && !S.over) { syncCity(); newLevel(); } // remonta a praça com o que está no META
   else if (S.gate && !S.pass && !S.place && !S.over && !S.arena && bossAlive()) { S.combat = null; newLevel(); } // save de quando a arena do chefe ficava no meio do nível: sorteia o nível de novo
