@@ -594,6 +594,10 @@
   .c b.pt i { background: #e0a33a; } .c img.mv.rock { filter: grayscale(1) brightness(.62) contrast(1.15); } /* pontos do chefe */
   .c b.cnt { top: 2px; right: 3px; bottom: auto; left: auto; width: auto; height: auto; border: 0; background: none; color: #ffd27a; font-size: 13px; line-height: 1; text-shadow: 0 1px 2px #000, 0 0 3px #000; } .c img.prey { filter: drop-shadow(0 0 4px #ff4a2e) drop-shadow(0 0 2px #ff4a2e); }
   .rage { position: absolute; inset: 0; pointer-events: none; background: #c0301c2e; }
+  .ooze { position: absolute; inset: 0; pointer-events: none; image-rendering: pixelated; opacity: .82; }
+  .rush { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(#bfe6ff, #5aa4cc 45%, #2f6a98); opacity: 0; animation: rush .42s ease-out both; } @keyframes rush { 30% { opacity: .9; } to { opacity: 0; scale: 1.15; } }
+  .join { position: absolute; z-index: 4; height: 4px; margin-top: -2px; transform-origin: 0 50%; pointer-events: none; background: repeating-linear-gradient(90deg, #eadcff 0 8px, transparent 8px 15px); filter: drop-shadow(0 0 2px #2a1a4a) drop-shadow(0 0 2px #2a1a4a); }
+  .joinn { position: absolute; z-index: 5; translate: -50% -50%; min-width: 1.5em; padding: 1px 4px; text-align: center; font: bold 14px/1.3 monospace; color: #fff; background: #4a3080; border: 2px solid #eadcff; border-radius: 4px; pointer-events: none; }
   .c b i { position: relative; display: block; height: 100%; background: var(--blood); }
   .c b i.gh { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #ffe9a8; animation: drain .7s ease-in backwards; } /* vida perdida: esvazia devagar */
   @keyframes drain { 0%, 35% { width: var(--w0); } 100% { width: 0; } }
@@ -976,7 +980,7 @@
     <p title="Inimigos espertos">Goblin (e arqueiro) com pouca vida foge gritando e chama quem estiver a até 8. Xamã goblin (nível 3+) fica longe, cura o mais ferido (+3 a cada 3 turnos) e foge: mate primeiro. Alguns inimigos patrulham sempre o mesmo caminho entre dois pontos. Arqueiro com um ogro no caminho às vezes atira mesmo assim: o ogro fica furioso e vai esmagar o arqueiro. Quem usa a fumaça: o Goblin fumaceiro (nível 3+) joga a bomba dele em volta do arqueiro ou do xamã quando a equipe chega perto; o assassino de elite some na fumaça e, na vez seguinte, apunhala pelas costas com o dobro do dano se o quadrado atrás do alvo estiver livre (o rastro na nuvem mostra para onde ele foi: vire para lá ou encoste as costas numa parede ou num colega). Na fumaça deles, eles enxergam para fora, e seu tiro ou faca erra metade das vezes (o do Ladino, não; magia também não). O Caçador cego (tumba) persegue o som: malha, placas, golpes e tiros o atraem, e uma explosão o leva até o barulho.</p>
     <p title="Cone de visão">Inimigos também têm cone de visão (6 quadrados) e patrulham até te ver. A setinha branca mostra para onde olham: atacar pelas costas dá +25% de chance de crítico. <strong style="color:#ff4a2e">!</strong> vermelho = te viu e vai atrás. Quem te vê às vezes grita alguma coisa num balão. Sem marca = não te viu: o ataque é crítico garantido.</p>
     <p title="Acampamento inimigo">Acampamento inimigo (a partir do nível 2): fogueira de bando, numa sala ou num salão aberto. Uns dormem em volta do fogo, 1–2 ficam de guarda parados, olhando em volta; tem baú e ouro. Se alguém do bando te vê, acorda o resto.</p>
-    <p title="Pontos do chefe">Cada chefe é um problema diferente, e a sala dele mostra qual (plateia, candelabro, incensário, tampão, trilho, estandarte, cristal, fornalha, altar). Passe o mouse em cima para ver o que cada coisa faz, e clique para quebrar, com arma, tiro ou magia: fogo dói em dobro e explosão quebra na hora. Nem sempre quebrar é a saída: às vezes é atrair o chefe, fugir de um lugar, se abrigar ou escolher onde lutar. A história do chefe, no bestiário, explica a luta dele. Só bater costuma sair caro.</p>
+    <p title="Pontos do chefe">Cada chefe é um problema diferente, e a sala dele mostra qual (plateia, candelabro, incensário, comporta, trilho, estandarte, cristal, fornalha, altar). Passe o mouse em cima para ver o que cada coisa faz, e clique para quebrar, com arma, tiro ou magia: fogo dói em dobro e explosão quebra na hora. Nem sempre quebrar é a saída: às vezes é atrair o chefe, fugir de um lugar, se abrigar ou escolher onde lutar. A história do chefe, no bestiário, explica a luta dele. Só bater costuma sair caro.</p>
     <p title="Chefes">Chefes a cada 5 níveis (5, 10, 15...): o nível tem metade dos inimigos e termina numa porta grande, que leva à sala do chefe, um mapa só dela. O jogo pergunta antes de entrar: a porta se fecha atrás da equipe e só abre com ele morto. A única fuga é o Pergaminho de retorno. A escada fica lá dentro e só aparece quando ele cai. Antes de um golpe forte ele marca o chão de vermelho: tire a equipe inteira desses quadrados, o golpe pega todos que estiverem neles. Investida para em quem estiver no caminho; se ele bater na parede ou num barril, fica tonto e perde a vez. Ao perder vida ele muda de tática. O Chefe Dentuço tem ponto fraco: explosão corta o golpe dele. Surpresa no chefe é no máximo ×2. Bomba de fumaça: Senhor da guerra, Wyrm e Mestre-forja gastam a vez para dispersar; Chefe Dentuço e Capataz saem de dentro e esperam longe; Guardião, Sacerdote, Rainha-tecelã e Mãe-Lodo enxergam através dela. Morto, deixa um baú ornamentado, a chave dourada e ouro; o primeiro ainda dá uma bolsa, e do 25 em diante metade deles deixa um item único. O Mestre da Névoa também enxerga na fumaça: enche a sala dela, cria manchas falsas (só a verdadeira deixa rastro) e, no fim, puxa a névoa para um golpe só. Vento nessa hora o deixa tonto: exploda um dos 3 barris da sala, ou use bomba, bola de fogo ou golpe giratório.</p>
   </section>
   <section title="Equipe">
@@ -1350,7 +1354,7 @@ const MON = (() => {
     FUR = ['#2a2229', '#4a3e44', '#75656a', '#9c8a88', '#c8b8ac'], WOLF = ['#4a5a70', '#7e93a8', '#b4c4d0', '#dfe8ee', '#ffffff'], CHIT = ['#17111c', '#2c2234', '#483a50', '#6c5a72', '#9c88a0'],
     ICE = ['#1d3a5c', '#2f6a98', '#5aa4cc', '#98d6ee', '#e4f8ff'], GOO = ['#1c3a63', '#2c6496', '#4a9ed4', '#86ccee', '#dcf6ff'], LEAF = ['#14272a', '#20432f', '#386637', '#5e8c3f', '#9dbb55'],
     FROG = ['#25331c', '#3e5a1e', '#5b7a2e', '#86a43e', '#bcd066'], YEL = ['#6e5a2c', '#a08a48', '#cdbf6c', '#e8de94', '#fbf6c8'], PINK = ['#6a2a3a', '#a04858', '#d47888', '#eca8a8', '#f8d0c8'], ORE = ['#24232c', '#3f3e48', '#62616a', '#8c8a8e', '#bcb8b4'], KOB = ['#4a2018', '#7c3a22', '#b5652e', '#dc9448', '#f4c67c'];
-  const MOTHER = ['#2a1a4a', '#4a3080', '#7a54b8', '#ac88dc', '#eadcff'], EYE = '#ffd23e', HOT = '#ff5a3c';
+  const MOTHER = ['#2a1a4a', '#4a3080', '#7a54b8', '#ac88dc', '#eadcff'], MAW = ['#4a1638', '#822a58', '#b84a7c', '#e080a4', '#ffd0dc'], ACID = ['#1f3a14', '#3a6a1c', '#68a02c', '#a4d048', '#eaffa0'], PUS = ['#5a3a1c', '#96682a', '#cc9c42', '#ecca70', '#fff4bc'], EYE = '#ffd23e', HOT = '#ff5a3c';
   // pose do quadro que está sendo desenhado: { low, blink } parado, { step: 0 a 3 } andando, {} = imagem parada
   let P = {};
   const odd = () => P.step === 1 || P.step === 3, down = () => P.low || P.step === 0 || P.step === 2 ? 1 : 0; // corpo 1 px mais baixo; os pés compensam
@@ -1533,7 +1537,16 @@ const ROT = ['#1e1716', '#3a2b26', '#584238', '#7a5f4c', '#a08468'];
       const n = i => Math.max(1, Math.round(i * RX / 10)); px(g, Math.round(cx - rx * .5), Math.round(cy - ry * .6), n(3), n(1), r[4]); px(g, Math.round(cx - rx * .62), Math.round(cy - ry * .42), n(1), n(2), r[4]);
       if (o.bones) { px(g, Math.round(cx + rx * .3), Math.round(cy + ry * .28), n(4), 1, BONE[3]); px(g, Math.round(cx + rx * .3) - 1, Math.round(cy + ry * .28) - 1, 1, 3, BONE[4]); px(g, Math.round(cx - rx * .55), Math.round(cy + ry * .45), 2, 2, BONE[2]); }
       if (o.brood) for (const [x, y] of [[-.6, .35], [.55, .42], [.2, -.62]]) { blob(g, cx + rx * x, cy + ry * y, 3.4, 2.8, PINK); px(g, Math.round(cx + rx * x) - 2, Math.round(cy + ry * y), 1, 1, K); px(g, Math.round(cx + rx * x) + 1, Math.round(cy + ry * y), 1, 1, K); }
-      if (v === 'u') return; const e = (x, y) => { if (P.blink) return px(g, x, y + n(2), n(2), 1, K); px(g, x, y, n(2), n(3), K); px(g, x, y, 1, 1, '#fff'); }, y = Math.round(cy - ry * .15);
+      if (o.bub) for (const [x, y, q] of [[-.5, -.8, 2.6], [.1, -1.02, 3.4], [.62, -.66, 2.2]]) { const a = cx + rx * x, b = cy + ry * y; part(g, c => blob(c, a, b, q, q, r)); px(g, Math.round(a - q * .5), Math.round(b - q * .5), 1, 1, '#fff'); } // bolhas que estouram no alto
+      if (o.puff) { for (const [x, y] of [[-.45, -.55], [.35, -.7], [.62, .1], [-.7, .15]]) { blob(g, cx + rx * x, cy + ry * y, 2.1, 1.8, PINK); px(g, Math.round(cx + rx * x) - 1, Math.round(cy + ry * y) - 1, 1, 1, '#fff'); } for (const a of [-1, 1]) line(g, [[cx + a * rx * .15, cy + ry * .85], [cx + a * rx * .5, cy + ry * .5], [cx + a * rx * .8, cy + ry * .55]], 1, r[1]); } // esticada, com caroços
+      if (o.shell) { const h = BONE, X = cx + (v === 'r' ? rx * .22 : 0), Y = Math.round(cy - ry * .32), w = Math.round(rx * .74), t = Math.round(ry * .5); // veste um crânio sem queixo, e costelas abraçam os lados
+        for (const a of [-1, 1]) for (let i = 0; i < 3; i++) part(g, q => { const L = Math.round(rx * .42), x0 = Math.round(cx + a * rx * .98 - (a > 0 ? L : 0)), y0 = Math.round(cy + ry * (i * .3 + .06)); px(q, x0, y0, L, n(2), h[4 - (i > 1) - (a > 0)]); px(q, a > 0 ? x0 + L - 1 : x0, y0 + 1, 1, n(2), h[2]); });
+        part(g, q => { blob(q, X, Y, w, t + n(2), h, 3); px(q, Math.round(X - w * .6), Y + t, Math.round(w * 1.2), n(3), h[3]); }); line(g, [[X + w * .35, Y - t], [X + w * .1, Y - t * .55], [X + w * .3, Y - t * .2]], 1, h[1]);
+        if (v !== 'u') { for (let i = -2; i <= 2; i++) px(g, Math.round(X + i * w * .24), Y + t + 1, 1, n(2), h[0]); for (const a of v === 'r' ? [.1, .68] : [-.42, .42]) { const ex = Math.round(X + a * w), ey = Y + Math.round(t * .25); px(g, ex - n(2), ey - n(2), n(4), n(4), K); if (!P.blink) px(g, ex - 1, ey - 1, 2, 2, '#98d6ee'); } px(g, Math.round(X + (v === 'r' ? w * .42 : 0)) - 1, Y + Math.round(t * .75), 2, 2, K); return; } }
+      if (v === 'u') return;
+      if (o.maw) { const X = v === 'r' ? cx + rx * .28 : cx, w = rx * (v === 'r' ? .6 : .68), Y = cy + ry * .22, h = ry * .5; part(g, q => blob(q, X, Y, w, h, ['#2a0a1c', '#2a0a1c', '#2a0a1c', '#3a0f26', '#3a0f26'], 2.6)); blob(g, X, Y + h * .5, w * .55, h * .4, PINK); for (let i = -w + 2; i < w - 2; i += 3) { px(g, Math.round(X + i), Math.round(Y - h + 1), 2, n(3), BONE[4]); px(g, Math.round(X + i + 1), Math.round(Y + h - 3), 1, n(2), BONE[3]); } } // boca que toma o corpo todo
+      const e = (x, y) => { if (P.blink) return px(g, x, y + n(2), n(2), 1, K); px(g, x, y, n(2), n(3), K); px(g, x, y, 1, 1, '#fff'); }, y = Math.round(cy - ry * (o.maw ? .66 : .15));
+      if (o.maw) { e(Math.round(cx + (v === 'r' ? rx * .15 : -rx * .4)) - 1, y); e(Math.round(cx + rx * (v === 'r' ? .55 : .28)), y); return; }
       if (v === 'r') { e(Math.round(cx + rx * .3), y); e(Math.round(cx + rx * .68), y); px(g, Math.round(cx + rx * .4), y + n(4), n(4), n(1), r[0]); } else { e(Math.round(cx - rx * .38) - 1, y); e(Math.round(cx + rx * .25), y); px(g, cx - n(2), y + n(4), n(4), n(o.brood ? 2 : 1), r[0]); if (o.brood) { px(g, cx - n(2), y + n(4), 2, 3, BONE[4]); px(g, cx + n(2) - 2, y + n(4), 2, 3, BONE[4]); } } });
 
   const frog = v => stage(24, g => { if (odd()) g.translate(0, -4); const b = down(), s = v === 'r', u = v === 'u', cx = s ? 11 : 12;
@@ -1594,16 +1607,18 @@ const ROT = ['#1e1716', '#3a2b26', '#584238', '#7a5f4c', '#a08468'];
       head: (g, x, y, V) => { const s = V === 'r'; cap(IRON, true)(g, x, y, V, 1.36); part(g, q => { px(q, x - 9, y - 1, 18, 7, IRON[2]); px(q, x - 9, y - 1, 3, 7, IRON[3]); px(q, x + 6, y - 1, 3, 7, IRON[1]); }); if (V === 'u') { for (let i = -6; i < 8; i += 4) px(g, x + i, y, 1, 5, IRON[1]); return; } if (s) { px(g, x + 1, y, 8, 3, K); px(g, x + 4, y, 4, 2, LAVA[3]); } else { px(g, x - 7, y, 14, 3, K); px(g, x - 6, y, 4, 2, LAVA[3]); px(g, x + 2, y, 4, 2, LAVA[3]); px(g, x - 1, y - 1, 2, 6, IRON[3]); }
         part(g, q => { const X = s ? x + 5 : x; blob(q, X, y + 8, s ? 5 : 7.5, 5, LAVA, 2.6); for (const i of s ? [0, 3] : [-4, -1, 2]) px(q, X + i, y + 11, 2, 4, LAVA[2]); }); } }, v),
     rat, wolf, frog, mimic, wyrm, slime: goo(24, 10, 8.5, { bones: true }), slimelet: goo(24, 6.4, 6), mother: goo(40, 18.5, 17, { r: MOTHER, brood: true, bones: true }),
+    bocuda: goo(24, 10.5, 9.5, { r: MAW, maw: true }), acida: goo(24, 10, 8, { r: ACID, bub: true }), ninhada: goo(24, 10.5, 8.8, { r: MOTHER, brood: true }), inchada: goo(24, 11.4, 11.4, { r: PUS, puff: true }), ossuda: goo(24, 10.5, 9, { r: GOO, shell: true }), clot: goo(32, 14.5, 12.5, { r: MOTHER, bones: true, bub: true }),
     smoker: folk(GOB, { dwarf: true, cloth: FUR, pants: BROWN, boots: BROWN, main: [smokePot] }, goggles, goggleMug),
     blindh: folk(BONE, { ...pale, hood: MOLD, cloth: MOLD, pants: BONE, boots: BONE, cape: MOLD, main: [spear(13, MOLD)] }, blindFace, blindMug),
     mist: wraith, echo: wraith,
     spider: spider(24, 1), spiderling: spider(24, .62, { r: BROWN, mark: GOLD }), queen: spider(40, 1.6, { r: ['#1c1020', '#3a1c38', '#5e2c50', '#8a4670', '#c47c9c'], mark: GOLD, crown: true }) };
-  const FALL = { mist: ['x', flat], echo: ['x', flat], rat: ['r', flipped], wolf: ['r', flipped], frog: ['r', flipped], spider: ['r', flipped], spiderling: ['r', flipped], queen: ['r', flipped], slime: ['d', flat], slimelet: ['d', flat], mother: ['d', flat], mimic: ['d', cv => fell(cv, g => g.drawImage(cv, 0, 0))], wyrm: ['d', lie] };
+  const FALL = { mist: ['x', flat], echo: ['x', flat], rat: ['r', flipped], wolf: ['r', flipped], frog: ['r', flipped], spider: ['r', flipped], spiderling: ['r', flipped], queen: ['r', flipped], slime: ['d', flat], slimelet: ['d', flat], mother: ['d', flat], ...Object.fromEntries(['bocuda', 'acida', 'ninhada', 'inchada', 'ossuda', 'clot'].map(t => [t, ['d', flat]])), mimic: ['d', cv => fell(cv, g => g.drawImage(cv, 0, 0))], wyrm: ['d', lie] };
   // retrato em 40×40: quem tem porte de gente ganha busto (D[t]('f')); bicho pequeno, a mesma figura desenhada maior ou só a cabeça; monstro grande e chefe, o alto da vista de frente
   const crop = (cv, top = 0) => { const n = cv.width, o = Object.assign(document.createElement('canvas'), { width: 40, height: 40 }); o.getContext('2d').drawImage(cv, (40 - n) >> 1, -top); return o; };
   const head = fn => () => draw(40, 40, fn), near = v => () => crop(v('d'), 8), HUMAN = new Set(['goblin', 'shieldg', 'assassin', 'archer', 'shaman', 'orc', 'skel', 'skelarch', 'skelarm', 'drowned', 'imp', 'kobold', 'smoker', 'blindh', 'necro', 'skelmage']);
   const CLOSE = {
     slime: near(goo(40, 17, 15, { bones: true })), slimelet: near(goo(40, 12.5, 11.5)), mother: near(goo(40, 18, 18.5, { r: MOTHER, brood: true, bones: true })),
+    bocuda: near(goo(40, 17, 15.5, { r: MAW, maw: true })), acida: near(goo(40, 17, 13.5, { r: ACID, bub: true })), ninhada: near(goo(40, 17.5, 15, { r: MOTHER, brood: true })), inchada: near(goo(40, 18, 18, { r: PUS, puff: true })), ossuda: near(goo(40, 17, 14, { r: GOO, shell: true })), clot: near(goo(40, 17.5, 15, { r: MOTHER, bones: true, bub: true })),
     spider: near(spider(40, 1.4)), spiderling: near(spider(40, 1.05, { r: BROWN, mark: GOLD })),
     rat: head(g => { part(g, q => blob(q, 20, 38, 14, 9, FUR)); part(g, q => { blob(q, 9, 11, 7, 7.5, FUR); blob(q, 9.5, 12, 4.8, 5.4, PINK); blob(q, 31, 11, 7, 7.5, FUR); blob(q, 30.5, 12, 4.8, 5.4, PINK); });
       part(g, q => { blob(q, 20, 21, 12, 11, FUR); blob(q, 20, 27, 7, 6.5, FUR.map((_, i) => FUR[Math.min(4, i + 1)])); }); for (const x of [12, 24]) { px(g, x, 17, 4, 4, K); px(g, x + 1, 18, 2, 2, HOT); px(g, x + 1, 18, 1, 1, '#fff'); } part(g, q => blob(q, 20, 24, 2.6, 2, PINK)); px(g, 17, 29, 6, 1, K); px(g, 18, 30, 2, 4, BONE[4]); px(g, 20, 30, 2, 4, BONE[3]); for (const [x, y] of [[7, 25], [6, 28], [29, 25], [29, 28]]) px(g, x, y, 5, 1, FUR[4]); }),
@@ -1635,6 +1650,10 @@ const ROT = ['#1e1716', '#3a2b26', '#584238', '#7a5f4c', '#a08468'];
     if (!bone && lv > 1) { g.fillStyle = r[3]; const w = lv + 1; for (let i = 0; i < w; i++) if (at(Math.round(cx - R * .5) + i, Math.round(cy - R * .3) - 1)) g.fillRect(Math.round(cx - R * .5) + i, Math.round(cy - R * .3), 1, 1); } // brilho de molhado
     return cv.toDataURL(); };
   for (const [c, r] of Object.entries(INK)) for (const lv of [1, 2, 3]) for (let v = 0; v < 4; v++) st.textContent += `.c.st-${c}${lv > 1 ? lv : ''}.sv${v} { --st: url(${splat(r, c === 'd', lv, v)}); }\n`;
+  for (let m = 0; m < 16; m++) for (let v = 0; v < 2; v++) { const cv = document.createElement('canvas'), c = ['#2a1a4a', '#4a3080', '#6a46a4', '#ac88dc']; cv.width = cv.height = 24; const g = cv.getContext('2d'), q = n => hash(n, v, 91), box = (x, y, w, h, n) => { g.fillStyle = c[n]; g.fillRect(x, y, w, h); }; // lodo da Mãe-Lodo · m: lados em que o lodo continua (1 cima, 2 direita, 4 baixo, 8 esquerda); nos outros a borda é comida
+    box(0, 0, 24, 24, 1); for (let i = 0; i < 6; i++) { const x = 2 + Math.round(q(i + 80) * 15), y = 3 + Math.round(q(i + 90) * 14), w = 3 + Math.round(q(i + 70) * 3); box(x, y, w, 3, 2); box(x + 1, y - 1, w - 2, 5, 2); box(x + 1, y, 2, 1, 3); }
+    for (let i = 0; i < 24; i += 2) [[1, n => [i, 0, 2, n]], [2, n => [24 - n, i, n, 2]], [4, n => [i, 24 - n, 2, n]], [8, n => [0, i, n, 2]]].forEach(([b, at], k) => { if (m & b) return; const n = 1 + Math.round(q(i + k * 29) * 3); g.fillStyle = c[0]; g.fillRect(...at(n + 1)); g.clearRect(...at(n)); });
+    st.textContent += `.ooze.m${m}.v${v}{background:url(${cv.toDataURL()}) 0 0/100% 100%}\n`; }
   document.head.append(st); }
 const shade = (hex, f = 0.68) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 // sprite da Ilda montado com o que ela veste. Sem nada: cabelo à mostra, túnica de pano, calça escura, sapato simples, mãos vazias
@@ -1824,11 +1843,9 @@ Object.assign(TYPES, {
     lore: 'Mini-chefe da tumba. Assim que a luta começa, chama quatro esqueletos: um blindado, um guerreiro, um arqueiro e um mago. Enquanto ele estiver de pé, quem cair volta com metade da vida, um a cada 10 turnos: mate ele primeiro. Toda rodada lança uma alma no mais frágil da equipe, em qualquer direção e por cima dos esqueletos: só parede segura. Recua sempre, e o blindado não sai do lado dele: colado, segura metade do dano. Sem o Necromante, ninguém mais levanta.' },
   skelmage: { name: 'Esqueleto mago', hp: 5, mv: 3, atk: [1, 2], hunter: true, range: 5, ratk: [2, 4], shot: 'lança um raio verde em você', undead: true, gear: ['staff', 'skull2'], hear: ['*clac clac*', '*ossos rangendo*'], shout: ['*clac clac clac*', '*mandíbula batendo*', '*um chiado oco*'],
     lore: 'Só aparece chamado pelo Necromante. Frágil, mas o raio dele dói. Atira em linha reta, a até 5 quadrados.' },
-  mother: { name: 'Mãe-Lodo', hp: 140, atk: [4, 7], tatk: [7, 11], slow: true, boss: true, biome: 'cave', size: 'huge',
+  mother: { name: 'Mãe-Lodo', hp: 140, atk: [6, 9], tatk: [9, 13], boss: true, lodo: true, biome: 'cave', size: 'huge',
     hear: ['*glub... GLUB*'], shout: ['*a gosma inteira treme*', '*BLUUURP*'],
-    p2: ['*borbulha mais rápido*', 'A Mãe-Lodo ferve: três lodinhos se soltam dela!'],
-    p3: ['*GLUUUUB*', 'A Mãe-Lodo transborda: o veneno brota do chão por toda a sala!'],
-    lore: 'Chefe do esgoto, no último nível do trecho dele. Lenta, deixa veneno por onde passa. Cada golpe forte (4 ou mais) solta um lodinho. Alterna uma onda de gosma em volta dela e o bote que engole um de vocês por 2 turnos (os dois anunciados). Dos 60% da vida em diante, o veneno brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. Tampões de gosma fecham as pontes dos canais, e são a comida dela: ferida, ela larga vocês, escolhe um (fica com brilho vermelho) e vai até ele. Cada tampão engolido cura 20% da vida e a deixa 40% mais forte. Quebre o escolhido antes, ou feche o caminho com o corpo. Ponto fraco: fogo. Queimando ela não divide, e quem está engolido é cuspido.' },
+    lore: 'Chefe do esgoto, no último nível do trecho dele. É feita de cinco partes, e cada uma dá a ela um golpe. Sem vida, ela incha por uma rodada (saiam do vermelho) e explode: as partes caem espalhadas pela sala e rastejam até a parte mais perto. Duas que se encontram viram um corpo só, com a vida cheia, mesmo que estivessem feridas. Uma linha no chão mostra quem vai se juntar com quem, e em quantas rodadas. Parte que morre sozinha some para sempre, e leva o golpe dela. Corpo já junto não morre: explode de novo. Alguém colado numa parte a segura no lugar. Quando todas as vivas se juntam, a Mãe-Lodo volta, menor e mais rápida. A última parte que sobra fica furiosa, e matá-la encerra a luta. Por onde qualquer uma passa fica lodo, que não seca e fere quem termina a rodada em cima dele. Só as quatro comportas limpam, cada uma uma vez: a água lava o canal inteiro e arrasta as partes que estiverem nele. Ponto fraco: fogo. Ele solta quem foi engolido, e a Ninhada queimando não larga lodinhos.' },
 });
 // assassino: caça o mais frágil da equipe (TYPES.hunter), contornando quem está na frente. Mesmo desenho do goblin, de roupa escura e faixa no rosto
 TYPES.shieldg = { ...TYPES.goblin, name: 'Goblin escudeiro', hp: 13, mv: 5, def: 1, coward: false, gear: ['dagger', 'buckler', 'coif'],
@@ -1901,13 +1918,21 @@ Object.assign(TYPES, {
     lore: 'Um dos chefes da tumba. Enche a sala de fumaça e vira uma mancha; antes de cada golpe, marca o chão de vermelho e surge ali, mas não espera parado: corre atrás de vocês e corta quem alcançar. Com 60% da vida, o veneno brota do chão em vários pontos e ele cria 2 manchas falsas: a verdadeira deixa rastro, e bater na falsa gasta a ação. Na fumaça, metade dos golpes nele só corta uma sombra, ele troca de lugar a cada golpe e bate com o dobro da força. Com 30%, puxa a névoa em volta dele por 2 rodadas e solta tudo de uma vez. Quatro incensários enchem a sala de fumaça outra vez. Em volta de um quebrado a fumaça não volta: ali ele fica à vista. Quebre um e lute no limpo. Ponto fraco: vento. Barril (há 3 na sala), bomba, bola de fogo ou golpe giratório limpam a fumaça e desfazem as falsas; na hora em que ele puxa, vento o deixa tonto. Ladino na equipe vê as silhuetas, e a falsa aparece apagada.' },
 });
 TYPES.echo = { name: 'Mancha falsa', hp: 1, atk: [0, 0], undead: true, echo: true, hear: ['...'], shout: ['...'], lore: 'Névoa com a forma do Mestre. Não ataca e some com um golpe ou com o vento, mas gasta a ação de quem bateu.' };
-TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Mãe-Lodo: sai dela a cada golpe forte. Fraco, mas cerca.' };
+TYPES.slimelet = { ...TYPES.slime, name: 'Lodinho', hp: 3, atk: [1, 2], size: 'small', lore: 'Filhote da Ninhada, uma das partes da Mãe-Lodo. Fraco, mas tapa o caminho. A Bocuda engole qualquer um que esteja perto, e de boca cheia ela para e sofre o dobro.' };
+const BITS = ['bocuda', 'acida', 'ninhada', 'inchada', 'ossuda']; // as cinco partes da Mãe-Lodo, na ordem em que ela alterna os golpes · clot: duas ou mais, sem ser todas
+for (const [t, o] of Object.entries({
+  bocuda: { name: 'Bocuda', atk: [4, 7], tatk: [4, 6], gift: 'não engole mais ninguém', lore: 'Dá o bote e engole um de vocês por 2 rodadas (fogo solta). Engole também os lodinhos da Ninhada que estiverem a até 2 quadrados: de boca cheia, fica parada uma rodada e sofre o dobro do dano.' },
+  acida: { name: 'Ácida', atk: [3, 5], tatk: [4, 6], gift: 'não solta mais veneno', lore: 'Faz brotar veneno embaixo de dois de vocês. O veneno dela também corrói ossos: se a Ossuda estiver em cima dele, perde a armadura de vez. Sem a Ácida, a Ossuda fica blindada até o fim.' },
+  ninhada: { name: 'Ninhada', atk: [2, 4], tatk: [2, 4], gift: 'não larga mais lodinhos', lore: 'Larga lodinhos que tapam o caminho. Eles são isca: enchem a boca da Bocuda. Queimando, ela não larga nenhum.' },
+  inchada: { name: 'Inchada', atk: [3, 5], tatk: [8, 11], gift: 'perde a onda de gosma', lore: 'Solta uma onda de gosma em volta dela. Quando morre, incha e estoura em 5×5 na rodada seguinte: fere vocês e fere muito mais as outras partes, que continuam indo até ela. Espere outra parte chegar perto antes de matar. O estouro suja o chão, e só uma comporta limpa.' },
+  ossuda: { name: 'Ossuda', atk: [5, 8], tatk: [9, 13], gift: 'bate mais fraco e não investe mais', lore: 'Bate forte, investe em linha reta e usa os ossos que engoliu como armadura: só um terço do dano passa. O veneno da Ácida derrete os ossos. Quem aguenta mais pancada deve segurar ela.' },
+  clot: { name: 'Lodo reunido', hp: 40, atk: [5, 8], tatk: [9, 13], size: 'big', lore: 'Duas ou mais partes da Mãe-Lodo num corpo só, com a vida cheia e os golpes de todas elas. Sem vida, não morre: incha e explode, e as partes se separam outra vez.' } }))
+  TYPES[t] = { hp: 17, lodo: true, bit: true, size: 'med', hear: TYPES.mother.hear, shout: TYPES.mother.shout, ...o };
 for (const [k, t] of Object.entries(TYPES)) MON.look(k, t);
 // pontos do chefe: objetos que ele põe na sala. Contam como inimigo parado (arma, tiro, magia e fogo acertam), fecham a passagem e dão força a ele. art = desenho em PROPS ou objCls
 // key: enquanto houver um de pé, o chefe ganha algo; quebrar o último tira a vez dele. not enumerável: o livro e as listas da arena não os mostram
 for (const [t, o] of Object.entries({
   censer: { of: 'mist', key: true, name: 'Incensário', art: 'brazier', tip: 'refaz a fumaça em volta. Quebrado, ali fica limpo' },
-  plug: { of: 'mother', key: true, name: 'Tampão de gosma', art: 'slime', tip: 'fecha a ponte e é a comida da Mãe-Lodo: ferida, ela vem se curar aqui' },
   rubble: { of: 'foreman', name: 'Rocha caída', art: 'crystal', cls: 'rock', tip: 'fecha a passagem; o vagonete passa por cima' },
   flag: { of: 'warlord', key: true, name: 'Estandarte de guerra', art: 'flag', tip: 'o Senhor da guerra e os orcs batem 2,5 vezes mais forte na área vermelha em volta, e ele chama orcs' },
   ice: { of: 'wyrm', name: 'Cristal de gelo', art: 'crystal', tip: 'abriga da nevasca quem fica atrás dele, uma vez só' },
@@ -1926,7 +1951,7 @@ function warmUp(left) { const t0 = performance.now(); let done = false;
   if (need.size + later.size) queueWarm(); else warm.on = false;
   if (done && !need.size) render(); } // prontas: redesenha para trocar a imagem parada pela folha
 // devolve a folha de quadros; still = imagem parada (congelado)
-const LOW = new Set(['rat', 'slime', 'slimelet', 'spider', 'spiderling', 'frog', 'wolf']); // corpo baixo: afunda menos na água
+const LOW = new Set(['rat', 'slime', 'slimelet', ...BITS, 'spider', 'spiderling', 'frog', 'wolf']); // corpo baixo: afunda menos na água
 const facing = (t, dir, still) => { const q = t.imgs, v = dir[1] < 0 ? 'u' : dir[1] > 0 ? 'd' : dir[0] < 0 && q.two ? 'l' : 'r'; if (!still) { warm(q); const s = q.ani.at(v); if (q[v] && !s.ready()) { if (!need.has(s)) { need.add(s); warm.on = true; queueWarm(); } still = true; } } return [still ? q[v] : q.ani(v), q.man + (still ? '' : ' ani') + (!dir[1] && dir[0] < 0 ? ' flip' : '')]; }; // two: gente tem a vista esquerda própria, com a outra mão na frente
 // ---- paletas e ajudantes de desenho de tudo que não é gente nem monstro: móveis, objetos, chão, itens ----
 const URLS = []; // guarda as imagens: sem isto o navegador poderia soltá-las e piscar ao usar de novo
@@ -2059,6 +2084,9 @@ const OSSO = ['#3a3128', '#6f6452', '#a09377', '#cdc2a2', '#ece4ca'];
   objCls('cart', obj(22, 20, g => { carga(g); for (let j = 0; j < 11; j++) { const e = j >> 2; folha(g, e, 5 + j, 22 - 2 * e, 1, WOOD, 5); } px(g, 0, 5, 22, 2, IRON[2]); px(g, 0, 5, 22, 1, IRON[4]); px(g, 2, 14, 18, 2, IRON[1]); px(g, 2, 14, 18, 1, IRON[3]); for (const x of [2, 18]) { px(g, x, 7, 2, 7, IRON[2]); px(g, x, 7, 1, 7, IRON[4]); } roda(g, 6, 17); roda(g, 16, 17); }));
   objCls('cartx', obj(22, 17, g => { for (let i = 0; i < 7; i++) ball(g, 2 + rnd(i, 3, 2) * 9, 14 + rnd(i, 4, 2) * 2, 2, 1.8, i % 3 ? ROCHA : GOLD); for (let i = 0; i < 12; i++) { const e = i >> 2; folha(g, 7 + i, 1 + e, 1, 15 - 2 * e, WOOD, 4); } px(g, 7, 1, 2, 15, IRON[2]); px(g, 7, 1, 1, 15, IRON[4]); px(g, 9, 3, 8, 11, '#1b1210'); px(g, 9, 3, 8, 2, WOOD[1]); px(g, 17, 3, 2, 10, IRON[2]); roda(g, 20, 5, 2.6); roda(g, 20, 12, 2.6); }));
   objCls('drum', obj(22, 21, g => { for (let j = 5; j < 18; j++) { const w = 22 - Math.round(3 * Math.sin((j - 5) / 13 * 3.14)); cyl(g, 11 - (w >> 1), j, w, 1, RED); } for (let i = 0; i < 4; i++) for (let t = 0; t < 10; t++) { px(g, 1 + i * 5 + (t >> 2), 7 + t, 1, 1, CREAM[3]); px(g, 6 + i * 5 - (t >> 2) - 1, 7 + t, 1, 1, CREAM[2]); } ball(g, 11, 4, 11, 4, CREAM, .3); px(g, 2, 7, 18, 1, WOOD[1]); px(g, 1, 16, 20, 2, WOOD[2]); px(g, 1, 16, 20, 1, WOOD[4]); px(g, 2, 18, 3, 3, WOOD[1]); px(g, 17, 18, 3, 3, WOOD[1]); px(g, 9, 3, 3, 1, CREAM[1]); }));
+  for (const open of [0, 1]) objCls(open ? 'sluiceo' : 'sluice', obj(24, 26, g => { for (const x of [0, 19]) { px(g, x, 2, 5, 24, STONE[2]); px(g, x, 2, 1, 24, STONE[4]); px(g, x + 4, 2, 1, 24, STONE[1]); px(g, x, 12, 5, 1, STONE[0]); } px(g, 0, 0, 24, 4, STONE[3]); px(g, 0, 0, 24, 1, STONE[4]); px(g, 0, 3, 24, 1, STONE[1]); // dois pilares, e a chapa de ferro que sobe entre eles
+    px(g, 5, 4, 14, 22, '#0f1a22'); const h = open ? 5 : 20; for (let y = 0; y < h; y++) px(g, 5, 4 + y, 14, 1, IRON[y % 5 === 4 ? 0 : 2]); px(g, 5, 4, 2, h, IRON[3]); px(g, 17, 4, 2, h, IRON[1]); px(g, 5, 3 + h, 14, 1, IRON[4]); if (open) { px(g, 6, 20, 12, 6, '#2f6a98'); px(g, 7, 20, 10, 1, '#98d6ee'); px(g, 9, 23, 5, 1, '#5aa4cc'); }
+    else { ball(g, 12, 12, 5, 5, RED); ball(g, 12, 12, 3, 3, [IRON[0], IRON[0], IRON[0], IRON[1], IRON[1]]); px(g, 11, 7, 2, 10, RED[3]); px(g, 7, 11, 10, 2, RED[3]); px(g, 11, 11, 2, 2, GOLD[3]); for (const y of [20, 22]) px(g, 7, y, 10, 1, '#5aa4cc'); } }));
   objCls('flag', obj(22, 38, g => { cyl(g, 10, 0, 2, 37, WOOD); px(g, 6, 35, 10, 3, STONE[2]); px(g, 6, 35, 10, 1, STONE[4]); px(g, 1, 4, 20, 2, WOOD[3]); px(g, 1, 4, 20, 1, WOOD[4]); px(g, 9, 0, 4, 3, OSSO[3]); px(g, 9, 1, 1, 1, K); px(g, 12, 1, 1, 1, K);
     for (let x = 2; x < 20; x++) { const b = 24 + [0, 2, 4, 3, 1, -1][x % 6]; for (let y = 6; y < b; y++) { const f = Math.sin(x * .8 + y * .12); px(g, x, y, 1, 1, RED[y < 7 ? 1 : f > .5 ? 3 : f < -.6 ? 1 : 2]); } } for (const [x, y, w, h, c] of [[7, 11, 8, 6, 3], [6, 12, 10, 3, 3], [8, 17, 6, 2, 2], [4, 8, 2, 5, 3], [16, 8, 2, 5, 2]]) px(g, x, y, w, h, OSSO[c]); for (const x of [8, 12]) px(g, x, 13, 2, 2, RED[0]); for (const x of [9, 11, 13]) px(g, x, 17, 1, 2, RED[0]); }));
   objCls('eggs', obj(22, 19, g => { const C = CREAM.map((c, i) => mix(c, '#c9c3cf', .5)); for (const [x, y, r] of [[8, 5, 4], [14.5, 5, 4], [4, 11, 3.6], [18, 11, 3.6], [11, 11, 4.6]]) { ball(g, x, y, r + .9, r * 1.2 + .9, [PURP[0], PURP[0], PURP[0], PURP[0], PURP[0]]); ball(g, x, y, r, r * 1.2, C); px(g, x, y + 1, 2, 2, PURP[3]); px(g, x + 1, y + 2, 1, 1, PURP[1]); } // teia que segura os ovos no chão
@@ -3408,6 +3436,7 @@ const fogged = (e, q) => !sharp(e) && Math.hypot(e.x - q.x, e.y - q.y) >= 1.5 &&
 // chefe na fumaça: 'see' enxerga através dela, 'gust' gasta a vez para dispersar, 'run' sai de dentro e espera longe até ver alguém
 const FOG = { guard: ['see', 'Não uso olhos. Ainda te vejo.'], priest: ['see', 'O abismo te mostra. Ainda te vejo.'], queen: ['see', 'Meus fios tremem. Ainda te sinto.'], mother: ['see', '*borbulha na sua direção*'], mist: ['see', 'Fumaça? Ela é minha.'],
   warlord: ['gust', 'Fumaça? SAI DA FRENTE!'], wyrm: ['gust', '*bate as asas*'], smithlord: ['gust', 'Meu fole sopra mais forte!'], chief: ['run', 'Fumaça fede! Pra trás!'], foreman: ['run', 'Não entro aí. Sai você!'] };
+for (const t of [...BITS, 'clot']) FOG[t] = FOG.mother;
 function bossFog(e, T) { // devolve true quando a reação gastou a vez do chefe
   const how = FOG[e.t]?.[0], mine = key(e.x, e.y), dist = (k, q) => Math.hypot(k % W - q % W, Math.floor(k / W) - Math.floor(q / W)); if (!how || how === 'see' || e.tele) return false;
   const ks = Object.keys(S.smoke || {}).map(Number).filter(k => smoky(k) && dist(k, mine) <= 9); if (!ks.length) return false;
@@ -3442,7 +3471,7 @@ function stalk(e, T, p, hit) { // assassino de elite: some na fumaça, dá a vol
   const t = walk(way, to[0]); wake(t.slice(0, -1)); Object.assign(e, at(to[0]), { hid: true, known: false }); e.dir = faceTo(e, p); return true; }
 // Mestre da Névoa: a sala dele, a fumaça que a enche e as manchas falsas
 const atCrypt = () => S.hallC != null && S.terrain[S.hallC - 5 * W] === 'crypt' && S.enemies.some(e => e.t === 'guard');
-const ringCam = (q, w, h) => { const crypt = S.combat && !S.court && atCrypt(); if (S.hallC == null || !S.combat || !(S.court || crypt || S.loft || S.enemies.some(e => e.t === 'queen'))) return q; const c = at(S.hallC), fit = (v, m, r, n) => { const lo = Math.floor(m - r + n / 2 - .5), hi = Math.ceil(m + r + .5 - n / 2); return lo >= hi ? m : Math.max(lo, Math.min(hi, v)); }; return { x: fit(q.x, c.x, 8, w), y: fit(q.y, c.y, crypt ? 6 : 5, h) }; }; // ringue do Dentuço, cripta e sala da Rainha: a câmera não passa da arquibancada, para o trono caber na tela · na sala do Guardião, o mesmo com a cripta
+const ringCam = (q, w, h) => { const crypt = S.combat && !S.court && atCrypt(); if (S.hallC == null || !S.combat || !(S.court || crypt || S.loft || S.enemies.some(e => e.t === 'queen' || e.parts))) return q; const c = at(S.hallC), fit = (v, m, r, n) => { const lo = Math.floor(m - r + n / 2 - .5), hi = Math.ceil(m + r + .5 - n / 2); return lo >= hi ? m : Math.max(lo, Math.min(hi, v)); }; return { x: fit(q.x, c.x, 8, w), y: fit(q.y, c.y, crypt ? 6 : 5, h) }; }; // ringue do Dentuço, cripta e sala da Rainha: a câmera não passa da arquibancada, para o trono caber na tela · na sala do Guardião, o mesmo com a cripta
 const hall = e => { const c = at(S.hallC ?? e.home ?? S.stairs), out = []; for (let y = c.y - 5; y <= c.y + 5; y++) for (let x = c.x - 8; x <= c.x + 8; x++) if (S.grid[key(x, y)] === false && !S.doors?.[key(x, y)]) out.push(key(x, y)); return out; };
 const veil = e => { const old = drawnHaze(); e.veilAt = S.turn + 5; e.known = false; smoke(hall(e).filter(k => !cleared(e, k)), undefined, undefined, 1); sfx('door'); unroll(e, old); };
 // sala cheia de fumaça muda em anéis: 180 imagens novas no mesmo quadro travavam 150 ms
@@ -3487,7 +3516,7 @@ function newLevel(side = 0) {
 // nível de dois lados: em vez da escada, uma porta na parede (S.pass) leva a outro mapa do mesmo nível, e é lá que fica a escada.
 // S.other guarda o lado em que você não está, parado como ficou; S.back = porta de volta (só no lado 1)
 const LEVEL = ['w', 'h', 'side', 'pass', 'back', 'grid', 'entry', 'biome', 'event', 'doors', 'chests', 'secret', 'safe', 'camp', 'efires', 'shrines', 'sarcs', 'traps', 'stains', 'fires', 'mist', 'seen', 'stairs', 'corpses', 'merchant', 'merc', 'loot', 'enemies',
-  'torches', 'zone', 'gate', 'terrain', 'barrels', 'decor', 'props', 'rails', 'gas', 'gasSeen', 'bombs', 'pal', 'drumRung', 'tide', 'tideHigh', 'tideAt', 'haze', 'smoke', 'court'];
+  'torches', 'zone', 'gate', 'terrain', 'barrels', 'decor', 'props', 'rails', 'gas', 'gasSeen', 'bombs', 'pal', 'drumRung', 'tide', 'tideHigh', 'tideAt', 'haze', 'smoke', 'court', 'ooze', 'slime'];
 const niche = (g, f) => { const u = f - W; return !g[f] && !edge(u) && [u, u - 1, u + 1, u - W].every(k => g[k]) && !inZone(f) && !inZone(u); }; // cabe porta na parede de cima de f
 // nível 1: a escadaria da cidade. Só rocha em cima do começo (above); embaixo dela, um patamar de 5×2
 const landing = e => [1, 2].flatMap(y => [-2, -1, 0, 1, 2].map(x => e + y * W + x));
@@ -3725,13 +3754,13 @@ function fillZone({ D, pool, scale }) {
 const bossOf = D => { if (D % 5) return null; const b = biomeOf(D), bs = BIOMES[b].bosses; return bs[(S.biomes.slice(0, D / 5 - 1).filter(n => n === b).length + (S.flip || 0)) % bs.length]; };
 const foeScale = D => (1 + 0.15 * (D - 1)) * deep(D) + (S.event === 'gold' ? 0.2 : 0);
 // sala do chefe: um mapa só dela (o lado 1 do nível dele), 17×11, ele dormindo em cima da escada. Cada uma é desenhada para o jeito de ele lutar:
-// # parede · t paliçada (queima) · o ponto do chefe (fecha a passagem) · B chefe · S equipe · k barril · ~ água rasa · D água funda · L lava · w teia · i gelo · g mato · = trilho · c vagonete · a arquibancada (ninguém pisa) · T trono · M cripta · G túmulo fechado · v candelabro
+// # parede · C comporta · t paliçada (queima) · o ponto do chefe (fecha a passagem) · B chefe · S equipe · k barril · ~ água rasa · D água funda · L lava · w teia · i gelo · g mato · = trilho · c vagonete · a arquibancada (ninguém pisa) · T trono · M cripta · G túmulo fechado · v candelabro
 // sempre há uma volta longa aberta até ele; o atalho passa por um ponto
 const LAIRS = {
   chief: ['aaaaaaaaaaaaaaaaa', 'a.......T.......a', 'a...............a', 'a...............a', 'a...............a', 'a.......B.......a', 'a...............a', 'a...............a', 'a...............a', 'a...............a', 'aaaaaaa.S.aaaaaaa'], // ringue aberto: trono no alto, plateia em volta, a equipe entra por baixo
   guard: ['G..G...MMM...G..G', '.......MMM.......', '.....o.....o.....', 'G...v...B...v...G', '.................', 'G...............G', '.................', 'G...v.......v...G', '.................', '.................', 'G..G....S....G..G'], // salão aberto: a cripta no fundo, túmulos em volta e quatro candelabros. Só a luz deles segura os mortos, e ela vai acabando
   mist: ['..S....#....#....', '.......#....#....', '.......o....o....', '..#....#....#..#.', '.......#.........', '....#....B...#...', '..k......#....k..', '..#......#..#..#.', '....#....o..#....', '.........#..o....', '.........#k.#....'], // salas pequenas: cada incensário numa porta
-  mother: ['..S..D.....D.....', '.....D.....D.....', '.....o.....D.....', '.....D..#........', '.....D.....D.....', '.....D...B.o.....', '.....D.....D.....', '.........#.D.....', '.....D.....D.....', '.....o.....o.....', '.....D.....D.....'], // dois canais de esgoto, pontes entupidas
+  mother: ['..S....~C~.......', '.......~~~.......', '...#...~~~...#...', '.......~~~.......', '~~~~~~~~~~~~~~~~~', 'C~~~~~~~B~~~~~~~C', '~~~~~~~~~~~~~~~~~', '.......~~~.......', '...#...~~~...#...', '.......~~~.......', '.......~C~.......'], // dois canais rasos em cruz, com uma comporta em cada ponta
   foreman: ['..S......#.......', '....#....#...#...', '.........#.......', '....#....o...#...', '......k..#....k..', '.c=======o==B==c.', '..k......#.......', '....#....o...#...', '.........#....k..', '....#....#...#...', '.................'], // o trilho cruza a sala: tirando a rocha, o vagonete chega nele
   warlord: ['..S....t....t....', '.......t....t..o.', '....#..t....t....', '.......#....#.tt#', '..#...........#..', '.........B.o.....', '..#..........#...', '#tt.#....#.......', '....t....t....#..', '.o..t....t.......', '....t....t.......'], // estandartes no fundo das alas, atrás de paliçada
   queen: ['..S....w........w', '................w', '...#.......#.....', '.............#...', '......w..........', 'w.......B.......w', '..........w......', '...#.............', '.....#.......#...', 'w................', 'ww......w......ww'], // aberta: as aranhas descem nos quatro cantos, e a equipe tem de atravessar
@@ -3746,7 +3775,7 @@ function lairMap(o, t) { // a sala sem ninguém: devolve o lugar do chefe e onde
   eachMember(() => { Object.assign(S.player, { ...at(start), fx: null, fy: null, dir: [0, up ? -1 : 1] }); S.done = S.guard = false; });
   placeTerrain(); lay(); S.enemies = []; for (const f of ['terrain', 'barrels', 'props', 'rails', 'gas', 'pal', 'haze', 'smoke']) S[f] = {}; // do bioma fica só o enfeite do chão: o resto é o desenho da sala
   const T = { '~': 'water', D: 'deep', L: 'lava', w: 'web', i: 'ice', g: 'grass', a: 'stand', T: 'throne', M: 'crypt', G: 'grave', v: 'candle' };
-  for (const [c, k] of cells) { if (c !== '.' && c !== 'S') delete S.decor[k]; if (T[c]) S.terrain[k] = T[c]; if (c === 'k') S.barrels[k] = 1; if (c === 't') S.pal[k] = 1; if (c === 'c') S.props[k] = { t: 'cart' }; }
+  for (const [c, k] of cells) { if (c !== '.' && c !== 'S') delete S.decor[k]; if (T[c]) S.terrain[k] = T[c]; if (c === 'k') S.barrels[k] = 1; if (c === 't') S.pal[k] = 1; if (c === 'c') S.props[k] = { t: 'cart' }; if (c === 'C') { S.terrain[k] = 'water'; S.props[k] = { t: 'sluice' }; } }
   if (t === 'guard') S.decor = {}; // chão limpo: os túmulos e as marcas têm de se ler de longe
   if (t === 'foreman') [...of('=')[0] ? cells.filter(([, k]) => Math.floor(k / W) === cy).slice(1, -1) : []].forEach(([, k]) => { S.rails[k] = 'h'; });
   S.tide = S.biome === 'temple' ? of('~') : []; S.tideAt = S.turn + 30; S.hallC = key(cx, cy); S.pts = { t, ks: of('o'), seats: of('a').filter(k => cheb(at(k), at(start)) > 2), throne: of('T')[0] };
@@ -3842,7 +3871,7 @@ function genLevel(side = 0) { // side 1: o outro lado do mesmo nível
     keyLoot.push({ x: c % W, y: Math.floor(c / W), it: make('key') }, { x: c % W, y: Math.floor(c / W), it: { id: 'gold', amt: rand(3, 8) + 2 * D } }); }
   if (!side) eachMember(() => { S.bag = S.bag.filter(o => o.id !== 'key'); }); // chave do nível de cima não serve aqui
   Object.assign(S, {
-    grid, biome, event, doors, chests, secret, safe: {}, camp: null, efires: [], shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, mist: {}, seen: Array(W * H).fill(0), stairs, corpses: [], merchant, merc: null,
+    grid, biome, event, doors, chests, secret, safe: {}, camp: null, efires: [], shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, mist: {}, ooze: null, slime: {}, seen: Array(W * H).fill(0), stairs, corpses: [], merchant, merc: null,
     loot: reach.splice(0, some(3, 6, areaK())).map(k => ({ x: k % W, y: Math.floor(k / W), gold: (rand(2, 6) + 2 * D) * (event === 'gold' ? 2 : 1) })), // ouro solto: pega ao pisar
     enemies: makeBands(Math.round((D === 1 ? 8 : Math.min(10, (2 + D) * 0.9)) * (bossT ? 0.5 : two ? 0.75 : 1) * Math.sqrt(areaK())), pool, scale, reach, grid, D), // bandos e solitários, não gente espalhada
   });
@@ -3966,7 +3995,7 @@ const ticks = e => Math.max(e.boss ? 2 : 1, Math.round(e.max * (e.boss ? .015 : 
 const byDepth = (n, e) => Math.round(n * (1 + (e?.boss ? .075 : .15) * (Math.max(1, S.depth || 1) - 1))); // bomba, barril e pergaminho: crescem como a vida do monstro (chefe sente metade do crescimento)
 const boom = (e, n) => { const T = TYPES[e.t]; if (T.fix) { e.burnt = true; return breakPoint(e); } magic(e, n * (T.blast ? 2 : 1), 'cr'); if (!S.enemies.includes(e)) return; // explosão num inimigo: dano e ponto fraco do chefe
   if (T.weak === 'boom') stagger(e, `A explosão derruba ${T.name}!`); if (T.weak === 'crack') { e.crack = S.turn + 5; pop(e.x, e.y, 'rachou', 'ev'); log(`A couraça de ${T.name} racha: agora todo golpe entra, por 4 rodadas!`, 'good'); } };
-const hasBlood = e => !TYPES[e.t].undead && !['slime', 'slimelet', 'mother'].includes(e.t); // esqueleto e lodo não sangram
+const hasBlood = e => !TYPES[e.t].undead && !TYPES[e.t].lodo && !['slime', 'slimelet'].includes(e.t); // esqueleto e lodo não sangram
 const cut = (e, n, dmg) => { if (e.hp <= 0) return; if (!hasBlood(e)) return log(`${TYPES[e.t].name} não sangra.`); // sangramento por n turnos: dmg 2 = corte fundo (igual ao veneno), 1 = metade (corte novo renova, fica o mais forte)
   e.cut = Math.max(e.cut || 0, n); e.cutD = Math.max(e.cutD || 0, dmg); log(`${TYPES[e.t].name} está sangrando!`, 'good'); };
 const isMerchant = (x, y) => S.merchant && S.merchant.x === x && S.merchant.y === y;
@@ -4105,6 +4134,8 @@ const PROPS = {
 };
 PROPS.drum = { name: 'Tambor de guerra', verb: 'Quebrar', title: 'Tambor de guerra: se um orc alerta chegar nele, toca e acorda a fortaleza inteira. Esbarre para rasgar o couro (barulho)', cls: 'mv o-drum', img: VAZIO };
 const flagUp = () => points('flag').length > 0;
+PROPS.sluice = { name: 'Comporta', verb: 'Abrir comporta', title: 'Comporta: a água lava o lodo do canal e arrasta até o outro lado as partes que estiverem nele. Cada uma abre uma vez só', cls: 'mv o-sluice', img: VAZIO };
+PROPS.sluiceo = { name: 'Comporta aberta', title: 'Comporta aberta: a água dela já passou', cls: 'mv o-sluiceo', img: VAZIO };
 PROPS.eggs = { name: 'Ovos de aranha', title: 'Ovos de aranha', cls: 'mv o-eggs', img: VAZIO };
 PROPS.crystal = { name: 'Cristal de gelo', title: 'Cristal de gelo: brilha e ilumina em volta', cls: 'mv o-crystal', img: VAZIO };
 const bumpSides = k => propAt(k)?.t === 'cart' ? (S.rails?.[k] === 'v' ? [W, -W] : [1, -1]) : [1, -1, W, -W]; // vagonete: só de ponta, ao longo do trilho
@@ -4112,6 +4143,7 @@ function bumpProp(k, dx, dy) { const o = propAt(k);
   if (USEPROP[o.t]) { held.clear(); USEPROP[o.t](k); return false; }
   if (o.t === 'cart') return pushCart(k, dx, dy);
   if (o.t === 'drum') { delete S.props[k]; clank = { r: loud(4), turn: S.turn + 1, t0: performance.now() }; sfx('clank'); log('Você rasga o couro do tambor de guerra. Um a menos para tocar.', 'good'); return true; }
+  if (o.t === 'sluice') { S.props[k] = { t: 'sluiceo' }; log(`${S.name} abre a comporta: a água desce pelo canal!`, 'good'); wash(k); return true; }
   say(PROPS[o.t].title.split(':')[0] + '.'); return false; }
 function pushCart(k, dx, dy) { // dispara pelo trilho até o fim, trilho quebrado ou algo no caminho; atropela inimigo (morreu, segue)
   const ax = dx ? 'h' : 'v', d = dx + dy * W;
@@ -4349,7 +4381,7 @@ const ghost = e => { const d = drains.get(e); return d && performance.now() - d.
 function hitstop(n) { if (botMax()) return; fxUntil(performance.now() + fxLag + 90 + 250); setTimeout(() => { mapEl.classList.add('stop'); setTimeout(() => { mapEl.classList.remove('stop'); shake(n); }, 90); }, fxLag); } // crítico: congela, depois treme
 function lunge(from, to) { if (botMax()) return; const now = performance.now(); lunges = lunges.filter(l => now - l.t0 < 250); lunges.push({ k: key(from.x, from.y), dx: to.x - from.x, dy: to.y - from.y, t0: now }); }
 /* n = força: 1 leve, 2 crítico, 3 chefe/explosão */ function shake(n = 2) { if (botMax()) return; fxUntil(performance.now() + fxLag + 100 + 50 * n); const go = () => mapEl.animate([[0, 0], [-2.5, 1], [2.5, -1], [-1.5, -.5], [1, .5], [0, 0]].map(([x, y]) => ({ translate: `${x * n}px ${y * n}px`, easing: 'ease' })), { duration: 150 + 50 * n, composite: 'add' }); /* por fora do CSS: uma classe com animation apagava a oscilação da tocha */ fxLag ? setTimeout(go, fxLag) : go(); }
-function stain(x, y, t) { const k = key(x, y), c = TYPES[t]?.undead ? 'd' : ['slime', 'slimelet', 'mother'].includes(t) ? 'g' : 'b', was = (S.stains ??= {})[k]; // sangue, gosma ou lasca de osso: cada golpe no mesmo quadrado aumenta a mancha (respingo, mancha, poça)
+function stain(x, y, t) { const k = key(x, y), c = TYPES[t]?.undead ? 'd' : TYPES[t]?.lodo || ['slime', 'slimelet'].includes(t) ? 'g' : 'b', was = (S.stains ??= {})[k]; // sangue, gosma ou lasca de osso: cada golpe no mesmo quadrado aumenta a mancha (respingo, mancha, poça)
   S.stains[k] = c + (was?.[0] === c ? Math.min(3, (+was[1] || 1) + 1) : ''); }
 let actx = null;
 // [onda, freq. inicial, freq. final, duração (s), volume]: um bipe com envelope, sem arquivo de som
@@ -4415,7 +4447,7 @@ const credit = (e, d, who = S.name) => { if (!who) return; if (TYPES[e.t].fix) {
 // contribuição de cada um (para o salário): d = dano causado, t = dano recebido (golpe esquivado/aparado conta pelo que viria)
 const track = (who, f, n) => { if (!who || !(n > 0)) return; ((S.contrib ??= {})[who] ??= { d: 0, t: 0 })[f] += n; (S.contribTot ??= { d: 0, t: 0 })[f] += n; };
 function kill(e) { fell(e); courtTick(); }
-function fell(e) { const T = TYPES[e.t]; if (T.fix) return breakPoint(e); if (T.boss) S.enemies = S.enemies.filter(o => TYPES[o.t].of !== e.t); if (T.echo) { fade(e); return log('A mancha se desfaz: era só névoa.', 'hit'); } if (HOLD[e.t]) spit(e.t); S.kills = (S.kills || 0) + 1; S.enemies = S.enemies.filter(o => o !== e); if (T.burst) setTimeout(() => { if (!S.over) { explode(e.x, e.y, 'O Golem de magma explode!'); render(); } }, 0); log(`${T.name} (nível ${foeLvl(e)}) morreu!`, 'good'); drop(e); sfx('die'); feat(e); if (e.t === 'mist') { S.enemies = S.enemies.filter(o => !TYPES[o.t].echo); gust(Object.keys(S.smoke || {}).map(Number)); } if (e.t === 'necro') log('Sem o Necromante, ninguém mais levanta.', 'good'); if (e.t === 'chief' && S.court) { S.court.crowd = []; log('A plateia foge aos berros!', 'good'); } if (e.boss) loyalAll(5); gainXp(Math.ceil(T.hp / 2 * (1 + foeLvl(e)) / 2), foeLvl(e), e.by); } // xp cresce com o nível do inimigo (nível 1: ×1, nível 7: ×4): acompanha o XP_NEED, que sobe 15 por nível
+function fell(e) { if (e.parts && ooze(e)) return; const T = TYPES[e.t]; if (T.fix) return breakPoint(e); if (T.boss) S.enemies = S.enemies.filter(o => TYPES[o.t].of !== e.t); if (T.echo) { fade(e); return log('A mancha se desfaz: era só névoa.', 'hit'); } if (HOLD[e.t]) spit(e.t); S.kills = (S.kills || 0) + 1; S.enemies = S.enemies.filter(o => o !== e); if (T.burst) setTimeout(() => { if (!S.over) { explode(e.x, e.y, 'O Golem de magma explode!'); render(); } }, 0); log(`${T.name} (nível ${foeLvl(e)}) morreu!`, 'good'); drop(e); sfx('die'); feat(e); if (e.t === 'mist') { S.enemies = S.enemies.filter(o => !TYPES[o.t].echo); gust(Object.keys(S.smoke || {}).map(Number)); } if (e.t === 'necro') log('Sem o Necromante, ninguém mais levanta.', 'good'); if (e.t === 'chief' && S.court) { S.court.crowd = []; log('A plateia foge aos berros!', 'good'); } if (e.boss) loyalAll(5); gainXp(Math.ceil(T.hp / 2 * (1 + foeLvl(e)) / 2), foeLvl(e), e.by); } // xp cresce com o nível do inimigo (nível 1: ×1, nível 7: ×4): acompanha o XP_NEED, que sobe 15 por nível
 // magia: dano direto, ignora a DEF do inimigo
 function magic(e, dmg, c = 'mg', noisy = true) { if (dodgeMist(e)) return; if (c === 'ic') quench(e, points('furnace').length ? 1 : 3); if (c === 'cr' && TYPES[e.t].fix) { dmg *= 2; e.burnt = true; } dmg = Math.ceil(dmg * ward(e)); if (c === 'cr' && e.t === 'queen') dmg = Math.round(dmg * 1.5); dmg = Math.round(dmg * brittle(e)); bleed(e, e.hp); credit(e, dmg); e.hp -= dmg; split(e, dmg, c === 'cr'); if (noisy) brawl(e); pop(e.x, e.y, dmg, c); hitFx(e, S.player, false, c === 'cr' ? 'bl' : 'mg'); Object.assign(e, { alert: true, lost: 0, dir: faceTo(e, S.player) }); if (e.hp <= 0) kill(e); else if (e.t === 'mist') slip(e); }
 const spell = (e, dmg, c) => magic(e, Math.round(dmg * (e.burn > 0 && tal('combust') ? 1.3 : 1)), c); // magia lançada pelo membro ativo (item e barril usam magic direto)
@@ -4894,6 +4926,7 @@ const FOE_DESC = { // quem é; o que faz em combate está no lore de TYPES
   magma: 'Pedra derretida que endureceu por fora e continua fervendo por dentro.',
   drowned: 'Fiel do templo que não saiu quando a água subiu. A corrente o mantém de pé.',
   slimelet: 'Um pedaço da Mãe-Lodo que ainda não sabe que está sozinho.',
+  bocuda: 'Só boca. Engoliu tanto que já não lembra o que é mastigar.', acida: 'Borbulha baixinho. O que ela toca fica mais fino a cada hora.', ninhada: 'Carrega os filhotes do lado de dentro, e eles não param de olhar.', inchada: 'Esticada até quase rasgar. Ninguém quer estar perto quando ela rir.', ossuda: 'Veste os que não conseguiram sair do esgoto.', clot: 'Não sabe mais onde uma termina e a outra começa.',
   chief: 'O maior goblin da caverna usa a coroa de um rei que ele jura ter vencido.',
   guard: 'Jurou proteger a cripta para sempre. Cumpriu.',
   necro: 'Apaga a vela antes de chamar os mortos. Eles têm vergonha da luz.',
@@ -4934,7 +4967,7 @@ function foePage(t, id) {
   const homes = BIO_IDS.flatMap(b => { const D = bioFoes(b)[id], C = bioFoes(b, 'camp')[id]; return BIOMES[b].bosses.includes(id) ? [link(b, 'sala do chefe, no último nível do trecho')] : D ? [link(b, `do nível ${D} em diante`)] : C ? [link(b, `só em acampamento, do nível ${C}`)] : []; });
   return `${views}<p><em>${FOE_DESC[id] || ''}</em></p><p>${t.lore}</p>
     <ul class="bknum">${nums.map(([k, v]) => `<li>${k}<b>${v}</b></li>`).join('')}</ul><p class="keys">Valores do nível 1. Vida e dano crescem a cada andar.</p>${tags.length ? `<p class="bktags">${tags.map(s => `<span>${s}</span>`).join('')}</p>` : ''}
-    <h4>Onde vive</h4>${homes.length ? `<div class="bklinks">${homes.join('')}</div>` : id === 'echo' ? `<div class="bklinks">${link('mist', 'criada por ele')}</div>` : id === 'slimelet' ? `<div class="bklinks">${link('mother', 'se solta dela')}</div>` : id === 'necro' ? `<div class="bklinks">${link('tomb', 'mini-chefe, do nível 6 em diante')}</div>` : id === 'skelmage' ? `<div class="bklinks">${link('necro', 'chamado por ele')}</div>` : '<p>Em qualquer bioma, do nível 4 em diante, no lugar de um baú de madeira.</p>'}
+    <h4>Onde vive</h4>${homes.length ? `<div class="bklinks">${homes.join('')}</div>` : id === 'echo' ? `<div class="bklinks">${link('mist', 'criada por ele')}</div>` : id === 'slimelet' ? `<div class="bklinks">${link('ninhada', 'largado por ela')}</div>` : t.bit ? `<div class="bklinks">${link('mother', 'uma das partes dela')}</div>` : id === 'necro' ? `<div class="bklinks">${link('tomb', 'mini-chefe, do nível 6 em diante')}</div>` : id === 'skelmage' ? `<div class="bklinks">${link('necro', 'chamado por ele')}</div>` : '<p>Em qualquer bioma, do nível 4 em diante, no lugar de um baú de madeira.</p>'}
     <h4>O que larga</h4><ul class="bkdrop">${dropsOf(id).map(([c, s, l]) => `<li><b>${c}</b><span>${s}${l.length ? `<span class="bkits">${l.map(itemTag).join('')}</span>` : ''}</span></li>`).join('')}</ul>`; }
 function bioPage(b) {
   const B = BIOMES[b], foes = bioFoes(b), camp = Object.entries(bioFoes(b, 'camp')).filter(([t]) => !foes[t]), Z = ZONES[b], from = bioLevels(b)[0], links = l => `<div class="bklinks">${l.map(([t, D]) => link(t, D > from ? `do nível ${D} em diante` : 'desde o começo')).join('')}</div>`;
@@ -5296,7 +5329,7 @@ function talkMate(k) { const o = S.props[k], i = o.i, m = mem(i), go = fn => () 
   const l = [m.player.hp < m.player.max * .5 && 'Ainda estou me remendando.', m.pick > 0 && 'Aprendi umas coisas lá embaixo. Falta decidir o que treinar.', ...SPOTS[o.spot].say].filter(Boolean);
   ask(m.name, `<p>${clsName(m.cls, m.g)} de nível ${m.lvl || 1}, ${SPOTS[o.spot].does}.</p><p>"${l[(o.n = (o.n ?? -1) + 1) % l.length]}"</p>`,
     [{ t: 'Equipamento', sub: m.apts > 0 ? `${m.apts} pontos de atributo para gastar` : 'inventário e atributos', fn: go(() => { panel = null; openPanel('inv'); }) }, { t: 'Talentos', sub: m.pick > 0 ? `${m.pick} para escolher` : 'ver a árvore', fn: go(openTalents) }, { t: 'Deixar em paz' }]); }
-const blankLevel = o => Object.assign(S, { court: null, loft: null, entry: null, event: null, doors: {}, chests: [], secret: null, safe: {}, camp: null, efires: [], shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, mist: {}, bombs: [], seen: Array(W * H).fill(1),
+const blankLevel = o => Object.assign(S, { court: null, loft: null, ooze: null, slime: {}, entry: null, event: null, doors: {}, chests: [], secret: null, safe: {}, camp: null, efires: [], shrines: [], sarcs: [], traps: [], stains: {}, fires: {}, mist: {}, bombs: [], seen: Array(W * H).fill(1),
   corpses: [], merchant: null, merc: null, loot: [], enemies: [], terrain: {}, haze: {}, smoke: {}, props: {}, barrels: {}, decor: {}, gas: {}, gasSeen: {}, tide: [], tideHigh: 0, pal: {}, rails: {}, drumRung: 0, combat: null, cam: null, trail: [], over: false, wasStairs: false, zone: null, gate: null, side: 0, pass: false, back: null, other: null, rested: false, hallC: null, pts: null }, o);
 function genPlace() { // cidade e caravana: mapas fixos, sem inimigo
   setSize(); const c = town(), city = S.place === 'city', grid = Array(W * H).fill(true), X = 30, Y = 19, props = {}, terrain = {}, decor = {}, D = S.depth;
@@ -5544,14 +5577,14 @@ const splash = (c, n = 1.5) => { const out = []; for (let y = Math.floor(c.y - n
   if (Math.hypot(x - c.x, y - c.y) <= n + 0.01 && !S.grid[key(x, y)] && los(c.x, c.y, x, y)) out.push(key(x, y)); return out; };
 const tossArea = c => armedItem() === 'smokeb' ? smokeArea(c) : splash(c, BLAST[armedItem()] ?? 1.5);
 // fogo e veneno de item ou habilidade: pegam na hora em quem está na área (equipe também) e o chão não guarda nada. Chão que continua queimando ou com névoa (S.fires, S.mist) é coisa de monstro forte: spill
-const immune = (t, fx) => fx === 'fire' ? ['imp', 'magma', 'smithlord'].includes(t) : TYPES[t].undead || ['slime', 'slimelet', 'mother', 'spider', 'spiderling', 'queen', 'frog'].includes(t);
+const immune = (t, fx) => fx === 'fire' ? ['imp', 'magma', 'smithlord'].includes(t) : TYPES[t].undead || TYPES[t].lodo || ['slime', 'slimelet', 'spider', 'spiderling', 'queen', 'frog'].includes(t);
 let blaze = { on: {} }; // chamas de fogo do jogador: só desenho, não queimam nem bloqueiam ninguém. Somem quando a vez de quem lançou passa (afterFx); explorando, em 3 turnos
 const blazing = k => blaze.grid === S.grid && blaze.on[k] >= S.turn;
 function dose(cells, fx, n) {
   if (fx === 'fire') { gust(cells); if (blaze.grid !== S.grid) blaze = { grid: S.grid, on: {} }; fxUntil(performance.now() + fxLag + 700); } // 700: lançar encerra a vez, então segura um pouco para as chamas aparecerem
   for (const k of cells) { const { x, y } = at(k), e = enemyAt(x, y); if (fx === 'fire' && ['water', 'deep'].includes(terr(x, y))) continue; // na água ninguém pega fogo
     if (fx === 'fire') { (S.stains ??= {})[k] = 'f'; if (['grass', 'web', 'spore'].includes(terr(x, y))) delete S.terrain[k]; burnPal(k); if (barrelAt(x, y)) explode(x, y); }
-    if (fx === 'fire') { ashes(k); spit('queen', k); if (e?.t === 'mother') spit('mother'); if (e?.t === 'wyrm' && e.tele?.fx === 'freeze') { e.stagAt = 0; stagger(e, 'O fogo entra pela garganta: o Wyrm engole o próprio sopro!'); } }
+    if (fx === 'fire') { ashes(k); spit('queen', k); if (e?.parts) spit('mother'); if (e?.t === 'wyrm' && e.tele?.fx === 'freeze') { e.stagAt = 0; stagger(e, 'O fogo entra pela garganta: o Wyrm engole o próprio sopro!'); } }
     if (fx === 'fire') blaze.on[k] = S.turn + 3; else ambPuff(x, y, fx);
     if (e && S.enemies.includes(e) && !immune(e.t, fx)) { const f = fx === 'fire' ? 'burn' : 'poison'; e[f] = Math.max(e[f] || 0, n); e.last = S.name; Object.assign(e, { alert: true, sleep: false, lost: 0 }); }
     S.party.forEach((_, i) => { const m = mem(i), q = m.player; if (q.x === x && q.y === y && !S.god) { const f = fx === 'fire' ? 'burnT' : 'poisonT'; m[f] = Math.max(m[f] || 0, n); log(`${m.name} ${fx === 'fire' ? 'pegou fogo' : 'foi envenenado'}!`, 'hit'); } }); }
@@ -5757,9 +5790,9 @@ function endTurn(idle = false, tick = false) { // idle = explorando sem andar (l
 // o chefe age a cada 2 turnos da equipe: com 4, também no meio da rodada; com 3, no meio de uma rodada sim, outra não. A vez do meio só acerta, corre e bate: marcar o chão fica para o fim da rodada, senão quem já jogou não teria como sair
 const midBeat = () => S.party.length > 3 || (S.party.length === 3 && S.turn % 2 === 1);
 const bossIn = () => midBeat() && (S.acted || 0) < 2 ? 2 - (S.acted || 0) : S.party.filter((_, i) => !mem(i).done).length; // turnos da equipe até o chefe agir
-const nextUp = () => { const red = new Set([...S.enemies.flatMap(e => e.tele?.cells || []), ...(S.loft?.omen || [])]), free = S.party.map((_, i) => i).filter(i => !mem(i).done); return free.find(i => red.has(key(mem(i).player.x, mem(i).player.y))) ?? free[0] ?? -1; }; // quem está no vermelho joga primeiro
+const nextUp = () => { const red = new Set([...S.enemies.flatMap(e => e.tele?.cells || (e.swell && e.omen) || []), ...(S.loft?.omen || [])]), free = S.party.map((_, i) => i).filter(i => !mem(i).done); return free.find(i => red.has(key(mem(i).player.x, mem(i).player.y))) ?? free[0] ?? -1; }; // quem está no vermelho joga primeiro
 function closeRound(idle, tick) { // todos jogaram (ou explorando): o relógio anda e os inimigos agem
-  S.turn++; courtTick(); loftTick();
+  S.turn++; courtTick(); loftTick(); oozeTick();
   if (!S.combat && !idle && S.turn % 10 === 0) eachMember(() => addMana(1 + bonus('regen'))); // andando: 1 a cada 10 passos · parado não volta
   if (!S.combat) { const L0 = S.party[S.cur]; eachMember(dots); // explorando: o turno é de todos
     for (let j; !S.over && (j = S.party.findIndex((_, i) => mem(i).player.hp <= 0)) >= 0;) { become(j); die(S.dotBy); }
@@ -5783,9 +5816,10 @@ const wait = ms => new Promise(r => setTimeout(r, botMs(ms)));
 const back = m => { if (!S.over) become(Math.max(0, S.party.indexOf(m))); }; // volta para quem estava ativo (se caiu, o primeiro)
 let mid = false; // vez do chefe no meio da rodada
 async function enemyPhase(half = false) { // combate: um inimigo por vez, com a câmera nele · half: só o chefe, no meio da rodada
+  if (half) { oozeTick(true); if (S.over) return; }
   busy = true; mid = half; const L = S.party[S.cur];
   for (const e of [...S.enemies]) {
-    if (!S.enemies.includes(e) || S.over || (half && !(e.boss && inFight(e) && !e.sleep && !(e.frozen > 0)))) continue;
+    if (!S.enemies.includes(e) || S.over || (half && !(e.boss && inFight(e) && !e.sleep && !(e.frozen > 0) && !(e.parts && !e.tele && lodo().length > 1)))) continue; // parte solta: no meio da rodada, só solta o golpe que já anunciou
     const show = inFight(e);
     if (show) { S.acting = e; S.cam = { x: e.x, y: e.y }; back(L); render(); await wait(280); }
     enemyTurn(e); back(L);
@@ -6098,7 +6132,7 @@ function readScroll(b) {
   if (b.id === 'recall') { panel = null; sfx('unlock');
     if (S.exp) { goCity(0); return log('Um clarão: a equipe inteira está de volta à cidade.', 'good'); }
     const e = S.side && (S.court?.big || S.loft?.e || S.enemies.find(e => e.boss)); // sem cidade (masmorra do dia): sai da sala do chefe, que se recompõe, ou vai para a escada
-    if (e) { S.enemies = [e]; S.loft = null; raise(e, 9); S.fires = {}; S.mist = {}; S.combat = null; Object.assign(e, { ...at(S.stairs), hp: e.max, p2: false, p3: false, callAt: 0, crack: 0, hot: e.t === 'smithlord', hotAt: 0, omen: null, rises: 0, stagAt: 0, stormAt: 0, tele: null, frozen: 0, burn: 0, poison: 0, alert: false, sleep: true }); if (S.court) perch(e); cross(); return log('Um clarão: a equipe está fora da sala do chefe. Lá dentro, ele se recompõe.', 'good'); }
+    if (e) { S.enemies = [e]; S.loft = null; raise(e, 9); S.fires = {}; S.mist = {}; S.combat = null; if (e.parts) { e.t = 'mother'; e.swell = 0; lair(e); } Object.assign(e, { ...at(S.stairs), hp: e.max, p2: false, p3: false, callAt: 0, crack: 0, hot: e.t === 'smithlord', hotAt: 0, omen: null, rises: 0, stagAt: 0, stormAt: 0, tele: null, frozen: 0, burn: 0, poison: 0, alert: false, sleep: true }); if (S.court) perch(e); cross(); return log('Um clarão: a equipe está fora da sala do chefe. Lá dentro, ele se recompõe.', 'good'); }
     eachMember(() => Object.assign(S.player, at(S.stairs))); log(S.pass ? 'Um clarão: a equipe está na porta para o outro lado do nível.' : 'Um clarão: a equipe está na escada.', 'good'); }
   spend();
 }
@@ -6126,6 +6160,7 @@ function burnFloor() { // fogo no chão: dano por turno (ticks) em quem estiver 
   for (const k in S.mist || {}) { const x = k % W, y = Math.floor(k / W), e = enemyAt(x, y); if (e && !immune(e.t, 'mist')) e.poison = 3; // névoa: enquanto estiver dentro, o veneno volta a 3 turnos
     S.party.forEach((_, i) => { const m = mem(i), q = m.player; if (q.x === x && q.y === y && !S.god) { if (!(m.poisonT > 0)) log(`${m.name} respira a névoa: envenenado enquanto ficar nela e por mais 3 turnos.`, 'hit'); m.poisonT = 3; } });
     if (--S.mist[k] <= 0) delete S.mist[k]; }
+  if (S.ooze && S.combat && !S.over) { const inside = S.party.map((_, i) => mem(i)).filter(m => m.gulp > 0).map(m => key(m.player.x, m.player.y)); slam(Object.keys(S.slime || {}).map(Number).filter(k => !inside.includes(k)), BOSS.slime + Math.floor(S.depth / 10), { t: 'mother' }, 'O lodo no chão corrói', 'o lodo da Mãe-Lodo'); } // quem termina a rodada em cima
   for (const e of [...S.enemies]) if (e.boss && S.combat && !S.over) storm(e);
 }
 
@@ -6173,9 +6208,9 @@ function aim(e) { // quem da equipe o inimigo persegue: o mais perto que ele enx
   S.party.forEach((_, i) => { const q = mem(i).player, d = Math.hypot(q.x - e.x, q.y - e.y) - (sees(e.x, e.y, e.dir, q.x, q.y, ESIGHT) && !fogged(e, q) ? 100 : 0) + (mem(i).gulp > 0 ? 1000 : 0); if (d < bd) { bd = d; best = i; } });
   become(best);
 }
-function around(e, p) { // distâncias até p contornando os pontos; se não há volta, reto por cima deles (e.crush: o chefe atropela). A Mãe-Lodo sempre engole o tampão
+function around(e, p) { // distâncias até p contornando os pontos; se não há volta, reto por cima deles (e.crush: o chefe atropela)
   const g = passG(e), pts = points(); e.crush = false; if (!pts.length || TYPES[e.t].fix) return flood(g, p.x, p.y);
-  if (e.t !== 'mother') { const h = [...g]; pts.forEach(o => { h[key(o.x, o.y)] = true; }); const d = flood(h, p.x, p.y); if (d.has(key(e.x, e.y))) return d; }
+  { const h = [...g]; pts.forEach(o => { h[key(o.x, o.y)] = true; }); const d = flood(h, p.x, p.y); if (d.has(key(e.x, e.y))) return d; }
   e.crush = !!e.boss; return flood(g, p.x, p.y); }
 function enemyTurn(e) { const x0 = e.x, y0 = e.y, hp0 = S.player.hp; enemyAct(e); // dev: registra o que cada inimigo fez
   const moved = x0 !== e.x || y0 !== e.y, dmg = hp0 - S.player.hp, dead = !S.enemies.includes(e); if (!moved && dmg <= 0 && !dead) return; // parado sem fazer nada: não polui
@@ -6184,7 +6219,9 @@ function enemyTurn(e) { const x0 = e.x, y0 = e.y, hp0 = S.player.hp; enemyAct(e)
 const points = t => S.enemies.filter(o => t ? o.t === t : TYPES[o.t].fix), pointAt = (x, y) => S.enemies.find(o => o.x === x && o.y === y && TYPES[o.t].fix);
 const arCfgMood = () => S.arena ? arCfg.mood : '';
 // os números das mecânicas dos chefes, todos aqui: o resto do código só pergunta
-const BOSS = { iron: .15, hot: .2, scald: 4, idol: .25, rage: 2.5, rageR: 3.2, flag: 4, fogHit: 2, shade: .5, eat: .2, grow: .4, rise: .25, guard: .35, strike: 3, deadly: .5,
+const BOSS = { iron: .15, hot: .2, scald: 4, idol: .25, rage: 2.5, rageR: 3.2, flag: 4, fogHit: 2, shade: .5, grow: .4, rise: .25, guard: .35, strike: 3, deadly: .5,
+  // Mãe-Lodo: vida de um corpo com 1, 2, 3, 4 e 5 partes (parte da vida dela) · slime: o que o lodo do chão tira · shell: quanto passa da armadura da Ossuda · gorge: dano na boca cheia · boom: quanto o estouro da Inchada tira da vida máxima das outras · litter: rodadas entre um lodinho e outro
+  lodo: [.23, .34, .43, .5, .58], slime: 3, shell: .35, gorge: 2, boom: .7, litter: 2,
   candleR: 4.3, raise: 2, marks: 5, rite: 10, bone: .5, // Guardião: alcance da luz de cada candelabro · túmulos que abre por chamado · chamados na luta (marcas na vida, a distâncias iguais) · Necromante: turnos entre um reerguer e outro · quanto o blindado colado segura por ele
  
   // Rainha: a cada rise da vida sobe para o teto · guard: força das aranhas dos cantos (parte do poder da equipe) · strike: rodadas entre uma marca no chão e outra
@@ -6192,6 +6229,7 @@ const BOSS = { iron: .15, hot: .2, scald: 4, idol: .25, rage: 2.5, rageR: 3.2, f
 // parte do dano que passa: couraça inteira do Capataz, brasa do Mestre-forja, altares do Sacerdote
 const ward = e => { const idols = e.t === 'priest' ? points('idol').length : 0;
   const [w, why] = e.t === 'necro' && shielded(key(e.x, e.y)) ? [1 - BOSS.bone, 'O blindado colado no Necromante segura o golpe por ele. Derrube ou afaste o guarda!'] : e.t === 'foreman' && !(e.crack > S.turn) ? [BOSS.iron, 'A couraça do Capataz quase não sente. Atraia ele para o trilho ou para um barril!'] : e.hot ? [BOSS.hot, 'A armadura em brasa segura quase tudo. Faça ele pisar na água!']
+    : e.full >= S.turn ? [BOSS.gorge, 'De boca cheia ela não reage: o golpe entra em dobro!'] : e.t === 'ossuda' && !S.ooze?.soft ? [BOSS.shell, 'Os ossos da Ossuda seguram quase tudo. O veneno da Ácida derrete eles!']
     : idols ? [1 - Math.min(.75, idols * BOSS.idol), `${idols} ${idols > 1 ? 'altares protegem' : 'altar protege'} o Sacerdote. Quebre!`] : [1];
   if (why && ward.t !== S.turn) { ward.t = S.turn; log(why, 'hit'); } return w; };
 const inRage = e => (e.t === 'warlord' || e.t === 'orc') && points('flag').some(o => Math.hypot(o.x - e.x, o.y - e.y) <= BOSS.rageR); // perto do estandarte
@@ -6206,7 +6244,6 @@ function breakPoint(o, by) { const T = TYPES[o.t], b = S.enemies.find(e => e.t =
   log(by ? `${TYPES[by.t].name} atropela: ${T.name} no chão.` : `${T.name}: quebrou! A passagem abriu.`, 'good');
   if (o.t === 'censer') gust(splash(o, 3.1));
   if (o.t === 'idol') splash(o, 2.6).forEach(k => { if (S.terrain[k] === 'deep') { S.terrain[k] = 'water'; S.tide = (S.tide || []).filter(q => q !== k); } });
-  if (o.t === 'plug' && by?.t === 'mother') { const n = Math.min(by.max - by.hp, Math.ceil(by.max * BOSS.eat)); by.eat = null; by.eatAt = S.turn + 4; by.fat = (by.fat || 0) + 1; if (n > 0) { by.hp += n; pop(by.x, by.y, `+${n}`, 'hl'); } }
   if (b && !by && o.t === 'flag') stagger(b, 'O Senhor da guerra vê o estandarte no chão e perde a vez!');
   else if (b && T.key && !points(o.t).length) { if (o.t === 'furnace') quench(b); stagger(b, `${TYPES[b.t].name} fica sem ${T.name.toLowerCase()} de pé e perde a vez!`); } }
 // Rainha no teto (S.loft = { e, next, omen, mid }): fora de S.enemies, ninguém a alcança. De 1 a 3 aranhas em cada canto da sala obrigam a equipe a rodar por ela
@@ -6233,7 +6270,7 @@ function pointTurn(o) { // uma vez por rodada, com o chefe acordado
   if (o.t === 'furnace') o.omen = n % 4 === 2 ? splash(o).filter(k => !S.grid[k]) : null; // avisa em vermelho uma rodada antes
   if (o.t === 'furnace' && n % 4 === 3) { splash(o).forEach(k => { if (!S.grid[k] && !['water', 'deep', 'lava'].includes(S.terrain[k])) (S.fires ??= {})[k] = 2; }); computeLit(); } }
 const pointPic = o => { const T = TYPES[o.t], a = T.art === 'slime' ? { img: TYPES.slime.imgs.d, cls: TYPES.slime.imgs.man } : PROPS[T.art]?.img ? PROPS[T.art] : { img: VAZIO, cls: `mv o-${T.art}` }, cl = `${a.cls || ''}${a.st ? ' mv' : ''} ${T.cls || ''}`; // desenho parado, com o que ele faz no título
-  return `<img src="${a.img}" alt="${T.name}" title="${T.name} · ${o.hp} HP · ${T.tip}" class="${cl}${S.enemies.some(e => e.eat === key(o.x, o.y)) ? ' prey' : ''}"${a.st ? ` style="${a.st}"` : ''}>${o.hp < o.max || S.combat ? `<b class="pt"><i style="width:${100 * Math.max(0, o.hp) / o.max}%"></i></b>` : ''}`; };
+  return `<img src="${a.img}" alt="${T.name}" title="${T.name} · ${o.hp} HP · ${T.tip}" class="${cl}"${a.st ? ` style="${a.st}"` : ''}>${o.hp < o.max || S.combat ? `<b class="pt"><i style="width:${100 * Math.max(0, o.hp) / o.max}%"></i></b>` : ''}`; };
 const passG = e => { const o = TYPES[e.t].over, id = `${S.turn}:${S.depth}:${o || ''}`; if (passG.id !== id || passG.of !== S.grid) { passG.id = id; passG.of = S.grid; passG.g = S.grid.map((w, k) => w || (impAt(k) && !o?.includes(S.terrain[k]))); } return passG.g; };
 function enemyAct(e) {
   if (TYPES[e.t].echo) return e.fresh ? e.fresh = 0 : drift(e);
@@ -6311,6 +6348,7 @@ function enemyAct(e) {
     if (saver) { p.hp = 1; S.eq[saver] = null; recalc(); log('O Anel do Último Fôlego se parte e te mantém de pé com 1 HP!', 'good'); say('Ainda não!', 'me', false); }
     if (p.hp <= 0) die(`um ${T.name}`);
   };
+  if (e.parts && !mid && creep(e)) return;
   if (e.boss && bossFog(e, T)) return;
   if (!lost() && spill(e, T)) return;
   if (e.t === 'guard' && !mid) gloom(e);
@@ -6417,8 +6455,7 @@ function halo(x0, y0) { const ks = ground('candle'); if (!ks.length) return ''; 
 const HOLD = { mother: { in: 'está dentro da Mãe-Lodo', out: 'A Mãe-Lodo cospe', got: 'A Mãe-Lodo engole', st: 'Engolido pela Mãe-Lodo', die: 'a Mãe-Lodo' }, queen: { in: 'está preso no casulo', out: 'O casulo se abre e solta', got: 'O casulo se fecha em', st: 'Preso no casulo da Rainha-tecelã', die: 'o casulo da Rainha-tecelã' } };
 function split(e, dmg, fire) {
   if (e.tele?.brk && (e.tele.brk -= dmg) <= 0 && e.hp > 0) { e.stagAt = 0; stagger(e, 'O golpe corta o cântico: o ritual do Sacerdote falha!'); }
-  if (e.t !== 'mother' || e.hp <= 0) return; if (fire) spit('mother'); if (dmg < 4 || S.enemies.filter(o => o.minion).length >= 6) return;
-  if (fire || e.burn > 0) return log('O fogo seca a gosma: nada se solta.', 'good'); summon(e, 'slimelet'); log('Um pedaço da Mãe-Lodo se solta e vira um lodinho!', 'hit'); }
+  if (e.parts && fire) spit('mother'); }
 function spit(by, k) { eachMember(() => { if (!(S.gulp > 0) || S.gulpBy !== by || (k != null && key(S.player.x, S.player.y) !== k)) return; S.gulp = 0; if (S.done) { S.done = false; freshTurn(); } log(`${HOLD[by].out} ${S.name}!`, 'good'); }); } // fogo ou a morte do chefe solta quem está preso, que ainda age nesta rodada
 const ashes = k => { if (S.terrain?.[k] === 'ice') delete S.terrain[k]; }; // fogo derrete o gelo do chão
 function stagger(e, why) { // ponto fraco do chefe: perde o golpe preparado e a próxima vez. Não repete antes de 4 turnos
@@ -6465,7 +6502,9 @@ const INTRO = {
   guard: () => { const gate = ground('crypt').sort((a, b) => a - b)[4], c = litNear(); return [{ say: '*o machado bate no chão, na frente da cripta*', at: gate }, 'Ninguém passa deste portão.',
     ...(c != null ? [{ say: 'A cada ferida minha, uma luz se apaga. E a casa acorda.', at: c }] : [])]; },
   mist: () => ['Alguém respira aqui.', 'Respirem fundo. Vocês já estão dentro de mim.'],
-  mother: () => ['*glub... glub... GLUB*', '*a gosma inteira se ergue e abre uma boca*'],
+  mother: () => { const gate = S.hallC - 5 * W, bones = Object.keys(S.decor).map(Number).find(k => S.decor[k] === 'skel' && cheb(at(k), at(S.hallC)) < 4); return ['*glub... glub... GLUB*',
+    ...(bones != null ? [{ say: '*ela passa por cima de uma ossada, e os ossos somem dentro dela. Cinco bocas mastigam ao mesmo tempo*', at: bones, run: () => { delete S.decor[bones]; } }] : []),
+    ...(propAt(gate)?.t === 'sluice' ? [{ say: '*uma comporta cede um instante: a água desce, e o lodo do canal vai embora com ela*', at: gate + 2 * W, run: () => wash(gate) }] : [])]; },
   warlord: () => ['Meu estandarte está de pé. Ninguém recua!', 'ORCS! Quero o crânio deles no meu cinto!'],
   queen: () => { const w = Object.keys(S.terrain).map(Number).filter(k => S.terrain[k] === 'web').sort((a, b) => cheb(at(b), S.player) - cheb(at(a), S.player))[0]; return ['*os fios vibram, do teto ao chão*', { say: '*nos quatro cantos da sala, alguma coisa se mexe na teia*', at: w }, '*oito olhos se acendem. Ela olha para vocês, depois para o teto*']; },
   wyrm: () => ['*o gelo estala. A gruta inteira respira*', '*KRRRAAA!*'],
@@ -6485,7 +6524,7 @@ function playScene(e, lines) { if (botMax()) return; lines = lines.map(l => type
     try { await rest(Math.min(1200, fxEnd - performance.now()) + 150); if (gone()) return;
       const voice = o => { el.querySelector('img').src = TYPES[o.t].img; el.querySelector('b').textContent = TYPES[o.t].name; S.acting = C ? null : o; }; voice(e); txt.textContent = ''; el.classList.add('mute'); el.hidden = false; document.body.classList.add('scene');
       look(lines[0].at ?? spot(e), 1); await rest(650); el.classList.remove('mute');
-      for (const q of lines) { const l = q.say, o = q.by || e; txt.textContent = ''; voice(o); if (!C) look(q.at ?? spot(o), 1); sc.next = false; document.body.classList.add('rant'); sfx('growl');
+      for (const q of lines) { const l = q.say, o = q.by || e; txt.textContent = ''; voice(o); if (q.run) q.run(); if (!C) look(q.at ?? spot(o), 1); sc.next = false; document.body.classList.add('rant'); sfx('growl');
         for (let i = 1; i <= l.length && !sc.next && !sc.skip && !gone(); i++) { txt.textContent = l.slice(0, i); await rest(26); }
         txt.textContent = l; document.body.classList.remove('rant'); sc.next = false; await rest(900 + l.length * 12); }
       el.classList.add('mute'); sc.next = false; look(S.hallC ?? spot(e), -1); /* a sala inteira: dá para ver todos pulando */ await rest(650); if (gone()) return;
@@ -6502,7 +6541,7 @@ function courtTick() { const C = S.court; if (!C?.big || S.over || S.enemies.som
   C.big = null; e.p2 = true; leapIn(e, C.throne); playScene(e, CUES[2]); log(TYPES.chief.p2[1], 'hit'); }
 function marks(e) { const n = Math.min(3, Math.floor((1 - e.hp / e.max) / BOSS.mark + 1e-9)); while ((e.marks || 0) < n) { e.marks = (e.marks || 0) + 1; const c = rand(1, 2); say(pick(TYPES.chief.shout), e, false);
     if (S.court?.crowd.length) jumpIn(S.court.crowd.shuffled().slice(0, c).map(o => o.t)); else gobs(c).forEach(t => summon(e, t)); log(`Ferido, o Chefe Dentuço chama reforço: ${c} goblin${c > 1 ? 's' : ''}! Cuide deles antes de tirar mais vida dele.`, 'hit'); } }
-const POOLS = [1, -1].flatMap(a => [1, -1].flatMap(b => [[3 * a, b], [3 * a, 2 * b], [2 * a, 2 * b]])), POINT = ['censer', 'plug', 'rubble', 'flag', 'ice', 'furnace', 'idol'], LAIR_KEGS = { mist: [[5, 0], [-5, 0], [0, -4]], foreman: [[3, 2], [-3, 2], [3, -2], [-3, -2]] };
+const POOLS = [1, -1].flatMap(a => [1, -1].flatMap(b => [[3 * a, b], [3 * a, 2 * b], [2 * a, 2 * b]])), POINT = ['censer', 'rubble', 'flag', 'ice', 'furnace', 'idol'], LAIR_KEGS = { mist: [[5, 0], [-5, 0], [0, -4]], foreman: [[3, 2], [-3, 2], [3, -2], [-3, -2]] };
 function slam(cells, n, e, verb, cause) { const L = S.party[S.cur]; // tira n de quem estiver nos quadrados
   for (const m of [...S.party]) { const i = S.party.indexOf(m); if (i < 0) continue; become(i); const p = S.player; if (!cells.includes(key(p.x, p.y)) || S.god) continue;
     p.hp -= n; bot.src = TYPES[e.t].name; pop(p.x, p.y, `-${n}`, 'me'); log(`${verb} ${S.name} (-${n}).`, 'hit'); if (p.hp <= 0) die(cause); if (S.over) return; }
@@ -6517,15 +6556,79 @@ function storm(e) { // da fase 2 em diante o chão da sala inteira vira perigo: 
   const room = hall(e);
   const under = S.party.map((_, i) => key(mem(i).player.x, mem(i).player.y)).shuffled().slice(0, e.p3 ? 4 : 2), spots = [...under, ...room.shuffled().slice(0, e.p3 ? 5 : 3)];
   e.omen = [...new Set(spots.flatMap(k => splash(at(k))))]; log(STORM_SAY[fx][0], 'hit'); }
-const STORM = { guard: 'mist', mist: 'mist', mother: 'mist', warlord: 'fire', queen: 'mist', wyrm: 'ice', smithlord: 'fire' }; // Capataz já derruba o teto em cada um, e o Sacerdote já cobre a sala no ritual
+const STORM = { guard: 'mist', mist: 'mist', warlord: 'fire', queen: 'mist', wyrm: 'ice', smithlord: 'fire' }; // Capataz já derruba o teto em cada um, e o Sacerdote já cobre a sala no ritual
 const STORM_SAY = { fire: ['O chão estala em brasa em vários pontos: saia dos quadrados vermelhos!', 'O fogo sobe do chão em', 'o fogo do chão'], mist: ['O chão borbulha em vários pontos: saia dos quadrados vermelhos!', 'O veneno jorra do chão em', 'o veneno do chão'], ice: ['O teto de gelo estala em vários pontos: saia dos quadrados vermelhos!', 'As estacas de gelo caem em', 'uma estaca de gelo'] };
 const plant = e => { const k = [-2 * W, 2 * W, -2, 2, -W, W, -1, 1].map(d => key(e.x, e.y) + d).find(k => !blocked(k % W, Math.floor(k / W)) && k !== S.stairs); if (k != null) addPoint('flag', k); };
 function lair(e) { e.home = key(e.x, e.y); if (e.t === 'mist') { const hz = smoke(hall(e), { ...S.haze }, {}, 1); warmHaze(Object.keys(hz).map(Number), hz); } /* a sala cheia já fica desenhada */ const own = S.pts?.t === e.t && S.pts.ks, court = own && S.pts.throne != null && S.pts, pt = Object.values(POINT).find(t => TYPES[t].of === e.t); S.pts = null; // na sala dele, tudo já está no desenho
   if (e.t === 'chief') { e.pts = []; if (court && (!S.arena || arCfg.mood === 'hunt')) { S.court = { throne: court.throne, seats: court.seats, crowd: [], wave: 0 }; perch(e); } else e.p2 = true; return; } // fora do ringue dele (ou parado na arena), já está no chão
+  if (e.t === 'mother') { e.parts = [...BITS]; e.pts = []; e.max = e.hp = lodoHp(5); S.ooze = { by: {} }; S.slime = {}; for (const k in S.props) if (S.props[k].t === 'sluiceo') S.props[k] = { t: 'sluice' };
+    if (own || S.hallC != null) { const b = S.hallC + 2 * W + 3; if (!blocked(b % W, Math.floor(b / W))) S.decor[b] = 'skel'; for (let i = 2; i < 5; i++) for (const j of [-1, 0, 1]) S.slime[S.hallC - i * W + j] = 1; } return; } // a ossada que ela engole e o lodo que a água lava na abertura
   if (e.t === 'guard') return void (e.pts = []); // o que cerca a sala dele são os túmulos
   if (!own) { if (e.t === 'smithlord') for (const [x, y] of POOLS) { const k = e.home + y * W + x; if (!S.grid[k] && !propAt(k) && !S.barrels[k]) S.terrain[k] = 'water'; }
     for (const [x, y] of LAIR_KEGS[e.t] || []) { const k = e.home + y * W + x; if (!S.grid[k] && !propAt(k) && k !== S.stairs && !enemyAt(k % W, Math.floor(k / W)) && memberAt(k % W, Math.floor(k / W)) < 0) { delete S.terrain[k]; S.barrels[k] = 1; } } }
   e.pts = (own || [[0, 4], [4, -2], [-4, -2]].map(([x, y]) => e.home + y * W + x)).map(k => [pt, k]); raise(e, 9); if (e.t === 'smithlord') e.hot = true; } // em outra arena: poças, barris e três pontos em volta dele
+// ---- Mãe-Lodo ----
+// um corpo = um inimigo com e.parts (quais das cinco partes ele junta). S.ooze = { by: dano de cada um no que já sumiu, soft: a armadura da Ossuda derreteu } · S.slime = lodo no chão · e.swell = rodada em que estoura (e.omen = onde)
+const lodo = () => S.enemies.filter(e => e.parts), lodoHp = n => Math.max(1, Math.round(foeHp('mother', false, S.depth) * BOSS.lodo[n - 1]));
+const bank = e => { for (const [who, n] of Object.entries(e.by || {})) S.ooze.by[who] = (S.ooze.by[who] || 0) + n; }; // o corpo some, o mérito de quem bateu fica
+function gobbet(parts, k, from, wait = 0) { const n = parts.length, max = lodoHp(n), t = n < 2 ? parts[0] : 'clot';
+  const e = { t, parts, boss: true, met: true, hp: max, max, ...at(k), dir: faceTo(at(k), S.player), alert: true, known: true, lost: 0, fresh: 1, cd: S.turn + 1 + wait };
+  lastAt.set(e, from); trails.set(e, [from]); S.enemies.push(e); return e; }
+function settle() { const l = lodo(), e = l[0]; if (l.length !== 1 || e.swell) return; // sobrou um corpo só: ou é a Mãe-Lodo inteira de novo, ou é a última parte
+  if (e.t === 'clot') { Object.assign(e, { t: 'mother', swift: e.parts.length < 4 ? 2 : 1 }); say(pick(TYPES.mother.shout), e, false); log(`As ${e.parts.length} partes que restam se juntam: a Mãe-Lodo está de volta${e.swift > 1 ? ', menor e mais rápida' : ''}!`, 'hit'); }
+  else if (e.parts.length === 1 && !e.fat) { const more = lodoHp(2) - e.max; Object.assign(e, { fat: 1, swift: 2, max: e.max + more, hp: e.hp + more }); log(`${TYPES[e.t].name} ficou sozinha e furiosa: mais vida, mais rápida e bate mais forte. É a última!`, 'hit'); } }
+function ooze(e) { // ficou sem vida. true: não é o fim da luta
+  if (e.swell) { e.hp = 1; return true; } // já vai estourar: nada mais a fere
+  const rest = lodo().filter(o => o !== e), T = TYPES[e.t]; if (e.parts.includes('bocuda')) spit('mother');
+  if (e.parts.length > 1 || (e.t === 'inchada' && rest.length)) { Object.assign(e, { hp: 1, swell: S.turn + (busy ? 0 : 1), tele: null, full: 0, frozen: 0, burn: 0, poison: 0, cut: 0, omen: splash(e, e.parts.length > 1 ? 2.3 : 2.9) });
+    log(`${T.name} incha e vai explodir: saiam dos quadrados vermelhos!`, 'hit'); sfx('growl'); return true; }
+  bank(e); if (!rest.length) { Object.assign(e, { t: 'mother', parts: null, by: S.ooze.by }); S.ooze = null; S.slime = {}; return false; } // a última: daqui em diante é a morte comum de chefe
+  S.enemies = S.enemies.filter(o => o !== e); S.stains[key(e.x, e.y)] = 'g3'; sfx('die'); log(`${T.name} morreu: a Mãe-Lodo ${T.gift}.`, 'good'); settle(); return true; }
+function burst(e) { const red = e.omen, from = { x: e.x, y: e.y }, n = rand(...TYPES[e.t].tatk) + Math.round(S.depth / 2); bank(e); S.enemies = S.enemies.filter(o => o !== e); shake(3); sfx('crit');
+  fx(e.x, e.y, { ms: 380, h: st => `<i class="dust" style="--r:5;border-color:#ac88dc;${st}"></i>` });
+  slam(red, n, e, 'A explosão de gosma pega', 'a explosão da Mãe-Lodo'); if (S.over) return;
+  (e.parts.length > 1 ? splash(from) : red).forEach(k => { S.slime[k] = 1; });
+  for (const o of [...S.enemies]) if (!TYPES[o.t].fix && red.includes(key(o.x, o.y)) && !o.swell) { const d = o.parts ? e.parts.length > 1 ? 0 : Math.ceil(o.max * BOSS.boom) : o.hp; if (!d) continue; o.hp -= d; pop(o.x, o.y, d, 'cr'); if (o.hp <= 0) kill(o); else log(`O estouro da Inchada arranca ${d} de vida de ${TYPES[o.t].name}!`, 'good'); }
+  if (!S.ooze) return; if (e.parts.length < 2) { if (lodo().length) return log(`Inchada estourou: a Mãe-Lodo ${TYPES.inchada.gift}.`, 'good'), settle(); e.swell = 0; S.enemies.push(e); return kill(e); } // levou a última junto
+  const way = flood(S.grid, e.x, e.y), room = hall(e).filter(k => way.has(k) && k !== S.stairs && !blocked(k % W, Math.floor(k / W))).shuffled(), used = lodo().map(o => ({ x: o.x, y: o.y })); // bem longe umas das outras, e não em cima da equipe
+  e.parts.shuffled().forEach((t, i) => { const val = k => { const q = at(k); return Math.min(7, ...used.map(o => Math.hypot(o.x - q.x, o.y - q.y))) - (S.party.some((_, j) => cheb(mem(j).player, q) < 2) ? 2 : 0); }; if (!room.length) return;
+    const k = room.reduce((a, b) => val(b) > val(a) ? b : a); room.splice(room.indexOf(k), 1); used.push(at(k)); gobbet([t], k, from, i % 3); });
+  log(`A Mãe-Lodo explode em ${e.parts.length} partes! Matem as partes antes que elas se juntem.`, 'hit'); }
+function oozeTick(mid) { if (!S.ooze || S.over) return; // estoura no meio da rodada seguinte à que inchou, como o golpe anunciado dos outros chefes; em dupla ou sozinho, no fim dela
+  for (const e of lodo()) { if (S.over || !S.ooze || !S.enemies.includes(e)) continue; if (e.swell && S.turn >= e.swell + !mid) burst(e);
+    else if (e.t === 'ossuda' && !S.ooze.soft && S.mist?.[key(e.x, e.y)]) { S.ooze.soft = true; pop(e.x, e.y, 'ossos derretem', 'ev'); log('O veneno da Ácida derrete os ossos da Ossuda: ela perde a armadura de vez!', 'good'); } } }
+function mateOf(e) { // a parte mais perto, pelo caminho livre: { o, n: passos até o lado dela, q, way }
+  const way = ways(e); let best = null; if (e.swell) return null;
+  for (const o of lodo()) { if (o === e || (o.swell && o.t !== 'inchada')) continue; // não sabem que a Inchada vai estourar: continuam indo até ela
+    for (const d of D4()) { const q = key(o.x, o.y) + d, n = way.get(q); if (n != null && (!best || n < best.n)) best = { o, n, q, way }; } } return best; }
+const crawl = () => S.party.length > 2 ? 1 : 2; // de quantas em quantas rodadas uma parte solta dá um passo: com um ou dois de vocês, metade da pressa, e a perseguição também perde um passo
+const heldBy = e => S.party.some((_, i) => cheb(mem(i).player, e) === 1 && !(mem(i).gulp > 0)); // alguém colado: ela para e briga
+function creep(e) { // parte solta: se junta à mais perto. true: gastou a vez nisso
+  if (e.swell || e.tele || e.full >= S.turn || heldBy(e) || e.taunt?.[1] >= S.turn) return false; const m = mateOf(e); if (!m) return false;
+  if (!m.n && m.o.swell) return true;
+  if (!m.n) { const { o } = m, parts = BITS.filter(t => e.parts.includes(t) || o.parts.includes(t)); bank(e); bank(o); S.enemies = S.enemies.filter(q => q !== e && q !== o); gobbet(parts, key(o.x, o.y), { x: e.x, y: e.y });
+    sfx('growl'); shake(1); log(`${TYPES[e.t].name} e ${TYPES[o.t].name} se juntam num corpo só, com a vida cheia!`, 'hit'); settle(); return true; }
+  if (S.turn % crawl()) return false; const to = at(walk(m.way, m.q)[1]); S.slime[key(e.x, e.y)] = 1; e.dir = faceTo(e, to); trails.set(e, [{ x: e.x, y: e.y }]); Object.assign(e, to); e.crept = S.turn; return false; }
+function oozeTurn(e, { p, near, far, ready, ring, tele, chase, line }) { if (e.swell || e.full >= S.turn) return true; const has = t => e.parts.includes(t), kids = S.enemies.filter(o => o.t === 'slimelet');
+  if (!mid && has('bocuda') && S.turn >= (e.eatAt || 0)) { const o = kids.find(o => cheb(o, e) <= 2); if (o) { S.enemies = S.enemies.filter(q => q !== o); e.full = S.turn; e.eatAt = S.turn + 4; e.dir = faceTo(e, o); pop(e.x, e.y, 'boca cheia', 'ev'); sfx('growl'); log(`${TYPES[e.t].name} engole um lodinho e fica de boca cheia: nesta rodada sofre o dobro!`, 'good'); return true; } }
+  if (!mid && has('ninhada') && !(e.burn > 0) && kids.length < S.party.length && S.turn >= (e.broodAt || 0)) { e.broodAt = S.turn + BOSS.litter * crawl(); if (summon(e, 'slimelet')) log(`${TYPES[e.t].name} larga um lodinho.`, 'hit'); } // não gasta a vez
+  if (ready) { const can = { bocuda: far <= 4 && !S.party.some((_, i) => mem(i).gulp > 0), acida: far <= 7, inchada: near, ossuda: line && !near }, l = e.parts.filter(t => can[t]), t = l.find(t => BITS.indexOf(t) > BITS.indexOf(e.last2)) ?? l[0]; if (t) e.last2 = t; // um golpe de cada parte, em rodízio
+    if (t === 'bocuda') return tele(splash(p), 'fecha a boca em você', 'dá o bote no vazio.', false, 'gulp', { atk: TYPES.bocuda.tatk });
+    if (t === 'acida') return tele([...new Set(S.party.map((_, i) => mem(i).player).shuffled().slice(0, 2).flatMap(q => splash(q)))], 'te queima com veneno', 'faz brotar veneno no chão vazio.', false, 'mist', { atk: TYPES.acida.tatk });
+    if (t === 'ossuda') return tele(line, 'investe com os ossos e te acerta', 'investe e passa direto.', true, 'trod', { atk: TYPES.ossuda.tatk });
+    if (t === 'inchada') return tele(ring(1), 'te cobre de gosma', 'espirra gosma em volta.'); }
+  return chase(); }
+// comporta: a água sai dela e corre o canal (3 de largura) até a outra ponta
+const canal = k => { const d = D4().find(d => S.grid[k - d] && S.grid[k + d] === false) ?? W, j = Math.abs(d) === 1 ? W : 1; return [-j, 0, j].map(j => { const l = []; for (let q = k + j; S.grid[q] === false; q += d) l.push(q); return l; }); };
+const adrift = e => e && (e.parts ? e.parts.length < 3 : e.t === 'slimelet'); // leve o bastante para a água levar
+function wash(k) { sfx('leap'); shake(2);
+  for (const l of canal(k)) { for (const [i, q] of l.entries()) { for (const f of ['slime', 'mist', 'fires']) if (S[f]) delete S[f][q]; fx(q % W, Math.floor(q / W), { ms: 460 + i * 30, h: st => `<i class="rush" style="animation-delay:calc(${i * 30}ms + var(--ad, 0ms))"></i>` }); }
+    for (const q of [...l].reverse()) { const e = enemyAt(q % W, Math.floor(q / W)); if (!adrift(e)) continue; let to = q; for (const n of l.slice(l.indexOf(q) + 1)) { if (blocked(n % W, Math.floor(n / W), e)) break; to = n; } // para no que estiver no caminho
+      if (to === q) continue; trails.set(e, [{ x: e.x, y: e.y }]); Object.assign(e, at(to), { tele: null, fresh: 1 }); if (e.swell) e.omen = splash(e, 2.9); log(`A água arrasta ${TYPES[e.t].name} até a outra ponta do canal!`, 'good'); } } }
+// linha no chão entre as partes que vão se juntar, com as rodadas que faltam
+function joins(x0, y0) { const l = lodo(); if (l.length < 2) return ''; const id = [S.turn, busy, ...l.map(e => `${key(e.x, e.y)}${e.t}${e.swell || ''}`), ...S.party.map((_, i) => key(mem(i).player.x, mem(i).player.y))].join();
+  if (joins.id !== id || joins.g !== S.grid) { joins.id = id; joins.g = S.grid; const m = new Map(l.map(e => [e, mateOf(e)])); joins.l = l.flatMap((e, i) => { const a = m.get(e), b = a && m.get(a.o); if (!a || (b?.o === e && l.indexOf(a.o) < i)) return []; return [[e.x, e.y, a.o.x, a.o.y, heldBy(e) && (b?.o !== e || heldBy(a.o)) ? '✋' : Math.ceil(a.n / (b?.o === e && !heldBy(e) && !heldBy(a.o) ? 2 : 1)) * crawl() + 1]]; }); }
+  const P = (v, o) => `calc(${v - o + .5} * var(--cell))`; return joins.l.map(([x, y, X, Y, n]) => `<i class="join" style="left:${P(x, x0)};top:${P(y, y0)};width:calc(${Math.hypot(X - x, Y - y).toFixed(2)} * var(--cell));rotate:${Math.atan2(Y - y, X - x).toFixed(3)}rad"></i><b class="joinn" style="left:${P((x + X) / 2, x0)};top:${P((y + Y) / 2, y0)}">${n}</b>`).join(''); }
 function bossTurn(e, T, d, dist, hit, away) { // golpe anunciado: marca os quadrados num turno, bate no seguinte
   const p = S.player, pk = key(p.x, p.y); if (e.t === 'chief') marks(e);
   if (e.t === 'smithlord') { if (['water', 'deep'].includes(terr(e.x, e.y))) quench(e); else if (!e.hot && (points('furnace').length || (e.p2 && S.turn >= e.hotAt)) && S.turn >= (e.crack || 0)) { e.hot = true; log('A armadura do Mestre-forja volta a ficar em brasa.', 'hit'); } }
@@ -6534,11 +6637,11 @@ function bossTurn(e, T, d, dist, hit, away) { // golpe anunciado: marca os quadr
     const by = t.by && S.enemies.find(o => o.id === t.by); if (t.by && !by) { log('Quem ia jogar o molotov caiu antes. O golpe não sai.', 'good'); return true; }
     let area = t.cells, wall = null; // investida: para no primeiro que estiver no caminho (dá para um colega segurar), no barril ou na parede
     if (t.charge) { area = []; const step = t.cells[0] - key(e.x, e.y); for (const k of [...t.cells, t.cells.at(-1) + step]) { const x = k % W, y = Math.floor(k / W), pt = pointAt(x, y); if (pt && t.cells.includes(k)) { breakPoint(pt, e); if (pt.t === 'flag') { stagger(e, 'O Senhor da guerra derruba o próprio estandarte e fica tonto!'); break; } }
-      if (memberAt(x, y) >= 0) { if (t.cells.includes(k)) area = [k]; break; } if (S.grid[k] || barrelAt(x, y) || propAt(k)) { wall = k; break; } if (!t.cells.includes(k) || blocked(x, y, e)) break; if (t.fx === 'trail' && !['water', 'deep'].includes(terr(e.x, e.y))) (S.fires ??= {})[key(e.x, e.y)] = 4; e.x = x; e.y = y; } }
+      if (memberAt(x, y) >= 0) { if (t.cells.includes(k)) area = [k]; break; } if (S.grid[k] || barrelAt(x, y) || propAt(k)) { wall = k; break; } if (!t.cells.includes(k) || blocked(x, y, e)) break; if (e.parts) S.slime[key(e.x, e.y)] = 1; if (t.fx === 'trail' && !['water', 'deep'].includes(terr(e.x, e.y))) (S.fires ??= {})[key(e.x, e.y)] = 4; e.x = x; e.y = y; } }
     if (by) proj(by, at(t.cells[t.cells.length >> 1]), 'fi');
     shake(); const got = S.party.filter((_, i) => { const q = mem(i).player; return area.includes(key(q.x, q.y)); }); // o golpe pega todos que estiverem nos quadrados, não só o alvo
     for (const m of got) { const i = S.party.indexOf(m); if (i < 0) continue; become(i); hit(t.atk || T.tatk, t.verb, false, S.player); if (S.over) return true; if (S.party[S.cur] !== m) continue; // caiu
-      if (t.fx === 'gulp' && m === got[0]) { S.gulp = e.t === 'queen' && S.party.length < 3 ? 1 : 2; if (mid && !S.done) { S.gulp--; S.done = true; } /* pego antes de jogar: esta rodada já conta */ /* em dupla, 2 rodadas no casulo deixavam o outro sozinho com ela */ S.gulpBy = e.t; log(`${HOLD[e.t].got} ${S.name}! Fogo solta.`, 'hit'); }
+      if (t.fx === 'gulp' && m === got[0]) { S.gulp = e.t === 'queen' && S.party.length < 3 ? 1 : 2; if (mid && !S.done) { S.gulp--; S.done = true; } /* pego antes de jogar: esta rodada já conta */ /* em dupla, 2 rodadas no casulo deixavam o outro sozinho com ela */ S.gulpBy = e.parts ? 'mother' : e.t; log(`${HOLD[S.gulpBy].got} ${S.name}! Fogo solta.`, 'hit'); }
       if (t.fx === 'pull') { const k = splash(e).find(k => !blocked(k % W, Math.floor(k / W)) && !impAt(k)); if (k != null) { Object.assign(S.player, at(k), { fx: null, fy: null }); log(`A corrente arrasta ${S.name} para perto do ${T.name}!`, 'hit'); } }
       if (['freeze', 'web', 'blizz'].includes(t.fx)) { S.webbed = 1; log(t.fx === 'web' ? `A teia prende ${S.name}! (o próximo movimento só solta)` : `${S.name} congela no lugar! (o próximo movimento só solta)`, 'hit'); } }
     if (!got.length) log(`${T.name} ${t.miss} Ninguém foi pego.`, 'good');
@@ -6559,9 +6662,8 @@ function bossTurn(e, T, d, dist, hit, away) { // golpe anunciado: marca os quadr
     return true; }
   const rise = e.t === 'queen' && !mid ? Math.min(3, Math.floor((1 - e.hp / e.max) / BOSS.rise + 1e-9)) : 0; if (rise > (e.rises || 0)) { e.rises = rise; return ascend(e); }
   if (e.p2 && T.p3 && !e.p3 && e.hp <= e.max * (e.t === 'chief' ? BOSS.mark : .3)) { e.p3 = true; say(T.p3[0], e, false); log(T.p3[1], 'hit'); if (e.t === 'warlord' && !flagUp()) plant(e); else if (raise(e, 1)) log(`${T.name} reergue um ponto na sala!`, 'hit'); if (e.t === 'mist') veil(e); return true; }
-  if (!e.p2 && e.hp <= e.max * (T.p3 ? .6 : .5)) { e.p2 = true; say(T.p2[0], e, false); log(T.p2[1], 'hit'); if (e.t !== 'warlord' && raise(e, e.t === 'mist' ? 1 : 2)) log(`${T.name} reergue pontos na sala!`, 'hit');
+  if (!e.p2 && !e.parts && e.hp <= e.max * (T.p3 ? .6 : .5)) { e.p2 = true; say(T.p2[0], e, false); log(T.p2[1], 'hit'); if (e.t !== 'warlord' && raise(e, e.t === 'mist' ? 1 : 2)) log(`${T.name} reergue pontos na sala!`, 'hit');
     if (e.t === 'mist') { veil(e); e.callAt = S.turn + 6; decoys(e); } // a sala enche de novo na virada: sem fumaça não há mancha falsa
-    if (e.t === 'mother') ['slimelet', 'slimelet', 'slimelet'].forEach(t => summon(e, t));
     if (e.t === 'foreman') ['kobold', 'kobold'].forEach(t => summon(e, t));
     if (e.t === 'warlord') ['orc', 'orc'].forEach(t => summon(e, t));
     if (e.t === 'wyrm') ['wolf', 'wolf'].forEach(t => summon(e, t));
@@ -6572,11 +6674,11 @@ function bossTurn(e, T, d, dist, hit, away) { // golpe anunciado: marca os quadr
   const near = Math.max(Math.abs(e.x - p.x), Math.abs(e.y - p.y)) <= 1, ready = !mid && S.turn >= (e.cd || 0), dir = faceTo(e, p);
   const chase = () => { // anda até o alvo e bate se encostar. Chefe remodelado (T.p3) corre 2 quadrados, 3 depois da fase 2: só marca vermelha qualquer um esquiva, então alguém precisa segurar ele
     const trail = [{ x: e.x, y: e.y }]; let c = d;
-    for (let i = 0; c > 1 && i < (T.p3 ? e.p2 ? 3 : 2 : 1); i++) { const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => (!blocked(x, y, e) || (e.crush && pointAt(x, y))) && dist.get(key(x, y)) < c); if (!st) break; const pt = pointAt(...st); if (pt) breakPoint(pt, e);
-      if (e.t === 'mother') (S.mist ??= {})[key(e.x, e.y)] = 4; e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; trail.push({ x: e.x, y: e.y }); c = dist.get(key(e.x, e.y)); if (e.hot && ['water', 'deep'].includes(terr(e.x, e.y))) { quench(e); break; } } // passou pela poça: apaga e para ali
+    for (let i = 0; c > 1 && i < (T.p3 ? e.p2 ? 3 : 2 : e.parts ? e.crept === S.turn ? 0 : (e.swift || 1) + 2 - crawl() : 1); i++) { const st = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => (!blocked(x, y, e) || (e.crush && pointAt(x, y))) && dist.get(key(x, y)) < c); if (!st) break; const pt = pointAt(...st); if (pt) breakPoint(pt, e);
+      if (e.parts) S.slime[key(e.x, e.y)] = 1; e.dir = [st[0] - e.x, st[1] - e.y]; [e.x, e.y] = st; trail.push({ x: e.x, y: e.y }); c = dist.get(key(e.x, e.y)); if (e.hot && ['water', 'deep'].includes(terr(e.x, e.y))) { quench(e); break; } } // passou pela poça: apaga e para ali
     if (trail.length > 2) trails.set(e, trail.slice(0, -1)); if (e.t === 'mist') wake(trail.slice(0, -1).map(q => key(q.x, q.y)));
-    if (c === 1 && (d === 1 || T.p3)) { hit(T.atk, d === 1 ? 'acerta você' : 'avança e acerta você'); if (e.t === 'mist') slip(e); } return true; };
-  const tele = (cells, verb, miss, charge, fx, o) => { e.tele = { cells, verb, miss, charge, fx, ...o }; e.dir = dir; log(o?.brk ? `${T.name} começa um ritual: cause ${o.brk} de dano nele para cortar, ou corram para os quadrados sem vermelho!` : `${T.name} se prepara: saia dos quadrados vermelhos!`, 'hit'); return T.p3 && !charge && !o?.still ? chase() : true; };
+    if (c === 1 && (d === 1 || T.p3 || e.parts)) { hit(e.parts?.includes('ossuda') ? TYPES.ossuda.atk : T.atk, d === 1 ? 'acerta você' : 'avança e acerta você'); if (e.t === 'mist') slip(e); } return true; };
+  const tele = (cells, verb, miss, charge, fx, o) => { e.tele = { cells, verb, miss, charge, fx, ...o }; e.dir = dir; log(o?.brk ? `${T.name} começa um ritual: cause ${o.brk} de dano nele para cortar, ou corram para os quadrados sem vermelho!` : `${T.name} se prepara: saia dos quadrados vermelhos!`, 'hit'); return (T.p3 || e.parts?.length > 1) && !charge && !o?.still ? chase() : true; };
   const inLine = n => (e.x === p.x || e.y === p.y) && ray(e, dir, n).includes(pk);
   if (e.t === 'chief') { // investida que deixa fogo no rastro e, de tempos em tempos, o barril em quem estiver mais cercado de colegas
     e.kegs = (e.kegs || []).filter(t => t > S.turn);
@@ -6591,17 +6693,10 @@ function bossTurn(e, T, d, dist, hit, away) { // golpe anunciado: marca os quadr
     if (ready && !near && inLine(6)) { e.last2 = 'line'; return tele(ray(e, dir, 6), 'investe e atropela você', 'investe e passa direto.', true, 'trail'); }
   }
   const far = Math.hypot(e.x - p.x, e.y - p.y), ring = n => splash(e, n * 1.42).filter(k => k !== key(e.x, e.y)), turnOf = (a, b) => e.last2 !== a || !b; // turnOf: alterna os dois golpes
+  if (e.parts) return oozeTurn(e, { p, near, far, ready, ring, tele, chase, line: inLine(5) && ray(e, dir, 5) });
   if (e.t === 'guard') { const n = e.p3 ? 2 : 1, close = cheb(e, p) <= n; // giro do machado e névoa; os mortos ele chama por cima disso (gloom)
     if (ready && close && turnOf('ring', far <= 6)) { e.last2 = 'ring'; return tele(ring(n), 'gira o machado e te acerta', 'gira o machado no ar.'); }
     if (ready && far <= 6) { e.last2 = 'mist'; return tele(splash(p), 'te envolve no ar da tumba', 'solta a névoa no chão vazio.', false, 'mist', { atk: [2, 4] }); } }
-  if (e.t === 'mother' && !mid && e.hp < e.max * .85 && S.turn >= (e.eatAt || 0) && points('plug').length) { const way = ways(e), steps = o => Math.min(...D4().map(q => key(o.x, o.y) + q).map(q => q === key(e.x, e.y) ? 0 : way.get(q) ?? 99)); // ferida, larga vocês e vai comer um tampão
-    let o = pointAt(e.eat % W, Math.floor(e.eat / W)); if (!o) { o = points('plug').sort((a, b) => steps(a) - steps(b))[0]; if (steps(o) < 99) { e.eat = key(o.x, o.y); log('A Mãe-Lodo fareja um tampão para se curar: fechem o caminho ou quebrem ele antes!', 'hit'); return true; } }
-    else if (steps(o) < 99) { const end = D4().map(q => key(o.x, o.y) + q).find(q => (q === key(e.x, e.y) ? 0 : way.get(q) ?? 99) === steps(o)), go = steps(o) ? walk(way, end).slice(0, 3) : []; if (go.length) { trails.set(e, [{ x: e.x, y: e.y }, ...go.slice(0, -1).map(at)]); go.forEach(k => { (S.mist ??= {})[k] = 4; }); Object.assign(e, at(go.at(-1))); }
-      if (steps(o) <= go.length) { log('A Mãe-Lodo engole o tampão: se cura e bate mais forte!', 'hit'); breakPoint(o, e); } return true; }
-    else { e.eat = null; e.eatAt = S.turn + 2; log('Caminho fechado: a Mãe-Lodo não alcança o tampão!', 'good'); } }
-  if (e.t === 'mother' && ready) { const food = far <= 4 && !S.party.some((_, i) => mem(i).gulp > 0); // onda de gosma e bote
-    if (near && turnOf('ring', food)) { e.last2 = 'ring'; return tele(ring(1), 'te cobre de gosma', 'espirra gosma em volta.', false, 'mist'); }
-    if (food) { e.last2 = 'gulp'; return tele(splash(p, 1), 'fecha a boca em você', 'dá o bote no vazio.', false, 'gulp', { atk: [2, 4] }); } }
   if (e.t === 'foreman' && ready) { // murro no chão e pedras do teto · fase 2 em diante: pedra em dois da equipe (só dois jogam antes de ela cair) · fase 3: murro alcança 2 quadrados
     if (near && turnOf('ring', true)) { e.last2 = 'ring'; return tele(ring(e.p3 ? 2 : 1), 'esmurra o chão e te acerta', 'esmurra o chão: as pedras pulam.'); }
     if (far <= 7) { e.last2 = 'rock'; log('O teto estala em cima de vocês.', 'hit'); return tele([...new Set((e.p2 ? S.party.map((_, i) => mem(i).player).shuffled().slice(0, 2) : [p]).flatMap(q => splash(q)))], 'derruba o teto em cima de você', 'derruba pedras no chão vazio.', false, 'rock'); } }
@@ -6837,8 +6932,9 @@ function render() {
   const skArea = S.over ? new Map() : skillArea(armId || hoverSk || lineSk), skCls = armId ? 'sk on' : hoverSk ? 'sk' : 'sk dim';
   const cones = new Set(); // modo dev: o que cada inimigo enxerga
   const tele = new Set([...S.enemies.flatMap(e => [...(e.tele?.cells || []), ...(e.omen || [])]), ...(S.loft?.omen || [])]), boss = S.enemies.find(e => e.boss && e.alert) || S.court?.big || S.loft?.e; // golpe anunciado · barra do chefe
+  const mud = boss?.parts && lodo(); // corpos da Mãe-Lodo
   const rage = boss?.t === 'warlord' ? points('flag') : [], court = new Map((S.court?.crowd || []).map(o => [o.k, o])); if (S.court?.big) court.set(S.court.throne, S.court.big); for (const e of S.enemies) { const l = seated(e); if (l) court.set(l.k, e); }
-  $('bossbar').hidden = !boss; $('bossbar').classList.toggle('perch', !!boss && boss === S.court?.big); $('bossbar').classList.toggle('side', boss?.t === 'guard' && atCrypt()); if (boss) { $('bossbar').querySelector('span').textContent = TYPES[boss.t].name + (boss === S.court?.big ? ` · no trono · grupo ${Math.max(1, S.court.wave)} de ${BOSS.waves.length}` : S.loft ? brood().length ? ` · no teto · falta${brood().length > 1 ? 'm' : ''} ${brood().length} aranha${brood().length > 1 ? 's' : ''}${S.loft.omen ? ' · vai acertar o vermelho' : ''}` : S.loft.omen ? ' · vai cair no vermelho' : ' · vai descer' : S.combat && !busy ? ` · age em ${bossIn()} ${bossIn() === 1 ? 'turno' : 'turnos'}` : '') + (n => n ? ` · ${TYPES[n.t].name} ×${points(n.t).length}` : '')(points().find(o => TYPES[o.t].of === boss.t)) + (boss.t === 'foreman' ? boss.crack > S.turn ? ` · couraça rachada (${boss.crack - S.turn})` : ' · couraça inteira' : boss.hot ? ' · em brasa' : boss.eat != null ? ' · vai comer um tampão' : inRage(boss) ? ' · furioso' : ''); $('bossbar').querySelector('i').style.width = `${100 * Math.max(0, boss.hp) / boss.max}%`; }
+  $('bossbar').hidden = !boss; $('bossbar').classList.toggle('perch', !!boss && boss === S.court?.big); $('bossbar').classList.toggle('side', boss?.t === 'guard' && atCrypt()); if (boss) { $('bossbar').querySelector('span').textContent = (mud ? `Mãe-Lodo ${'●'.repeat(mud.reduce((n, e) => n + e.parts.length, 0)).padEnd(5, '○')}${mud.some(e => e.swell) ? ' · vai explodir' : mud.length > 1 ? ' · separada' : boss.fat ? ` · ${TYPES[boss.t].name} furiosa` : ''}` : TYPES[boss.t].name) + (boss === S.court?.big ? ` · no trono · grupo ${Math.max(1, S.court.wave)} de ${BOSS.waves.length}` : S.loft ? brood().length ? ` · no teto · falta${brood().length > 1 ? 'm' : ''} ${brood().length} aranha${brood().length > 1 ? 's' : ''}${S.loft.omen ? ' · vai acertar o vermelho' : ''}` : S.loft.omen ? ' · vai cair no vermelho' : ' · vai descer' : S.combat && !busy && !(mud?.length > 1) ? ` · age em ${bossIn()} ${bossIn() === 1 ? 'turno' : 'turnos'}` : '') + (n => n ? ` · ${TYPES[n.t].name} ×${points(n.t).length}` : '')(points().find(o => TYPES[o.t].of === boss.t)) + (boss.t === 'foreman' ? boss.crack > S.turn ? ` · couraça rachada (${boss.crack - S.turn})` : ' · couraça inteira' : boss.hot ? ' · em brasa' : inRage(boss) ? ' · furioso' : ''); $('bossbar').querySelector('i').style.width = `${mud ? 100 * mud.reduce((n, e) => n + (e.swell ? 0 : Math.max(0, e.hp)), 0) / mud.reduce((n, e) => n + e.max, 0) : 100 * Math.max(0, boss.hp) / boss.max}%`; }
   if (S.dev) for (const e of S.enemies)
     for (let y = Math.max(0, e.y - ESIGHT); y <= Math.min(H - 1, e.y + ESIGHT); y++)
       for (let x = Math.max(0, e.x - ESIGHT); x <= Math.min(W - 1, e.x + ESIGHT); x++)
@@ -6971,6 +7067,7 @@ function render() {
     if (known && trapAt(k)) inner += '<i class="trp"></i>';
     if (known && (S.fires?.[k] || blazing(k))) inner += '<i class="burn"></i>';
     if (known && !S.grid[k] && rage.some(o => Math.hypot(o.x - x, o.y - y) <= BOSS.rageR)) inner += '<i class="rage"></i>';
+    if (known && S.slime?.[k] && !S.grid[k]) inner = `<i class="ooze m${[-W, 1, W, -1].reduce((m, d, i) => m + (S.slime[k + d] && !S.grid[k + d] ? 1 << i : 0), 0)} v${(x + y) % 2}"></i>` + inner; // antes no HTML: por baixo de quem está em cima
     if (known && S.mist?.[k]) inner += '<i class="gas mist"></i>';
     if (known && S.gas?.[k] && S.gasSeen?.[S.gas[k]]) inner += '<i class="gas"></i>';
     if (city && SIGNS[k]) inner += `<img src="${SIGNS[k].img}" alt="${SIGNS[k].name}" class="sign mv" style="${SIGNS[k].st}">`;
@@ -6978,7 +7075,7 @@ function render() {
     if (S.dev) inner += brawls.filter(b => b.k === k && performance.now() - b.t0 < 900).map(b => `<span class="noise brawl" style="--r:${Math.floor(b.r)};${since(b.t0)}"></span>`).join(''); // dev: até onde a briga foi ouvida
     inner += fl.map(f => f.h ? f.h(since(f.t0)) : '').join('');
     if (aim && vis) foes.push(aim);
-    const lab = k === hk && (dx || dy) && !auto && !S.over && S.combat ? (hf ? (TYPES[hf.t].fix ? `Quebrar: ${TYPES[hf.t].name}` : mage ? mageLabel() : 'Atacar') : known && S.loot.some(l => l.it && l.x === x && l.y === y) ? murky(k) ? 'Ver o que é' : 'Saquear' : known && canCut(k) ? 'Cortar teia' : '') : ''; // o que o clique faz ali
+    const lab = k === hk && (dx || dy) && !auto && !S.over && S.combat ? (hf ? (TYPES[hf.t].fix ? `Quebrar: ${TYPES[hf.t].name}` : mage ? mageLabel() : 'Atacar') : known && S.loot.some(l => l.it && l.x === x && l.y === y) ? murky(k) ? 'Ver o que é' : 'Saquear' : known && canCut(k) ? 'Cortar teia' : known && propAt(k)?.t === 'sluice' ? PROPS.sluice.verb : '') : ''; // o que o clique faz ali
     const ia = k === hk && !S.combat && !auto && !S.over && !lab && iaLabel(k, x, y, actName); // explorando: o que dá para fazer ali com um clique agora
     if (lab) inner += `<i class="ptgt${hf ? ' atk' : ''}${pathSet.size || hAdj || hitNow ? '' : ' no'}"></i>`;
     else if (ia) inner += '<i class="ptgt ia"></i>';
@@ -6992,7 +7089,7 @@ function render() {
     const bare = !inner && !skArea.has(k) && !/ (tg|crf)\b/.test(cls) ? ' e' : ''; // só chão ou parede: luz sem filtro (--lz)
     cells.push(`<div class="${cls}${hz ? ` fog f${hz}` : ''}${wz ? wz[0] : fade}${bare}${lg ? ' lg' : ''}${lp ? ' lp' : ''}${fc ? ' ' + fc.c : ''}"${data}${known && (!S.grid[k] || S.dev || k === S.entry || torchOn.has(k) || (city && SIGNS[k]) || (S.doors?.[k] && S.doors[k] !== 'open') || foundWall(k)) && !adj ? ` data-k="${k}"` : ''}${sty ? ` style="${sty}"` : ''}${sv ? ` data-sl="${k}"` : ''}>${inner}</div>`);
   }
-  if (S.terrain) hlab = halo(x0, y0) + [...riting].map(k => `<i class="rite" style="left:calc(${k % W - x0} * var(--cell));top:calc(${Math.floor(k / W) - y0} * var(--cell))"></i>`).join('') + hlab; // fora do quadrado: a marca aparece inteira mesmo no escuro
+  if (S.terrain) hlab = halo(x0, y0) + joins(x0, y0) + [...riting].map(k => `<i class="rite" style="left:calc(${k % W - x0} * var(--cell));top:calc(${Math.floor(k / W) - y0} * var(--cell))"></i>`).join('') + hlab; // fora do quadrado: a marca aparece inteira mesmo no escuro
   const html = cells.join('') + hlab;
   if (html !== render.html) { // igual ao anterior: mantém o DOM (e as animações CSS seguem sem reiniciar)
     const tail = hlab + '<svg class="wpath"></svg>', o = render.keep, mx = o ? x0 - o.x0 : 0, my = o ? y0 - o.y0 : 0; let fresh = null;
@@ -7457,7 +7554,7 @@ function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar 
   const p = S.player, stop = msg => { auto = null; if (msg) say(msg); };
   const spotted = () => { if (S.combat) return false; // em combate a equipe já sabe da briga: ver inimigo não interrompe o passo
     const e = seenFoes.find(o => !auto.foes.has(o)); if (!e) return false; // só quem ainda não tinha visto nesta caminhada
-    pop(e.x, e.y, '!', 'cr'); stop(['rat', 'slime', 'slimelet', 'mother', 'mimic', 'egg'].includes(e.t) ? 'Opa, tem algo ali.' : 'Opa, tem alguém ali.'); render(); return true; };
+    pop(e.x, e.y, '!', 'cr'); stop(TYPES[e.t].lodo || ['rat', 'slime', 'slimelet', 'mimic', 'egg'].includes(e.t) ? 'Opa, tem algo ali.' : 'Opa, tem alguém ali.'); render(); return true; };
   const arrive = n => { if (auto.talk && cheb(at(n), auto.talk) === 1) { stop(); doE(); return true; }
     if (auto.use && n === auto.to) { stop(); if (['loot', 'stairs', 'shrine'].includes(actionE())) doE(); else render(); return true; } // pisou: ouro e página já entram sozinhos
     if (auto.door != null && bumpSides(auto.door).includes(auto.door - n)) { const t = at(auto.door); stop(); act(...faceTo(S.player, t)); return true; } // chegou: esbarra na porta (abre ou avisa que está trancada)
@@ -7476,7 +7573,7 @@ function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar 
     const rr = rangedW(); if (cheb(p, f) === 1 || (rr && shotFrom(key(p.x, p.y), f, rr[0].range))) { stop(); return attackFoe(f); } } // alcançou: ataca uma vez
   const path = autoPath();
   if (!path) return stop(auto.mode === 'explore' ? 'Já vi tudo que dá para alcançar daqui.' : '');
-  if (S.combat && path.length > (S.mv ?? 0)) return stop('Não alcanço neste turno.');
+  if (S.combat && path.length > (S.mv ?? 0) && !(auto.door != null && S.mv > 0)) return stop('Não alcanço neste turno.');
   const n = path[0], web = isWeb(n);
   if (!S.combat && web && cutWeb(n)) { if (auto) autoT = setTimeout(autoStep, 110); return; } // explorando: corta antes de pisar
   if (!S.combat) { auto.n = n; return; } // explorando: o frame desliza até lá (sem pular) e chama autoStep(n)
@@ -7537,7 +7634,8 @@ mapEl.addEventListener('click', ev => {
     if (!S.combat && nk != null && S.torches?.some(t => t.on && t.k === nk) && S.seen[nk]) { const p = S.player, d = Math.abs(nk % W - p.x) + Math.abs(Math.floor(nk / W) - p.y); // tocha: colada pega, longe vai até um quadrado de frente para ela
       if (d === 1) { p.dir = faceTo(p, at(nk)); return doE(); } return startAuto('walk', nk, { torch: nk }); } } // NPC longe: anda até o lado e conversa // saque longe: vai até lá e abre
   if (!S.combat && cellK(ev.target.closest('[data-k]')) !== key(S.player.x, S.player.y)) return; // explorando: clique no mapa não anda (só em si mesma)
-  { const wk = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (S.combat && wk != null && S.seen[wk] && !S.loot.some(l => l.it && key(l.x, l.y) === wk) && cutWeb(wk)) return; } // teia ao alcance: corta sem sair do lugar
+  { const wk = cellK(ev.target.closest('[data-k],[data-d],[data-s]')), p = S.player; if (S.combat && wk != null && S.seen[wk] && propAt(wk)?.t === 'sluice') return D4().includes(wk - key(p.x, p.y)) ? act(...faceTo(p, at(wk))) : startAuto('walk', wk, { door: wk }); // comporta: anda até a frente e abre
+    if (S.combat && wk != null && S.seen[wk] && !S.loot.some(l => l.it && key(l.x, l.y) === wk) && cutWeb(wk)) return; } // teia ao alcance: corta sem sair do lugar
   const tk = cellK(ev.target.closest('[data-k],[data-d]')), tf = tk != null && hoverK === tk && render.hf;
   if (tf && S.cls === 'mistica') return mageAttack(tf); // maga: magia, varinha ou mão, nessa ordem
   if (tf && attackFoe(tf)) return; // inimigo ao alcance (colado em qualquer lado, ou no círculo da arma): ataca
@@ -7731,25 +7829,34 @@ const botArea = (b, e) => { const was = armed; armed = 'it:' + b.id; try { retur
 const botAllies = cells => S.party.some((_, i) => cells.includes(key(mem(i).player.x, mem(i).player.y)));
 // estratégia de cada chefe: quem quebra os pontos, quem segura o chefe, onde se abrigar e quando usar fogo. null: luta sem chefe acordado
 const heroTank = () => S.party.reduce((b, _, i) => mem(i).player.max > mem(b).player.max ? i : b, 0); // tanque da equipe: quem tem mais vida, seja guerreiro, ladino ou mago
+function botLodo(b) { // Mãe-Lodo solta: a equipe inteira numa parte de cada vez, a que morre antes de alcançar outra
+  const all = lodo().filter(e => !e.swell), held = S.party.some((_, i) => mem(i).gulp > 0), ps = S.party.map((_, i) => mem(i).player), near = (e, n) => all.filter(o => o !== e && cheb(o, e) <= n).length;
+  const cost = e => e.hp / ward0(e) / lodoHp(1) * 4 + ps.reduce((n, q) => n + cheb(q, e), 0) / ps.length + (e.parts.length > 1 ? 9 : 0) - (e.t === 'inchada' ? near(e, 2) ? 5 : -2 : 0) - (e.full >= S.turn ? 5 : 0) - Math.max(0, 4 - (mateOf(e)?.n ?? 9));
+  const want = all.sort((x, y) => cost(x) - cost(y)).slice(0, 2); return { b: all.find(e => e.parts.includes('bocuda')) || b, breaker: want.length > 0, want, fire: held, spot: k => S.slime?.[k] ? -14 : 0 }; }
+const ward0 = e => e.full >= S.turn ? BOSS.gorge : e.t === 'ossuda' && !S.ooze?.soft ? BOSS.shell : 1;
+function botSluice() { // comporta a passos daqui que lava bastante lodo, ou que separa duas partes quase juntas
+  if (!S.ooze) return null; const m = botMap(S.mv || 0), here = key(S.player.x, S.player.y); m.set(here, [0]);
+  return Object.keys(S.props).map(Number).filter(k => S.props[k].t === 'sluice').map(k => [k, D4().map(d => k + d).find(q => m.has(q)), canal(k).flat()]).filter(([, q]) => q != null).map(([k, q, c]) => [k, q, c.filter(n => S.slime?.[n]).length + 5 * lodo().filter(e => adrift(e) && c.includes(key(e.x, e.y)) && (mateOf(e)?.n ?? 9) < 3).length]).filter(a => a[2] >= 9).sort((a, c) => c[2] - a[2])[0]; }
 function botPlan() {
   if (S.loft) { const q = S.player, m = flood(S.grid.map((w, k) => w || !!S.barrels?.[k] || !!propAt(k) || impAt(k)), q.x, q.y), far = o => m.get(key(o.x, o.y)) ?? 99, want = brood().filter(o => far(o) < 99).sort((a, c) => far(a) - far(c)); return { b: null, breaker: want.length > 0, want: want.slice(0, 1), spot: () => 0 }; } // Rainha no teto: cada um vai na aranha mais perto
   const b = S.enemies.find(e => e.boss && inFight(e)); if (!b) return null;
+  if (b.parts) return botLodo(b);
   const p = S.player, pts = points().filter(o => TYPES[o.t].of === b.t), me = key(p.x, p.y), hard = S.grid.map((w, k) => w || S.barrels?.[k] || propAt(k) || impAt(k)), thru = flood(hard, b.x, b.y); // caminho até ele passando por cima dos pontos
   pts.forEach(o => { hard[key(o.x, o.y)] = true; }); const open = flood(hard, b.x, b.y), mine = flood(hard, p.x, p.y);
   const steps = o => Math.min(...D4().map(d => mine.get(key(o.x, o.y) + d) ?? 99));
-  const goal = { priest: () => true, smithlord: o => steps(o) <= 6, mother: o => steps(o) <= 4 || key(o.x, o.y) === b.eat, // altares: todos no chão · fornalha perto · a comida que a Mãe-Lodo escolheu
+  const goal = { priest: () => true, smithlord: o => steps(o) <= 6, // altares: todos no chão · fornalha perto
     mist: () => pts.length > b.pts.length - 2, // dois incensários bastam para ter onde lutar no limpo
     warlord: o => steps(o) <= 6 && cheb(o, b) <= 5 }[b.t]; // estandarte perto
   let want = goal ? pts.filter(goal) : b.t === 'chief' ? S.enemies.filter(o => o.minion) : []; // Dentuço: os reforços primeiro
   if (!want.length && thru.has(me) && (open.get(me) ?? 99) - thru.get(me) >= 5) { let k = me; for (let n = thru.get(me); n > 0; n--) { k = D4().map(d => k + d).find(q => thru.get(q) === n - 1); const o = pointAt(k % W, Math.floor(k / W)); if (o) { want = [o]; break; } } } // a volta é longa: abre o atalho
-  want = want.filter(o => steps(o) <= 14).sort((a, c) => (key(c.x, c.y) === b.eat) - (key(a.x, a.y) === b.eat) || steps(a) - steps(c));
+  want = want.filter(o => steps(o) <= 14).sort((a, c) => steps(a) - steps(c));
   const tank = heroTank(), ritual = b.tele?.brk > 0; // o tanque segura o chefe, o resto quebra
   const breaker = want.length > 0 && !ritual && !(b.crack > S.turn) && b.hp > b.max * .15 && (S.party.length < 3 || S.cur !== Math.max(0, tank));
   let push = null; if (b.t === 'foreman') for (const c of Object.keys(S.props).map(Number)) if (S.props[c].t === 'cart') for (const d of [1, -1]) { // vagonete: vai para trás dele quando o Capataz está no trilho e nada além de rocha no caminho
     const y = Math.floor(c / W); if (S.grid[c - d] || Math.abs(b.y - y) > 1 || Math.sign(b.x - c % W) !== d || b.crack > S.turn + 1) continue; let ok = true; for (let q = c + d; q !== key(b.x, y); q += d) if (S.rails[q] !== 'h' || S.grid[q] || S.barrels[q] || propAt(q) || memberAt(q % W, y) >= 0) ok = false; if (ok && S.rails[key(b.x, y)] === 'h' && (mine.get(c - d) ?? 99) <= 6) push = { at: c - d, to: c }; }
   const rail = Math.floor(+(Object.keys(S.rails || {})[0] ?? -99) / W), holds = S.cur === Math.max(0, tank), flags = points('flag');
-  const keg = splash(b).some(k => S.barrels?.[k]), held = S.party.some((_, i) => mem(i).gulp > 0);
-  return { b, breaker, want: want.slice(0, 2), push, ritual, fire: ['freeze', 'suck'].includes(b.tele?.fx) || (b.t === 'mother' && held) || (keg && b.t === 'foreman'), cold: b.hot, shy: b.hot || (b.t === 'foreman' && !(b.crack > S.turn) && rail >= 0 && (S.turn - (b.crack || 0)) % 12 < 7), // shy: corpo a corpo não bate, só atrai (Capataz: 7 rodadas tentando, 5 batendo) · fire: agora o fogo corta o golpe, solta o engolido ou estoura o barril do lado dele
+  const keg = splash(b).some(k => S.barrels?.[k]);
+  return { b, breaker, want: want.slice(0, 2), push, ritual, fire: ['freeze', 'suck'].includes(b.tele?.fx) || (keg && b.t === 'foreman'), cold: b.hot, shy: b.hot || (b.t === 'foreman' && !(b.crack > S.turn) && rail >= 0 && (S.turn - (b.crack || 0)) % 12 < 7), // shy: corpo a corpo não bate, só atrai (Capataz: 7 rodadas tentando, 5 batendo) · fire: agora o fogo corta o golpe, solta o engolido ou estoura o barril do lado dele
     thrower: b.tele?.by, spot: k => (b.t === 'wyrm' && shadowed(b, at(k)) ? 12 : 0) + (b.t === 'smithlord' && b.hot && D4().some(d => S.terrain[k + d] === 'water' && open.get(k + d) < open.get(k)) ? 30 : 0)
       + (b.t === 'foreman' && !(b.crack > S.turn) ? (Object.keys(S.barrels || {}).some(q => cheb(at(k), at(+q)) === 2) ? 5 : 0) + (Math.abs(Math.floor(k / W) - rail) === 1 && (Math.floor(k / W) - rail) * (b.y - rail) <= 0 ? 30 : Math.floor(k / W) === rail ? -20 : 0) : 0)
       - (b.t === 'chief' ? 7 * S.party.filter((_, i) => i !== S.cur && cheb(at(k), mem(i).player) === 1).length : 0)
@@ -7760,12 +7867,13 @@ function botFight() {
   bot.brave = S.turn - bot.markT > 6; // luta parada (inimigo atrás de porta, do outro lado da água): vale atravessar teia, abrir porta, dar a volta
   if (sig === bot.sig) { bot.sig = ''; endTurn(); return 250; } bot.sig = sig;
   const plan = botPlan(), mates = e => !TYPES[e.t].fix || plan?.want.includes(e);
-  let foes = S.enemies.filter(e => botSees(e) && !e.sleep && mates(e)); if (foes.length) bot.seenT = S.turn;
-  else if (S.turn - (bot.seenT ?? S.turn) > 2) foes = S.enemies.filter(inFight); // sumiram há 3 rodadas: vai atrás
+  let foes = S.enemies.filter(e => botSees(e) && !e.sleep && !e.swell && mates(e)); if (foes.length) bot.seenT = S.turn;
+  else if (S.turn - (bot.seenT ?? S.turn) > 2) foes = S.enemies.filter(e => inFight(e) && !e.swell); // sumiram há 3 rodadas: vai atrás
   if (plan?.breaker) foes = [...plan.want, ...foes.filter(e => !e.boss && !TYPES[e.t].fix && cheb(p, e) <= 2)]; else if (plan?.ritual) foes = [plan.b];
+  const go = k => { const q = at(k); act(q.x - p.x, q.y - p.y); return 200; };
   const shy = plan?.shy && botRange() === 1;
   const low = p.hp <= p.max * .4, pot = bestPotion(), n = botRange(), kn = knifeW(), sip = () => { bot.run.pot++; drink(); return 400; };
-  if (!foes.length && !S.loft?.omen) { if (low && pot) return sip(); act(0, 0); return 250; }
+  if (!foes.length && !S.loft?.omen && !S.enemies.some(e => e.swell)) { if (low && pot) return sip(); act(0, 0); return 250; }
   if (low && pot && (S.mv || 0) + (S.atkN || 0) <= 1) return sip(); // o próximo passo ou golpe encerra a vez sozinho: bebe antes, senão morre com a poção na mochila
   if (shy) foes = foes.filter(e => e !== plan.b);
   const ready = id => { const i = (S.skills || []).indexOf(id); return i >= 0 && skOk(id) ? i : -1; }, can = S.atkN > 0;
@@ -7773,9 +7881,10 @@ function botFight() {
   const bad = new Set([...(S.loft?.omen || []), ...S.enemies.flatMap(e => [...(e.tele?.cells || []), ...(e.omen || [])]).map(c => typeof c === 'number' ? c : key(c.x, c.y))]), m = botMap(S.mv || 0, 1);
   if (plan?.ritual && plan.b.tele.wait > 0 && can) plan.b.tele.cells.forEach(k => bad.delete(k)); // ritual: na 1ª rodada bate para cortar, na 2ª foge para a ilha
   const burns = k => !!(S.fires?.[k] || S.mist?.[k]), fit = p.hp - 3 * dot() > p.max * .4, foul = k => bad.has(k) || burns(k); // chão que fere: com vida sobrando, vale o dano para alcançar alguém · fit: aguenta as 3 rodadas de veneno ou fogo
+  const gate = can && botSluice(); if (gate && !bad.has(gate[1])) { if (gate[1] === here) return go(gate[0]); return go(botFirst(botMap(S.mv || 0), gate[1])); }
   const push = can && plan?.push, byCart = k => !!push && push.at === k;
   const val = (k, d) => (byCart(k) ? 70 : 0) + (plan ? plan.spot(k) : 0) + (can && foes.some(e => botHits(k, e, n)) ? 40 : can && kn && foes.some(e => shotFrom(k, e, kn[0].range)) ? 25 : 0) - (bad.has(k) || (burns(k) && !dare) ? 60 : burns(k) ? 25 : 0) + (n > 1 ? 4 * Math.min(n, ...foes.map(e => cheb(at(k), e))) : 0) - d * .5;
-  const go = k => { const q = at(k); act(q.x - p.x, q.y - p.y); return 200; }, hitsAt = k => foes.some(e => botHits(k, e, n)), chase = risk => { const all = botMap(Infinity, risk), t = [...all].find(([k, [d]]) => d && hitsAt(k)); return t && { d: t[1][0], k: botFirst(all, t[0]) }; };
+  const hitsAt = k => foes.some(e => botHits(k, e, n)), chase = risk => { const all = botMap(Infinity, risk), t = [...all].find(([k, [d]]) => d && hitsAt(k)); return t && { d: t[1][0], k: botFirst(all, t[0]) }; };
   const safe = can && S.mv > 0 && chase(0), idle = (bot.idle ??= {}), stuck = can && S.mv > 0 && !safe && !hitsAt(here); if (safe || hitsAt(here)) delete idle[S.name]; else if (stuck && !(S.turn - idle[S.name] >= 0)) idle[S.name] = S.turn;
   const help = S.party.some((_, i) => i !== S.cur && mem(i).player.hp <= mem(i).player.max * .6 && foes.some(e => cheb(e, mem(i).player) === 1)), dare = fit && (help || S.turn > idle[S.name]); // arrisca se um colega está apanhando ou se já passou uma rodada sem ter o que fazer
   const bold = can && S.mv > 0 && dare && chase(2), way = bold && (!safe || safe.d - bold.d > 4) ? bold : safe; // sem volta limpa, ou com uma volta longa demais: atravessa
@@ -7989,7 +8098,7 @@ $('dshop').addEventListener('click', () => { // gera mapas do mesmo nível (a pa
 $('dstairs').addEventListener('click', () => { S.player.x = S.stairs % W; S.player.y = Math.floor(S.stairs / W); enterTile(); render(); });
 $('dcity').addEventListener('click', () => { const dead = S.over; if (busy && dead) return; calm(() => { if (!dead) S.over = false; revive(); goCity(0); log('Dev: equipe de volta à cidade.'); }); });
 $('dkill').addEventListener('click', () => { [...S.enemies].forEach(kill); render(); });
-$('dfoe').innerHTML = Object.entries(TYPES).map(([t, T]) => `<option value="${t}">${T.name}${T.boss ? ' (chefe)' : ''}</option>`).join('');
+$('dfoe').innerHTML = Object.entries(TYPES).filter(([, T]) => !T.bit).map(([t, T]) => `<option value="${t}">${T.name}${T.boss ? ' (chefe)' : ''}</option>`).join('');
 const numOf = id => { const el = $(id); return Math.max(+el.min, Math.min(+el.max, Math.round(+el.value) || +el.min)); };
 $('dspawn').addEventListener('click', () => { const t = $('dfoe').value, l = devSpawn(t, { n: numOf('dnum'), dist: numOf('ddist'), elite: $('delite').checked, awake: $('dawake').checked });
   log(l.length ? `Dev: ${l.length} × ${TYPES[t].name}.` : 'Dev: sem espaço em volta.'); render(); });
@@ -8008,7 +8117,7 @@ function arHud() {
 const arDo = { redo: () => enterArena(), pick: () => openAr(), keep: arKeep, mood: () => { const m = Object.keys(AR_MOODS); arMood(m[(m.indexOf(arCfg.mood) + 1) % m.length]); }, leave: leaveArena };
 $('arhud').addEventListener('click', ev => { const b = ev.target.closest('[data-arh]'); if (!b) return; b.blur(); arDo[b.dataset.arh](); }); // sem foco: Espaço continua sendo do jogo
 // montar a luta: abas por categoria, arrastar (ou clicar) põe na lista
-const arFoe = (t, elite = false) => ({ t, elite }), arTypes = Object.keys(TYPES).filter(t => !TYPES[t].boss), arStrong = t => TYPES[t].solo || TYPES[t].hp >= 9;
+const arFoe = (t, elite = false) => ({ t, elite }), arTypes = Object.keys(TYPES).filter(t => !TYPES[t].boss && !TYPES[t].bit), arStrong = t => TYPES[t].solo || TYPES[t].hp >= 9;
 const AR_TABS = [['Capangas', arTypes.filter(t => !arStrong(t)).map(t => arFoe(t))], ['Capangas fortes', arTypes.filter(arStrong).map(t => arFoe(t))],
   ['Mini-chefes', arTypes.filter(t => TYPES[t].hp >= 5).map(t => arFoe(t, true))], ['Chefes', Object.keys(TYPES).filter(t => TYPES[t].boss).map(t => arFoe(t))]]; // mini-chefe = a versão elite (vida ×2, +2 de dano)
 let arTab = 0, arWas = null; // comportamento ao abrir a tela
@@ -8436,7 +8545,8 @@ requestAnimationFrame(frame);
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => bot.back ? JSON.parse(bot.back.s) : S);
 const start = d => { if (d?.v === 2 && (d.exp || d.cls) && // sem classe e fora da expedição: ninguém escolhido ainda, começa pela cidade
-   d.grid?.length === (d.w || 60) * (d.h || 40) && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; setSize(d.w, d.h); if (!S.place) dryOut(); S.corpses ??= []; if (S.enemies) S.enemies = S.enemies.filter(e => TYPES[e.t]); /* save com monstro que saiu do jogo */ S.party ??= [{}]; for (const k in S.props || {}) if (S.props[k].t === 'flag') { delete S.props[k]; addPoint('flag', +k); } layEggs(); // estandarte e ovos de save antigo
+   d.grid?.length === (d.w || 60) * (d.h || 40) && d.player?.dir && typeof d.uid === 'number' && !d.eqDur && Object.values(d.eq).every(v => !v || typeof v === 'object')) { S = d; setSize(d.w, d.h); if (!S.place) dryOut(); S.corpses ??= []; if (S.enemies) S.enemies = S.enemies.filter(e => TYPES[e.t]); /* save com monstro que saiu do jogo */ S.slime ??= {}; const mud = S.enemies?.find(e => e.t === 'mother' && !e.parts); if (mud) lair(mud); // save de antes das cinco partes
+     S.party ??= [{}]; for (const k in S.props || {}) if (S.props[k].t === 'flag') { delete S.props[k]; addPoint('flag', +k); } layEggs(); // estandarte e ovos de save antigo
    S.loot = S.loot.filter(l => l.card == null); // cartão no chão: versão antiga
   if (S.exp && S.place === 'city' && !S.over) { syncCity(); newLevel(); } // remonta a praça com o que está no META
   else if (S.gate && !S.pass && !S.place && !S.over && !S.arena && bossAlive()) { S.combat = null; newLevel(); } // save de quando a arena do chefe ficava no meio do nível: sorteia o nível de novo
