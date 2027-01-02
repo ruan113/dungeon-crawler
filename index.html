@@ -885,7 +885,7 @@
 <dialog id="armod" aria-labelledby="armt">
   <h2 id="armt">Montar a luta</h2>
   <section aria-label="Sua equipe">
-    <div class="arbar"><h3>Sua equipe</h3><label for="arlvl">Nível da equipe</label><input id="arlvl" type="number" min="1" max="50">
+    <div class="arbar"><h3>Sua equipe</h3><label for="arlvl">Nível da equipe</label><input id="arlvl" type="number" min="1" max="100">
       <button id="arrand" type="button" title="Troca a equipe toda: 4 pessoas com classe, caminho e itens sorteados, no nível marcado">Sortear equipe</button><button id="arroll" type="button" title="Mantém talentos e atributos; troca equipamento e mochila">Sortear itens de novo</button><button id="armine" type="button">Usar a equipe da partida</button><output id="arpow" title="Soma da equipe: dano, vida, defesa, esquiva, habilidades e mistura de classes"></output></div>
     <div id="arteam"></div>
   </section>
@@ -896,7 +896,7 @@
       <div id="arinfo" aria-live="polite"></div>
     </section>
     <section aria-label="Inimigos na luta">
-      <div class="arbar"><h3>Inimigos <span class="keys" id="arcount"></span></h3><label for="ardepth">Nível dos inimigos</label><input id="ardepth" type="number" min="1" max="50"></div>
+      <div class="arbar"><h3>Inimigos <span class="keys" id="arcount"></span></h3><label for="ardepth">Nível dos inimigos</label><input id="ardepth" type="number" min="1" max="100"></div>
       <div id="argroup"></div>
       <div class="aropts">
         <span>Posição</span><div class="seg" data-ar="spread"><button type="button" data-v="">Agrupados</button><button type="button" data-v="1">Espalhados</button></div>
@@ -1005,7 +1005,7 @@
     <p title="Biomas">Biomas (cada trecho de 5 níveis tem um, e o chefe dele no último nível): <b>Caverna</b> (1–5) · a partir do 6: <b>Tumba</b>, <b>Mina dos anões</b> (empurre o vagonete pelo trilho: atropela quem estiver na frente; gás verde explode com fogo ou tocha acesa, lanterna não; kobold larga bomba), <b>Esgoto fungoso</b> (água funda não se atravessa; cogumelo de esporo envenena quem pisa; sapo puxa com a língua) · a partir do 11: <b>Fortaleza orc</b> (paliçada de madeira queima e abre passagem; orc alerta corre para o tambor de guerra e acorda tudo: quebre antes), <b>Ninho de aranhas</b> (fogo corre pela teia; chegar perto demais ou fazer barulho choca os ovos: quebre de longe, de preferência com fogo), <b>Gruta gelada</b> (no gelo todo mundo desliza até bater; cristal ilumina; lobo bate mais com outro lobo colado em você) · a partir do 16: <b>Forja vulcânica</b> (lava; parado ao lado dela, o calor queima; golem de magma explode ao morrer), <b>Templo afundado</b> (a maré sobe e desce a cada 30 turnos; afogado se esconde na água funda).</p>
     <p title="Área especial">Área especial (a partir do nível 2, em mais da metade dos níveis): um pedaço de outro bioma no meio do mapa, como um templo dentro de uma caverna. Tem o terreno dele, um elite com bando e um baú bom. O tamanho do mapa muda de nível para nível.</p>
     <p title="Nível de dois lados">Nível de dois lados (a partir do nível 2, às vezes): no lugar da escada há uma porta na parede que leva à continuação do mesmo nível. A escada fica do outro lado. Dá para ir e voltar quando quiser: cada lado fica como você deixou.</p>
-    <p title="Ambiente">Barril de pólvora explode 3×3 (dano 5–8, encadeia, fogo curto) quando, em combate, você mira nele uma habilidade de dano (ou quando bomba ou fogo o pegam); esbarrar ou atirar não explode; atraia inimigos para perto. Grama alta (caverna): quem está nela só é visto colado, inclusive inimigos. Neblina (tumba, esgoto, ninho, gelo e templo): cobre o corpo aos poucos e, no fundo, que é o meio da mancha, vale a mesma regra da grama alta; Item e corpo na neblina são só uma mancha escura: chegue perto para saber o que é. Inimigo na neblina densa também é uma mancha (acordado, com os olhos acesos), e só se sabe quem é depois de acertar um golpe nele ou de ele atacar alguém da equipe, até o fim daquele combate. Com um ladino na equipe, dá para ver a silhueta de longe. O vento de explosão, fogo lançado, Nevasca e Golpe giratório varre a neblina da área atingida, e ela não volta. Teia prende 1 turno (o próximo movimento só solta). Água clara: dá para nadar, o corpo afunda até o peito, faz barulho (2) e apaga o fogo. Água escura: funda demais, ninguém entra (só afogado).</p>
+    <p title="Ambiente">Barril de pólvora explode 3×3 (dano 5–8, encadeia, fogo curto) quando, em combate, você mira nele uma habilidade de dano (ou quando bomba ou fogo o pegam); esbarrar ou atirar não explode; atraia inimigos para perto. Grama alta (caverna): quem está nela só é visto colado, inclusive inimigos. Neblina (tumba, esgoto, ninho, gelo e templo): cobre o corpo aos poucos e, no fundo, que é o meio da mancha, vale a mesma regra da grama alta; Item e corpo na neblina são só uma mancha escura: chegue perto para saber o que é. Inimigo na neblina densa também é uma mancha (acordado, com os olhos acesos), e só se sabe quem é depois de acertar um golpe nele ou de ele atacar alguém da equipe, até o fim daquele combate. Com um ladino na equipe, dá para ver a silhueta de longe. O vento de explosão, fogo lançado, Nevasca e Golpe giratório varre a neblina da área atingida, e ela não volta. Teia prende 1 turno (o próximo movimento só solta), mas dá para cortar antes de pisar: andar contra ela ou clicar nela gasta o ataque, não o turno, e solta um colega preso ali. Arma de longe também corta (F). O caminho do clique corta a teia quando isso sai melhor do que dar a volta. Água clara: dá para nadar, o corpo afunda até o peito, faz barulho (2) e apaga o fogo. Água escura: funda demais, ninguém entra (só afogado).</p>
     <p title="Portas">Esbarre ou aperte E de frente para abrir (1 turno, a dobradiça range e faz barulho). Inimigos não abrem portas. Cada nível tem uma porta trancada com um baú dourado atrás (item da melhor qualidade do nível ou da logo abaixo; do 23 em diante, às vezes um único); a chave está com o inimigo mais forte do nível ou num baú de madeira. A chave some ao descer.</p>
     <p title="Salas fechadas">Salas atrás de porta fechada guardam algo: ouro, um baú com guarda, um grupo dormindo (z), um elite com nome (brilho, mais vida e dano, larga coisa boa), um altar (cura total ou bênção, uma vez), um arsenal, uma armadilha com isca ou, na tumba, sarcófagos que abrem quando você chega perto. Inimigo dormindo acorda com barulho; atacar antes dá golpe surpresa.</p>
     <p title="Baús">De madeira abrem na hora; de ferro abrem com a chave do nível (que fica) ou arrombando em 3 turnos, com barulho; o ornamentado precisa da chave dourada, que só elite carrega. A partir do nível 4, um baú de madeira sozinho numa sala pode ter dentes.</p>
@@ -1822,7 +1822,7 @@ Object.assign(TYPES, {
   queen: { name: 'Rainha-tecelã', hp: 140, atk: [2, 4], tatk: [5, 8], poison: 0.35, boss: true, size: 'huge', tint: { d: '#2a2226', D: '#6a2a4a', r: '#ff5252' },
     hear: ['*fios vibram*'], shout: ['*a teia inteira treme*', '*sibilo longo*'], p2: ['*sibilo agudo*', 'A Rainha-tecelã guincha: agora a teia dela solta veneno!'],
     p3: ['*as patas batem no chão, todas juntas*', 'A Rainha-tecelã rasga as bolsas de veneno: a névoa brota por toda a sala!'],
-    lore: 'Chefe do ninho, no último nível do trecho dele. Alterna a teia em volta de você, que prende, e o casulo, que enrola um de vocês por 2 turnos (anunciados). Com 60% da vida, a teia dela passa a soltar névoa de veneno. Dos 60% da vida em diante, a névoa brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. A cada quarto de vida perdido, sobe para o teto, fora de alcance, e larga de 1 a 3 aranhas em cada um dos 4 cantos da sala. Cada grupo fica no canto dele até alguém chegar perto ou ferir uma delas. Ela só volta ao chão quando não sobrar nenhuma aranha. Enquanto isso, a cada 3 rodadas marca um quadrado de 3×3 embaixo de um de vocês e, na rodada seguinte, acerta quem ficou nele. Vá de canto em canto e não pare no vermelho. Ponto fraco: fogo dá 50% a mais nela, limpa a teia e abre o casulo (mas queima quem está dentro).' },
+    lore: 'Chefe do ninho, no último nível do trecho dele. Alterna a teia em volta de você, que prende, e o casulo, que enrola um de vocês por 2 turnos (anunciados). A teia no chão se corta com um ataque, e isso solta quem está preso nela. Com 60% da vida, a teia dela passa a soltar névoa de veneno. Dos 60% da vida em diante, a névoa brota do chão em vários pontos da sala, também embaixo de vocês (marcado uma rodada antes); com 30% da vida são mais focos. A cada quarto de vida perdido, sobe para o teto, fora de alcance, e larga de 1 a 3 aranhas em cada um dos 4 cantos da sala. Cada grupo fica no canto dele até alguém chegar perto ou ferir uma delas. Ela só volta ao chão quando não sobrar nenhuma aranha. Enquanto isso, a cada 3 rodadas marca um quadrado de 3×3 embaixo de um de vocês e, na rodada seguinte, acerta quem ficou nele. Vá de canto em canto e não pare no vermelho. Ponto fraco: fogo dá 50% a mais nela, limpa a teia e abre o casulo (mas queima quem está dentro).' },
   wolf: { name: 'Lobo branco', hp: 8, mv: 6, atk: [2, 3], pack: true, tint: { w: '#e8eef2', W: '#a8b4bc' },
     hear: ['*fareja o ar*'], shout: ['AUUUUUU!', '*rosna*'], lore: 'Da gruta gelada. Anda em matilha de 3 e cerca: ataca mais forte (+1) com outro lobo colado em você.' },
   wyrm: { name: 'Wyrm de gelo', hp: 170, atk: [4, 7], tatk: [8, 12], boss: true, size: 'huge', tint: { u: '#8fd3ff', U: '#4a90b8', k: '#e0f7ff' },
@@ -3374,17 +3374,17 @@ function cross(sure) {
 }
 // ---- arena de teste (dev): mapa vazio para montar lutas. S.arena.back é a partida de verdade (JSON), que volta intacta ao sair ----
 // arCfg = a luta montada (fica guardada entre visitas): group [{ t, elite, n }], espalhados ou não, comportamento, formato e nível
-const AR_MAX = 12, AR_MOODS = { hunt: ['Agressivo', 'Vêm atrás de você e não desistem'], idle: ['Distraído', 'Ainda não te viram'], dummy: ['Parado', 'Não reagem: saco de pancada'] };
+const AR_MAX = 12, AR_LVL = 100, AR_MOODS = { hunt: ['Agressivo', 'Vêm atrás de você e não desistem'], idle: ['Distraído', 'Ainda não te viram'], dummy: ['Parado', 'Não reagem: saco de pancada'] };
 const lairOf = lay => lay?.startsWith?.('lair:') && TYPES[lay.slice(5)]?.boss ? lay.slice(5) : null; // arena 'lair:<chefe>': a sala dele na masmorra
 const AR_LAYS = ['open', 'pillars', 'corridor'], AR_KEY = 'ilda-arena';
 // team = a equipe montada, até 4: { cls, path (ramo da árvore), name, g, face, kits }. Vazia: luta a equipe da partida. kits guarda a ficha pronta por classe, caminho e nível; own = mexida por você na arena
 const arCfg = { lay: 'open', depth: 1, spread: false, mood: 'hunt', group: [], lvl: 1, team: [], lairs: 1 };
 function arLast() { const b = arCfg.group.findLast(g => TYPES[g.t].boss); arCfg.lay = b ? `lair:${b.t}` : 'open'; } // a sala do último chefe posto na luta
 const arKitOk = m => m?.player && m.attr && m.eq && Array.isArray(m.bag) && [...Object.values(m.eq), ...m.bag].every(o => !o || ITEMS[o.id]) && Object.keys(m.talents || {}).every(id => TALENTS[id]); // ficha de versão antiga do jogo: monta outra
-try { const c = JSON.parse(localStorage.getItem(AR_KEY)); if (c) { if (AR_LAYS.includes(c.lay) || lairOf(c.lay)) arCfg.lay = c.lay; if (AR_MOODS[c.mood]) arCfg.mood = c.mood; arCfg.spread = !!c.spread; arCfg.depth = Math.max(1, Math.min(50, c.depth | 0));
+try { const c = JSON.parse(localStorage.getItem(AR_KEY)); if (c) { if (AR_LAYS.includes(c.lay) || lairOf(c.lay)) arCfg.lay = c.lay; if (AR_MOODS[c.mood]) arCfg.mood = c.mood; arCfg.spread = !!c.spread; arCfg.depth = Math.max(1, Math.min(AR_LVL, c.depth | 0));
   let left = AR_MAX; for (const g of c.group || []) { const n = Math.min(left, g.n | 0); if (TYPES[g.t] && n > 0) { arCfg.group.push({ t: g.t, elite: !!g.elite, n }); left -= n; } }
   if (!c.lairs) arLast(); // luta guardada de antes das salas
-  arCfg.lvl = Math.max(1, Math.min(50, c.lvl | 0)); arCfg.team = (c.team || []).filter(t => CLASSES[t?.cls]).slice(0, 4).map(t => ({ ...t, path: TREES[t.cls][t.path] ? t.path : 0, kits: Object.fromEntries(Object.entries(t.kits || {}).filter(([, m]) => arKitOk(m))) })); } } catch {}
+  arCfg.lvl = Math.max(1, Math.min(AR_LVL, c.lvl | 0)); arCfg.team = (c.team || []).filter(t => CLASSES[t?.cls]).slice(0, 4).map(t => ({ ...t, path: TREES[t.cls][t.path] ? t.path : 0, kits: Object.fromEntries(Object.entries(t.kits || {}).filter(([, m]) => arKitOk(m))) })); } } catch {}
 const saveAr = () => { try { localStorage.setItem(AR_KEY, JSON.stringify(arCfg)); } catch {} };
 const hunts = () => !!S.arena && arCfg.mood === 'hunt'; // arena, agressivo: perseguem de qualquer distância
 const calm = fn => { if (!busy) return fn(); S.over = true; setTimeout(() => calm(fn), 60); }; // vez dos inimigos em curso: encerra e só então troca de mapa
@@ -3424,7 +3424,7 @@ function arJoin() { // a equipe montada entra no lugar da equipe da partida
   S.party = arCfg.team.map(t => arMember(t.kits[arKey(t)], { x, y })); S.trail = []; load(0);
   eachMember(() => { S.bag.forEach(b => { b.uid = ++S.uid; }); signOn(); recalc(); S.player.hp = S.player.max; }); }
 function arKeep() { // guarda talentos, atributos e itens de agora: é assim que a equipe volta ao refazer. Poção e munição gastas na luta voltam
-  if (!S.arena || S.over || busy) return; const back = JSON.parse(S.arena.back), own = !arCfg.team.length; if (own) arCfg.lvl = Math.min(50, Math.max(...S.party.map((_, i) => mem(i).lvl || 1)));
+  if (!S.arena || S.over || busy) return; const back = JSON.parse(S.arena.back), own = !arCfg.team.length; if (own) arCfg.lvl = Math.min(AR_LVL, Math.max(...S.party.map((_, i) => mem(i).lvl || 1)));
   const team = own ? S.party.map((_, i) => { const m = mem(i); return { cls: m.cls || 'vigia', path: Math.max(0, focusOf({ cls: m.cls || 'vigia', talents: m.talents || {} })), name: m.name, g: genderOf({ name: m.name, g: m.g }), face: { ...faceOf(i) }, kits: {} }; }) : arCfg.team;
   eachMember(i => { const t = own ? team[i] : team.find(t => t.name === S.name); if (!t) return;
     const old = (own ? i === back.cur ? back : back.party[i] : t.kits[arKey(t)])?.bag?.filter(arCons) || [];
@@ -4298,6 +4298,7 @@ function act(dx, dy) {
       if (++S.secret.hits >= (S.secret.found ? 1 : 2)) { S.grid[S.secret.k] = false; S.stains[S.secret.k] = 'd'; clank = { r: loud(3), turn: S.turn + 1, t0: performance.now() }; shake(); sfx('door'); log('A parede desmorona: uma sala secreta!', 'good'); computeLit(); }
       else log('A parede cede um pouco... parece oca.', 'hit'); }
     else if (S.webbed) { S.webbed = 0; delete S.terrain[key(p.x, p.y)]; log('Você se solta da teia.'); }
+    else if (cutWeb(key(nx, ny))) return; // teia à frente: corta com o ataque; sem ataque, entra e fica preso
     else if (S.combat && allyAt(nx, ny) >= 0) return render(); // colega no caminho
     else if (!S.grid[key(nx, ny)]) { if (S.combat && !(S.mv > 0)) { say('Sem passos neste turno.'); return render(); } // combate: acabaram os passos, só ação ou Espaço
       const prev = { x: p.x, y: p.y }; p.x = nx; p.y = ny; enterTile(); if (!S.combat) follow(prev);
@@ -4354,6 +4355,14 @@ function attackFoe(e) { // ataque em volta: corpo a corpo nos 8 vizinhos, à dis
   if (near && !weapon()?.bolt) { strike(e); afterAttack(); } else shootAt(e);
   return true;
 }
+function canCut(k) { const p = S.player, c = at(k), r = rangedW(); // daqui dá para cortar a teia de k: colado, ou no alcance da arma de longe
+  return isWeb(k) && !enemyAt(c.x, c.y) && !S.over && !busy && !(S.combat && !(S.atkN > 0)) && (cheb(p, c) === 1 || (!!r && shotFrom(key(p.x, p.y), c, r[0].range))); }
+function cutWeb(k) { // gasta a ação como um ataque, abre o quadrado e solta quem estiver preso nele
+  if (!canCut(k)) return false; const p = S.player, c = at(k), r = rangedW(), near = cheb(p, c) === 1;
+  if (!near && r[1] && --r[1].n <= 0) removeFromBag(r[1]);
+  p.dir = faceTo(p, c); armed = null; delete S.terrain[k]; if (near) lunge(p, c); sfx(near ? 'hit' : 'shoot'); pop(c.x, c.y, 'cortou', 'ev');
+  const i = memberAt(c.x, c.y); if (i >= 0 && mem(i).webbed) { mem(i).webbed = 0; log(`${S.name} corta a teia e solta ${mem(i).name}!`, 'good'); } else log(`${S.name} corta a teia.`);
+  afterAttack(); return true; }
 // combate: atacar gasta o ataque do turno (não o turno); sem passos e sem ataque, passa a vez sozinho. Explorando: o relógio anda
 const afterAttack = () => { if (!S.combat) return endTurn(); S.atkN = (S.atkN || 1) - 1; if (S.over) return render(); if (turnDone()) return endTurn(); render(); };
 function guard() { // defender: é a ação do turno (no lugar de atacar). Metade do dano até a próxima rodada da equipe; os passos que sobram continuam
@@ -5675,6 +5684,7 @@ function iaLabel(k, x, y, actName) { const pt = pointAt(x, y); if (pt && S.seen[
   if (S.doors?.[k] && S.doors[k] !== 'open' && S.seen[k]) return 'Abrir'; // porta fechada: colada o clique esbarra nela, longe vai até a frente dela
   if (S.torches?.some(t => t.on && t.k === k) && S.seen[k]) return 'Pegar tocha';
   if (trapAt(k)) return 'Desarmar armadilha';
+  if (S.seen[k] && isWeb(k) && !lootAtK(k) && !farUse(k)) return 'Cortar teia';
   if (foundWall(k)) return 'Derrubar parede falsa';
   if (k === S.entry && S.seen[k]) return 'Escadaria da cidade';
   if (S.seen[k] && PROPS[propAt(k)?.t]?.verb) return PROPS[propAt(k).t].verb; // vagonete: Empurrar · tambor: Quebrar // tocha acesa na parede: colado pega, longe vai até lá
@@ -6812,7 +6822,7 @@ function render() {
     if (S.dev) inner += brawls.filter(b => b.k === k && performance.now() - b.t0 < 900).map(b => `<span class="noise brawl" style="--r:${Math.floor(b.r)};${since(b.t0)}"></span>`).join(''); // dev: até onde a briga foi ouvida
     inner += fl.map(f => f.h ? f.h(since(f.t0)) : '').join('');
     if (aim && vis) foes.push(aim);
-    const lab = k === hk && (dx || dy) && !auto && !S.over && S.combat ? (hf ? (TYPES[hf.t].fix ? `Quebrar: ${TYPES[hf.t].name}` : mage ? mageLabel() : 'Atacar') : known && S.loot.some(l => l.it && l.x === x && l.y === y) ? murky(k) ? 'Ver o que é' : 'Saquear' : '') : ''; // o que o clique faz ali
+    const lab = k === hk && (dx || dy) && !auto && !S.over && S.combat ? (hf ? (TYPES[hf.t].fix ? `Quebrar: ${TYPES[hf.t].name}` : mage ? mageLabel() : 'Atacar') : known && S.loot.some(l => l.it && l.x === x && l.y === y) ? murky(k) ? 'Ver o que é' : 'Saquear' : known && canCut(k) ? 'Cortar teia' : '') : ''; // o que o clique faz ali
     const ia = k === hk && !S.combat && !auto && !S.over && !lab && iaLabel(k, x, y, actName); // explorando: o que dá para fazer ali com um clique agora
     if (lab) inner += `<i class="ptgt${hf ? ' atk' : ''}${pathSet.size || hAdj || hitNow ? '' : ' no'}"></i>`;
     else if (ia) inner += '<i class="ptgt ia"></i>';
@@ -7241,26 +7251,27 @@ const cellK = c => c?.dataset.k ? +c.dataset.k : c?.dataset.d ? (([dx, dy]) => k
 mapEl.addEventListener('pointermove', ev => { const k = cellK(ev.target.closest('[data-k],[data-d]')); if (k !== hoverK) { hoverK = k; render(); } });
 mapEl.addEventListener('pointerleave', () => { if (hoverK != null) { hoverK = null; render(); } });
 function pathTo(test) { // desvia do fogo no chão; atravessa se não houver outro caminho ou se a volta não couber nos passos (explorar sozinho não entra no fogo)
+  if (S.combat) { const ok = n => !S.fires?.[n], fits = q => q && q.length <= (S.mv ?? 0) && q, far = pathBy(test, ok, auto?.foe ? 50 : 3); // cortar teia custa o ataque: vale 3 passos de volta (indo atacar alguém, só corta se a volta não couber)
+    const q = fits(far) || (S.atkN > 0 && fits(pathBy(test, ok, 0))); if (q) return q; }
   const eggs = !S.combat && points('egg').length && pathBy(test, n => !S.fires?.[n] && !eggNear(n)); if (eggs) return eggs; // passa longe dos ovos, se der
   const dry = pathBy(test, n => !S.fires?.[n]); if (dry && !(S.combat && dry.length > (S.mv ?? 0))) return dry;
   return auto?.mode === 'explore' && !S.fires?.[key(S.player.x, S.player.y)] ? dry : pathBy(test, () => true) || dry;
 }
-function pathBy(test, ok) { // BFS só por chão já visto e livre; devolve os quadrados até o primeiro que passa no teste
-  const p = S.player, start = key(p.x, p.y), prev = new Map([[start, -1]]), q = [start];
-  while (q.length) {
-    const k = q.shift();
-    if (k !== start && test(k)) { const path = []; for (let c = k; c !== start; c = prev.get(c)) path.unshift(c); return path; }
-    for (const d of [1, -1, W, -W]) { const n = k + d;
-      if (prev.has(n) || !walkable(n) || !ok(n)) continue;
-      prev.set(n, k); q.push(n); }
-  }
+function pathBy(test, ok, cut = S.combat ? 3 : 1) { // por custo, só por chão já visto e livre; devolve os quadrados até o primeiro que passa no teste. cut: passos que vale uma teia (explorando, prende 1 turno); em combate, sem ataque para cortar, ela prende e custa 8
+  const p = S.player, start = key(p.x, p.y), N = W * H, cuts = S.combat ? S.atkN || 0 : 0, s0 = start + cuts * N, cost = new Map([[s0, 0]]), prev = new Map([[s0, -1]]), rows = [[s0]], tried = new Set([start]); // estado = quadrado + ataques que ainda sobram
+  for (let c = 0; c < rows.length; c++) for (const s of rows[c] || []) { if (cost.get(s) !== c) continue; const k = s % N, left = (s - k) / N;
+    if (!tried.has(k)) { tried.add(k); if (test(k)) { const path = []; for (let q = s; q !== s0; q = prev.get(q)) path.unshift(q % N); return path; } }
+    for (const d of [1, -1, W, -W]) { const n = k + d; if (n === start || !walkable(n) || !ok(n)) continue;
+      const web = isWeb(n), v = c + 1 + (!web ? 0 : !S.combat || left ? cut : 8), t = n + (web && left ? left - 1 : left) * N;
+      if (v >= (cost.get(t) ?? Infinity)) continue; cost.set(t, v); prev.set(t, s); (rows[v] ??= []).push(t); } }
   return null;
 }
 const walkable = n => !(S.combat && allyAt(n % W, Math.floor(n / W)) >= 0) && !(n < 0 || n >= W * H || (S.grid[n] && !(S.dev && S.doors?.[n] === 'closed')) || (!S.seen[n] && !S.dev) || S.barrels?.[n] || fireAt(n) || propAt(n) || impAt(n) || enemyAt(n % W, Math.floor(n / W)) || npcAt(n % W, Math.floor(n / W))); // fogo no chão não barra: queima quem pisa (enterTile)
-function reach(n) { // combate: quadrados alcançáveis com n passos (sem contar onde está)
-  const p = S.player, out = new Set(); let front = [key(p.x, p.y)]; const done = new Set(front);
-  for (let i = 0; i < n; i++) front = front.flatMap(k => [1, -1, W, -W].map(d => k + d).filter(m => !done.has(m) && walkable(m) && done.add(m) && out.add(m)));
-  return out;
+function reach(n) { // combate: quadrados alcançáveis com n passos (sem contar onde está). Teia: atravessa cortando, 1 por ataque que sobra; sem ataque, entra e para ali
+  const p = S.player, start = key(p.x, p.y), left = new Map([[start, S.atkN || 0]]); let front = [start];
+  for (let i = 0; i < n; i++) { const next = new Set(); for (const k of front) if (left.get(k) >= 0) for (const d of [1, -1, W, -W]) { const m = k + d; if (m === start || !walkable(m)) continue;
+    const l = left.get(k) - (isWeb(m) ? 1 : 0); if (left.has(m) && left.get(m) >= l) continue; left.set(m, l); next.add(m); } front = [...next]; }
+  left.delete(start); return new Set(left.keys());
 }
 let autoT = 0; // próximo passo do andar sozinho (novo destino cancela o anterior, senão andam dois de uma vez)
 function startAuto(mode, to, o = {}) { if (S.over || S.place === 'city') return; clearTimeout(autoT); auto = { mode, to, foes: new Set(seenFoes), hp: S.player.hp, ...o }; autoStep(); }
@@ -7309,10 +7320,12 @@ function autoStep(arrived) { // arrived: explorando, o frame acabou de deslizar 
   const path = autoPath();
   if (!path) return stop(auto.mode === 'explore' ? 'Já vi tudo que dá para alcançar daqui.' : '');
   if (S.combat && path.length > (S.mv ?? 0)) return stop('Não alcanço neste turno.');
-  const n = path[0];
+  const n = path[0], web = isWeb(n);
+  if (!S.combat && web && cutWeb(n)) { if (auto) autoT = setTimeout(autoStep, 110); return; } // explorando: corta antes de pisar
   if (!S.combat) { auto.n = n; return; } // explorando: o frame desliza até lá (sem pular) e chama autoStep(n)
   act(n % W - p.x, Math.floor(n / W) - p.y);
   if (!auto) return;
+  if (web && !isWeb(n) && key(p.x, p.y) !== n) { autoT = setTimeout(autoStep, 110); return; } // cortou a teia: o passo vem agora
   if (arrive(n)) return;
   if (spotted()) return;
   seenFoes.forEach(e => auto.foes.add(e)); auto.hp = p.hp;
@@ -7345,7 +7358,7 @@ mapEl.addEventListener('click', ev => {
   if (armed === 'give') { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (k == null) return; const t = at(k), a = allyAt(t.x, t.y);
     if (a >= 0) giveTo(a); else { armed = null; render(); } return; } // dar poção: clique no colega
   if (armed === 'atk' || armed === 'it:knives') { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (k == null) return;
-    const t = at(k), e = enemyAt(t.x, t.y), a = allyAt(t.x, t.y); if (e && (armed === 'atk' ? attackFoe(e) : throwKnife(e))) return;
+    const t = at(k), e = enemyAt(t.x, t.y), a = allyAt(t.x, t.y); if (e && (armed === 'atk' ? attackFoe(e) : throwKnife(e))) return; if (armed === 'atk' && a < 0 && cutWeb(k)) return;
     if (a >= 0 && hitAlly(a, armed === 'atk' ? 'atk' : 'throw')) return; armed = null; return render(); } // atacar/arremessar: clique no inimigo aceso (ou num colega, de propósito)
   if (armed != null) { const k = cellK(ev.target.closest('[data-k],[data-d],[data-s]')), p = S.player, id = S.skills[armed];
     if (k == null) return; const x = k % W, y = Math.floor(k / W);
@@ -7359,6 +7372,7 @@ mapEl.addEventListener('click', ev => {
     if (!S.combat && nk != null && nk !== key(S.player.x, S.player.y) && !ev.target.closest('[data-d]') && lootAtK(nk)) return startAuto('walk', nk, { loot: true });
     const far = !S.combat && nk != null && [S.merchant, S.merc].find(q => q && key(q.x, q.y) === nk && S.seen[nk]); if (far) return startAuto('walk', nk, { talk: far });
     if (!S.combat && nk != null && trapAt(nk) && nk !== key(S.player.x, S.player.y)) { const t = trapAt(nk); if (D4().includes(nk - key(S.player.x, S.player.y))) { disarm(t); return endTurn(); } return startAuto('walk', nk, { trap: nk }); }
+    if (!S.combat && nk != null && S.seen[nk] && isWeb(nk) && nk !== key(S.player.x, S.player.y) && !lootAtK(nk) && !farUse(nk) && !trapAt(nk) && !enemyAt(nk % W, Math.floor(nk / W))) return cutWeb(nk) || startAuto('walk', nk, { door: nk }); // teia: corta daqui, ou vai até a frente dela e corta
     if (!S.combat && nk != null && ((S.doors?.[nk] && S.doors[nk] !== 'open') || PROPS[propAt(nk)?.t]?.verb || foundWall(nk) || pointAt(nk % W, Math.floor(nk / W))) && S.seen[nk] && !ev.target.closest('[data-d]')) { const p = S.player, egg = points('egg').find(o => key(o.x, o.y) === nk); if (egg) return startAuto('walk', nk, { foe: egg }); // ovos: atira assim que alcança; sem arma de longe, vai até lá e choca
       // porta, vagonete, tambor: colado esbarra; longe vai até a frente e esbarra
       if (bumpSides(nk).includes(nk - key(p.x, p.y))) return act(...faceTo(p, at(nk))); return startAuto('walk', nk, { door: nk }); }
@@ -7366,6 +7380,7 @@ mapEl.addEventListener('click', ev => {
     if (!S.combat && nk != null && S.torches?.some(t => t.on && t.k === nk) && S.seen[nk]) { const p = S.player, d = Math.abs(nk % W - p.x) + Math.abs(Math.floor(nk / W) - p.y); // tocha: colada pega, longe vai até um quadrado de frente para ela
       if (d === 1) { p.dir = faceTo(p, at(nk)); return doE(); } return startAuto('walk', nk, { torch: nk }); } } // NPC longe: anda até o lado e conversa // saque longe: vai até lá e abre
   if (!S.combat && cellK(ev.target.closest('[data-k]')) !== key(S.player.x, S.player.y)) return; // explorando: clique no mapa não anda (só em si mesma)
+  { const wk = cellK(ev.target.closest('[data-k],[data-d],[data-s]')); if (S.combat && wk != null && S.seen[wk] && !S.loot.some(l => l.it && key(l.x, l.y) === wk) && cutWeb(wk)) return; } // teia ao alcance: corta sem sair do lugar
   const tk = cellK(ev.target.closest('[data-k],[data-d]')), tf = tk != null && hoverK === tk && render.hf;
   if (tf && S.cls === 'mistica') return mageAttack(tf); // maga: magia, varinha ou mão, nessa ordem
   if (tf && attackFoe(tf)) return; // inimigo ao alcance (colado em qualquer lado, ou no círculo da arma): ataca
@@ -7541,9 +7556,10 @@ function botStuck(why) { const p = S.player; if (S.arena) return 300;
   S.over = true; botEnd({ depth: S.depth, cause: 'travou' }); return 600; }
 // ---- olhos e pernas ----
 const botSees = e => inSight(e) && (S.party.some((_, i) => { const q = mem(i).player; return Math.hypot(e.x - q.x, e.y - q.y) < 1.5; }) || !(!spotted(key(e.x, e.y), e) || (terr(e.x, e.y) === 'deep' && TYPES[e.t].lurk))); // escondido no mato, na neblina ou na água funda: ninguém viu
-const botOk = n => S.seen[n] && !S.grid[n] && walkable(n) && !(S.fires?.[n] && !S.fires[key(S.player.x, S.player.y)]) && (bot.brave || !(['web', 'spore'].includes(S.terrain?.[n]) || (S.mist?.[n] && !S.mist[key(S.player.x, S.player.y)]))); // fogo e névoa: não entra, mas quem está dentro atravessa para sair · seen: no modo dev o walkable deixa passar pelo que ninguém viu
+const botCuts = () => S.combat && S.atkN > 0 && !canHit(); // ninguém ao alcance: abrir caminho na teia vale o ataque
+const botOk = n => S.seen[n] && !S.grid[n] && walkable(n) && !(S.fires?.[n] && !S.fires[key(S.player.x, S.player.y)]) && (bot.brave || !((isWeb(n) && !botOk.cut) || S.terrain?.[n] === 'spore' || (S.mist?.[n] && !S.mist[key(S.player.x, S.player.y)]))); // fogo e névoa: não entra, mas quem está dentro atravessa para sair · seen: no modo dev o walkable deixa passar pelo que ninguém viu
 function botMap(max = Infinity) { // quadrado → [passos, de onde veio], do mais perto para o mais longe
-  const s = key(S.player.x, S.player.y), m = new Map([[s, [0, -1]]]);
+  botOk.cut = botCuts(); const s = key(S.player.x, S.player.y), m = new Map([[s, [0, -1]]]);
   for (const [k, [d]] of m) if (d < max) for (const x of D4()) if (!m.has(k + x) && botOk(k + x)) m.set(k + x, [d + 1, k]);
   return m; }
 const botFirst = (m, k) => { let n = k; while (m.get(k)[1] >= 0) { n = k; k = m.get(k)[1]; } return n; }; // primeiro passo do caminho até k
